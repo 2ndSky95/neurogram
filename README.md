@@ -1,20 +1,98 @@
 # Neurogram
 
-Lokales Langzeitgedächtnis für [Claude Code](https://claude.com/claude-code).
-Neurogram liest deine Notizen und deine alten Claude-Code-Gespräche, baut daraus eine Suchdatenbank und blendet zu jeder Frage automatisch die passenden Stellen ein. Claude muss nicht mehr ganze Notizen lesen. Das spart Zeit und Token.
+**Lokales Langzeitgedächtnis für [Claude Code](https://claude.com/claude-code), gemacht für große Obsidian-Tresore und viele Markdown-Dateien.**
 
-Alles läuft auf deinem PC. Es wird nichts hochgeladen, und es gibt kein Konto und keine Cloud.
+Claude vergisst nach jedem Chat alles. Die übliche Lösung: Notizen in einen Ordner legen und Claude sagen „lies erst die Notizen“. Das funktioniert, wird aber mit jeder Notiz langsamer und teurer. Claude liest ganze Dateien, um einen einzigen Satz zu finden.
 
-> **Frühe Version.** In etwa 8 Stunden schnell gebaut, wird weiter verbessert. Die Idee anschauen und ausprobieren ist ausdrücklich erwünscht.
+Neurogram dreht das um: **Claude bekommt zu jeder Frage automatisch nur die 3 passenden Stellen**, aus allen Notizen und allen alten Gesprächen. Das dauert etwa eine Sekunde, alles bleibt auf dem eigenen PC.
 
-## Was es macht
+> **Frühe Version.** In etwa 8 Stunden schnell gebaut, ich feile weiter daran. Die Idee anschauen und ausprobieren ist ausdrücklich erwünscht.
 
-1. **Einlesen:** Es liest Markdown-Dateien aus einem Ordner deiner Wahl (z. B. ein Obsidian-Tresor) und die Verläufe aus `~/.claude/projects`. Die Texte werden in Abschnitte zerlegt. Passwörter, Schlüssel und Token werden dabei herausgefiltert.
-2. **Verstehen:** Ein Suchmodell (bge-m3) rechnet jeden Abschnitt in einen Vektor um. Dazu kommt eine Volltextsuche (SQLite FTS5).
-3. **Finden:** Zu jeder Frage werden beide Suchen kombiniert. Ein zweites Modell (bge-reranker-v2-m3) sortiert die besten Treffer nach.
-4. **Einblenden:** Ein Hook schickt Claude zu jeder Nachricht die besten 3 Ausschnitte mit, etwa 400 Token statt ganzer Notizen.
+## Vorher / nachher
 
-Ein Hintergrund-Dienst hält Modelle und Datenbank im Speicher. Eine Antwort dauert deshalb etwa 1 Sekunde. Änderungen an Notizen werden jede Minute nachgeladen.
+Mein Alltag vorher: ein Obsidian-Tresor als Gedächtnis. Bei jeder Aufgabe liest Claude die Startseite und die Regeln, dann durchsucht ein Helfer die passenden Notizen.
+
+| | Vorher: Obsidian-Tresor lesen | Nachher: Neurogram |
+|---|---|---|
+| Token pro Frage fürs Erinnern | ca. 7.000 (Grundnotizen) + ca. 38.000 (Such-Helfer) | **ca. 440** |
+| Wartezeit | 17–19 s | **ca. 1 s** |
+| Was gefunden wird | was der Helfer zufällig öffnet | alle Notizen **und** alle alten Gespräche |
+| Alte Chats | praktisch nie | ca. 1.800 Gespräche durchsuchbar |
+| Muss Claude daran denken? | ja, steht als Regel in CLAUDE.md | nein, kommt automatisch mit |
+
+Das sind rund **100× weniger Token** und **15× schneller**. Die Notizen bleiben dabei unverändert: Obsidian funktioniert weiter wie vorher, Neurogram liest nur.
+
+## Selbst gemessen
+
+Alle Werte stammen von meinem eigenen PC (RTX 2080 Ti, Windows 11) und meinen echten Daten. Sie sind nicht von einem Hersteller übernommen und auch kein künstlicher Benchmark.
+
+**Meine Daten:** 156 Obsidian-Notizen, 1.831 alte Gespräche (claude.ai-Export und Claude-Code-Verläufe, zusammen ca. 2,6 GB). Daraus werden 95.455 durchsuchbare Abschnitte, die Datenbank ist 607 MB groß.
+
+### Test 1: 20 echte Fragen, die genaue Antwort muss im Text stehen
+
+Es zählt nur, ob die gesuchte Angabe (eine IP, ein Name, eine Regel) wirklich im eingeblendeten Text steht, nicht nur „ungefähr passend“.
+
+| Version | richtig | Token | Zeit pro Frage |
+|---|---|---|---|
+| Erster Prototyp (Python) | 17 / 20 | ca. 500 | ca. 0,6 s |
+| Python, verbessert | 20 / 20 | ca. 440 | 1,4–1,8 s |
+| **Neurogram (Rust), Grafikkarte** | **20 / 20** | **ca. 440** | **0,84–0,95 s** |
+| Neurogram, nur Prozessor | 19 / 20 | ca. 440 | ca. 5,3 s |
+
+### Test 2: alt gegen neu mit echten Claude-Helfern
+
+Zwei Helfer bekamen dieselben 7 Fragen aus meinem Alltag (Server, Regeln, alte Projekte, ein Chat von vor Jahren). Der eine suchte im Obsidian-Tresor, der andere fragte Neurogram.
+
+| Lauf | richtig | Token | Zeit |
+|---|---|---|---|
+| Obsidian-Tresor, allgemeiner Helfer | 6½ / 7 | 120.501 | 19,3 s |
+| Obsidian-Tresor, spezieller Such-Helfer | 6½ / 7 | 38.173 | 17,5 s |
+| **Neurogram** | **7 / 7**, fand sogar zwei Widersprüche in den Notizen | 61.835 | 18,9 s |
+
+Ein Helfer bringt selbst viel Grundballast mit. Im Alltag braucht Neurogram aber **gar keinen Helfer**, das automatische Einblenden kostet ca. 440 Token.
+
+### Test 3: Blendet es nur ein, wenn es passt?
+
+| Art der Nachricht | eingeblendet |
+|---|---|
+| 15 Fragen, zu denen es Notizen gibt | 14 / 15 |
+| 6 Nachrichten ohne passendes Wissen (Smalltalk usw.) | 0 / 6 |
+
+### Weitere Messwerte
+
+| | |
+|---|---|
+| Erstes Einlesen (alles) | ca. 2,5 min |
+| Abgleich, wenn nichts geändert wurde | 0,5 s |
+| Änderungen an Notizen werden übernommen | innerhalb 1 Minute |
+| Grafikspeicher | ca. 2,2 GB |
+| Programm / Installer | 46 MB / 20 MB (+ 2,3 GB Suchmodelle) |
+
+## Was drin ist und woher die Ideen kommen
+
+Es gibt bekannte Gedächtnis-Programme für KI. Neurogram übernimmt Ideen daraus, läuft aber komplett lokal, ohne Konto, ohne Cloud und ohne zusätzliche KI-Kosten.
+
+| Idee | Vorbild | In Neurogram |
+|---|---|---|
+| Markdown/Obsidian bleibt die Quelle, `[[Links]]` werden zu Verbindungen | **Basic Memory** | ✅ drin (nur lesend) |
+| Gedächtnis als MCP-Werkzeuge für Claude | **Basic Memory** | ✅ `erinnern`, `bauteil`, `verbindungen`, `neu_einlesen` |
+| Passende Erinnerungen automatisch zu jeder Nachricht | **mem0** (Suche vor jeder Antwort) | ✅ drin, per Claude-Code-Hook |
+| Bedeutungssuche + Wortsuche + Nachsortieren | **Zep** (hybride Suche) | ✅ drin (bge-m3, SQLite FTS5, bge-reranker) |
+| Wissensnetz aus Dingen und Verbindungen | **Zep** (Knowledge Graph) | ✅ Grundgerüst: Dinge, Verbindungen, feste Angaben wie IPs |
+| Fakten mit Zeit („gültig seit / bis“) | **Zep** | 🔧 teilweise: Verbindungen und Angaben tragen „gültig ab“, das automatische Ablösen alter Fakten fehlt noch |
+| Alte Gespräche als Gedächtnis | **Letta** (Archiv-Gedächtnis) | ✅ alle Claude-Code- und claude.ai-Gespräche |
+| Kleiner Kern immer im Kopf, Archiv auf Abruf | **Letta** | 🔜 geplant |
+| Fakten nach jedem Chat selbst herausziehen und pflegen | **mem0** | 🔜 geplant |
+| Häufig genutzte Erinnerungen steigen im Rang | **mem0 / Zep** | 🔜 geplant |
+| Nächtliches Verdichten zu kleinen Übersichtskarten | **Letta / Zep** | 🔜 geplant |
+
+✅ drin · 🔧 teilweise · 🔜 geplant. Umgesetzt wird in Stufen. Stufe 1 (alles, was ohne zusätzliche KI-Aufrufe geht) ist fertig.
+
+**Was anders ist:**
+- **Kein Server, kein Docker, keine API-Kosten.** mem0, Letta und Zep brauchen meist einen Server oder Cloud-Dienst und rufen für jede Erinnerung ein Sprachmodell auf. Neurogram rechnet lokal auf der Grafikkarte oder dem Prozessor.
+- **Liest das vorhandene Wissen.** Man muss nichts neu eintippen: Obsidian-Tresor und alte Chats sind sofort durchsuchbar.
+- **Passwörter und Schlüssel werden beim Einlesen herausgefiltert.**
+- **Mehrere Benutzer an einem PC** haben jeweils ihr eigenes Gedächtnis, gesichert mit einem Zufallsschlüssel.
 
 ## Installation (Windows)
 
@@ -25,33 +103,15 @@ Ein Hintergrund-Dienst hält Modelle und Datenbank im Speicher. Eine Antwort dau
 | Teil | Ort |
 |---|---|
 | Programm | `%LOCALAPPDATA%\Programs\Neurogram` oder `Program Files` |
-| Suchmodelle (ca. 2,3 GB, für alle Benutzer gemeinsam) | `%PROGRAMDATA%\Neurogram\modelle` |
-| Notizen-Ordner (wird nur gelesen) | frei wählbar oder keiner |
+| Suchmodelle (ca. 2,3 GB, werden geladen, für alle Benutzer gemeinsam) | `%PROGRAMDATA%\Neurogram\modelle` |
+| Notizen-Ordner (z. B. Obsidian-Tresor, wird nur gelesen) | frei wählbar oder keiner |
 | Datenbank (pro Benutzer) | `%LOCALAPPDATA%\Neurogram\neurogram.db` |
 | Anbindung an Claude Code (Hook + MCP-Werkzeuge) | `~/.claude/settings.json`, `claude mcp` |
 | Autostart im Infobereich | Windows-Anmeldung |
 
-Die Suchmodelle werden beim Einrichten aus den Releases geladen.
-
 **Deinstallieren** entfernt den Hook, die Werkzeuge und den Autostart wieder. Deine Datenbank bleibt erhalten.
 
-## Grafikkarte oder Prozessor
-
-| | Antwortzeit | Prüffragen richtig |
-|---|---|---|
-| Grafikkarte (DirectML: NVIDIA, AMD, Intel) | ca. 1 s | 20 / 20 |
-| nur Prozessor (int8-Modelle) | ca. 5 s | 19 / 20 |
-
-Mit Grafikkarte belegt Neurogram etwa 2,2 GB Grafikspeicher.
-
-## Werkzeuge in Claude Code
-
-| Werkzeug | Zweck |
-|---|---|
-| `erinnern` | Suche über Notizen und Gespräche |
-| `bauteil` | Feste Angaben zu einem Ding (IP, Container-Nummer, Stichwörter) |
-| `verbindungen` | Was mit einem Ding verbunden ist |
-| `neu_einlesen` | Sofort neu einlesen |
+Grafikkarten von NVIDIA, AMD und Intel werden über DirectML genutzt. Ohne Grafikkarte läuft Neurogram auf dem Prozessor, dann dauert eine Antwort etwa 5 s statt 1 s.
 
 ## Befehlszeile
 
@@ -63,25 +123,16 @@ ngr einstellen notizen=D:\Notizen
 ngr claude ein|aus         Hook und Werkzeuge an- oder abmelden
 ```
 
-## Sicherheit
-
-- Der Dienst lauscht nur auf `127.0.0.1`. Jede Anfrage braucht einen Zufallsschlüssel, der nur in deinem Benutzerordner liegt. Andere Benutzer am selben PC kommen nicht an dein Wissen.
-- Notizen werden nur gelesen, nie verändert.
-
 ## Selbst bauen
 
 Voraussetzungen: Rust, Visual Studio Build Tools (C++) und `cargo install tauri-cli`.
 
 ```
-cargo build --release              # ngr.exe
-cd app && cargo tauri build        # Installer
+cargo build --release              # ngr.exe (Dienst, Hook, MCP)
+cd app && cargo tauri build        # Fenster + Installer
 ```
 
-Die Modelle erzeugt `werkzeug/onnx_export.py` (Python mit torch und sentence-transformers) aus den Originalen von Hugging Face.
-
-Aufbau:
-- `kern/`: Einlesen, Suche, Dienst, Hook, MCP (`ngr.exe`)
-- `app/`: Fenster und Installer (Tauri)
+Die Modelle erzeugt `werkzeug/onnx_export.py` aus den Originalen auf Hugging Face.
 
 ## Lizenz
 
