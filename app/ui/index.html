@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neurogram</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="marke"><img src="logo.svg" alt=""><span>Neurogram</span></div>
+  <nav>
+    <button data-seite="uebersicht" class="reiter">Übersicht</button>
+    <button data-seite="einrichtung" class="reiter">Einrichtung</button>
+  </nav>
+  <span id="zustand" class="schild">…</span>
+</header>
+
+<main>
+  <!-- Setup: every component with location and size before anything is done -->
+  <section id="einrichtung" hidden>
+    <h1>Einrichtung für <span id="benutzer"></span></h1>
+    <p class="leise" id="installart"></p>
+    <table class="liste">
+      <thead><tr><th></th><th>Teil</th><th style="width:38%">Ort</th><th class="r">Größe</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><input type="checkbox" checked disabled></td>
+          <td>Programm</td>
+          <td class="pfad" id="ort-programm"></td>
+          <td class="r" id="gr-programm">installiert</td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" checked disabled></td>
+          <td>Suchmodelle<div class="leise">bge-m3 (Suche) und bge-reranker-v2-m3 (Nachsortieren), für alle Benutzer dieses PCs</div></td>
+          <td class="pfad" id="ort-modelle"></td>
+          <td class="r" id="gr-modelle"></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="w-notizen"></td>
+          <td>Notizen-Ordner<div class="leise">Markdown-Dateien, z.&nbsp;B. ein Obsidian-Tresor. Wird nur gelesen.</div></td>
+          <td class="pfad"><span id="ort-notizen">kein Ordner</span> <button id="notizen-waehlen" class="klein">Wählen</button></td>
+          <td class="r" id="gr-notizen"></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="w-verlaeufe"></td>
+          <td>Claude-Code-Gespräche<div class="leise">Nur deine Nachrichten und Claudes Antworten, Schlüssel und Passwörter werden entfernt</div></td>
+          <td class="pfad" id="ort-verlaeufe"></td>
+          <td class="r" id="gr-verlaeufe"></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" checked disabled></td>
+          <td>Wissensdatenbank<div class="leise">Nur für dich, andere Benutzer haben ihre eigene</div></td>
+          <td class="pfad" id="ort-datenbank"></td>
+          <td class="r" id="gr-datenbank"></td>
+        </tr>
+        <tr id="zeile-uebernehmen" hidden>
+          <td><input type="checkbox" id="w-uebernehmen" checked></td>
+          <td>Vorhandene Vektoren übernehmen<div class="leise">Aus dem bisherigen „Gedächtnis“, spart Rechenzeit</div></td>
+          <td class="pfad" id="ort-alt"></td>
+          <td class="r"></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="w-claude"></td>
+          <td>Claude Code anbinden<div class="leise">Passende Erinnerungen automatisch zu jeder Frage, Werkzeuge erinnern, bauteil, verbindungen</div></td>
+          <td class="pfad">Benutzer-Einstellungen von Claude Code</td>
+          <td class="r"></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="w-autostart"></td>
+          <td>Autostart<div class="leise">Beim Anmelden im Infobereich starten</div></td>
+          <td class="pfad">Windows-Anmeldung (nur dein Konto)</td>
+          <td class="r"></td>
+        </tr>
+        <tr>
+          <td><input type="checkbox" id="w-grafikkarte"></td>
+          <td>Grafikkarte nutzen<div class="leise" id="gk-hinweis"></div></td>
+          <td class="pfad" id="ort-grafikkarte"></td>
+          <td class="r" id="gr-grafikkarte"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="leiste">
+      <span class="leise" id="summe"></span>
+      <span class="leise" id="ablauf-text" hidden></span>
+      <div class="balken schmal" id="ablauf" hidden><div id="ablauf-balken"></div></div>
+      <button id="einrichten" class="haupt">Einrichten</button>
+    </div>
+    <div id="fehler" class="fehler" hidden></div>
+  </section>
+
+  <!-- Overview: service, knowledge, search test -->
+  <section id="uebersicht" hidden>
+    <div class="kacheln">
+      <div class="kachel"><div class="leise">Dienst</div><div class="wert" id="k-dienst">–</div><div class="leise" id="k-geraet"></div></div>
+      <div class="kachel"><div class="leise">Notizen</div><div class="wert" id="k-wissen">–</div><div class="leise" id="k-notizen-ort"></div></div>
+      <div class="kachel"><div class="leise">Gespräche</div><div class="wert" id="k-chats">–</div><div class="leise">Chat-Archive und Claude Code</div></div>
+      <div class="kachel"><div class="leise">Abschnitte</div><div class="wert" id="k-abschnitte">–</div><div class="leise" id="k-abgleich"></div></div>
+    </div>
+    <div id="import" hidden>
+      <div class="balken"><div id="import-balken"></div></div>
+      <div class="leise" id="import-text"></div>
+    </div>
+    <div class="leiste">
+      <button id="jetzt-einlesen">Jetzt einlesen</button>
+      <button id="dienst-start" hidden>Dienst starten</button>
+      <button id="daten-oeffnen">Datenordner öffnen</button>
+    </div>
+    <h2>Suche ausprobieren</h2>
+    <form id="suchform" class="suche">
+      <input id="frage" placeholder="Frage an dein Gedächtnis" autocomplete="off">
+      <label class="haken"><input type="checkbox" id="mit-chats"> mit Gesprächen</label>
+      <button class="haupt">Suchen</button>
+    </form>
+    <div id="ergebnis"></div>
+  </section>
+</main>
+<footer class="leise" id="fuss"></footer>
+<script src="app.js"></script>
+</body>
+</html>

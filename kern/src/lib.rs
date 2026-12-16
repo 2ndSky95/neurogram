@@ -1,0 +1,14 @@
+pub mod claude;
+pub mod client;
+pub mod db;
+pub mod pfade;
+#[cfg(feature = "rechnen")]
+pub mod dienst;
+#[cfg(feature = "rechnen")]
+pub mod einlesen;
+#[cfg(feature = "rechnen")]
+pub mod modell;
+#[cfg(feature = "rechnen")]
+pub mod suche;
+#[cfg(feature = "rechnen")]
+pub mod text;

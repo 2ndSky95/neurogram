@@ -1,0 +1,42 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Neurogram",
+  "version": "0.1.0",
+  "identifier": "app.neurogram.desktop",
+  "build": { "frontendDist": "ui" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "haupt",
+        "title": "Neurogram",
+        "width": 780,
+        "height": 690,
+        "minWidth": 640,
+        "minHeight": 480,
+        "visible": false,
+        "center": true
+      }
+    ],
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "publisher": "Neurogram",
+    "shortDescription": "Lokales Langzeitgedächtnis für Claude",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "resources": {
+      "../target/release/ngr.exe": "ngr.exe",
+      "../target/release/DirectML.dll": "DirectML.dll"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "both",
+        "languages": ["German"],
+        "displayLanguageSelector": false,
+        "installerHooks": "installer.nsh"
+      }
+    }
+  }
+}

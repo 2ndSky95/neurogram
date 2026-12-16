@@ -1,0 +1,5 @@
+/target/
+/modelle/
+/app/gen/
+*.onnx
+*.db*

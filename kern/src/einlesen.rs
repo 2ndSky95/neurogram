@@ -1,0 +1,580 @@
+//! Import: Markdown notes (read-only) and Claude Code conversations into the database.
+//!
+//! Can run any time: unchanged files are skipped (modification time, then content hash),
+//! changed files are re-chunked, vanished files are removed. Vectors are cached by text hash,
+//! so re-chunking only computes vectors for text that is really new.
+//! Chunking matches the earlier Python program exactly, so its vectors can be reused.
+use std::collections::{HashMap, HashSet};
+use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
+
+use anyhow::Result;
+use regex::Regex;
+use rusqlite::{Connection, OptionalExtension, params};
+
+use crate::modell::{self, Netz};
+use crate::pfade::Einstellungen;
+use crate::suche::MODELL_ID;
+
+pub const VERLAUF_PRAEFIX: &str = "Claude-Code-Verlauf/";
+/// A Claude Code session is imported once it has been quiet this long (seconds).
+const VERLAUF_RUHE: f64 = 600.0;
+const ABSCHNITT_MAX: usize = 1200;
+const IGNORIEREN: [&str; 4] = [".obsidian", ".gedaechtnis", ".trash", ".neurogram"];
+
+static LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]").unwrap());
+static UEBERSCHRIFT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^(#{1,4})\s+(.*)$").unwrap());
+static FRONTMATTER: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)\A---\n.*?\n---\n").unwrap());
+static CODEBLOCK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)```.*?```").unwrap());
+static ABSATZ: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\n\s*\n").unwrap());
+static IP: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(?:10|172|192)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b").unwrap());
+static LXC: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(LXC|VM|CT)\s?(\d{3})\b").unwrap());
+static ALIAS_ZEICHEN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[*`→|]").unwrap());
+
+fn hash(s: &str) -> String {
+    sha1_smol::Sha1::from(s).hexdigest()
+}
+
+fn zeichen(s: &str) -> usize {
+    s.chars().count()
+}
+
+fn bis(s: &str, n: usize) -> &str {
+    match s.char_indices().nth(n) {
+        Some((i, _)) => &s[..i],
+        None => s,
+    }
+}
+
+fn ab(s: &str, n: usize) -> &str {
+    match s.char_indices().nth(n) {
+        Some((i, _)) => &s[i..],
+        None => "",
+    }
+}
+
+/// Text file as Python's read_text: lossy UTF-8, universal newlines.
+fn lesen_text(p: &Path) -> Result<String> {
+    let b = std::fs::read(p)?;
+    let s = String::from_utf8_lossy(&b);
+    let s = s.strip_prefix('\u{feff}').unwrap_or(&s);
+    Ok(s.replace("\r\n", "\n").replace('\r', "\n"))
+}
+
+fn mtime(p: &Path) -> f64 {
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map(|d| d.as_secs_f64())
+        .unwrap_or(0.0)
+}
+
+fn datum_von(sek: f64) -> String {
+    chrono::DateTime::from_timestamp(sek as i64, 0)
+        .map(|d| d.with_timezone(&chrono::Local).format("%Y-%m-%d").to_string())
+        .unwrap_or_default()
+}
+
+/// Splits a Markdown text into (heading, chunk) pairs.
+pub fn zerlegen(text: &str, art: &str) -> Vec<(String, String)> {
+    let mut text = FRONTMATTER.replace(&text.replace("\r\n", "\n"), "").into_owned();
+    if art == "chat" {
+        text = CODEBLOCK.replace_all(&text, "[Code]").into_owned(); // code dumps in old chats are noise
+    }
+    let mut teile: Vec<(String, String)> = Vec::new();
+    let mut ue = String::new();
+    let mut puffer: Vec<&str> = Vec::new();
+    let flush = |teile: &mut Vec<(String, String)>, ue: &str, puffer: &mut Vec<&str>| {
+        let block = puffer.join("\n");
+        let block = block.trim();
+        if !block.is_empty() {
+            teile.push((ue.to_string(), block.to_string()));
+        }
+        puffer.clear();
+    };
+    for zeile in text.split('\n') {
+        if let Some(m) = UEBERSCHRIFT.captures(zeile) {
+            flush(&mut teile, &ue, &mut puffer);
+            ue = m[2].trim().to_string();
+            continue;
+        }
+        puffer.push(zeile);
+    }
+    flush(&mut teile, &ue, &mut puffer);
+
+    // Long sections: cut at paragraph boundaries.
+    let mut erg = Vec::new();
+    for (ue, block) in teile {
+        if zeichen(&block) <= ABSCHNITT_MAX {
+            erg.push((ue, block));
+            continue;
+        }
+        let mut stueck = String::new();
+        for absatz in ABSATZ.split(&block) {
+            let mut absatz = absatz.to_string();
+            while zeichen(&absatz) > ABSCHNITT_MAX {
+                if !stueck.is_empty() {
+                    erg.push((ue.clone(), stueck.trim().to_string()));
+                    stueck.clear();
+                }
+                erg.push((ue.clone(), bis(&absatz, ABSCHNITT_MAX).to_string()));
+                absatz = ab(&absatz, ABSCHNITT_MAX).to_string();
+            }
+            if zeichen(&stueck) + zeichen(&absatz) > ABSCHNITT_MAX && !stueck.is_empty() {
+                erg.push((ue.clone(), stueck.trim().to_string()));
+                stueck.clear();
+            }
+            stueck.push_str(&absatz);
+            stueck.push_str("\n\n");
+        }
+        if !stueck.trim().is_empty() {
+            erg.push((ue.clone(), stueck.trim().to_string()));
+        }
+    }
+    erg.into_iter().filter(|(_, t)| zeichen(t) > 15).collect()
+}
+
+// --- Claude Code conversations --------------------------------------------------------
+
+static TAG_BLOECKE: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
+    fancy_regex::Regex::new(
+        r"(?s)<(system-reminder|command-[\w-]+|local-command-[\w-]+|task-notification|ide_[\w-]+|user-prompt-submit-hook|bash-[\w-]+|agent-message)[^>]*>.*?</\1>",
+    )
+    .unwrap()
+});
+static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"</?[a-zA-Z][\w-]*(?:\s[^>]*)?>").unwrap());
+static GEHEIM: LazyLock<Vec<Regex>> = LazyLock::new(|| {
+    [
+        r"(?s)-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----",
+        r"\b(?:sk|pk|rk)-[A-Za-z0-9_-]{16,}",
+        r"\b(?:ghp|gho|ghs|ghu|github_pat|glpat|hf|xox[abprs])[_-][A-Za-z0-9_-]{16,}",
+        r"\bAKIA[0-9A-Z]{16}\b",
+        r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}",
+        r"\b[A-Fa-f0-9]{40,}\b",
+    ]
+    .iter()
+    .map(|m| Regex::new(m).unwrap())
+    .collect()
+});
+/// Long mixed strings (digit + upper + lower): typical generated keys.
+static GEMISCHT: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
+    fancy_regex::Regex::new(r"\b(?=[A-Za-z0-9+/_-]*\d)(?=[A-Za-z0-9+/_-]*[A-Z])(?=[A-Za-z0-9+/_-]*[a-z])[A-Za-z0-9+/_-]{32,}={0,2}").unwrap()
+});
+static SCHLUESSEL_WERT: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+        r#"(?i)\b(passw(?:or)?t|password|passwd|pwd|kennwort|token|secret|api[_-]?key|apikey|schl(?:ü|ue)ssel|auth)(\s*[:=]\s*|\s+(?:ist|lautet|is)\s+)("[^"]+"|'[^']+'|\S+)"#,
+    )
+    .unwrap()
+});
+
+/// Replaces anything that looks like a secret (keys, tokens, passwords) before it is stored.
+pub fn geheimnisse_entfernen(text: &str) -> String {
+    let mut t = text.to_string();
+    for m in GEHEIM.iter() {
+        t = m.replace_all(&t, "[entfernt]").into_owned();
+    }
+    t = GEMISCHT.replace_all(&t, "[entfernt]").into_owned();
+    SCHLUESSEL_WERT.replace_all(&t, "${1}${2}[entfernt]").into_owned()
+}
+
+fn text_aus(inhalt: &serde_json::Value) -> String {
+    match inhalt {
+        serde_json::Value::String(s) => s.clone(),
+        serde_json::Value::Array(a) => a
+            .iter()
+            .filter(|b| b["type"] == "text")
+            .map(|b| b["text"].as_str().unwrap_or(""))
+            .collect::<Vec<_>>()
+            .join("\n"),
+        _ => String::new(),
+    }
+}
+
+fn saeubern(text: &str) -> String {
+    let t = TAG_BLOECKE.replace_all(text, "");
+    TAGS.replace_all(&t, "").trim().to_string()
+}
+
+pub fn verlauf_ordner() -> PathBuf {
+    std::env::var_os("NEUROGRAM_VERLAEUFE")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join(".claude").join("projects"))
+}
+
+/// Main sessions only (`projects/<project>/<session>.jsonl`); subagent transcripts are internal.
+fn verlauf_dateien() -> Vec<PathBuf> {
+    let mut v = Vec::new();
+    let Ok(projekte) = std::fs::read_dir(verlauf_ordner()) else { return v };
+    for p in projekte.flatten() {
+        let Ok(dateien) = std::fs::read_dir(p.path()) else { continue };
+        for d in dateien.flatten() {
+            let pfad = d.path();
+            if pfad.is_file() && pfad.extension().is_some_and(|e| e == "jsonl") {
+                v.push(pfad);
+            }
+        }
+    }
+    v
+}
+
+/// (title, date, markdown) of a session, or None if it holds no real conversation.
+pub fn verlauf_lesen(pfad: &Path, nutzer: &str) -> Option<(String, String, String)> {
+    let roh = std::fs::read(pfad).ok()?;
+    let roh = String::from_utf8_lossy(&roh);
+    let (mut titel, mut erstes): (Option<String>, Option<String>) = (None, None);
+    let mut nachrichten: Vec<(bool, String)> = Vec::new();
+    for zeile in roh.lines() {
+        let Ok(d) = serde_json::from_str::<serde_json::Value>(zeile) else { continue };
+        let typ = d["type"].as_str().unwrap_or("");
+        if typ == "custom-title" {
+            if let Some(t) = d["customTitle"].as_str().filter(|t| !t.is_empty()) {
+                titel = Some(t.to_string());
+            }
+            continue;
+        }
+        if (typ != "user" && typ != "assistant") || d["isSidechain"].as_bool() == Some(true) || d["isMeta"].as_bool() == Some(true) {
+            continue;
+        }
+        let text = saeubern(&text_aus(&d["message"]["content"]));
+        if text.is_empty() {
+            continue;
+        }
+        let zeit: String = d["timestamp"].as_str().unwrap_or("").chars().take(16).collect::<String>().replace('T', " ");
+        if erstes.as_deref().is_none_or(str::is_empty) {
+            erstes = Some(zeit.clone());
+        }
+        let wer = if typ == "user" { nutzer } else { "Claude" };
+        nachrichten.push((typ == "user", format!("## {wer} · {zeit}\n\n{}", geheimnisse_entfernen(&text))));
+    }
+    let erste_frage = nachrichten.iter().find(|(u, _)| *u)?;
+    let titel = titel.unwrap_or_else(|| {
+        let t = erste_frage.1.split_once("\n\n").map(|x| x.1).unwrap_or("");
+        let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+        bis(&t, 70).to_string()
+    });
+    let datum: String = erstes
+        .filter(|e| !e.is_empty())
+        .unwrap_or_else(|| datum_von(mtime(pfad)))
+        .chars()
+        .take(10)
+        .collect();
+    let md = nachrichten.into_iter().map(|(_, n)| n).collect::<Vec<_>>().join("\n\n");
+    Some((format!("{datum} {titel}"), datum, md))
+}
+
+// --- graph helpers -------------------------------------------------------------------
+
+fn ding(con: &Connection, name: &str, typ: &str, quelle: Option<i64>) -> Result<i64> {
+    if let Some(id) = con.query_row("SELECT id FROM dinge WHERE name=?1", [name], |r| r.get::<_, i64>(0)).optional()? {
+        if let Some(q) = quelle {
+            con.execute("UPDATE dinge SET typ=?1, quelle_id=?2 WHERE id=?3", params![typ, q, id])?;
+        }
+        return Ok(id);
+    }
+    con.execute("INSERT INTO dinge(name, typ, quelle_id) VALUES (?1,?2,?3)", params![name, typ, quelle])?;
+    Ok(con.last_insert_rowid())
+}
+
+fn bauteile(con: &Connection, ding_id: i64, abschnitt: i64, text: &str, datum: &str) -> Result<()> {
+    let mut gesehen: HashSet<(String, String)> = HashSet::new();
+    for m in IP.find_iter(text) {
+        gesehen.insert(("ip".into(), m.as_str().into()));
+    }
+    for c in LXC.captures_iter(text) {
+        gesehen.insert((c[1].to_lowercase(), c[2].to_string()));
+    }
+    for (e, w) in gesehen {
+        con.execute(
+            "INSERT INTO bauteile(ding_id, eigenschaft, wert, abschnitt_id, gueltig_ab) VALUES (?1,?2,?3,?4,?5)",
+            params![ding_id, e, w, abschnitt, datum],
+        )?;
+    }
+    Ok(())
+}
+
+/// Index note: every line with [[links]] gives the text before them as an alias.
+fn stichwortverzeichnis(con: &Connection, notizen: &Path) -> Result<usize> {
+    let Ok(text) = lesen_text(&notizen.join("Stichwortverzeichnis.md")) else { return Ok(0) };
+    let mut n = 0;
+    for zeile in text.lines() {
+        let ziele: Vec<String> = LINK.captures_iter(zeile).map(|c| c[1].trim().to_string()).collect();
+        if ziele.is_empty() || zeile.starts_with("Begriff") || zeile.contains("Zurück zu") {
+            continue;
+        }
+        let vorne = if zeile.starts_with('|') {
+            zeile.split('|').skip(1).take(2).collect::<Vec<_>>().join(" ")
+        } else {
+            zeile.split("[[").next().unwrap_or("").to_string()
+        };
+        let vorne = ALIAS_ZEICHEN.replace_all(&vorne, " ");
+        let vorne = vorne.trim_matches(|c| matches!(c, ' ' | '-' | ',' | ':'));
+        if vorne.is_empty() {
+            continue;
+        }
+        for z in ziele {
+            let id = ding(con, &z, "notiz", None)?;
+            con.execute("INSERT OR IGNORE INTO aliase(alias, ding_id) VALUES (?1,?2)", params![bis(vorne, 300), id])?;
+            n += 1;
+        }
+    }
+    Ok(n)
+}
+
+fn quelle_loeschen(con: &Connection, qid: i64) -> Result<()> {
+    con.execute("DELETE FROM abschnitte_fts WHERE rowid IN (SELECT id FROM abschnitte WHERE quelle_id=?1)", [qid])?;
+    con.execute("DELETE FROM quellen WHERE id=?1", [qid])?;
+    Ok(())
+}
+
+// --- import --------------------------------------------------------------------------
+
+#[derive(Debug, Default, Clone, serde::Serialize)]
+pub struct Ergebnis {
+    pub neu: usize,
+    pub gleich: usize,
+    pub entfernt: usize,
+    pub vektoren: usize,
+}
+
+/// Progress for the window: (text, done, total).
+pub type Melden<'a> = &'a dyn Fn(&str, usize, usize);
+
+/// Which files to read: (path, stored name, kind).
+fn quellen_liste(e: &Einstellungen) -> (Vec<(PathBuf, String, &'static str)>, bool) {
+    let mut v = Vec::new();
+    let mut notizen_ok = true;
+    if let Some(n) = &e.notizen {
+        if n.is_dir() {
+            let it = walkdir::WalkDir::new(n).into_iter().filter_entry(|d| {
+                !(d.file_type().is_dir() && IGNORIEREN.contains(&d.file_name().to_string_lossy().as_ref()))
+            });
+            for d in it.flatten() {
+                let p = d.path();
+                if !d.file_type().is_file() || p.extension().is_none_or(|x| x != "md") {
+                    continue;
+                }
+                let Ok(rel) = p.strip_prefix(n) else { continue };
+                let rel = rel.to_string_lossy().replace('\\', "/");
+                let oben = rel.split('/').next().unwrap_or("");
+                let art = if rel.contains('/') && e.chat_ordner.iter().any(|c| c == oben) { "chat" } else { "wissen" };
+                v.push((p.to_path_buf(), rel, art));
+            }
+        } else {
+            notizen_ok = false; // folder offline (e.g. network drive): keep what we have
+        }
+    }
+    if e.verlaeufe {
+        for p in verlauf_dateien() {
+            let name = format!("{VERLAUF_PRAEFIX}{}", p.file_stem().unwrap_or_default().to_string_lossy());
+            v.push((p, name, "verlauf"));
+        }
+    }
+    (v, notizen_ok)
+}
+
+pub struct Rechner<'a> {
+    pub modelle: PathBuf,
+    pub gpu: bool,
+    /// The running service's query session (1 x 256): reused for small batches.
+    pub abfrage: Option<&'a Netz>,
+}
+
+pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: bool, melden: Melden) -> Result<Ergebnis> {
+    let t0 = Instant::now();
+    if alles_neu {
+        melden("Alles neu: alte Einträge werden geleert (Vektoren bleiben).", 0, 0);
+        con.execute_batch(
+            "DELETE FROM bauteile; DELETE FROM verbindungen; DELETE FROM aliase; DELETE FROM dinge;
+             DELETE FROM abschnitte; DELETE FROM abschnitte_fts; DELETE FROM quellen;",
+        )?;
+    }
+    let mut vorhanden: HashMap<String, (i64, String, f64)> = HashMap::new();
+    {
+        let mut st = con.prepare("SELECT id, pfad, hash, coalesce(mtime, 0) FROM quellen")?;
+        for z in st.query_map([], |r| Ok((r.get::<_, String>(1)?, (r.get(0)?, r.get(2)?, r.get(3)?))))? {
+            let (p, v) = z?;
+            vorhanden.insert(p, v);
+        }
+    }
+    let nutzer = whoami();
+    let (liste, notizen_ok) = quellen_liste(e);
+    let gesamt = liste.len();
+    let jetzt_s = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs_f64()).unwrap_or(0.0);
+    let jetzt = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
+    let mut gesehen: HashSet<String> = HashSet::new();
+    let (mut neu_n, mut gleich_n) = (0usize, 0usize);
+    con.execute_batch("BEGIN")?;
+    for (i, (p, rel, quelle_art)) in liste.iter().enumerate() {
+        gesehen.insert(rel.clone());
+        let mt = mtime(p);
+        if vorhanden.get(rel).is_some_and(|v| v.2 == mt) {
+            gleich_n += 1; // untouched: not even read
+            continue;
+        }
+        let (titel, datum, roh) = if *quelle_art == "verlauf" {
+            if jetzt_s - mt < VERLAUF_RUHE {
+                continue; // session still running: wait until it is quiet
+            }
+            match verlauf_lesen(p, &nutzer) {
+                Some(x) => x,
+                None => continue,
+            }
+        } else {
+            let Ok(roh) = lesen_text(p) else { continue };
+            (p.file_stem().unwrap_or_default().to_string_lossy().into_owned(), datum_von(mt), roh)
+        };
+        let h = hash(&roh);
+        if let Some(v) = vorhanden.get(rel) {
+            if v.1 == h {
+                con.execute("UPDATE quellen SET mtime=?1 WHERE id=?2", params![mt, v.0])?;
+                gleich_n += 1;
+                continue;
+            }
+            quelle_loeschen(con, v.0)?;
+        }
+        let art = if *quelle_art == "wissen" { "wissen" } else { "chat" };
+        con.execute(
+            "INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert, mtime) VALUES (?1,?2,?3,?4,?5,?6,?7)",
+            params![rel, art, titel, h, datum, jetzt, mt],
+        )?;
+        let qid = con.last_insert_rowid();
+        // Chats stay out of the graph: their titles could clash with note names.
+        let ding_id = if art == "wissen" { Some(ding(con, &titel, "notiz", Some(qid))?) } else { None };
+        for (nr, (ue, text)) in zerlegen(&roh, art).into_iter().enumerate() {
+            let ah = hash(&format!("{titel}\n{ue}\n{text}"));
+            con.execute(
+                "INSERT INTO abschnitte(quelle_id, nr, ueberschrift, text, hash) VALUES (?1,?2,?3,?4,?5)",
+                params![qid, nr as i64, ue, text, ah],
+            )?;
+            let aid = con.last_insert_rowid();
+            con.execute(
+                "INSERT INTO abschnitte_fts(rowid, titel, ueberschrift, text) VALUES (?1,?2,?3,?4)",
+                params![aid, titel, ue, text],
+            )?;
+            if let Some(d) = ding_id {
+                bauteile(con, d, aid, &text, &datum)?;
+            }
+        }
+        if let Some(d) = ding_id {
+            for zeile in roh.lines() {
+                let ziele: Vec<String> = LINK.captures_iter(zeile).map(|c| c[1].trim().to_string()).collect();
+                if ziele.is_empty() {
+                    continue;
+                }
+                let vart = if zeile.trim_start().to_lowercase().starts_with("gehört zu") { "gehoert_zu" } else { "link" };
+                for z in ziele {
+                    let zid = ding(con, &z, "notiz", None)?;
+                    if zid != d {
+                        con.execute(
+                            "INSERT INTO verbindungen(von, nach, art, gueltig_ab, quelle_id) VALUES (?1,?2,?3,?4,?5)",
+                            params![d, zid, vart, datum, qid],
+                        )?;
+                    }
+                }
+            }
+        }
+        neu_n += 1;
+        if neu_n % 200 == 0 {
+            con.execute_batch("COMMIT; BEGIN")?;
+            melden(&format!("{neu_n} Dateien eingelesen"), i + 1, gesamt);
+        }
+    }
+    // Files that are gone (or whose source was switched off).
+    let weg: Vec<i64> = vorhanden
+        .iter()
+        .filter(|(p, _)| !gesehen.contains(*p) && (notizen_ok || p.starts_with(VERLAUF_PRAEFIX)))
+        .map(|(_, v)| v.0)
+        .collect();
+    for q in &weg {
+        quelle_loeschen(con, *q)?;
+    }
+    let geaendert = neu_n > 0 || !weg.is_empty() || alles_neu;
+    if geaendert {
+        con.execute("DELETE FROM aliase", [])?;
+        if let Some(n) = &e.notizen {
+            stichwortverzeichnis(con, n)?;
+        }
+    }
+    con.execute_batch("COMMIT")?;
+    if !geaendert {
+        return Ok(Ergebnis { gleich: gleich_n, ..Default::default() });
+    }
+    melden(&format!("Dateien: {neu_n} neu oder geändert, {gleich_n} unverändert, {} entfernt", weg.len()), gesamt, gesamt);
+    let vek = vektoren_berechnen(con, r, melden)?;
+    con.execute("INSERT OR REPLACE INTO meta VALUES ('letzter_import', ?1)", [&jetzt])?;
+    melden(&format!("Fertig in {} s ({vek} neue Vektoren)", t0.elapsed().as_secs()), 1, 1);
+    Ok(Ergebnis { neu: neu_n, gleich: gleich_n, entfernt: weg.len(), vektoren: vek })
+}
+
+fn whoami() -> String {
+    std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_else(|_| "Nutzer".into())
+}
+
+/// Embeds every chunk whose text hash has no vector yet.
+/// GPU: chunks are grouped by token length into fixed shapes (32x128, 16x256, 8x512); each
+/// group gets its own session for the time it runs. Small batches reuse the query session.
+pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Result<usize> {
+    let fehlend: Vec<(String, String)> = {
+        let mut st = con.prepare(
+            "SELECT a.hash, q.titel, a.ueberschrift, a.text FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id
+             WHERE a.hash NOT IN (SELECT hash FROM vektoren) GROUP BY a.hash",
+        )?;
+        st.query_map([], |z| {
+            let t: String = z.get(1)?;
+            let u: Option<String> = z.get(2)?;
+            let x: String = z.get(3)?;
+            Ok((z.get::<_, String>(0)?, format!("{t} › {}\n{x}", u.unwrap_or_default())))
+        })?
+        .collect::<rusqlite::Result<_>>()?
+    };
+    if fehlend.is_empty() {
+        return Ok(0);
+    }
+    let ordner = r.modelle.join("bge-m3");
+    let laengen = modell::token_laengen(&ordner, fehlend.iter().map(|f| f.1.as_str()))?;
+    let gesamt = fehlend.len();
+    let fertig = std::cell::Cell::new(0usize);
+    let speichern = |idx: &[usize], netz: &Netz| -> Result<()> {
+        for teil in idx.chunks(512) {
+            let texte: Vec<String> = teil.iter().map(|&i| fehlend[i].1.clone()).collect();
+            let vek = netz.einbetten(&texte)?;
+            con.execute_batch("BEGIN")?;
+            for (&i, v) in teil.iter().zip(vek) {
+                let b: Vec<u8> = v.iter().flat_map(|x| half::f16::from_f32(*x).to_le_bytes()).collect();
+                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![fehlend[i].0, MODELL_ID, b])?;
+            }
+            con.execute_batch("COMMIT")?;
+            fertig.set(fertig.get() + teil.len());
+            melden(&format!("Vektoren {} von {gesamt}", fertig.get()), fertig.get(), gesamt);
+        }
+        Ok(())
+    };
+    let alle: Vec<usize> = (0..gesamt).collect();
+    if !r.gpu {
+        let netz = Netz::laden(&ordner, false, 16, 512)?;
+        speichern(&alle, &netz)?;
+        return Ok(gesamt);
+    }
+    let gruppe = |von: usize, bis: usize| -> Vec<usize> { alle.iter().copied().filter(|&i| laengen[i] > von && laengen[i] <= bis).collect() };
+    if gesamt < 200 {
+        if let Some(a) = r.abfrage {
+            speichern(&gruppe(0, 256), a)?;
+            let lang = gruppe(256, usize::MAX);
+            if !lang.is_empty() {
+                speichern(&lang, &Netz::laden(&ordner, true, 8, 512)?)?;
+            }
+            return Ok(gesamt);
+        }
+    }
+    for (von, bis, zeilen, laenge) in [(0, 128, 32, 128), (128, 256, 16, 256), (256, usize::MAX, 8, 512)] {
+        let g = gruppe(von, bis);
+        if !g.is_empty() {
+            melden(&format!("Vektoren: Gruppe bis {laenge} Token ({} Abschnitte)", g.len()), fertig.get(), gesamt);
+            let netz = Netz::laden(&ordner, true, zeilen, laenge)?;
+            speichern(&g, &netz)?;
+        }
+    }
+    Ok(gesamt)
+}
