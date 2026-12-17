@@ -32,7 +32,7 @@ CREATE INDEX IF NOT EXISTS ix_abschnitte_hash ON abschnitte(hash);
 CREATE VIRTUAL TABLE IF NOT EXISTS abschnitte_fts USING fts5(
   titel, ueberschrift, text, tokenize='unicode61 remove_diacritics 2'
 );
-CREATE TABLE IF NOT EXISTS vektoren (hash TEXT PRIMARY KEY, modell TEXT NOT NULL, vek BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS vektoren (hash TEXT NOT NULL, modell TEXT NOT NULL, vek BLOB NOT NULL, PRIMARY KEY (hash, modell));
 CREATE TABLE IF NOT EXISTS dinge (
   id INTEGER PRIMARY KEY,
   name TEXT UNIQUE NOT NULL COLLATE NOCASE,
@@ -69,7 +69,23 @@ CREATE INDEX IF NOT EXISTS ix_bauteile_wert ON bauteile(wert);
 CREATE INDEX IF NOT EXISTS ix_bauteile_abschnitt ON bauteile(abschnitt_id);
 CREATE INDEX IF NOT EXISTS ix_verb_quelle ON verbindungen(quelle_id);
 CREATE INDEX IF NOT EXISTS ix_dinge_quelle ON dinge(quelle_id);
+-- How often a document was handed to Claude (keyed by path: ids change on re-import).
+CREATE TABLE IF NOT EXISTS nutzung (pfad TEXT PRIMARY KEY, zaehler INTEGER NOT NULL DEFAULT 0, zuletzt TEXT);
+-- Every change Neurogram made by itself (merken, learning, cards), so it can be taken back.
+CREATE TABLE IF NOT EXISTS gelernt (
+  id INTEGER PRIMARY KEY, zeit TEXT NOT NULL, art TEXT NOT NULL, pfad TEXT NOT NULL, titel TEXT NOT NULL,
+  vorher TEXT, nachher TEXT, herkunft TEXT, zurueck INTEGER NOT NULL DEFAULT 0
+);
+-- Core: short facts given to Claude at the start of every session.
+CREATE TABLE IF NOT EXISTS kern (id INTEGER PRIMARY KEY, text TEXT NOT NULL, nr INTEGER NOT NULL DEFAULT 0, angelegt TEXT);
+-- Overview cards per area; fingerprint tells whether the area changed since.
+CREATE TABLE IF NOT EXISTS karten (bereich TEXT PRIMARY KEY, fingerabdruck TEXT, stand TEXT);
+-- Conversations already handed to the learning helper.
+CREATE TABLE IF NOT EXISTS ausgewertet (pfad TEXT PRIMARY KEY, zeit TEXT);
 ";
+
+/// Paths of documents Neurogram keeps itself (not backed by a file).
+pub const EIGEN: &str = "neurogram/";
 
 pub fn oeffnen(pfad: &Path) -> Result<Connection> {
     if let Some(o) = pfad.parent() {
@@ -78,7 +94,31 @@ pub fn oeffnen(pfad: &Path) -> Result<Connection> {
     let con = Connection::open(pfad)?;
     con.busy_timeout(std::time::Duration::from_secs(30))?;
     con.execute_batch(SCHEMA)?;
+    umbauen(&con)?;
     Ok(con)
+}
+
+/// Upgrades databases written by 0.1: full document text, vectors of several models side by side.
+fn umbauen(con: &Connection) -> Result<()> {
+    let spalten = |t: &str| -> Result<Vec<(String, i64)>> {
+        let mut st = con.prepare(&format!("PRAGMA table_info({t})"))?;
+        let v = st.query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, i64>(5)?)))?.collect::<rusqlite::Result<_>>()?;
+        Ok(v)
+    };
+    if !spalten("quellen")?.iter().any(|(n, _)| n == "inhalt") {
+        con.execute_batch("ALTER TABLE quellen ADD COLUMN inhalt TEXT")?;
+    }
+    if spalten("vektoren")?.iter().filter(|(_, pk)| *pk > 0).count() == 1 {
+        con.execute_batch(
+            "BEGIN;
+             CREATE TABLE vektoren_neu (hash TEXT NOT NULL, modell TEXT NOT NULL, vek BLOB NOT NULL, PRIMARY KEY (hash, modell));
+             INSERT OR IGNORE INTO vektoren_neu SELECT hash, modell, vek FROM vektoren;
+             DROP TABLE vektoren;
+             ALTER TABLE vektoren_neu RENAME TO vektoren;
+             COMMIT;",
+        )?;
+    }
+    Ok(())
 }
 
 /// Takes over vectors from another database with the same layout (e.g. the earlier Python

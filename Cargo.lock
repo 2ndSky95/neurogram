@@ -2456,11 +2456,13 @@ dependencies = [
 
 [[package]]
 name = "neurogram-app"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
+ "chrono",
  "dirs 6.0.0",
  "neurogram-kern",
+ "rusqlite",
  "serde",
  "serde_json",
  "tauri",
@@ -2474,7 +2476,7 @@ dependencies = [
 
 [[package]]
 name = "neurogram-kern"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",

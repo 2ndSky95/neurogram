@@ -9,11 +9,10 @@ use regex::Regex;
 use rusqlite::{Connection, params_from_iter};
 use serde::Serialize;
 
-use crate::modell::Netz;
+use crate::modell::{Einbetter, Netz};
 use crate::text;
 
 pub const MODELL_ID: &str = "BAAI/bge-m3";
-pub const DIM: usize = 1024;
 const KANDIDATEN: usize = 24;
 
 static WORT2: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\wäöüÄÖÜß.\-]{2,}").unwrap());
@@ -39,6 +38,7 @@ struct Info {
     art: String,
     geaendert: Option<String>,
     qid: i64,
+    genutzt: i64,
 }
 
 /// All vectors in memory: one query is one pass over the matrix.
@@ -46,29 +46,33 @@ pub struct Index {
     ids: Vec<i64>,
     ist_chat: Vec<bool>,
     matrix: Vec<f32>,
+    dim: usize,
 }
 
 impl Index {
-    pub fn laden(con: &Connection) -> Result<Self> {
+    /// `modell`: vector key of the search model in use; None (keywords only) gives an empty index.
+    pub fn laden(con: &Connection, modell: Option<&str>) -> Result<Self> {
         let mut vek: HashMap<String, Vec<u8>> = HashMap::new();
+        let Some(modell) = modell else { return Ok(Self { ids: vec![], ist_chat: vec![], matrix: vec![], dim: 0 }) };
         let mut st = con.prepare("SELECT hash, vek FROM vektoren WHERE modell=?1")?;
-        for r in st.query_map([MODELL_ID], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)))? {
+        for r in st.query_map([modell], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)))? {
             let (h, b) = r?;
             vek.insert(h, b);
         }
         let mut st = con.prepare("SELECT a.id, a.hash, q.art FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id")?;
+        let dim = vek.values().next().map(|b| b.len() / 2).unwrap_or(0);
         let (mut ids, mut ist_chat, mut matrix) = (Vec::new(), Vec::new(), Vec::new());
         for r in st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))? {
             let (id, h, art) = r?;
             let Some(b) = vek.get(&h) else { continue };
-            if b.len() != DIM * 2 {
+            if b.len() != dim * 2 {
                 continue;
             }
             ids.push(id);
             ist_chat.push(art != "wissen");
             matrix.extend(b.chunks_exact(2).map(|p| half::f16::from_le_bytes([p[0], p[1]]).to_f32()));
         }
-        Ok(Self { ids, ist_chat, matrix })
+        Ok(Self { ids, ist_chat, matrix, dim })
     }
 
     pub fn anzahl(&self) -> usize {
@@ -78,7 +82,7 @@ impl Index {
     fn vektor(&self, q: &[f32], mit_chats: bool, k: usize) -> Vec<i64> {
         let mut sc: Vec<(usize, f32)> = self
             .matrix
-            .par_chunks_exact(DIM)
+            .par_chunks_exact(self.dim.max(1))
             .enumerate()
             .map(|(i, v)| {
                 let s: f32 = v.iter().zip(q).map(|(a, b)| a * b).sum();
@@ -144,13 +148,20 @@ pub struct Anfrage<'a> {
     pub mit_chats: bool,
     pub max_zeichen: usize,
     pub min_punkte: Option<f64>,
+    /// Often-used documents get a small bonus.
+    pub rang: bool,
 }
 
-pub fn suchen(con: &Connection, idx: &Index, einb: &Netz, sort: Option<&Netz>, a: &Anfrage) -> Result<Vec<Treffer>> {
-    let q = einb.einbetten(&[a.frage.to_string()])?.remove(0);
+pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Option<&Netz>, a: &Anfrage) -> Result<Vec<Treffer>> {
     let mut reihe: Vec<i64> = Vec::new();
     let mut rrf: HashMap<i64, f64> = HashMap::new();
-    let vl = idx.vektor(&q, a.mit_chats, 60);
+    let vl = match einb {
+        Some(e) if idx.anzahl() > 0 => {
+            let q = e.einbetten(&[a.frage.to_string()])?.remove(0);
+            if q.len() == idx.dim { idx.vektor(&q, a.mit_chats, 60) } else { vec![] }
+        }
+        _ => vec![],
+    };
     let wl = woerter(con, a.frage, a.mit_chats, 60);
     for liste in [vl, wl] {
         for (rang, id) in liste.into_iter().enumerate() {
@@ -166,8 +177,8 @@ pub fn suchen(con: &Connection, idx: &Index, einb: &Netz, sort: Option<&Netz>, a
     }
     let alias = aliase(con, a.frage);
     let sql = format!(
-        "SELECT a.id, a.text, a.ueberschrift, q.titel, q.pfad, q.art, q.geaendert, q.id FROM abschnitte a
-         JOIN quellen q ON q.id=a.quelle_id WHERE a.id IN ({})",
+        "SELECT a.id, a.text, a.ueberschrift, q.titel, q.pfad, q.art, q.geaendert, q.id, coalesce(n.zaehler, 0) FROM abschnitte a
+         JOIN quellen q ON q.id=a.quelle_id LEFT JOIN nutzung n ON n.pfad=q.pfad WHERE a.id IN ({})",
         vec!["?"; reihe.len()].join(",")
     );
     let mut info: HashMap<i64, Info> = HashMap::new();
@@ -184,6 +195,7 @@ pub fn suchen(con: &Connection, idx: &Index, einb: &Netz, sort: Option<&Netz>, a
                     art: r.get(5)?,
                     geaendert: r.get(6)?,
                     qid: r.get(7)?,
+                    genutzt: r.get(8)?,
                 },
             ))
         })?;
@@ -199,6 +211,9 @@ pub fn suchen(con: &Connection, idx: &Index, einb: &Netz, sort: Option<&Netz>, a
         }
         if i.art != "wissen" {
             *p *= 0.8; // curated knowledge first
+        }
+        if a.rang {
+            *p += 0.002 * (1.0 + i.genutzt as f64).ln();
         }
     }
     reihe.retain(|id| info.contains_key(id));
@@ -245,7 +260,10 @@ pub fn suchen(con: &Connection, idx: &Index, einb: &Netz, sort: Option<&Netz>, a
         }
         for &id in &kand {
             let i = &info[&id];
-            let s = sicher.get(&id).copied().unwrap_or(0.0) + if alias.contains_key(&i.qid) { 0.05 } else { 0.0 };
+            let mut s = sicher.get(&id).copied().unwrap_or(0.0) + if alias.contains_key(&i.qid) { 0.05 } else { 0.0 };
+            if a.rang {
+                s += (0.02 * (1.0 + i.genutzt as f64).ln()).min(0.08); // often handed to Claude: rises a little
+            }
             punkte.insert(id, s - if i.art != "wissen" { 1.0 } else { 0.0 });
         }
         let mut neu = kand.clone();

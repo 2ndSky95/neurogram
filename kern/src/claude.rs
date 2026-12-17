@@ -18,6 +18,9 @@ fn exe() -> String {
 /// UserPromptSubmit hook: prints matching memories (only when the reranker is sure).
 /// Never blocks the prompt: every error is swallowed.
 pub fn einblenden() {
+    if std::env::var_os("NEUROGRAM_AUS").is_some() {
+        return; // the helper's own Claude runs
+    }
     let mut roh = Vec::new();
     let _ = std::io::stdin().read_to_end(&mut roh);
     let s = String::from_utf8_lossy(&roh);
@@ -28,7 +31,10 @@ pub fn einblenden() {
     }
     let frage: String = frage.chars().take(1000).collect();
     let e = Einstellungen::laden();
-    let anf = json!({"frage": frage, "n": 3, "max_zeichen": 600, "min_punkte": e.einblenden_ab});
+    if e.einblenden_anzahl == 0 {
+        return;
+    }
+    let anf = json!({"frage": frage, "n": e.einblenden_anzahl, "max_zeichen": e.einblenden_zeichen, "min_punkte": e.einblenden_ab, "claude": true});
     match dienst::anfrage("/suche", &anf, Duration::from_secs(8)) {
         Ok(r) => {
             if let Some(t) = r["text"].as_str().filter(|t| !t.is_empty()) {
@@ -41,6 +47,22 @@ pub fn einblenden() {
                 dienst::anstossen();
             }
         }
+    }
+}
+
+/// SessionStart hook: the core (a few short facts) once at the start of every session.
+pub fn kern() {
+    if std::env::var_os("NEUROGRAM_AUS").is_some() || !Einstellungen::laden().kern_an {
+        return;
+    }
+    let mut roh = Vec::new();
+    let _ = std::io::stdin().read_to_end(&mut roh);
+    if let Ok(r) = dienst::anfrage("/kern", &json!({}), Duration::from_secs(5)) {
+        if let Some(t) = r["text"].as_str().filter(|t| !t.is_empty()) {
+            println!("Kern aus Neurogram (immer gültig):\n{t}");
+        }
+    } else if !dienst::laeuft() {
+        dienst::anstossen();
     }
 }
 
@@ -68,6 +90,16 @@ fn werkzeug_liste() -> Value {
             "inputSchema": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"]}
         },
         {
+            "name": "merken",
+            "description": "Keep a lasting fact in the long-term memory (decision, setting, path, version, preference, correction). Short and self-contained; same titel appends to that topic. kern=true puts a very short rule into the core that is shown at the start of every session.",
+            "inputSchema": {"type": "object", "properties": {
+                "titel": {"type": "string", "description": "Topic, 2-5 words"},
+                "text": {"type": "string", "description": "The fact, one or two sentences, with absolute dates"},
+                "bereich": {"type": "string", "description": "Area, e.g. a project or field (optional)"},
+                "kern": {"type": "boolean", "default": false}
+            }, "required": ["text"]}
+        },
+        {
             "name": "neu_einlesen",
             "description": "Read changed notes and conversations into the memory now (normally happens by itself every minute). alles_neu rebuilds everything; known vectors are reused.",
             "inputSchema": {"type": "object", "properties": {"alles_neu": {"type": "boolean", "default": false}}}
@@ -84,10 +116,24 @@ fn werkzeug_rufen(name: &str, a: &Value) -> Result<String> {
         "erinnern" => {
             let r = dienst::anfrage(
                 "/suche",
-                &json!({"frage": s("frage"), "n": a["anzahl"].as_u64().unwrap_or(3), "chats": a["mit_chats"].as_bool().unwrap_or(false)}),
+                &json!({"frage": s("frage"), "n": a["anzahl"].as_u64().unwrap_or(3), "chats": a["mit_chats"].as_bool().unwrap_or(false), "claude": true}),
                 Duration::from_secs(60),
             )?;
             r["text"].as_str().filter(|t| !t.is_empty()).unwrap_or("Nichts gefunden.").to_string()
+        }
+        "merken" => {
+            let r = dienst::anfrage(
+                "/merken",
+                &json!({"titel": s("titel"), "text": s("text"), "bereich": s("bereich"), "kern": a["kern"].as_bool().unwrap_or(false), "herkunft": "Claude"}),
+                Duration::from_secs(120),
+            )?;
+            if r["kern"].as_bool() == Some(true) {
+                "Im Kern gespeichert.".into()
+            } else if r["neu"].as_bool() == Some(true) {
+                format!("Gemerkt (neu): {}", r["pfad"].as_str().unwrap_or(""))
+            } else {
+                format!("Gemerkt (ergänzt): {}", r["pfad"].as_str().unwrap_or(""))
+            }
         }
         "bauteil" => dienst::anfrage("/bauteil", &json!({"name": s("name")}), Duration::from_secs(30))?.to_string(),
         "verbindungen" => dienst::anfrage("/verbindungen", &json!({"name": s("name")}), Duration::from_secs(30))?.to_string(),
@@ -142,39 +188,44 @@ fn settings_datei() -> PathBuf {
     dirs::home_dir().unwrap_or_default().join(".claude").join("settings.json")
 }
 
-fn hook_befehl() -> String {
-    format!("\"{}\" einblenden", exe())
+/// Our hooks: (event, command word, timeout seconds).
+const HOOKS: [(&str, &str, u32); 2] = [("UserPromptSubmit", "einblenden", 10), ("SessionStart", "kern", 8)];
+
+fn hook_befehl(wort: &str) -> String {
+    format!("\"{}\" {wort}", exe())
 }
 
-fn ist_unser(befehl: &str) -> bool {
-    befehl.contains("ngr.exe\" einblenden") || befehl.contains("ngr\" einblenden")
+fn ist_unser(befehl: &str, wort: &str) -> bool {
+    befehl.contains(&format!("ngr.exe\" {wort}")) || befehl.contains(&format!("ngr\" {wort}"))
 }
 
-/// Adds (or updates) the hook in ~/.claude/settings.json; leaves everything else alone.
+/// Adds (or updates) the hooks in ~/.claude/settings.json; leaves everything else alone.
 pub fn hook_eintragen() -> Result<()> {
     let pfad = settings_datei();
     let mut d: Value = std::fs::read_to_string(&pfad).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(json!({}));
-    let befehl = hook_befehl();
     if !d["hooks"].is_object() {
         d["hooks"] = json!({});
     }
-    if !d["hooks"]["UserPromptSubmit"].is_array() {
-        d["hooks"]["UserPromptSubmit"] = json!([]);
-    }
-    let liste = d["hooks"]["UserPromptSubmit"].as_array_mut().unwrap();
-    let mut gefunden = false;
-    for g in liste.iter_mut() {
-        if let Some(hs) = g["hooks"].as_array_mut() {
-            for h in hs.iter_mut() {
-                if ist_unser(h["command"].as_str().unwrap_or("")) {
-                    h["command"] = befehl.clone().into();
-                    gefunden = true;
+    for (ereignis, wort, zeit) in HOOKS {
+        let befehl = hook_befehl(wort);
+        if !d["hooks"][ereignis].is_array() {
+            d["hooks"][ereignis] = json!([]);
+        }
+        let liste = d["hooks"][ereignis].as_array_mut().unwrap();
+        let mut gefunden = false;
+        for g in liste.iter_mut() {
+            if let Some(hs) = g["hooks"].as_array_mut() {
+                for h in hs.iter_mut() {
+                    if ist_unser(h["command"].as_str().unwrap_or(""), wort) {
+                        h["command"] = befehl.clone().into();
+                        gefunden = true;
+                    }
                 }
             }
         }
-    }
-    if !gefunden {
-        liste.push(json!({"hooks": [{"type": "command", "command": befehl, "timeout": 10}]}));
+        if !gefunden {
+            liste.push(json!({"hooks": [{"type": "command", "command": befehl, "timeout": zeit}]}));
+        }
     }
     std::fs::create_dir_all(pfad.parent().unwrap())?;
     std::fs::write(&pfad, serde_json::to_string_pretty(&d)?)?;
@@ -185,15 +236,17 @@ pub fn hook_austragen() -> Result<()> {
     let pfad = settings_datei();
     let Ok(s) = std::fs::read_to_string(&pfad) else { return Ok(()) };
     let mut d: Value = serde_json::from_str(&s)?;
-    if let Some(liste) = d["hooks"]["UserPromptSubmit"].as_array_mut() {
-        for g in liste.iter_mut() {
-            if let Some(hs) = g["hooks"].as_array_mut() {
-                hs.retain(|h| !ist_unser(h["command"].as_str().unwrap_or("")));
+    for (ereignis, wort, _) in HOOKS {
+        if let Some(liste) = d["hooks"][ereignis].as_array_mut() {
+            for g in liste.iter_mut() {
+                if let Some(hs) = g["hooks"].as_array_mut() {
+                    hs.retain(|h| !ist_unser(h["command"].as_str().unwrap_or(""), wort));
+                }
             }
-        }
-        liste.retain(|g| g["hooks"].as_array().is_some_and(|h| !h.is_empty()));
-        if liste.is_empty() {
-            d["hooks"].as_object_mut().unwrap().remove("UserPromptSubmit");
+            liste.retain(|g| g["hooks"].as_array().is_some_and(|h| !h.is_empty()));
+            if liste.is_empty() {
+                d["hooks"].as_object_mut().unwrap().remove(ereignis);
+            }
         }
     }
     if d["hooks"].as_object().is_some_and(|h| h.is_empty()) {
@@ -203,7 +256,7 @@ pub fn hook_austragen() -> Result<()> {
     Ok(())
 }
 
-fn claude_cli() -> Option<PathBuf> {
+pub fn claude_cli() -> Option<PathBuf> {
     let namen = ["claude.exe", "claude.cmd", "claude"];
     std::env::split_paths(&std::env::var_os("PATH")?)
         .chain([dirs::home_dir()?.join(".local").join("bin")])

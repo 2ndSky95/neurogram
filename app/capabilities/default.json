@@ -1,5 +1,5 @@
 {
   "identifier": "default",
-  "windows": ["haupt"],
+  "windows": ["haupt", "reader", "grafik"],
   "permissions": ["core:default", "dialog:allow-open"]
 }

@@ -70,6 +70,8 @@ pub struct Netz {
     zeilen: usize,
     laenge: usize,
     gpu: bool,
+    /// Output values per row (1024 for bge-m3, 1 for the reranker).
+    breite: usize,
     pub geraet: &'static str,
 }
 
@@ -96,11 +98,11 @@ impl Netz {
             }
             None => (cpu_sitzung(&cpu_datei(ordner))?, false, "Prozessor"),
         };
-        let netz = Self { sitzung: Mutex::new(sitzung), tok, pad_id, zeilen, laenge, gpu, geraet };
-        // First run builds the GPU kernels, so the first real request is fast.
+        let mut netz = Self { sitzung: Mutex::new(sitzung), tok, pad_id, zeilen, laenge, gpu, breite: 0, geraet };
+        // First run builds the GPU kernels, so the first real request is fast; it also tells the width.
         let k = netz.tok.encode("start", true).map_err(|e| anyhow!("{e}"))?;
         let (z, l) = if gpu { (zeilen, laenge) } else { (1, k.get_ids().len()) };
-        netz.rechnen(&[&k], z, l)?;
+        netz.breite = netz.rechnen(&[&k], z, l)?.len() / z;
         Ok(netz)
     }
 
@@ -149,11 +151,11 @@ impl Netz {
         self.gpu
     }
 
-    /// Embedding: one normalised 1024-vector per text.
+    /// Embedding: one normalised vector per text.
     pub fn einbetten(&self, texte: &[String]) -> Result<Vec<Vec<f32>>> {
         let ein: Vec<EncodeInput> = texte.iter().map(|t| t.as_str().into()).collect();
-        let flach = self.in_stapeln(ein, 1024)?;
-        Ok(flach.chunks(1024).map(|c| c.to_vec()).collect())
+        let flach = self.in_stapeln(ein, self.breite)?;
+        Ok(flach.chunks(self.breite).map(|c| c.to_vec()).collect())
     }
 
     /// Reranker: confidence 0..1 for each (question, text) pair.
@@ -177,4 +179,129 @@ pub fn token_laengen<'a>(ordner: &Path, texte: impl Iterator<Item = &'a str>) ->
 /// Is a usable graphics card there? (tries a tiny DirectML session on the given model)
 pub fn gpu_da(ordner: &Path) -> bool {
     gpu_sitzung(&ordner.join("model.onnx"), 1, 8).is_ok()
+}
+
+// --- static embeddings (Model2Vec: one stored vector per token, averaged) -------------
+
+/// Model2Vec model: tokenizer.json + model.safetensors. No neural network runs at query
+/// time, so it is fast on any processor.
+pub struct Statisch {
+    tok: Tokenizer,
+    matrix: Vec<half::f16>,
+    dim: usize,
+    normal: bool,
+}
+
+impl Statisch {
+    pub fn laden(ordner: &Path) -> Result<Self> {
+        let mut tok = Tokenizer::from_file(ordner.join("tokenizer.json")).map_err(|e| anyhow!("{e}"))?;
+        tok.with_padding(None);
+        tok.with_truncation(Some(TruncationParams { max_length: 512, ..Default::default() })).map_err(|e| anyhow!("{e}"))?;
+        let b = std::fs::read(ordner.join("model.safetensors"))?;
+        let n = u64::from_le_bytes(b[..8].try_into()?) as usize;
+        let kopf: serde_json::Value = serde_json::from_slice(&b[8..8 + n])?;
+        let t = kopf
+            .as_object()
+            .and_then(|o| o.get("embeddings").or_else(|| o.iter().find(|(k, _)| *k != "__metadata__").map(|(_, v)| v)))
+            .ok_or_else(|| anyhow!("model.safetensors: keine Tabelle"))?;
+        let dim = t["shape"][1].as_u64().unwrap_or(0) as usize;
+        let (von, bis) = (t["data_offsets"][0].as_u64().unwrap_or(0) as usize, t["data_offsets"][1].as_u64().unwrap_or(0) as usize);
+        let daten = &b[8 + n + von..8 + n + bis];
+        let matrix: Vec<half::f16> = match t["dtype"].as_str() {
+            Some("F32") => daten.chunks_exact(4).map(|c| half::f16::from_f32(f32::from_le_bytes([c[0], c[1], c[2], c[3]]))).collect(),
+            Some("F16") => daten.chunks_exact(2).map(|c| half::f16::from_le_bytes([c[0], c[1]])).collect(),
+            d => return Err(anyhow!("model.safetensors: Zahlenformat {d:?} nicht unterstützt")),
+        };
+        let normal = std::fs::read_to_string(ordner.join("config.json"))
+            .ok()
+            .and_then(|c| serde_json::from_str::<serde_json::Value>(&c).ok())
+            .and_then(|c| c["normalize"].as_bool())
+            .unwrap_or(true);
+        if dim == 0 {
+            return Err(anyhow!("model.safetensors: unbekannte Breite"));
+        }
+        Ok(Self { tok, matrix, dim, normal })
+    }
+
+    pub fn einbetten(&self, texte: &[String]) -> Result<Vec<Vec<f32>>> {
+        let ein: Vec<EncodeInput> = texte.iter().map(|t| t.as_str().into()).collect();
+        let kod = self.tok.encode_batch(ein, false).map_err(|e| anyhow!("{e}"))?;
+        let zeilen = self.matrix.len() / self.dim;
+        Ok(kod
+            .iter()
+            .map(|k| {
+                let mut v = vec![0f32; self.dim];
+                let mut n = 0;
+                for &id in k.get_ids() {
+                    let id = id as usize;
+                    if id < zeilen {
+                        for (a, b) in v.iter_mut().zip(&self.matrix[id * self.dim..(id + 1) * self.dim]) {
+                            *a += b.to_f32();
+                        }
+                        n += 1;
+                    }
+                }
+                if n > 0 {
+                    v.iter_mut().for_each(|x| *x /= n as f32);
+                }
+                if self.normal {
+                    let l = v.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-9);
+                    v.iter_mut().for_each(|x| *x /= l);
+                }
+                v
+            })
+            .collect())
+    }
+}
+
+/// The search model in use: a neural network (ONNX) or a static table (Model2Vec).
+pub enum Einbetter {
+    Netz(Netz),
+    Statisch(Statisch),
+}
+
+impl Einbetter {
+    /// Folder with model.safetensors = static, with model.onnx = network.
+    pub fn laden(ordner: &Path, gpu: bool) -> Result<Self> {
+        if ordner.join("model.safetensors").is_file() {
+            Ok(Self::Statisch(Statisch::laden(ordner)?))
+        } else {
+            Ok(Self::Netz(Netz::laden(ordner, gpu, 1, 256)?))
+        }
+    }
+
+    pub fn einbetten(&self, texte: &[String]) -> Result<Vec<Vec<f32>>> {
+        match self {
+            Self::Netz(n) => n.einbetten(texte),
+            Self::Statisch(s) => s.einbetten(texte),
+        }
+    }
+
+    pub fn geraet(&self) -> &'static str {
+        match self {
+            Self::Netz(n) => n.geraet,
+            Self::Statisch(_) => "Prozessor",
+        }
+    }
+
+    pub fn netz(&self) -> Option<&Netz> {
+        match self {
+            Self::Netz(n) => Some(n),
+            Self::Statisch(_) => None,
+        }
+    }
+}
+
+/// What kind of model a folder holds, for the window: "netz", "statisch", "sortierer" or None.
+pub fn art(ordner: &Path) -> Option<&'static str> {
+    if !ordner.join("tokenizer.json").is_file() {
+        return None;
+    }
+    if ordner.join("model.safetensors").is_file() {
+        Some("statisch")
+    } else if ordner.join("model.onnx").is_file() || ordner.join("model_cpu.onnx").is_file() {
+        Some(if ordner.to_string_lossy().contains("reranker") { "sortierer" } else { "netz" })
+    } else {
+        None
+    }
 }

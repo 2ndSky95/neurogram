@@ -6,7 +6,15 @@ Claude vergisst nach jedem Chat alles. Die übliche Lösung: Notizen in einen Or
 
 Neurogram dreht das um: **Claude bekommt zu jeder Frage automatisch nur die 3 passenden Stellen**, aus allen Notizen und allen alten Gesprächen. Das dauert etwa eine Sekunde, alles bleibt auf dem eigenen PC.
 
-> **Frühe Version.** In etwa 8 Stunden schnell gebaut, ich feile weiter daran. Die Idee anschauen und ausprobieren ist ausdrücklich erwünscht.
+> **Frühe Version.** Ich feile weiter daran. Die Idee anschauen und ausprobieren ist ausdrücklich erwünscht.
+
+Neurogram besteht aus drei Fenstern, jedes hat einen eigenen Eintrag im Startmenü:
+
+| Fenster | Wofür |
+|---|---|
+| **Neurogram Einstellungen** | Beim ersten Start ein Assistent, danach alle Einstellungen: Suchmodell wählen, laden oder ein eigenes einbinden, wie lange das Modell im Speicher bleibt, wie viel Claude eingeblendet bekommt, Kern, Lernen und Übersichtskarten. |
+| **Neurogram Reader** | Nur zum Lesen, ähnlich wie Obsidian: Notizen und alte Chats durchblättern, durchsuchen, Links folgen. |
+| **Neurogram Grafik** | Das Gedächtnis als Netz. Zeigt, wie es Monat für Monat wächst und was Claude am häufigsten nutzt. |
 
 ## Vorher / nachher
 
@@ -36,8 +44,12 @@ Es zählt nur, ob die gesuchte Angabe (eine IP, ein Name, eine Regel) wirklich i
 |---|---|---|---|
 | Erster Prototyp (Python) | 17 / 20 | ca. 500 | ca. 0,6 s |
 | Python, verbessert | 20 / 20 | ca. 440 | 1,4–1,8 s |
-| **Neurogram (Rust), Grafikkarte** | **20 / 20** | **ca. 440** | **0,84–0,95 s** |
+| Neurogram 0.1 (Rust), Grafikkarte | 20 / 20 | ca. 440 | 0,84–0,95 s |
+| **Neurogram 0.2, BGE-M3 + Nachsortieren, Grafikkarte** | **20 / 20** | **ca. 390** | **0,74–1,19 s (meist 0,85 s)** |
 | Neurogram, nur Prozessor | 19 / 20 | ca. 440 | ca. 5,3 s |
+| Neurogram 0.2, ohne Suchmodell (nur Wortsuche) | 11 / 20 | ca. 400 | ca. 0,1 s |
+
+Ohne Suchmodell findet Neurogram nur Stellen, in denen die Wörter der Frage vorkommen. Ist die Antwort mit anderen Worten aufgeschrieben, geht sie verloren. Das Suchmodell vergleicht die Bedeutung und findet solche Stellen trotzdem.
 
 ### Test 2: alt gegen neu mit echten Claude-Helfern
 
@@ -81,12 +93,12 @@ Es gibt bekannte Gedächtnis-Programme für KI. Neurogram übernimmt Ideen darau
 | Wissensnetz aus Dingen und Verbindungen | **Zep** (Knowledge Graph) | ✅ Grundgerüst: Dinge, Verbindungen, feste Angaben wie IPs |
 | Fakten mit Zeit („gültig seit / bis“) | **Zep** | 🔧 teilweise: Verbindungen und Angaben tragen „gültig ab“, das automatische Ablösen alter Fakten fehlt noch |
 | Alte Gespräche als Gedächtnis | **Letta** (Archiv-Gedächtnis) | ✅ alle Claude-Code- und claude.ai-Gespräche |
-| Kleiner Kern immer im Kopf, Archiv auf Abruf | **Letta** | 🔜 geplant |
-| Fakten nach jedem Chat selbst herausziehen und pflegen | **mem0** | 🔜 geplant |
-| Häufig genutzte Erinnerungen steigen im Rang | **mem0 / Zep** | 🔜 geplant |
-| Nächtliches Verdichten zu kleinen Übersichtskarten | **Letta / Zep** | 🔜 geplant |
+| Kleiner Kern immer im Kopf, Archiv auf Abruf | **Letta** | ✅ Kern wird bei jedem Chat-Start mitgegeben, Größe einstellbar |
+| Fakten aus Chats selbst herausziehen und pflegen | **mem0** | ✅ wahlweise mit Claude (Haiku) oder einem lokalen Modell (Ollama, LM Studio), jede Änderung lässt sich zurücknehmen |
+| Häufig genutzte Erinnerungen steigen im Rang | **mem0 / Zep** | ✅ abschaltbar |
+| Verdichten zu kleinen Übersichtskarten | **Letta / Zep** | ✅ nicht nachts, sondern sobald Claude eine Weile ruht (der PC ist nachts oft aus) |
 
-✅ drin · 🔧 teilweise · 🔜 geplant. Umgesetzt wird in Stufen. Stufe 1 (alles, was ohne zusätzliche KI-Aufrufe geht) ist fertig.
+✅ drin · 🔧 teilweise · 🔜 geplant. Lernen und Verdichten sind standardmäßig aus und werden im Einstellungsfenster eingeschaltet.
 
 **Was anders ist:**
 - **Kein Server, kein Docker, keine API-Kosten.** mem0, Letta und Zep brauchen meist einen Server oder Cloud-Dienst und rufen für jede Erinnerung ein Sprachmodell auf. Neurogram rechnet lokal auf der Grafikkarte oder dem Prozessor.

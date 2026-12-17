@@ -2,119 +2,79 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Neurogram</title>
-<link rel="stylesheet" href="style.css">
+<title>Neurogram Einstellungen</title>
+<link rel="stylesheet" href="basis.css">
+<style>
+  .modelle { display:grid; grid-template-columns:repeat(auto-fill, minmax(215px, 1fr)); gap:10px; }
+  .modell .beschr { font-size:12px; color:var(--dim); min-height:52px; }
+  .modell .unten { display:flex; gap:8px; align-items:center; justify-content:space-between; border-top:1px solid var(--bd); padding-top:8px; margin-top:auto; min-height:34px; }
+  .modell.neu { border-style:dashed; justify-content:center; cursor:default; }
+  .seite h1 { margin:0; }
+  .seite .unter { margin:0; }
+  .gruppe-opt { display:flex; flex-direction:column; gap:8px; }
+  .opt .steuer { display:flex; gap:8px; align-items:center; flex:none; }
+  .opt .ot { flex:1; min-width:0; }
+  .opt.aus { opacity:.5; }
+  .weg-box { padding:10px 14px; background:var(--sunk); border-radius:var(--r); display:flex; flex-direction:column; gap:6px; }
+  .tab td.r { text-align:right; }
+  .meldung { position:fixed; right:16px; bottom:14px; background:var(--card2); border:1px solid var(--bd2); border-radius:var(--r); padding:8px 14px; font-size:12px; opacity:0; transition:opacity .2s; pointer-events:none; backdrop-filter:blur(8px); }
+  .meldung.an { opacity:1; }
+  .grosse-oeffner { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grosse-oeffner button { display:flex; gap:12px; align-items:center; text-align:left; padding:14px; background:var(--card); border:1px solid var(--bd); border-radius:8px; color:var(--tx); font:inherit; cursor:pointer; }
+  .grosse-oeffner button .ico { width:26px; height:26px; color:var(--acc); flex:none; }
+  .grosse-oeffner button span { display:flex; flex-direction:column; }
+  .grosse-oeffner button em { font-style:normal; font-size:12px; color:var(--dim); }
+  @media (hover:hover) { .grosse-oeffner button:hover { border-color:var(--acc-50); background:var(--acc-10); } }
+  .gelernt td:nth-child(2) { width:100%; }
+  .gelernt tr.zurueck td { opacity:.45; }
+  .gelernt details summary { cursor:pointer; }
+  .gelernt details pre { white-space:pre-wrap; margin:6px 0 0; font-size:12px; max-height:160px; overflow:auto; }
+  .wachstum { flex:1; min-height:150px; display:flex; flex-direction:column; }
+  .wachstum h3 .legende { margin-left:auto; white-space:nowrap; display:flex; gap:6px; align-items:center; font-size:11px; color:var(--dim); text-transform:none; letter-spacing:0; font-weight:400; }
+  .wachstum .legende i { width:9px; height:9px; border-radius:2px; margin-left:6px; }
+  .saeulen { flex:1; display:grid; grid-template-columns:repeat(12, 1fr); gap:8px; min-height:0; }
+  .saeule { display:flex; flex-direction:column; gap:4px; min-height:0; }
+  .saeule span { font-size:11px; color:var(--faint); text-align:center; }
+  .stapel { flex:1; display:flex; flex-direction:column-reverse; background:var(--sunk); border-radius:4px; overflow:hidden; min-height:40px; }
+  .wachstum i.notiz { background:var(--acc); display:block; }
+  .wachstum i.chat { background:color-mix(in srgb, var(--acc) 40%, transparent); display:block; }
+</style>
 </head>
 <body>
-<header>
-  <div class="marke"><img src="logo.svg" alt=""><span>Neurogram</span></div>
-  <nav>
-    <button data-seite="uebersicht" class="reiter">Übersicht</button>
-    <button data-seite="einrichtung" class="reiter">Einrichtung</button>
-  </nav>
-  <span id="zustand" class="schild">…</span>
-</header>
+<!-- First start: wizard -->
+<div class="fenster" id="assistent" hidden>
+  <aside class="schritte">
+    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram</div>
+    <ol id="schrittliste"></ol>
+    <div class="fuss leise" id="a-version"></div>
+  </aside>
+  <main class="seiten" id="a-seiten">
+    <footer class="knoepfe">
+      <button class="btn" id="zurueck">Zurück</button>
+      <span class="punkte" id="punkte"></span>
+      <button class="btn pri" id="weiter">Weiter</button>
+    </footer>
+  </main>
+</div>
 
-<main>
-  <!-- Setup: every component with location and size before anything is done -->
-  <section id="einrichtung" hidden>
-    <h1>Einrichtung für <span id="benutzer"></span></h1>
-    <p class="leise" id="installart"></p>
-    <table class="liste">
-      <thead><tr><th></th><th>Teil</th><th style="width:38%">Ort</th><th class="r">Größe</th></tr></thead>
-      <tbody>
-        <tr>
-          <td><input type="checkbox" checked disabled></td>
-          <td>Programm</td>
-          <td class="pfad" id="ort-programm"></td>
-          <td class="r" id="gr-programm">installiert</td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" checked disabled></td>
-          <td>Suchmodelle<div class="leise">bge-m3 (Suche) und bge-reranker-v2-m3 (Nachsortieren), für alle Benutzer dieses PCs</div></td>
-          <td class="pfad" id="ort-modelle"></td>
-          <td class="r" id="gr-modelle"></td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="w-notizen"></td>
-          <td>Notizen-Ordner<div class="leise">Markdown-Dateien, z.&nbsp;B. ein Obsidian-Tresor. Wird nur gelesen.</div></td>
-          <td class="pfad"><span id="ort-notizen">kein Ordner</span> <button id="notizen-waehlen" class="klein">Wählen</button></td>
-          <td class="r" id="gr-notizen"></td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="w-verlaeufe"></td>
-          <td>Claude-Code-Gespräche<div class="leise">Nur deine Nachrichten und Claudes Antworten, Schlüssel und Passwörter werden entfernt</div></td>
-          <td class="pfad" id="ort-verlaeufe"></td>
-          <td class="r" id="gr-verlaeufe"></td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" checked disabled></td>
-          <td>Wissensdatenbank<div class="leise">Nur für dich, andere Benutzer haben ihre eigene</div></td>
-          <td class="pfad" id="ort-datenbank"></td>
-          <td class="r" id="gr-datenbank"></td>
-        </tr>
-        <tr id="zeile-uebernehmen" hidden>
-          <td><input type="checkbox" id="w-uebernehmen" checked></td>
-          <td>Vorhandene Vektoren übernehmen<div class="leise">Aus dem bisherigen „Gedächtnis“, spart Rechenzeit</div></td>
-          <td class="pfad" id="ort-alt"></td>
-          <td class="r"></td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="w-claude"></td>
-          <td>Claude Code anbinden<div class="leise">Passende Erinnerungen automatisch zu jeder Frage, Werkzeuge erinnern, bauteil, verbindungen</div></td>
-          <td class="pfad">Benutzer-Einstellungen von Claude Code</td>
-          <td class="r"></td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="w-autostart"></td>
-          <td>Autostart<div class="leise">Beim Anmelden im Infobereich starten</div></td>
-          <td class="pfad">Windows-Anmeldung (nur dein Konto)</td>
-          <td class="r"></td>
-        </tr>
-        <tr>
-          <td><input type="checkbox" id="w-grafikkarte"></td>
-          <td>Grafikkarte nutzen<div class="leise" id="gk-hinweis"></div></td>
-          <td class="pfad" id="ort-grafikkarte"></td>
-          <td class="r" id="gr-grafikkarte"></td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="leiste">
-      <span class="leise" id="summe"></span>
-      <span class="leise" id="ablauf-text" hidden></span>
-      <div class="balken schmal" id="ablauf" hidden><div id="ablauf-balken"></div></div>
-      <button id="einrichten" class="haupt">Einrichten</button>
+<!-- Afterwards: settings -->
+<div class="fenster" id="haupt" hidden>
+  <aside class="leiste">
+    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram</div>
+    <nav id="nav"></nav>
+    <div class="oeffner">
+      <button id="o-reader"><svg class="ico"><use href="#i-book"/></svg>Reader öffnen</button>
+      <button id="o-grafik"><svg class="ico"><use href="#i-graph"/></svg>Grafik öffnen</button>
     </div>
-    <div id="fehler" class="fehler" hidden></div>
-  </section>
+    <div class="status" id="status"><i class="punkt aus"></i><div><b>Verbinde …</b><span></span></div></div>
+  </aside>
+  <main class="inhalt" id="bereiche"></main>
+</div>
+<div class="meldung" id="meldung"></div>
 
-  <!-- Overview: service, knowledge, search test -->
-  <section id="uebersicht" hidden>
-    <div class="kacheln">
-      <div class="kachel"><div class="leise">Dienst</div><div class="wert" id="k-dienst">–</div><div class="leise" id="k-geraet"></div></div>
-      <div class="kachel"><div class="leise">Notizen</div><div class="wert" id="k-wissen">–</div><div class="leise" id="k-notizen-ort"></div></div>
-      <div class="kachel"><div class="leise">Gespräche</div><div class="wert" id="k-chats">–</div><div class="leise">Chat-Archive und Claude Code</div></div>
-      <div class="kachel"><div class="leise">Abschnitte</div><div class="wert" id="k-abschnitte">–</div><div class="leise" id="k-abgleich"></div></div>
-    </div>
-    <div id="import" hidden>
-      <div class="balken"><div id="import-balken"></div></div>
-      <div class="leise" id="import-text"></div>
-    </div>
-    <div class="leiste">
-      <button id="jetzt-einlesen">Jetzt einlesen</button>
-      <button id="dienst-start" hidden>Dienst starten</button>
-      <button id="daten-oeffnen">Datenordner öffnen</button>
-    </div>
-    <h2>Suche ausprobieren</h2>
-    <form id="suchform" class="suche">
-      <input id="frage" placeholder="Frage an dein Gedächtnis" autocomplete="off">
-      <label class="haken"><input type="checkbox" id="mit-chats"> mit Gesprächen</label>
-      <button class="haupt">Suchen</button>
-    </form>
-    <div id="ergebnis"></div>
-  </section>
-</main>
-<footer class="leise" id="fuss"></footer>
-<script src="app.js"></script>
+<script src="symbole.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="probe.js"></script>
+<script src="einstellungen.js"></script>
 </body>
 </html>

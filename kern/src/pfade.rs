@@ -61,6 +61,80 @@ pub struct Einstellungen {
     /// Set once the first setup has finished.
     #[serde(default)]
     pub eingerichtet: bool,
+    /// Embedding model = folder name under the models folder; "" = keywords only.
+    #[serde(default = "suchmodell_standard")]
+    pub suchmodell: String,
+    /// Second pass with the reranker (folder bge-reranker-v2-m3).
+    #[serde(default = "ja")]
+    pub nachsortieren: bool,
+    /// Minutes the models stay loaded without requests; 0 = always.
+    #[serde(default)]
+    pub modell_halten_min: u32,
+    /// Memories per prompt (automatic injection).
+    #[serde(default = "drei")]
+    pub einblenden_anzahl: u32,
+    /// Characters per injected snippet.
+    #[serde(default = "sechshundert")]
+    pub einblenden_zeichen: u32,
+    /// Core facts at session start, with a token budget.
+    #[serde(default = "ja")]
+    pub kern_an: bool,
+    #[serde(default = "kern_token_standard")]
+    pub kern_token: u32,
+    /// Often-used documents rank a little higher.
+    #[serde(default = "ja")]
+    pub rang_nutzung: bool,
+    /// Who writes learned facts and overview cards: "aus", "claude" or "lokal".
+    #[serde(default = "aus")]
+    pub lernen: String,
+    #[serde(default = "aus")]
+    pub verdichten: String,
+    /// Claude model for the helper (claude -p --model ...).
+    #[serde(default = "haiku")]
+    pub helfer_claude: String,
+    /// Local writer: OpenAI-compatible address (Ollama, LM Studio) and model name.
+    #[serde(default = "lokal_adresse_standard")]
+    pub lokal_adresse: String,
+    #[serde(default)]
+    pub lokal_modell: String,
+    /// Minutes without Claude requests before the helper may work.
+    #[serde(default = "zehn")]
+    pub ruhe_min: u32,
+}
+
+fn suchmodell_standard() -> String {
+    "bge-m3".into()
+}
+fn drei() -> u32 {
+    3
+}
+fn sechshundert() -> u32 {
+    600
+}
+fn kern_token_standard() -> u32 {
+    1500
+}
+fn aus() -> String {
+    "aus".into()
+}
+fn haiku() -> String {
+    "haiku".into()
+}
+fn lokal_adresse_standard() -> String {
+    "http://127.0.0.1:11434/v1".into()
+}
+fn zehn() -> u32 {
+    10
+}
+
+/// Vector key of a model folder (bge-m3 keeps the key of 0.1 so its vectors stay valid).
+pub fn modell_id(name: &str) -> String {
+    if name == "bge-m3" { "BAAI/bge-m3".into() } else { name.into() }
+}
+
+/// Folder for the helper's own Claude runs (its conversations are never read back in).
+pub fn helfer_ordner() -> PathBuf {
+    daten().join("helfer")
 }
 
 fn chat_ordner_standard() -> Vec<String> {

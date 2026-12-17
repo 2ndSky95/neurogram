@@ -7,6 +7,8 @@ pub mod dienst;
 #[cfg(feature = "rechnen")]
 pub mod einlesen;
 #[cfg(feature = "rechnen")]
+pub mod helfer;
+#[cfg(feature = "rechnen")]
 pub mod modell;
 #[cfg(feature = "rechnen")]
 pub mod suche;

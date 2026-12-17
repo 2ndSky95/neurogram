@@ -13,9 +13,9 @@ use anyhow::Result;
 use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params};
 
-use crate::modell::{self, Netz};
-use crate::pfade::Einstellungen;
-use crate::suche::MODELL_ID;
+use crate::db::EIGEN;
+use crate::modell::{self, Einbetter, Netz};
+use crate::pfade::{self, Einstellungen};
 
 pub const VERLAUF_PRAEFIX: &str = "Claude-Code-Verlauf/";
 /// A Claude Code session is imported once it has been quiet this long (seconds).
@@ -207,7 +207,12 @@ pub fn verlauf_ordner() -> PathBuf {
 fn verlauf_dateien() -> Vec<PathBuf> {
     let mut v = Vec::new();
     let Ok(projekte) = std::fs::read_dir(verlauf_ordner()) else { return v };
+    // The helper's own runs (learning, cards) must never be read back in.
+    let helfer: String = pfade::helfer_ordner().to_string_lossy().chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).collect();
     for p in projekte.flatten() {
+        if p.file_name().to_string_lossy().eq_ignore_ascii_case(&helfer) {
+            continue;
+        }
         let Ok(dateien) = std::fs::read_dir(p.path()) else { continue };
         for d in dateien.flatten() {
             let pfad = d.path();
@@ -376,23 +381,72 @@ fn quellen_liste(e: &Einstellungen) -> (Vec<(PathBuf, String, &'static str)>, bo
 
 pub struct Rechner<'a> {
     pub modelle: PathBuf,
+    /// Search model folder name; "" = keywords only (no vectors).
+    pub modell: String,
     pub gpu: bool,
-    /// The running service's query session (1 x 256): reused for small batches.
-    pub abfrage: Option<&'a Netz>,
+    /// The running service's loaded model: reused for small batches.
+    pub abfrage: Option<&'a Einbetter>,
+}
+
+/// Writes one document (full text for reading, chunks for searching, links for the graph).
+#[allow(clippy::too_many_arguments)]
+fn quelle_schreiben(con: &Connection, rel: &str, art: &str, titel: &str, datum: &str, roh: &str, h: &str, jetzt: &str, mt: f64) -> Result<i64> {
+    con.execute(
+        "INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert, mtime, inhalt) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
+        params![rel, art, titel, h, datum, jetzt, mt, geheimnisse_entfernen(roh)],
+    )?;
+    let qid = con.last_insert_rowid();
+    // Chats stay out of the graph: their titles could clash with note names.
+    let ding_id = if art == "wissen" { Some(ding(con, titel, "notiz", Some(qid))?) } else { None };
+    for (nr, (ue, text)) in zerlegen(roh, art).into_iter().enumerate() {
+        let ah = hash(&format!("{titel}\n{ue}\n{text}"));
+        con.execute(
+            "INSERT INTO abschnitte(quelle_id, nr, ueberschrift, text, hash) VALUES (?1,?2,?3,?4,?5)",
+            params![qid, nr as i64, ue, text, ah],
+        )?;
+        let aid = con.last_insert_rowid();
+        con.execute("INSERT INTO abschnitte_fts(rowid, titel, ueberschrift, text) VALUES (?1,?2,?3,?4)", params![aid, titel, ue, text])?;
+        if let Some(d) = ding_id {
+            bauteile(con, d, aid, &text, datum)?;
+        }
+    }
+    if let Some(d) = ding_id {
+        for zeile in roh.lines() {
+            let ziele: Vec<String> = LINK.captures_iter(zeile).map(|c| c[1].trim().to_string()).collect();
+            if ziele.is_empty() {
+                continue;
+            }
+            let vart = if zeile.trim_start().to_lowercase().starts_with("gehört zu") { "gehoert_zu" } else { "link" };
+            for z in ziele {
+                let zid = ding(con, &z, "notiz", None)?;
+                if zid != d {
+                    con.execute(
+                        "INSERT INTO verbindungen(von, nach, art, gueltig_ab, quelle_id) VALUES (?1,?2,?3,?4,?5)",
+                        params![d, zid, vart, datum, qid],
+                    )?;
+                }
+            }
+        }
+    }
+    Ok(qid)
 }
 
 pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: bool, melden: Melden) -> Result<Ergebnis> {
     let t0 = Instant::now();
     if alles_neu {
         melden("Alles neu: alte Einträge werden geleert (Vektoren bleiben).", 0, 0);
+        // Own documents (merken, cards) have no file behind them: they stay.
         con.execute_batch(
-            "DELETE FROM bauteile; DELETE FROM verbindungen; DELETE FROM aliase; DELETE FROM dinge;
-             DELETE FROM abschnitte; DELETE FROM abschnitte_fts; DELETE FROM quellen;",
+            "DELETE FROM abschnitte_fts WHERE rowid IN (SELECT a.id FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id WHERE q.pfad NOT LIKE 'neurogram/%');
+             DELETE FROM quellen WHERE pfad NOT LIKE 'neurogram/%';
+             DELETE FROM aliase;
+             DELETE FROM dinge WHERE quelle_id IS NULL AND id NOT IN (SELECT nach FROM verbindungen);",
         )?;
     }
     let mut vorhanden: HashMap<String, (i64, String, f64)> = HashMap::new();
     {
-        let mut st = con.prepare("SELECT id, pfad, hash, coalesce(mtime, 0) FROM quellen")?;
+        // Rows from 0.1 have no full text yet: mtime -1 makes them be read once more.
+        let mut st = con.prepare("SELECT id, pfad, hash, CASE WHEN inhalt IS NULL THEN -1 ELSE coalesce(mtime, 0) END FROM quellen")?;
         for z in st.query_map([], |r| Ok((r.get::<_, String>(1)?, (r.get(0)?, r.get(2)?, r.get(3)?))))? {
             let (p, v) = z?;
             vorhanden.insert(p, v);
@@ -427,7 +481,7 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
         };
         let h = hash(&roh);
         if let Some(v) = vorhanden.get(rel) {
-            if v.1 == h {
+            if v.1 == h && v.2 >= 0.0 {
                 con.execute("UPDATE quellen SET mtime=?1 WHERE id=?2", params![mt, v.0])?;
                 gleich_n += 1;
                 continue;
@@ -435,46 +489,7 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
             quelle_loeschen(con, v.0)?;
         }
         let art = if *quelle_art == "wissen" { "wissen" } else { "chat" };
-        con.execute(
-            "INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert, mtime) VALUES (?1,?2,?3,?4,?5,?6,?7)",
-            params![rel, art, titel, h, datum, jetzt, mt],
-        )?;
-        let qid = con.last_insert_rowid();
-        // Chats stay out of the graph: their titles could clash with note names.
-        let ding_id = if art == "wissen" { Some(ding(con, &titel, "notiz", Some(qid))?) } else { None };
-        for (nr, (ue, text)) in zerlegen(&roh, art).into_iter().enumerate() {
-            let ah = hash(&format!("{titel}\n{ue}\n{text}"));
-            con.execute(
-                "INSERT INTO abschnitte(quelle_id, nr, ueberschrift, text, hash) VALUES (?1,?2,?3,?4,?5)",
-                params![qid, nr as i64, ue, text, ah],
-            )?;
-            let aid = con.last_insert_rowid();
-            con.execute(
-                "INSERT INTO abschnitte_fts(rowid, titel, ueberschrift, text) VALUES (?1,?2,?3,?4)",
-                params![aid, titel, ue, text],
-            )?;
-            if let Some(d) = ding_id {
-                bauteile(con, d, aid, &text, &datum)?;
-            }
-        }
-        if let Some(d) = ding_id {
-            for zeile in roh.lines() {
-                let ziele: Vec<String> = LINK.captures_iter(zeile).map(|c| c[1].trim().to_string()).collect();
-                if ziele.is_empty() {
-                    continue;
-                }
-                let vart = if zeile.trim_start().to_lowercase().starts_with("gehört zu") { "gehoert_zu" } else { "link" };
-                for z in ziele {
-                    let zid = ding(con, &z, "notiz", None)?;
-                    if zid != d {
-                        con.execute(
-                            "INSERT INTO verbindungen(von, nach, art, gueltig_ab, quelle_id) VALUES (?1,?2,?3,?4,?5)",
-                            params![d, zid, vart, datum, qid],
-                        )?;
-                    }
-                }
-            }
-        }
+        quelle_schreiben(con, rel, art, &titel, &datum, &roh, &h, &jetzt, mt)?;
         neu_n += 1;
         if neu_n % 200 == 0 {
             con.execute_batch("COMMIT; BEGIN")?;
@@ -484,7 +499,7 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
     // Files that are gone (or whose source was switched off).
     let weg: Vec<i64> = vorhanden
         .iter()
-        .filter(|(p, _)| !gesehen.contains(*p) && (notizen_ok || p.starts_with(VERLAUF_PRAEFIX)))
+        .filter(|(p, _)| !p.starts_with(EIGEN) && !gesehen.contains(*p) && (notizen_ok || p.starts_with(VERLAUF_PRAEFIX)))
         .map(|(_, v)| v.0)
         .collect();
     for q in &weg {
@@ -499,7 +514,9 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
     }
     con.execute_batch("COMMIT")?;
     if !geaendert {
-        return Ok(Ergebnis { gleich: gleich_n, ..Default::default() });
+        // Nothing new to read, but a newly chosen search model may still lack vectors.
+        let vek = vektoren_berechnen(con, r, melden)?;
+        return Ok(Ergebnis { gleich: gleich_n, vektoren: vek, ..Default::default() });
     }
     melden(&format!("Dateien: {neu_n} neu oder geändert, {gleich_n} unverändert, {} entfernt", weg.len()), gesamt, gesamt);
     let vek = vektoren_berechnen(con, r, melden)?;
@@ -516,12 +533,16 @@ fn whoami() -> String {
 /// GPU: chunks are grouped by token length into fixed shapes (32x128, 16x256, 8x512); each
 /// group gets its own session for the time it runs. Small batches reuse the query session.
 pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Result<usize> {
+    if r.modell.is_empty() {
+        return Ok(0); // keywords only
+    }
+    let modell_id = pfade::modell_id(&r.modell);
     let fehlend: Vec<(String, String)> = {
         let mut st = con.prepare(
             "SELECT a.hash, q.titel, a.ueberschrift, a.text FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id
-             WHERE a.hash NOT IN (SELECT hash FROM vektoren) GROUP BY a.hash",
+             WHERE a.hash NOT IN (SELECT hash FROM vektoren WHERE modell=?1) GROUP BY a.hash",
         )?;
-        st.query_map([], |z| {
+        st.query_map([&modell_id], |z| {
             let t: String = z.get(1)?;
             let u: Option<String> = z.get(2)?;
             let x: String = z.get(3)?;
@@ -532,9 +553,33 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
     if fehlend.is_empty() {
         return Ok(0);
     }
-    let ordner = r.modelle.join("bge-m3");
-    let laengen = modell::token_laengen(&ordner, fehlend.iter().map(|f| f.1.as_str()))?;
+    let ordner = r.modelle.join(&r.modell);
     let gesamt = fehlend.len();
+    let speichern_alle = |e: &Einbetter, stapel: usize| -> Result<usize> {
+        let mut fertig = 0;
+        for teil in fehlend.chunks(stapel) {
+            let texte: Vec<String> = teil.iter().map(|f| f.1.clone()).collect();
+            let vek = e.einbetten(&texte)?;
+            con.execute_batch("BEGIN")?;
+            for (f, v) in teil.iter().zip(vek) {
+                let b: Vec<u8> = v.iter().flat_map(|x| half::f16::from_f32(*x).to_le_bytes()).collect();
+                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![f.0, modell_id, b])?;
+            }
+            con.execute_batch("COMMIT")?;
+            fertig += teil.len();
+            melden(&format!("Abschnitte verstehen: {fertig} von {gesamt}"), fertig, gesamt);
+        }
+        Ok(gesamt)
+    };
+    // Static model: no network, plain table lookups.
+    if ordner.join("model.safetensors").is_file() {
+        return match r.abfrage {
+            Some(e @ Einbetter::Statisch(_)) => speichern_alle(e, 1024),
+            _ => speichern_alle(&Einbetter::laden(&ordner, false)?, 1024),
+        };
+    }
+    let abfrage = r.abfrage.and_then(Einbetter::netz);
+    let laengen = modell::token_laengen(&ordner, fehlend.iter().map(|f| f.1.as_str()))?;
     let fertig = std::cell::Cell::new(0usize);
     let speichern = |idx: &[usize], netz: &Netz| -> Result<()> {
         for teil in idx.chunks(512) {
@@ -543,11 +588,11 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
             con.execute_batch("BEGIN")?;
             for (&i, v) in teil.iter().zip(vek) {
                 let b: Vec<u8> = v.iter().flat_map(|x| half::f16::from_f32(*x).to_le_bytes()).collect();
-                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![fehlend[i].0, MODELL_ID, b])?;
+                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![fehlend[i].0, modell_id, b])?;
             }
             con.execute_batch("COMMIT")?;
             fertig.set(fertig.get() + teil.len());
-            melden(&format!("Vektoren {} von {gesamt}", fertig.get()), fertig.get(), gesamt);
+            melden(&format!("Abschnitte verstehen: {} von {gesamt}", fertig.get()), fertig.get(), gesamt);
         }
         Ok(())
     };
@@ -559,7 +604,7 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
     }
     let gruppe = |von: usize, bis: usize| -> Vec<usize> { alle.iter().copied().filter(|&i| laengen[i] > von && laengen[i] <= bis).collect() };
     if gesamt < 200 {
-        if let Some(a) = r.abfrage {
+        if let Some(a) = abfrage {
             speichern(&gruppe(0, 256), a)?;
             let lang = gruppe(256, usize::MAX);
             if !lang.is_empty() {
@@ -571,10 +616,73 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
     for (von, bis, zeilen, laenge) in [(0, 128, 32, 128), (128, 256, 16, 256), (256, usize::MAX, 8, 512)] {
         let g = gruppe(von, bis);
         if !g.is_empty() {
-            melden(&format!("Vektoren: Gruppe bis {laenge} Token ({} Abschnitte)", g.len()), fertig.get(), gesamt);
+            melden(&format!("Abschnitte verstehen: Gruppe bis {laenge} Token ({} Abschnitte)", g.len()), fertig.get(), gesamt);
             let netz = Netz::laden(&ordner, true, zeilen, laenge)?;
             speichern(&g, &netz)?;
         }
     }
     Ok(gesamt)
+}
+
+// --- documents Neurogram keeps itself (merken, learning, overview cards) ---------------
+
+fn sauberer_name(s: &str) -> String {
+    s.chars().map(|c| if matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') { '-' } else { c }).collect::<String>().trim().to_string()
+}
+
+/// Path of an own document: neurogram/<area>/<title>.md
+pub fn eigen_pfad(bereich: &str, titel: &str) -> String {
+    format!("{EIGEN}{}/{}.md", sauberer_name(bereich), sauberer_name(titel))
+}
+
+fn jetzt() -> String {
+    chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string()
+}
+
+/// Replaces (or creates, or with None removes) an own document and logs the change.
+pub fn eigen_setzen(con: &Connection, pfad: &str, titel: &str, inhalt: Option<&str>, art: &str, herkunft: &str) -> Result<()> {
+    let vorher: Option<String> = con.query_row("SELECT inhalt FROM quellen WHERE pfad=?1", [pfad], |r| r.get(0)).optional()?.flatten();
+    con.execute_batch("BEGIN")?;
+    let erg = (|| -> Result<()> {
+        if let Some(q) = con.query_row("SELECT id FROM quellen WHERE pfad=?1", [pfad], |r| r.get::<_, i64>(0)).optional()? {
+            quelle_loeschen(con, q)?;
+        }
+        let j = jetzt();
+        if let Some(t) = inhalt {
+            quelle_schreiben(con, pfad, "wissen", titel, &j[..10], t, &hash(t), &j, 0.0)?;
+        }
+        con.execute(
+            "INSERT INTO gelernt(zeit, art, pfad, titel, vorher, nachher, herkunft) VALUES (?1,?2,?3,?4,?5,?6,?7)",
+            params![j, art, pfad, titel, vorher, inhalt, herkunft],
+        )?;
+        Ok(())
+    })();
+    con.execute_batch(if erg.is_ok() { "COMMIT" } else { "ROLLBACK" })?;
+    erg
+}
+
+/// Claude (or the helper) keeps a fact: appended to the document `titel` in `bereich`.
+/// Returns (path, new document?).
+pub fn merken(con: &Connection, titel: &str, text: &str, bereich: &str, herkunft: &str) -> Result<(String, bool)> {
+    let pfad = eigen_pfad(if bereich.trim().is_empty() { "Gemerkt" } else { bereich }, titel);
+    let vorher: Option<String> = con.query_row("SELECT inhalt FROM quellen WHERE pfad=?1", [&pfad], |r| r.get(0)).optional()?.flatten();
+    let neu = vorher.is_none();
+    let text = text.trim();
+    let inhalt = match &vorher {
+        Some(v) if v.contains(text) => return Ok((pfad, false)), // already known
+        Some(v) => format!("{}\n\n{text}", v.trim_end()),
+        None => format!("# {titel}\n\n{text}"),
+    };
+    eigen_setzen(con, &pfad, titel, Some(&inhalt), if neu { "neu" } else { "geaendert" }, herkunft)?;
+    Ok((pfad, neu))
+}
+
+/// Takes back one logged change: the document gets its earlier text again.
+pub fn zuruecknehmen(con: &Connection, id: i64) -> Result<()> {
+    let (pfad, titel, vorher): (String, String, Option<String>) =
+        con.query_row("SELECT pfad, titel, vorher FROM gelernt WHERE id=?1 AND zurueck=0", [id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+    eigen_setzen(con, &pfad, &titel, vorher.as_deref(), "zurueck", "zurückgenommen")?;
+    con.execute("UPDATE gelernt SET zurueck=1 WHERE id=?1", [id])?;
+    con.execute("DELETE FROM gelernt WHERE id=(SELECT max(id) FROM gelernt WHERE art='zurueck')", [])?;
+    Ok(())
 }

@@ -3,3 +3,4 @@
 /app/gen/
 *.onnx
 *.db*
+/entwurf/

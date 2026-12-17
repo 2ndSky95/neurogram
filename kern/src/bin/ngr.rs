@@ -6,7 +6,7 @@ use anyhow::{Result, bail};
 use kern::{claude, client, db, dienst, einlesen, pfade::Einstellungen, suche};
 use serde_json::json;
 
-const HILFE: &str = "ngr dienst | einblenden | werkzeuge | einlesen [--neu] | suche <frage> | status | beenden
+const HILFE: &str = "ngr dienst | einblenden | kern | werkzeuge | einlesen [--neu] | suche <frage> | status | beenden
 ngr einstellen notizen=<ordner|aus> modelle=<ordner> verlaeufe=ja|nein grafikkarte=ja|nein
 ngr uebernehmen <alte datenbank>   (Vektoren übernehmen)
 ngr claude ein|aus                 (Hook und Werkzeuge in Claude Code)\nngr aufraeumen                     (vor dem Deinstallieren)";
@@ -20,11 +20,15 @@ fn main() -> Result<()> {
             claude::einblenden();
             Ok(())
         }
+        "kern" => {
+            claude::kern();
+            Ok(())
+        }
         "werkzeuge" => claude::werkzeuge(),
         "einlesen" => {
             let e = Einstellungen::laden();
             let con = db::oeffnen(&e.datenbank())?;
-            let r = einlesen::Rechner { modelle: e.modelle(), gpu: e.grafikkarte, abfrage: None };
+            let r = einlesen::Rechner { modelle: e.modelle(), modell: e.suchmodell.clone(), gpu: e.grafikkarte, abfrage: None };
             let melden = |t: &str, _: usize, _: usize| eprintln!("{t}");
             let erg = einlesen::importieren(&con, &e, &r, a.iter().any(|x| x == "--neu"), &melden)?;
             println!("{}", serde_json::to_string(&erg)?);

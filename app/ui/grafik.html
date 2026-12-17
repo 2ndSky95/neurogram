@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neurogram Grafik</title>
+<link rel="stylesheet" href="basis.css">
+<style>
+  body { flex-direction:column; }
+  .kopfleiste { display:flex; gap:14px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--bd); background:var(--panel); }
+  .kopfleiste .marke { padding:0; }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0; }
+  .chip { user-select:none; }
+  .chip.aus { opacity:.35; }
+  .chip span { color:var(--faint); }
+  .buehne { flex:1; position:relative; min-height:0; }
+  #netz { width:100%; height:100%; display:block; }
+  .zahlen { position:absolute; left:14px; top:12px; display:flex; gap:18px; pointer-events:none; }
+  .zahlen div { display:flex; flex-direction:column; }
+  .zahlen b { font-size:20px; font-weight:600; }
+  .zahlen span { font-size:11px; color:var(--dim); }
+  .karte2 { position:absolute; right:14px; top:12px; width:250px; padding:12px 14px; background:rgba(21,24,27,.92); border:1px solid var(--bd2); border-radius:8px; display:flex; flex-direction:column; gap:6px; }
+  .karte2 b { font-size:14px; }
+  .zeitleiste { display:flex; gap:12px; align-items:center; padding:10px 14px; border-top:1px solid var(--bd); background:var(--panel); }
+  .zeitleiste input { flex:1; accent-color:var(--acc); }
+  .zeitleiste output { width:120px; text-align:right; font-size:12px; color:var(--dim); }
+  .hinweis2 { position:absolute; left:14px; bottom:10px; font-size:11px; color:var(--faint); pointer-events:none; }
+</style>
+</head>
+<body>
+<div class="kopfleiste">
+  <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram <span class="leise" style="font-weight:400">Grafik</span></div>
+  <div class="chips" id="chips"></div>
+  <div class="segment" id="groesse" title="Wonach sich die Größe der Punkte richtet"><button class="an" data-g="0">Verbindungen</button><button data-g="1">Nutzung durch Claude</button></div>
+  <button class="btn klein" id="reader"><svg class="ico"><use href="#i-book"/></svg>Reader</button>
+</div>
+<div class="buehne">
+  <canvas id="netz"></canvas>
+  <div class="zahlen">
+    <div><b id="z-dok">–</b><span>Dokumente</span></div>
+    <div><b id="z-ver">–</b><span>Verbindungen</span></div>
+    <div><b id="z-ber">–</b><span>Bereiche</span></div>
+    <div><b id="z-nutz">–</b><span>an Claude gegeben</span></div>
+  </div>
+  <div class="karte2" id="karte" hidden></div>
+  <div class="hinweis2">Mausrad: zoomen · Ziehen: verschieben · Klick: Details · Bereiche oben ein- und ausblenden</div>
+</div>
+<div class="zeitleiste">
+  <button class="btn klein" id="abspielen"><svg class="ico"><use href="#i-play"/></svg>Wachstum zeigen</button>
+  <input type="range" id="zeit" min="0" max="0" value="0">
+  <output id="zeittext">heute</output>
+</div>
+<script src="symbole.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="probe.js"></script>
+<script src="netz.js"></script>
+<script src="grafik.js"></script>
+</body>
+</html>
