@@ -5,54 +5,37 @@
 <title>Neurogram Grafik</title>
 <link rel="stylesheet" href="basis.css">
 <style>
-  body { flex-direction:column; }
-  .kopfleiste { display:flex; gap:14px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--bd); background:var(--panel); }
-  .kopfleiste .marke { padding:0; }
-  .chips { display:flex; gap:6px; flex-wrap:wrap; flex:1; min-width:0; }
-  .chip { user-select:none; }
-  .chip.aus { opacity:.35; }
-  .chip span { color:var(--faint); }
-  .buehne { flex:1; position:relative; min-height:0; }
-  #netz { width:100%; height:100%; display:block; }
-  .zahlen { position:absolute; left:14px; top:12px; display:flex; gap:18px; pointer-events:none; }
-  .zahlen div { display:flex; flex-direction:column; }
-  .zahlen b { font-size:20px; font-weight:600; }
-  .zahlen span { font-size:11px; color:var(--dim); }
-  .karte2 { position:absolute; right:14px; top:12px; width:250px; padding:12px 14px; background:rgba(21,24,27,.92); border:1px solid var(--bd2); border-radius:8px; display:flex; flex-direction:column; gap:6px; }
-  .karte2 b { font-size:14px; }
-  .zeitleiste { display:flex; gap:12px; align-items:center; padding:10px 14px; border-top:1px solid var(--bd); background:var(--panel); }
-  .zeitleiste input { flex:1; accent-color:var(--acc); }
-  .zeitleiste output { width:120px; text-align:right; font-size:12px; color:var(--dim); }
-  .hinweis2 { position:absolute; left:14px; bottom:10px; font-size:11px; color:var(--faint); pointer-events:none; }
+  html, body { background:#05070a; }
+  #netz { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; }
+  #netz.druck { cursor:grabbing; }
+  #grund { position:fixed; inset:0; width:100%; height:100%; display:none; }
+  body.wand #grund { display:block; }
+  /* invisible strip at the top: drag it to move the window, double-click to maximise */
+  #zieh { position:fixed; left:0; right:0; top:0; height:30px; z-index:2; }
+  body.wand #zieh { display:none; }
+  .menue { position:fixed; z-index:5; min-width:220px; padding:5px; display:flex; flex-direction:column; gap:1px;
+    background:rgba(14,17,21,.94); border:1px solid rgba(255,255,255,.09); border-radius:6px;
+    box-shadow:0 14px 40px rgba(0,0,0,.55); backdrop-filter:blur(14px); animation:auf .12s ease-out; }
+  @keyframes auf { from { opacity:0; transform:scale(.97); } }
+  .menue .kopf { font-size:11px; color:#6f7c88; padding:6px 9px 3px; }
+  .menue hr { border:0; border-top:1px solid rgba(255,255,255,.07); margin:4px 2px; }
+  .menue button { all:unset; display:flex; align-items:center; gap:9px; padding:6px 9px; border-radius:5px; font-size:12.5px; color:#d5dde5; cursor:default;
+    transition:background .12s, color .12s; }
+  .menue button i { width:6px; height:6px; border-radius:50%; flex:none; }
+  .menue button.an i { background:#62d4e3; box-shadow:0 0 8px #62d4e3; }
+  .menue button.wahl i { width:9px; height:9px; border:1px solid rgba(255,255,255,.28); }
+  .menue button.wahl.an i { border-color:#62d4e3; background:radial-gradient(#62d4e3 0 2.5px, transparent 3px); box-shadow:0 0 8px rgba(98,212,227,.5); }
+  .menue button span { flex:1; }
+  .menue button small { font-size:11px; color:#6f7c88; }
+  @media (hover:hover) { .menue button:hover { background:rgba(98,212,227,.1); color:#fff; } }
 </style>
 </head>
 <body>
-<div class="kopfleiste">
-  <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram <span class="leise" style="font-weight:400">Grafik</span></div>
-  <div class="chips" id="chips"></div>
-  <div class="segment" id="groesse" title="Wonach sich die Größe der Punkte richtet"><button class="an" data-g="0">Verbindungen</button><button data-g="1">Nutzung durch Claude</button></div>
-  <button class="btn klein" id="reader"><svg class="ico"><use href="#i-book"/></svg>Reader</button>
-</div>
-<div class="buehne">
-  <canvas id="netz"></canvas>
-  <div class="zahlen">
-    <div><b id="z-dok">–</b><span>Dokumente</span></div>
-    <div><b id="z-ver">–</b><span>Verbindungen</span></div>
-    <div><b id="z-ber">–</b><span>Bereiche</span></div>
-    <div><b id="z-nutz">–</b><span>an Claude gegeben</span></div>
-  </div>
-  <div class="karte2" id="karte" hidden></div>
-  <div class="hinweis2">Mausrad: zoomen · Ziehen: verschieben · Klick: Details · Bereiche oben ein- und ausblenden</div>
-</div>
-<div class="zeitleiste">
-  <button class="btn klein" id="abspielen"><svg class="ico"><use href="#i-play"/></svg>Wachstum zeigen</button>
-  <input type="range" id="zeit" min="0" max="0" value="0">
-  <output id="zeittext">heute</output>
-</div>
-<script src="symbole.js"></script>
+<div id="zieh" data-tauri-drag-region></div>
+<canvas id="grund"></canvas>
+<canvas id="netz"></canvas>
 <script src="gemeinsam.js"></script>
 <script src="probe.js"></script>
-<script src="netz.js"></script>
 <script src="grafik.js"></script>
 </body>
 </html>

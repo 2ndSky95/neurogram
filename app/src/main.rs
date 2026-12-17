@@ -7,6 +7,8 @@
 //! The reader and the graph only read the database; they never change it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod wand;
+
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -170,7 +172,7 @@ fn modell_holen(app: &AppHandle, ziel: &Path, name: &str, gpu: bool) -> anyhow::
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn modell_laden(app: AppHandle, name: String) {
     std::thread::spawn(move || {
         let e = Einstellungen::laden();
@@ -184,7 +186,7 @@ fn modell_laden(app: AppHandle, name: String) {
 }
 
 /// Takes over an own model folder (tokenizer.json + model.onnx or model.safetensors).
-#[tauri::command]
+#[tauri::command(async)]
 fn modell_eigen(pfad: String) -> Result<String, String> {
     let q = PathBuf::from(&pfad);
     modell_art(&q).ok_or("Im Ordner fehlt tokenizer.json und model.onnx oder model.safetensors.")?;
@@ -199,7 +201,7 @@ fn modell_eigen(pfad: String) -> Result<String, String> {
     Ok(name)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn modell_loeschen(name: String) -> Result<(), String> {
     let e = Einstellungen::laden();
     if e.suchmodell == name {
@@ -259,7 +261,7 @@ fn installiert_fuer() -> &'static str {
     if p.contains("program files") { "alle" } else if p.contains("appdata") { "benutzer" } else { "entwicklung" }
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn lage() -> Value {
     let e = Einstellungen::laden();
     let notizen = e.notizen.as_ref().filter(|n| n.is_dir()).map(|n| md_zahl(n));
@@ -288,7 +290,7 @@ fn lage() -> Value {
     })
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn ordner_zahl(pfad: String) -> Value {
     let (n, b) = md_zahl(Path::new(&pfad));
     json!({"zahl": n, "mb": b / 1_000_000})
@@ -339,7 +341,7 @@ fn uebernehmen(neu: &Value) -> anyhow::Result<bool> {
     Ok(neustart)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn einstellungen_speichern(neu: Value) -> Result<bool, String> {
     let neustart = uebernehmen(&neu).map_err(f)?;
     if neustart {
@@ -391,7 +393,7 @@ fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn einrichten(app: AppHandle, auswahl: Auswahl) {
     std::thread::spawn(move || {
         if let Err(e) = einrichten_ablauf(&app, auswahl) {
@@ -402,12 +404,12 @@ fn einrichten(app: AppHandle, auswahl: Auswahl) {
 
 // --- service ---------------------------------------------------------------------------
 
-#[tauri::command]
+#[tauri::command(async)]
 fn status() -> Value {
     client::anfrage("/status", &json!({}), Duration::from_secs(3)).unwrap_or_else(|_| json!({"aus": true}))
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
     if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import"].contains(&pfad.as_str()) {
         return Err("nicht erlaubt".into());
@@ -415,12 +417,12 @@ async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn dienst_starten() {
     std::thread::spawn(|| client::sicher_starten(Duration::from_secs(180)));
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn ordner_oeffnen(pfad: String) {
     let _ = std::process::Command::new("explorer").arg(pfad).spawn();
 }
@@ -454,7 +456,7 @@ fn zeilen(con: &Connection, sql: &str, p: impl rusqlite::Params, felder: &[&str]
     Ok(v)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn dokumente(chats: bool) -> Result<Vec<Value>, String> {
     let con = db()?;
     let sql = format!(
@@ -465,7 +467,7 @@ fn dokumente(chats: bool) -> Result<Vec<Value>, String> {
     zeilen(&con, &sql, [], &["id", "pfad", "titel", "art", "geaendert", "genutzt"])
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn dokument(id: Option<i64>, titel: Option<String>) -> Result<Value, String> {
     let con = db()?;
     let id: i64 = match (id, titel) {
@@ -512,29 +514,135 @@ fn dokument(id: Option<i64>, titel: Option<String>) -> Result<Value, String> {
     Ok(d)
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn grafik_daten() -> Result<Value, String> {
+    // Like Obsidian: every file is a neuron, every [[link]] between files a fibre.
     let con = db()?;
-    let knoten = zeilen(&con, "SELECT d.id, d.name, q.id, q.pfad, q.geaendert, coalesce(n.zaehler,0) FROM dinge d JOIN quellen q ON q.id=d.quelle_id
-        LEFT JOIN nutzung n ON n.pfad=q.pfad WHERE q.art='wissen'", [], &["id", "name", "quelle", "pfad", "datum", "genutzt"])?;
-    let kanten = zeilen(&con, "SELECT DISTINCT v.von, v.nach FROM verbindungen v JOIN dinge a ON a.id=v.von JOIN dinge b ON b.id=v.nach
-        WHERE a.quelle_id IS NOT NULL AND b.quelle_id IS NOT NULL AND v.von<>v.nach", [], &["von", "nach"])?;
+    let knoten = zeilen(&con, "SELECT q.id, q.titel, q.id, q.pfad, q.geaendert, coalesce(n.zaehler,0), n.zuletzt, length(coalesce(q.inhalt,'')),
+        (SELECT count(*) FROM abschnitte a WHERE a.quelle_id=q.id), q.art
+        FROM quellen q LEFT JOIN nutzung n ON n.pfad=q.pfad", [], &["id", "name", "quelle", "pfad", "datum", "genutzt", "zuletzt", "laenge", "teile", "art"])?;
+    let kanten = grafik_kanten(&con)?;
     let chats = zeilen(&con, "SELECT substr(coalesce(geaendert, importiert),1,7) m, COUNT(*) FROM quellen WHERE art='chat' GROUP BY m ORDER BY m", [], &["monat", "zahl"])?;
     Ok(json!({"knoten": knoten, "kanten": kanten, "chats": chats}))
 }
 
-#[tauri::command]
+// Parsing every file's links takes a moment, and the window asks every 3 s: keep the result
+// until a file is added, changed or removed.
+static GRAFIK_KANTEN: std::sync::Mutex<Option<(String, Value)>> = std::sync::Mutex::new(None);
+
+// Files without a single link (e.g. saved Claude Code sessions) would float alone: hang each
+// one on the two notes whose meaning is closest, from the search model's section vectors.
+fn aehnlich_verbinden(con: &Connection, paare: &mut std::collections::BTreeSet<(i64, i64)>) {
+    let halb = |b: u16| -> f32 {
+        let (s, e, m) = ((b >> 15) & 1, ((b >> 10) & 0x1f) as i32, (b & 0x3ff) as f32);
+        let w = if e == 0 { m * 2f32.powi(-24) } else if e == 31 { 0.0 } else { (1.0 + m / 1024.0) * 2f32.powi(e - 15) };
+        if s == 1 { -w } else { w }
+    };
+    let mut grad = std::collections::HashMap::<i64, usize>::new();
+    for (a, b) in paare.iter() {
+        *grad.entry(*a).or_default() += 1;
+        *grad.entry(*b).or_default() += 1;
+    }
+    let Ok(mut st) = con.prepare("SELECT id, art FROM quellen") else { return };
+    let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))) else { return };
+    let (mut lose, mut notizen) = (std::collections::HashSet::new(), std::collections::HashSet::new());
+    for (id, art) in rows.flatten() {
+        if art == "wissen" { notizen.insert(id); }
+        if !grad.contains_key(&id) { lose.insert(id); }
+    }
+    if lose.is_empty() || notizen.is_empty() { return; }
+    // mean vector per file (only the files we need)
+    let mut mittel = std::collections::HashMap::<i64, Vec<f32>>::new();
+    let ids: Vec<String> = lose.iter().chain(notizen.iter()).map(|i| i.to_string()).collect();
+    let sql = format!("SELECT a.quelle_id, v.vek FROM abschnitte a JOIN vektoren v ON v.hash=a.hash WHERE a.quelle_id IN ({})", ids.join(","));
+    let Ok(mut st) = con.prepare(&sql) else { return };
+    let Ok(rows) = st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Vec<u8>>(1)?))) else { return };
+    for (q, vek) in rows.flatten() {
+        if !lose.contains(&q) && !notizen.contains(&q) { continue; }
+        let m = mittel.entry(q).or_insert_with(|| vec![0.0; vek.len() / 2]);
+        if m.len() * 2 != vek.len() { continue; }
+        for (i, c) in vek.chunks_exact(2).enumerate() { m[i] += halb(u16::from_le_bytes([c[0], c[1]])); }
+    }
+    for m in mittel.values_mut() {
+        let l = m.iter().map(|x| x * x).sum::<f32>().sqrt().max(1e-6);
+        m.iter_mut().for_each(|x| *x /= l);
+    }
+    let ziele: Vec<(i64, &Vec<f32>)> = notizen.iter().filter_map(|n| mittel.get(n).map(|m| (*n, m))).collect();
+    for q in &lose {
+        let Some(m) = mittel.get(q) else { continue };
+        let mut beste: Vec<(f32, i64)> = ziele.iter()
+            .filter(|(n, z)| n != q && z.len() == m.len())
+            .map(|(n, z)| (z.iter().zip(m).map(|(a, b)| a * b).sum::<f32>(), *n))
+            .collect();
+        beste.sort_by(|a, b| b.0.total_cmp(&a.0));
+        for (_, n) in beste.into_iter().take(2) {
+            paare.insert((n.min(*q), n.max(*q)));
+        }
+    }
+}
+
+fn grafik_kanten(con: &Connection) -> Result<Value, String> {
+    let stand: String = con
+        .query_row("SELECT count(*)||'|'||coalesce(sum(mtime),0)||'|'||coalesce(max(importiert),'')||'|'||(SELECT count(*) FROM verbindungen) FROM quellen", [], |r| r.get(0))
+        .map_err(f)?;
+    if let Some((s, v)) = GRAFIK_KANTEN.lock().unwrap().as_ref() {
+        if *s == stand {
+            return Ok(v.clone());
+        }
+    }
+    let name = |p: &str| -> String {
+        let p = p.trim().replace('\\', "/");
+        let b = p.rsplit('/').next().unwrap_or("");
+        b.strip_suffix(".md").unwrap_or(b).to_lowercase()
+    };
+    let mut st = con.prepare("SELECT id, pfad, coalesce(inhalt,'') FROM quellen").map_err(f)?;
+    let dateien: Vec<(i64, String, String)> =
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).map_err(f)?.filter_map(|r| r.ok()).collect();
+    let mut nach_name = std::collections::HashMap::new();
+    for (id, pfad, _) in &dateien {
+        nach_name.entry(name(pfad)).or_insert(*id);
+    }
+    let mut paare = std::collections::BTreeSet::new();
+    for (id, _, text) in &dateien {
+        let mut rest = text.as_str();
+        while let Some(a) = rest.find("[[") {
+            rest = &rest[a + 2..];
+            let Some(e) = rest.find("]]") else { break };
+            let ziel = rest[..e].split(['|', '#']).next().unwrap_or("");
+            if let Some(&j) = nach_name.get(&name(ziel)) {
+                if j != *id {
+                    paare.insert((j.min(*id), j.max(*id)));
+                }
+            }
+            rest = &rest[e + 2..];
+        }
+    }
+    // links the memory itself found between things, mapped to their files
+    let mut st = con
+        .prepare("SELECT DISTINCT a.quelle_id, b.quelle_id FROM verbindungen v JOIN dinge a ON a.id=v.von JOIN dinge b ON b.id=v.nach
+            WHERE a.quelle_id IS NOT NULL AND b.quelle_id IS NOT NULL AND a.quelle_id<>b.quelle_id")
+        .map_err(f)?;
+    for r in st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?))).map_err(f)?.flatten() {
+        paare.insert((r.0.min(r.1), r.0.max(r.1)));
+    }
+    aehnlich_verbinden(con, &mut paare);
+    let v: Value = paare.into_iter().map(|(a, b)| json!({"von": a, "nach": b})).collect();
+    *GRAFIK_KANTEN.lock().unwrap() = Some((stand, v.clone()));
+    Ok(v)
+}
+
+#[tauri::command(async)]
 fn gelernt() -> Result<Vec<Value>, String> {
     zeilen(&db()?, "SELECT id, zeit, art, pfad, titel, nachher, vorher, herkunft, zurueck FROM gelernt WHERE art<>'zurueck' ORDER BY id DESC LIMIT 300", [],
         &["id", "zeit", "art", "pfad", "titel", "nachher", "vorher", "herkunft", "zurueck"])
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn kern_liste() -> Result<Vec<Value>, String> {
     zeilen(&db()?, "SELECT id, text, angelegt FROM kern ORDER BY nr, id", [], &["id", "text", "angelegt"])
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 fn kern_speichern(texte: Vec<String>) -> Result<(), String> {
     let con = db()?;
     let j = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
@@ -564,10 +672,38 @@ fn fenster(app: &AppHandle, wer: &str) {
         .inner_size(b, h)
         .min_inner_size(720.0, 480.0)
         .center()
+        // the graph is nothing but the network: no title bar
+        .decorations(wer != "grafik")
         .build();
 }
 
-#[tauri::command]
+#[tauri::command(async)]
+fn bildschirme(app: AppHandle) -> Value {
+    wand::bildschirme(&app)
+}
+
+#[tauri::command(async)]
+fn hintergrund_stand(app: AppHandle) -> Option<wand::Wahl> {
+    wand::stand(&app)
+}
+
+#[tauri::command(async)]
+fn wand_maus(app: AppHandle) -> Option<[i32; 2]> {
+    wand::maus(&app)
+}
+
+#[tauri::command(async)]
+fn hintergrund_bild(app: AppHandle) -> Value {
+    wand::bild(&app)
+}
+
+#[tauri::command(async)]
+fn hintergrund_setzen(app: AppHandle, wand: Option<wand::Wahl>) {
+    let a = app.clone();
+    let _ = app.run_on_main_thread(move || wand::setzen(&a, wand));
+}
+
+#[tauri::command(async)]
 fn fenster_oeffnen(app: AppHandle, wer: String) {
     if wer == "haupt" {
         zeigen(&app);
@@ -606,9 +742,11 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        .register_uri_scheme_protocol("tapete", |_, _| wand::tapete_antwort())
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
-            dienst_starten, ordner_oeffnen, dokumente, dokument, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen
+            dienst_starten, ordner_oeffnen, dokumente, dokument, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus
         ])
         .setup(move |app| {
             let einst = MenuItem::with_id(app, "haupt", "Einstellungen", true, None::<&str>)?;
@@ -616,7 +754,10 @@ fn main() {
             let grafik = MenuItem::with_id(app, "grafik", "Grafik", true, None::<&str>)?;
             let lesen = MenuItem::with_id(app, "einlesen", "Jetzt einlesen", true, None::<&str>)?;
             let ende = MenuItem::with_id(app, "beenden", "Beenden", true, None::<&str>)?;
-            let menue = Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &ende])?;
+            let wand_aus = MenuItem::with_id(app, "wand_aus", "Hintergrundbild aus", wand::gespeichert().is_some(), None::<&str>)?;
+            app.manage(wand::Wand::default());
+            *app.state::<wand::Wand>().aus.lock().unwrap() = Some(wand_aus.clone());
+            let menue = Menu::with_items(app, &[&reader, &grafik, &einst, &wand_aus, &lesen, &ende])?;
             TrayIconBuilder::with_id("neurogram")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Neurogram")
@@ -625,6 +766,7 @@ fn main() {
                 .on_menu_event(|app, ev| match ev.id.as_ref() {
                     "haupt" => zeigen(app),
                     "reader" | "grafik" => fenster(app, ev.id.as_ref()),
+                    "wand_aus" => wand::setzen(app, None),
                     "einlesen" => {
                         std::thread::spawn(|| client::anfrage("/import", &json!({}), Duration::from_secs(7200)));
                     }
@@ -643,6 +785,7 @@ fn main() {
             let e = Einstellungen::laden();
             if e.eingerichtet {
                 dienst_starten();
+                wand::wiederherstellen(app.handle());
             }
             let anderes = e.eingerichtet && aus_argumenten(app.handle(), &args);
             if !anderes && (!hintergrund || !e.eingerichtet) {

@@ -56,6 +56,7 @@ pub struct Dienst {
     fortschritt: Mutex<Fortschritt>,
     pub helfer_text: Mutex<String>,
     letzter_abgleich: Mutex<Option<String>>,
+    letzter_fehler: Mutex<Option<String>>,
     start: Instant,
     beenden: AtomicBool,
 }
@@ -105,24 +106,42 @@ impl Dienst {
     }
 
     fn abgleichen(&self, alles_neu: bool) -> Result<(einlesen::Ergebnis, Vec<String>)> {
-        let _sperre = self.import.lock().unwrap();
+        // A panic in an earlier run must not lock the importer for good.
+        let _sperre = self.import.lock().unwrap_or_else(|p| p.into_inner());
         let meldungen = Mutex::new(Vec::new());
         let melden = |t: &str, f: usize, g: usize| {
-            meldungen.lock().unwrap().push(t.to_string());
-            *self.fortschritt.lock().unwrap() = Fortschritt { text: t.into(), fertig: f, gesamt: g, laeuft: true };
+            meldungen.lock().unwrap_or_else(|p| p.into_inner()).push(t.to_string());
+            *self.fortschritt.lock().unwrap_or_else(|p| p.into_inner()) = Fortschritt { text: t.into(), fertig: f, gesamt: g, laeuft: true };
         };
-        let con = crate::db::oeffnen(&self.db)?;
-        let (einb, modelle, modell, gpu) = self.rechner();
-        let r = Rechner { modelle, modell, gpu, abfrage: einb.as_deref() };
-        let erg = einlesen::importieren(&con, &self.e, &r, alles_neu, &melden);
-        self.fortschritt.lock().unwrap().laeuft = false;
-        let erg = erg?;
-        if erg.neu > 0 || erg.entfernt > 0 || erg.vektoren > 0 || alles_neu {
-            self.index_neu(&con)?;
-            pfade::melden(&format!("Abgleich: {erg:?}"));
-        }
+        let lauf = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<einlesen::Ergebnis> {
+            let con = crate::db::oeffnen(&self.db)?;
+            let (einb, modelle, modell, gpu) = self.rechner();
+            let r = Rechner { modelle, modell, gpu, abfrage: einb.as_deref() };
+            let erg = einlesen::importieren(&con, &self.e, &r, alles_neu, &melden)?;
+            if erg.neu > 0 || erg.entfernt > 0 || erg.vektoren > 0 || alles_neu {
+                self.index_neu(&con)?;
+                pfade::melden(&format!("Abgleich: {erg:?}"));
+            }
+            Ok(erg)
+        }));
+        self.fortschritt.lock().unwrap_or_else(|p| p.into_inner()).laeuft = false;
+        let erg = match lauf {
+            Ok(r) => r,
+            Err(p) => {
+                let t = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string())).unwrap_or_default();
+                Err(anyhow::anyhow!("interner Fehler: {t}"))
+            }
+        };
+        let erg = match erg {
+            Ok(e) => e,
+            Err(f) => {
+                *self.letzter_fehler.lock().unwrap_or_else(|p| p.into_inner()) = Some(f.to_string());
+                return Err(f);
+            }
+        };
+        *self.letzter_fehler.lock().unwrap_or_else(|p| p.into_inner()) = None;
         *self.letzter_abgleich.lock().unwrap() = Some(chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string());
-        Ok((erg, meldungen.into_inner().unwrap()))
+        Ok((erg, meldungen.into_inner().unwrap_or_else(|p| p.into_inner())))
     }
 
     /// After own documents changed: vectors for the new text, then a fresh index.
@@ -176,6 +195,7 @@ impl Dienst {
             "kern": zahl("SELECT COUNT(*) FROM kern"),
             "gelernt_neu": zahl("SELECT COUNT(*) FROM gelernt WHERE zurueck=0 AND art IN ('neu','geaendert') AND zeit > date('now','-7 day')"),
             "letzter_abgleich": *self.letzter_abgleich.lock().unwrap(),
+            "letzter_fehler": *self.letzter_fehler.lock().unwrap(),
             "letzter_import": letzter,
             "fortschritt": *self.fortschritt.lock().unwrap(),
             "helfer": *self.helfer_text.lock().unwrap(),
@@ -313,6 +333,7 @@ pub fn starten() -> Result<()> {
         fortschritt: Mutex::new(Fortschritt::default()),
         helfer_text: Mutex::new(String::new()),
         letzter_abgleich: Mutex::new(None),
+        letzter_fehler: Mutex::new(None),
         start: Instant::now(),
         beenden: AtomicBool::new(false),
     });

@@ -138,11 +138,10 @@ pub fn zerlegen(text: &str, art: &str) -> Vec<(String, String)> {
 
 // --- Claude Code conversations --------------------------------------------------------
 
-static TAG_BLOECKE: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
-    fancy_regex::Regex::new(
-        r"(?s)<(system-reminder|command-[\w-]+|local-command-[\w-]+|task-notification|ide_[\w-]+|user-prompt-submit-hook|bash-[\w-]+|agent-message)[^>]*>.*?</\1>",
-    )
-    .unwrap()
+/// Opening tag of a block that is dropped with its content (closing tag searched by hand:
+/// the regex crate has no backreferences, and fancy-regex hits its backtrack limit on long chats).
+static TAG_AUF: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"<(system-reminder|command-[\w-]+|local-command-[\w-]+|task-notification|ide_[\w-]+|user-prompt-submit-hook|bash-[\w-]+|agent-message)[^>]*>").unwrap()
 });
 static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"</?[a-zA-Z][\w-]*(?:\s[^>]*)?>").unwrap());
 static GEHEIM: LazyLock<Vec<Regex>> = LazyLock::new(|| {
@@ -159,9 +158,7 @@ static GEHEIM: LazyLock<Vec<Regex>> = LazyLock::new(|| {
     .collect()
 });
 /// Long mixed strings (digit + upper + lower): typical generated keys.
-static GEMISCHT: LazyLock<fancy_regex::Regex> = LazyLock::new(|| {
-    fancy_regex::Regex::new(r"\b(?=[A-Za-z0-9+/_-]*\d)(?=[A-Za-z0-9+/_-]*[A-Z])(?=[A-Za-z0-9+/_-]*[a-z])[A-Za-z0-9+/_-]{32,}={0,2}").unwrap()
-});
+static GEMISCHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b[A-Za-z0-9+/_-]{32,}={0,2}").unwrap());
 static SCHLUESSEL_WERT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
         r#"(?i)\b(passw(?:or)?t|password|passwd|pwd|kennwort|token|secret|api[_-]?key|apikey|schl(?:ü|ue)ssel|auth)(\s*[:=]\s*|\s+(?:ist|lautet|is)\s+)("[^"]+"|'[^']+'|\S+)"#,
@@ -175,7 +172,15 @@ pub fn geheimnisse_entfernen(text: &str) -> String {
     for m in GEHEIM.iter() {
         t = m.replace_all(&t, "[entfernt]").into_owned();
     }
-    t = GEMISCHT.replace_all(&t, "[entfernt]").into_owned();
+    t = GEMISCHT
+        .replace_all(&t, |c: &regex::Captures| {
+            let w = &c[0];
+            // a path or link like "Web-Apps/Pixel-Canvas/2024-12-01" is made of short parts: keep it
+            let pfad = w.contains('/') && w.split('/').all(|s| s.len() < 24);
+            let gemischt = !pfad && w.bytes().any(|b| b.is_ascii_digit()) && w.bytes().any(|b| b.is_ascii_uppercase()) && w.bytes().any(|b| b.is_ascii_lowercase());
+            if gemischt { "[entfernt]".to_string() } else { w.to_string() }
+        })
+        .into_owned();
     SCHLUESSEL_WERT.replace_all(&t, "${1}${2}[entfernt]").into_owned()
 }
 
@@ -193,7 +198,23 @@ fn text_aus(inhalt: &serde_json::Value) -> String {
 }
 
 fn saeubern(text: &str) -> String {
-    let t = TAG_BLOECKE.replace_all(text, "");
+    let mut t = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(c) = TAG_AUF.captures(rest) {
+        let m = c.get(0).unwrap();
+        let ende = format!("</{}>", &c[1]);
+        match rest[m.end()..].find(&ende) {
+            Some(i) => {
+                t.push_str(&rest[..m.start()]);
+                rest = &rest[m.end() + i + ende.len()..];
+            }
+            None => {
+                t.push_str(&rest[..m.end()]);
+                rest = &rest[m.end()..];
+            }
+        }
+    }
+    t.push_str(rest);
     TAGS.replace_all(&t, "").trim().to_string()
 }
 
@@ -459,8 +480,14 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
     let jetzt = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
     let mut gesehen: HashSet<String> = HashSet::new();
     let (mut neu_n, mut gleich_n) = (0usize, 0usize);
+    melden(&format!("Dateien prüfen: 0 von {gesamt}"), 0, gesamt);
+    let mut zuletzt = Instant::now();
     con.execute_batch("BEGIN")?;
     for (i, (p, rel, quelle_art)) in liste.iter().enumerate() {
+        if zuletzt.elapsed().as_millis() >= 500 {
+            zuletzt = Instant::now();
+            melden(&format!("Dateien prüfen: {} von {gesamt} ({neu_n} neu)", i + 1), i + 1, gesamt);
+        }
         gesehen.insert(rel.clone());
         let mt = mtime(p);
         if vorhanden.get(rel).is_some_and(|v| v.2 == mt) {
@@ -493,7 +520,6 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
         neu_n += 1;
         if neu_n % 200 == 0 {
             con.execute_batch("COMMIT; BEGIN")?;
-            melden(&format!("{neu_n} Dateien eingelesen"), i + 1, gesamt);
         }
     }
     // Files that are gone (or whose source was switched off).

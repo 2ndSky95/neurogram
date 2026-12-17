@@ -1,77 +1,1185 @@
-// Graph window: the whole memory as a network, filter by area, replay how it grew.
+// Graph window: nothing but the network. Every note is a neuron; new knowledge grows in,
+// every search fires the neurons it handed to Claude. Also runs as live desktop wallpaper.
 (async () => {
-  const daten = netzDaten(await invoke("grafik_daten"));
-  const aus = new Set();
-  const netz = netzZeichnen($("#netz"), daten, { beiKlick: zeige });
-  const bereiche = new Map();
-  for (const k of daten.knoten) bereiche.set(k.bereich, (bereiche.get(k.bereich) || 0) + 1);
+  // Wallpaper mode: monitor rectangles and, if wanted, the Windows wallpaper behind the network.
+  const WAND = new URLSearchParams(location.search).has("wand") ? await invoke("hintergrund_bild").catch(() => ({ schirme: [] })) : null;
+  const cv = $("#netz"), ctx0 = cv.getContext("2d");
+  let ctx = ctx0;
+  let tapete = null;
+  if (WAND) {
+    document.body.classList.add("wand");
+    if (WAND.bild) { const i = new Image(); i.onload = () => { tapete = i; }; i.src = WAND.bild; }
+  }
+  let B = 0, H = 0, D = 1, skala = 1, tx = 0, ty = 0, alpha = 0, jetzt = performance.now(), zuletztBild = 0, schritte = 1, wach = 0, wachBis = -1e9, luft = 0;
+  const knoten = new Map();
+  const kanten = new Map();
+  const pulse = [];
+  let ueber = null, gewaehlt = null, gezogen = null, druck = null, zug = null, gewichte = null;
+  let namen = null, namenVon = null;
+  let erster = true, aufgebaut = false, schleier = null, dimm = 0, streck = 1;
 
-  function zahlen() {
-    $("#z-dok").textContent = zahl(netz.zahl());
-    $("#z-ver").textContent = zahl(netz.kantenZahl());
-    $("#z-ber").textContent = zahl([...bereiche.keys()].filter(b => !aus.has(b)).length);
-    $("#z-nutz").textContent = zahl(daten.knoten.filter(k => !aus.has(k.bereich)).reduce((s, k) => s + (k.genutzt || 0), 0)) + "×";
-  }
-  for (const [b, n] of [...bereiche].sort((x, y) => y[1] - x[1])) {
-    const c = el("button.chip", { style: `--c:${farbe(b)}`, title: "Ein- oder ausblenden" }, b, el("span", { text: n }));
-    c.onclick = () => { c.classList.toggle("aus"); aus.has(b) ? aus.delete(b) : aus.add(b); netz.filter(new Set(aus)); zahlen(); };
-    $("#chips").append(c);
+  // ---------- colours: one soft hue per area ----------
+  const TOENE = [192, 262, 160, 218, 300, 34, 140, 238, 338, 176, 52, 280];
+  const toene = new Map();
+  const tonVon = b => { if (!toene.has(b)) toene.set(b, TOENE[toene.size % TOENE.length]); return toene.get(b); };
+  const sprites = new Map();
+  function sprite(h, weiss = false) {
+    const key = weiss ? "w" + h : h;
+    if (sprites.has(key)) return sprites.get(key);
+    const s = document.createElement("canvas");
+    s.width = s.height = 96;
+    const g = s.getContext("2d"), r = g.createRadialGradient(48, 48, 0, 48, 48, 48);
+    const f = (l, a) => weiss ? `hsla(${h},45%,${Math.min(100, l + 14)}%,${a})` : `hsla(${h},95%,${l}%,${a})`;
+    r.addColorStop(0, f(94, 1));
+    r.addColorStop(0.1, f(78, 0.95));
+    r.addColorStop(0.2, f(64, 0.5));
+    r.addColorStop(0.42, f(58, 0.12));
+    r.addColorStop(0.7, f(55, 0.03));
+    r.addColorStop(1, f(55, 0));
+    g.fillStyle = r;
+    g.fillRect(0, 0, 96, 96);
+    sprites.set(key, s);
+    return s;
   }
 
-  // Timeline: months from the first to the last document date.
-  const daten2 = daten.knoten.map(k => k.datum).filter(Boolean).sort();
-  const monate = [];
-  if (daten2.length) {
-    let [j, m] = daten2[0].split("-").map(Number);
-    const [ej, em] = daten2[daten2.length - 1].split("-").map(Number);
-    while (j < ej || (j === ej && m <= em)) { monate.push(`${j}-${String(m).padStart(2, "0")}`); m++; if (m > 12) { m = 1; j++; } }
-  }
-  const zeit = $("#zeit");
-  zeit.max = monate.length;
-  zeit.value = monate.length;
-  const setzen = () => {
-    const i = +zeit.value;
-    if (i >= monate.length) { netz.bis(null); $("#zeittext").textContent = "heute"; }
-    else {
-      netz.bis(monate[i] + "-31");
-      const [j, m] = monate[i].split("-");
-      $("#zeittext").textContent = new Date(+j, +m - 1, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  // A neuron like on the icon: an irregular blob with a few short dendrites, drawn once per node.
+  function klecks(n) {
+    if (n.kl) return n.kl;
+    const c = document.createElement("canvas");
+    const S = n.r > 5 ? 128 : 64;        // thousands of neurons: small ones get a small canvas
+    c.width = c.height = S;
+    const g = c.getContext("2d"), M = S / 2, R = S * 20 / 128;
+    const z = k => zufall(n.id, 20 + k);
+    g.lineCap = "round";
+    const aeste = 0;   // clean blobs: no little branches or dots around them
+    for (let a = 0; a < aeste; a++) {
+      const w = z(1 + a) * Math.PI * 2, L = R * (0.7 + z(5 + a) * 0.7), bieg = (z(9 + a) - 0.5) * 0.9;
+      let px = M + Math.cos(w) * R * 0.6, py = M + Math.sin(w) * R * 0.6;
+      for (let i = 1; i <= 12; i++) {
+        const t = i / 12, ww = w + bieg * t;
+        const qx = M + Math.cos(ww) * (R * 0.6 + L * t), qy = M + Math.sin(ww) * (R * 0.6 + L * t);
+        g.strokeStyle = `hsla(${n.h},90%,68%,${0.6 - 0.45 * t})`;
+        g.lineWidth = R * (0.3 - 0.25 * t);
+        g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke();
+        px = qx; py = qy;
+      }
+      if (z(13 + a) < 0.5) { g.fillStyle = `hsla(${n.h},90%,72%,.5)`; g.beginPath(); g.arc(px, py, R * 0.13, 0, 7); g.fill(); }
     }
-    zahlen();
-  };
-  zeit.oninput = setzen;
-  let uhr = null;
-  $("#abspielen").onclick = () => {
-    if (uhr) { clearInterval(uhr); uhr = null; return; }
-    zeit.value = 0; setzen();
-    uhr = setInterval(() => {
-      zeit.value = +zeit.value + 1; setzen();
-      if (+zeit.value >= monate.length) { clearInterval(uhr); uhr = null; }
-    }, Math.max(120, 4000 / Math.max(1, monate.length)));
-  };
-  zahlen();
-
-  function zeige(k) {
-    const box = $("#karte");
-    box.hidden = false;
-    const nach = daten.kanten.filter(([a, b]) => a === k.id || b === k.id).length;
-    const oeffnen = el("button.btn.klein.pri", { text: "Im Reader öffnen" });
-    oeffnen.onclick = async () => {
-      localStorage.reader_oeffnen = k.quelle;
-      await invoke("fenster_oeffnen", { wer: "reader" });
-      if (TAURI && TAURI.event.emitTo) TAURI.event.emitTo("reader", "oeffnen", k.quelle).then(() => localStorage.removeItem("reader_oeffnen"));
-    };
-    const zu = el("button.icoknopf", { title: "Schließen" }, ico("x"));
-    zu.onclick = () => (box.hidden = true);
-    box.replaceChildren(
-      el("div.zeile", {}, el("b.wachs.ellipse", { text: k.name }), zu),
-      el("span.leise", { text: `${k.bereich} · Stand ${datum(k.datum)}` }),
-      el("span.leise", { text: `${nach} Verbindungen · ${k.genutzt ? k.genutzt + "× an Claude gegeben" : "noch nie an Claude gegeben"}` }),
-      el("div.knopfzeile", {}, oeffnen));
+    const zahl = 11, pk = [];
+    for (let i = 0; i < zahl; i++) {
+      const w = i / zahl * Math.PI * 2, rr = R * (0.74 + 0.48 * z(30 + i));
+      pk.push([M + Math.cos(w) * rr, M + Math.sin(w) * rr]);
+    }
+    g.beginPath();
+    for (let i = 0; i <= zahl; i++) {
+      const a = pk[i % zahl], b = pk[(i + 1) % zahl], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      if (i === 0) g.moveTo(mx, my); else g.quadraticCurveTo(a[0], a[1], mx, my);
+    }
+    g.closePath();
+    g.fillStyle = `hsl(${n.h},88%,66%)`;
+    g.fill();
+    const kern = g.createRadialGradient(M - R * 0.15, M - R * 0.15, 0, M, M, R * 0.85);
+    kern.addColorStop(0, "rgba(255,255,255,.95)");
+    kern.addColorStop(0.45, `hsla(${n.h},60%,90%,.7)`);
+    kern.addColorStop(1, `hsla(${n.h},90%,70%,0)`);
+    g.fillStyle = kern; g.fill();
+    n.kl = c;
+    return c;
   }
-  $$("#groesse button").forEach(b => b.onclick = () => {
-    $$("#groesse button").forEach(x => x.classList.toggle("an", x === b));
-    netz.nutzung(b.dataset.g === "1");
-  });
-  $("#reader").onclick = () => invoke("fenster_oeffnen", { wer: "reader" });
+
+  // ---------- helpers ----------
+  const klemm = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const sanft = p => 1 - (1 - p) ** 3; // no overshoot: everything settles slowly
+  const glatt = rate => 1 - (1 - rate) ** schritte;
+  const zufall = (a, b) => { const x = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const lebt = n => !n.tod && jetzt >= n.geburt;
+  const schluessel = (a, b) => a.id < b.id ? `${a.id}-${b.id}` : `${b.id}-${a.id}`;
+
+  function mitteVon(bereich) {
+    let x = 0, y = 0, z = 0;
+    for (const n of knoten.values()) if (n.bereich === bereich && !n.tod) { x += n.x; y += n.y; z++; }
+    if (z) return { x: x / z, y: y / z };
+    const w = tonVon(bereich) / 360 * Math.PI * 2, r = 140 + 60 * Math.sqrt(toene.size);
+    return { x: Math.cos(w) * r * streck, y: Math.sin(w) * r };
+  }
+  // chats are grouped by their topic folder, everything else by its vault area
+  const bereichG = p => { const m = /^claude\.ai Export\/Chats\/([^/]+)\//.exec(p); return m ? "Chat " + m[1] : bereichVon(p); };
+  function knotenNeu(k, geburt, nahe) {
+    const bereich = bereichG(k.pfad || "");
+    const m = nahe || mitteVon(bereich);
+    const x = m.x + (Math.random() - 0.5) * 40, y = m.y + (Math.random() - 0.5) * 40;
+    const n = {
+      id: k.id, name: k.name, quelle: k.quelle, pfad: k.pfad || "", bereich, h: tonVon(bereich), zuletzt: k.zuletzt || null, laenge: k.laenge || 0, genutzt: k.genutzt || 0, teile: k.teile || 0, q: 1 + Math.sqrt(k.teile || 0) * 0.3,
+      x, y, vx: 0, vy: 0, sx: x, sy: y, svx: 0, svy: 0,
+      r: 2.4, nach: new Set(), geburt, feuer: -1e9, glimm: -1e9, tod: 0, phase: Math.random() * 6.3, schild: -1e9,
+      hv: 0, sv: 1, lv: 0, wx: 0, wy: 0, lupe: 0,
+    };
+    knoten.set(n.id, n);
+    return n;
+  }
+  function kanteNeu(a, b, geburt) {
+    const key = schluessel(a, b);
+    if (kanten.has(key) || a === b) return null;
+    const k = { a, b, key, geburt, von: a, biege: zufall(a.id, b.id) * 2 - 1 };
+    kanten.set(key, k);
+    a.nach.add(b); b.nach.add(a);
+    return k;
+  }
+  // Size tells weight: short notes small, long or well-linked notes bigger, often used a bit
+  // bigger again, Start the biggest.
+  // the more neurons, the finer each one: thousands stay a network, not a white blob
+  let fein = 1;
+  function radien() {
+    fein = klemm(Math.sqrt(160 / Math.max(1, knoten.size)), 0.38, 1);
+    for (const n of knoten.values()) {
+      const text = Math.log2(1 + n.laenge / 400) * 0.9;            // ~0 tiny, ~3 for 4000 chars
+      const enden = Math.sqrt(n.nach.size) * 0.9;
+      const oft = Math.log2(1 + n.genutzt) * 0.45;
+      n.r = Math.min(16, 1.3 + 1.3 * text + 1.2 * enden + 1.4 * oft) * fein;
+      if (n === wurzel) n.r = Math.max(n.r, 15 * fein);
+    }
+  }
+
+  // Quadratic curve of an edge (shown positions), oriented from `von`.
+  function kurve(k, von = k.a) {
+    const p = von, q = von === k.a ? k.b : k.a;
+    const mx = (k.a.sx + k.b.sx) / 2, my = (k.a.sy + k.b.sy) / 2, dx = k.b.sx - k.a.sx, dy = k.b.sy - k.a.sy;
+    return [p.sx, p.sy, mx - dy * 0.07 * k.biege + 2 * (k.bx || 0), my + dx * 0.07 * k.biege + 2 * (k.by || 0), q.sx, q.sy];
+  }
+  const punkt = (c, u) => {
+    const v = 1 - u;
+    return [v * v * c[0] + 2 * v * u * c[2] + u * u * c[4], v * v * c[1] + 2 * v * u * c[3] + u * u * c[5]];
+  };
+
+  // ---------- layout (rest positions; what you see springs towards them) ----------
+  function schritt() {
+    const arr = [...knoten.values()].filter(n => !n.tod);
+    const mit = new Map();
+    for (const n of arr) { const m = mit.get(n.bereich) || { x: 0, y: 0, z: 0 }; m.x += n.x; m.y += n.y; m.z++; mit.set(n.bereich, m); }
+    for (let i = 0; i < arr.length; i++) {
+      const p = arr[i];
+      for (let j = i + 1; j < arr.length; j++) {
+        const q = arr[j];
+        let dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy;
+        if (d2 > 140000) continue;
+        d2 = Math.max(d2, 30);
+        const f = 1500 / d2 * alpha / 10;
+        p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f;
+      }
+    }
+    for (const k of kanten.values()) {
+      if (k.a.tod || k.b.tod) continue;
+      const dx = k.b.x - k.a.x, dy = k.b.y - k.a.y, d = Math.hypot(dx, dy) || 1;
+      const f = (d - 42 - k.a.r - k.b.r) / d * 0.035 * alpha;
+      k.a.vx += dx * f; k.a.vy += dy * f; k.b.vx -= dx * f; k.b.vy -= dy * f;
+    }
+    const gx = 0.003 / (streck * streck);
+    for (const n of arr) {
+      const m = mit.get(n.bereich);
+      n.vx += (m.x / m.z - n.x) * 0.006 * alpha - n.x * gx * alpha;
+      n.vy += (m.y / m.z - n.y) * 0.006 * alpha - n.y * 0.003 * alpha;
+      n.x += n.vx; n.y += n.vy; n.vx *= 0.58; n.vy *= 0.58;
+    }
+    alpha = Math.max(0, alpha * 0.988);
+  }
+  function einpassen() {
+    const arr = [...knoten.values()].filter(n => !n.tod);
+    if (!arr.length) return;
+    const xs = arr.map(n => n.x), ys = arr.map(n => n.y);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const rand = WAND ? 0.86 : 1;
+    skala = klemm(Math.min(B * rand / (x1 - x0 + 120), H * rand / (y1 - y0 + 120)), 0.15, 2.2);
+    tx = -(x0 + x1) / 2 * skala; ty = -(y0 + y1) / 2 * skala;
+  }
+  // Shown positions follow the rest positions with a soft spring; dragging bends the neighbourhood.
+  // Mouse feel. Neurons near the pointer lean towards it a tiny bit and swell as if closer (a
+  // soft magnet, a hint of depth). Stroking across connections sends ripples through them like
+  // through water, while the neurons themselves stay where they are.
+  let maus = null, mausAlt = null, halt = null, glueZeit = 0;
+  const glueht = new Set();
+  // the wallpaper sits behind everything all day: keep it much calmer than the window
+  const HELL = WAND ? 0.55 : 1;
+  const gebogen = new Set();
+  // bent connections glide slowly towards their bend while the pointer is near, and back
+  // to their rest shape once it has gone further away
+  function biegen() {
+    for (const k of gebogen) {
+      if (maus) {
+        const mx = (k.a.sx + k.b.sx) / 2, my = (k.a.sy + k.b.sy) / 2, half = Math.hypot(k.b.sx - k.a.sx, k.b.sy - k.a.sy) / 2;
+        if (Math.hypot(maus.x - mx, maus.y - my) > half + 70 / skala) { k.zx *= 1 - glatt(0.02); k.zy *= 1 - glatt(0.02); }
+      } else { k.zx *= 1 - glatt(0.02); k.zy *= 1 - glatt(0.02); }
+      k.bx = (k.bx || 0) + (k.zx - (k.bx || 0)) * glatt(0.04);
+      k.by = (k.by || 0) + (k.zy - (k.by || 0)) * glatt(0.04);
+      if (Math.abs(k.bx) + Math.abs(k.by) + Math.abs(k.zx) + Math.abs(k.zy) < 0.02 / skala) { k.bx = k.by = k.zx = k.zy = 0; gebogen.delete(k); }
+    }
+  }
+  const wellen = [];
+  function wind(x, y) {
+    const t = performance.now();
+    maus = { x, y, t };
+    if (mausAlt && t - mausAlt.t < 300) {
+      const dx = x - mausAlt.x, dy = y - mausAlt.y, l = Math.hypot(dx, dy), schritt = 22 / skala;
+      if (l * skala > 1) {
+        // a stroke across a connection bows the whole connection a little in the stroke's
+        // direction; its neurons stay put
+        const R = 18 / skala, m = 10 / skala;
+        for (const k of kanten.values()) {
+          if (k.a.tod || k.b.tod) continue;
+          const ax = k.a.sx, ay = k.a.sy, bx = k.b.sx, by = k.b.sy;
+          if (x < Math.min(ax, bx) - R || x > Math.max(ax, bx) + R || y < Math.min(ay, by) - R || y > Math.max(ay, by) + R) continue;
+          const ux = bx - ax, uy = by - ay, uu = ux * ux + uy * uy || 1;
+          const tt = klemm(((x - ax) * ux + (y - ay) * uy) / uu, 0.1, 0.9);
+          const d = Math.hypot(ax + ux * tt - x, ay + uy * tt - y);
+          if (d > R) continue;
+          const f = 0.22 * (1 - d / R) * Math.sin(Math.PI * tt);
+          k.zx = (k.zx || 0) + dx * f; k.zy = (k.zy || 0) + dy * f;
+          const zl = Math.hypot(k.zx, k.zy);
+          if (zl > m) { k.zx *= m / zl; k.zy *= m / zl; }
+          gebogen.add(k);
+        }
+      }
+    }
+    mausAlt = { x, y, t };
+  }
+  const WELLE_DAUER = 1400;
+  // a connection near the pointer's path is pulled a little along with it, then glides back
+  // (no swinging). Returns the shift as [x, y] in world units.
+  function welle(x, y) {
+    let vx = 0, vy = 0;
+    for (const w of wellen) {
+      const a = (jetzt - w.t) / WELLE_DAUER;
+      if (a < 0 || a >= 1) continue;
+      const d = Math.hypot(x - w.x, y - w.y) * skala;
+      if (d > 60) continue;
+      const f = Math.exp(-((d / 26) ** 2)) * (1 - a) ** 3;
+      vx += w.dx * f; vy += w.dy * f;
+    }
+    const l = Math.hypot(vx, vy), m = 3;
+    if (l > m) { vx *= m / l; vy *= m / l; }
+    return [vx / skala, vy / skala];
+  }
+  function wellenBox() {
+    // bounding box (world) where ripples are still moving, or null
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (let i = wellen.length - 1; i >= 0; i--) {
+      const w = wellen[i], a = (jetzt - w.t) / WELLE_DAUER;
+      if (a >= 1) { wellen.splice(i, 1); continue; }
+      const R = 60 / skala;
+      x0 = Math.min(x0, w.x - R); y0 = Math.min(y0, w.y - R); x1 = Math.max(x1, w.x + R); y1 = Math.max(y1, w.y + R);
+    }
+    return wellen.length ? [x0, y0, x1, y1] : null;
+  }
+  function federn() {
+    biegen();
+    // the magnet only ever takes the one neuron closest to the pointer
+    let magnet = null;
+    if (maus && !druck) {
+      let bd = 80 / skala;
+      for (const n of knoten.values()) {
+        if (n.tod) continue;
+        const d = Math.hypot(maus.x - n.x, maus.y - n.y);
+        if (d < bd) { bd = d; magnet = n; }
+      }
+    }
+    for (const n of knoten.values()) {
+      // soft magnet: within ~70 px of the pointer a neuron leans at most ~3 px towards it
+      let mx = 0, my = 0, nahe = 0;
+      if (n === magnet) {
+        const dx = maus.x - n.x, dy = maus.y - n.y, d = Math.hypot(dx, dy) * skala;
+        if (d < 80) { nahe = (1 - d / 80) ** 0.6; const f = Math.min(10, d * 0.4) * nahe / (d || 1); mx = dx * f; my = dy * f; }
+      }
+      // the lean is applied directly (not through the slow layout spring), so it follows at once
+      const ax = n.wx, ay = n.wy;
+      n.wx += (mx - n.wx) * glatt(0.025); n.wy += (my - n.wy) * glatt(0.025);
+      if (n !== gezogen) { n.sx += n.wx - ax; n.sy += n.wy - ay; }
+      n.lupe += (nahe - n.lupe) * glatt(0.025);
+      if (Math.abs(n.wx) + Math.abs(n.wy) < 0.002 / skala && n.lupe < 0.002 && !nahe) n.wx = n.wy = n.lupe = 0;
+      let zx = n.x + n.wx, zy = n.y + n.wy;
+      if (zug && gewichte) {
+        const w = gewichte.get(n) || 0;
+        zx += zug.dx * w; zy += zug.dy * w;
+      }
+      if (n === gezogen) { n.sx = zx; n.sy = zy; n.svx = n.svy = 0; continue; }
+      const k = glatt(zug ? 0.08 : 0.022);
+      n.sx += (zx - n.sx) * k; n.sy += (zy - n.sy) * k;
+    }
+  }
+
+  // ---------- wallpaper: spread the network evenly over the monitors ----------
+  // World coordinates equal screen pixels (centre = 0) so each monitor is a fixed rectangle.
+  let felder = [];
+  function wandFelder() {
+    const d = devicePixelRatio || 1;
+    const roh = WAND.schirme && WAND.schirme.length ? WAND.schirme : [{ x: 0, y: 0, b: B * d, h: H * d }];
+    felder = roh.map(m => {
+      const x = m.x / d - B / 2, y = m.y / d - H / 2, b = m.b / d, h = m.h / d;
+      const rx = b * 0.06, ry = h * 0.08; // keep clear of the screen edges and the taskbar
+      return { x0: x + rx, y0: y + ry, x1: x + b - rx, y1: y + h - ry * 1.3 };
+    }).sort((a, b) => a.x0 - b.x0 || a.y0 - b.y0);
+  }
+  // outside its monitor a neuron does not stick to the edge (that made straight rows of dots):
+  // it gets its own random spot a little inside it
+  const inFeld = (f, x, y, n) => {
+    const F = felder[f], id = n ? n.id : 0;
+    const zx = (F.x1 - F.x0) * 0.1 * zufall(id, 71), zy = (F.y1 - F.y0) * 0.1 * zufall(id, 72);
+    return [x < F.x0 ? F.x0 + zx : x > F.x1 ? F.x1 - zx : x, y < F.y0 ? F.y0 + zy : y > F.y1 ? F.y1 - zy : y];
+  };
+  function feldVon(n) {
+    const drin = felder.findIndex(f => n.x >= f.x0 && n.x <= f.x1 && n.y >= f.y0 && n.y <= f.y1);
+    if (drin >= 0) return drin;
+    let best = 0, bd = Infinity;
+    felder.forEach((f, i) => { const d = Math.hypot((f.x0 + f.x1) / 2 - n.x, (f.y0 + f.y1) / 2 - n.y); if (d < bd) { bd = d; best = i; } });
+    return best;
+  }
+  // Root system like Obsidian: the first note (Start) sits in the middle, every other note hangs
+  // below the neighbour that leads it there, so areas grow outwards as branches, not as blobs.
+  let wurzel = null;
+  function baum() {
+    const alle = [...knoten.values()].filter(n => !n.tod);
+    if (!alle.length) return 1;
+    wurzel = alle.find(n => /^start\.md$/i.test(n.pfad)) || alle.find(n => /^start$/i.test(n.name))
+      || alle.reduce((a, b) => (b.nach.size > a.nach.size ? b : a));
+    // depth from the root
+    const tiefe = new Map([[wurzel, 0]]), schlange = [wurzel];
+    while (schlange.length) {
+      const n = schlange.shift();
+      for (const m of n.nach) if (!tiefe.has(m) && !m.tod) { tiefe.set(m, tiefe.get(n) + 1); schlange.push(m); }
+    }
+    const erreicht = new Set(tiefe.keys()), stufe0 = new Map(tiefe);
+    // parent: one step closer to the root; same area first, an index note with links to
+    // everything only as last resort
+    const eltern = new Map();
+    const wert = (n, m) => (m.bereich === n.bereich ? 3 : 0) - Math.log(1 + m.nach.size) * 0.6 + (m === wurzel ? 0.5 : 0);
+    for (const n of alle) {
+      if (n === wurzel || !tiefe.has(n)) continue;
+      let best = null;
+      for (const m of n.nach) if (tiefe.get(m) === tiefe.get(n) - 1 && (!best || wert(n, m) > wert(n, best))) best = m;
+      eltern.set(n, best);
+    }
+    // notes without any path: under the area's note closest to the root, else under the root
+    const lose = alle.filter(n => !tiefe.has(n)).sort((a, b) => a.bereich.localeCompare(b.bereich));
+    for (const n of lose) {
+      const anker = alle.filter(m => tiefe.has(m) && m.bereich === n.bereich).sort((a, b) => tiefe.get(a) - tiefe.get(b))[0] || wurzel;
+      eltern.set(n, anker); tiefe.set(n, tiefe.get(anker) + 1);
+    }
+    for (const k of kanten.values()) k.baum = false;
+    for (const [n, e] of eltern) { const k = e && kanten.get(schluessel(n, e)); if (k) k.baum = true; }
+    const kinder = new Map(alle.map(n => [n, []]));
+    for (const [n, e] of eltern) kinder.get(e).push(n);
+    const gewicht = new Map();
+    const wiege = n => { let w = 1; for (const c of kinder.get(n)) w += wiege(c); gewicht.set(n, w); return w; };
+    wiege(wurzel);
+    const tief = Math.max(1, ...tiefe.values());
+    const R = 34 * Math.sqrt(alle.length), stufe = R / tief;
+    // each branch gets a slice of the circle by its size; the angle wanders a little per step
+    const legen = (n, von, bis) => {
+      const d = tiefe.get(n), mitte = (von + bis) / 2;
+      const w = d ? mitte + (zufall(n.id, 7) - 0.5) * (bis - von) * 0.9 : 0;
+      const rr = d ? stufe * (d - 0.9 + zufall(n.id, 8) * 1.6) : 0;
+      n.x = Math.cos(w) * rr; n.y = Math.sin(w) * rr;
+      const ks = kinder.get(n).sort((a, b) => a.bereich.localeCompare(b.bereich) || gewicht.get(b) - gewicht.get(a));
+      const summe = ks.reduce((a, c) => a + gewicht.get(c) ** 0.85, 0);
+      let a0 = von;
+      for (const c of ks) { const a1 = a0 + (bis - von) * gewicht.get(c) ** 0.85 / summe; legen(c, a0, a1); a0 = a1; }
+    };
+    legen(wurzel, 0, Math.PI * 2);
+    // Obsidian-like force layout (the d3-force recipe): every neuron repels every other, every
+    // link is a spring whose pull is shared by degree (hubs pull softly, so their notes gather
+    // around them as a cloud), a weak pull to the middle keeps it together; notes without links
+    // drift out and form the outer ring. The tree above is only the untangled seed.
+    const grad = n => Math.max(1, n.nach.size);
+    const federn = [];
+    for (const k of kanten.values()) {
+      if (k.a.tod || k.b.tod) continue;
+      const ga = grad(k.a), gb = grad(k.b);
+      // uneven rest lengths: leaves around a hub form a loose cloud, not a neat arc
+      // a note hanging between two big index notes would be stretched onto the line between
+      // them; links into a very big hub only pull gently, so notes stay in their own group
+      const gross = k.a.bereich === k.b.bereich ? 1 : Math.max(ga, gb) > 40 ? 0.12 : 0.4;
+      federn.push([k.a, k.b, gross / Math.min(ga, gb), ga / (ga + gb), 32 * (0.3 + 1.6 * zufall(k.a.id * 131 + k.b.id, 5) ** 1.5)]);
+    }
+    for (const n of alle) { n.vx = 0; n.vy = 0; n.x *= 0.35; n.y *= 0.35; }
+    let al = 1;
+    const zug0 = 0.018 * Math.min(1, Math.sqrt(150 / alle.length));
+    // over several monitors the network grows wide by itself: weaker pull sideways
+    const asp = WAND ? klemm(streck, 1, 5) : 1, gxF = 1 / (asp * asp);
+    const mitten = new Map();
+    for (let t = 0; t < 360; t++) {
+      // every area gathers loosely around its own middle, so groups form instead of rings
+      if (t % 8 === 0) {
+        mitten.clear();
+        for (const n of alle) { const m = mitten.get(n.bereich) || { x: 0, y: 0, z: 0 }; m.x += n.x; m.y += n.y; m.z++; mitten.set(n.bereich, m); }
+        for (const m of mitten.values()) { m.x /= m.z; m.y /= m.z; }
+      }
+      abstossen(alle, 55 * al);
+      for (const [a, b, st, bias, l0] of federn) {
+        const dx = b.x + b.vx - a.x - a.vx, dy = b.y + b.vy - a.y - a.vy, d = Math.hypot(dx, dy) || 1;
+        const l = (d - l0) / d * al * st;
+        b.vx -= dx * l * bias; b.vy -= dy * l * bias;
+        a.vx += dx * l * (1 - bias); a.vy += dy * l * (1 - bias);
+      }
+      for (const n of alle) {
+        const g0 = erreicht.has(n) ? zug0 : zug0 * 6;   // loose notes: a close ring, not a far cloud
+        n.vx -= n.x * g0 * gxF * al; n.vy -= n.y * g0 * al;
+        const mb = mitten.get(n.bereich);
+        if (mb && mb.z > 2) { n.vx += (mb.x - n.x) * 0.012 * al; n.vy += (mb.y - n.y) * 0.012 * al; }
+        n.x += (n.vx *= 0.6); n.y += (n.vy *= 0.6);
+      }
+      wurzel.x = wurzel.y = 0;
+      al += (0.002 - al) * 0.017;
+    }
+    // notes without any link (yet) sit loosely inside their own group's cloud, never as an
+    // outer ring
+    const ohne = alle.filter(n => !n.nach.size);
+    if (ohne.length) {
+      const mt = new Map();
+      for (const n of alle) if (n.nach.size) { const m = mt.get(n.bereich) || { x: 0, y: 0, z: 0, r: 0 }; m.x += n.x; m.y += n.y; m.z++; mt.set(n.bereich, m); }
+      for (const m of mt.values()) { m.x /= m.z; m.y /= m.z; }
+      for (const n of alle) if (n.nach.size) { const m = mt.get(n.bereich); m.r = Math.max(m.r, Math.hypot(n.x - m.x, n.y - m.y)); }
+      for (const n of ohne) {
+        const m = mt.get(n.bereich), w = zufall(n.id, 21) * Math.PI * 2, rr = Math.sqrt(zufall(n.id, 22));
+        const r0 = m ? Math.max(30, m.r * 0.8) : R * 0.5;
+        n.x = (m ? m.x : 0) + Math.cos(w) * rr * r0; n.y = (m ? m.y : 0) + Math.sin(w) * rr * r0;
+      }
+    }
+    return R;
+  }
+
+  // Repulsion for thousands of neurons: Barnes-Hut quadtree, far groups act as one charge.
+  function abstossen(alle, k) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const n of alle) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); }
+    const kids = [], mx = [], my = [], m = [], blatt = [], bx = [], by = [], bs = [];
+    const neu = (x, y, s) => { kids.push(null); mx.push(0); my.push(0); m.push(0); blatt.push([]); bx.push(x); by.push(y); bs.push(s); return m.length - 1; };
+    neu(x0, y0, Math.max(x1 - x0, y1 - y0) + 1);
+    const kind = (i, n) => {
+      const h = bs[i] / 2, qx = n.x >= bx[i] + h ? 1 : 0, qy = n.y >= by[i] + h ? 1 : 0, j = qx + 2 * qy;
+      if (kids[i][j] < 0) kids[i][j] = neu(bx[i] + qx * h, by[i] + qy * h, h);
+      return kids[i][j];
+    };
+    const rein = (i, n, d) => {
+      for (;;) {
+        mx[i] += n.x * n.q; my[i] += n.y * n.q; m[i] += n.q;
+        if (kids[i] === null) {
+          if (!blatt[i].length || d > 40) { blatt[i].push(n); return; }
+          const alt = blatt[i]; blatt[i] = []; kids[i] = [-1, -1, -1, -1];
+          for (const o of alt) rein(kind(i, o), o, d + 1);
+        }
+        i = kind(i, n); d++;
+      }
+    };
+    for (const n of alle) rein(0, n, 0);
+    const st = [];
+    for (const p of alle) {
+      st.push(0);
+      while (st.length) {
+        const i = st.pop();
+        if (kids[i] === null) {
+          for (const q of blatt[i]) {
+            if (q === p) continue;
+            const ex = q.x - p.x, ey = q.y - p.y, e2 = Math.max(ex * ex + ey * ey, 4);
+            if (e2 > 360000) continue;
+            const f = k * q.q / e2; p.vx -= ex * f; p.vy -= ey * f;
+          }
+          continue;
+        }
+        const dx = mx[i] / m[i] - p.x, dy = my[i] / m[i] - p.y, d2 = dx * dx + dy * dy;
+        if (bs[i] * bs[i] < 0.64 * d2) {
+          if (d2 > 360000) continue;
+          const f = k * m[i] / Math.max(d2, 4); p.vx -= dx * f; p.vy -= dy * f;
+          continue;
+        }
+        for (const c of kids[i]) if (c >= 0) st.push(c);
+      }
+    }
+  }
+
+  // ---------- dust: every section of a file is a fine point in a cloud around its neuron ----------
+  let staubPfade = null, staubSkala = 0, staubBild = null, staubKey = "", staubStart = 0;
+  function staubVon(n, s) {
+    const P = new Path2D(), g = 1.25 / s, rr = n.r * 1.5;
+    for (let i = 0; i < n.teile; i++) {
+      const w = i * 2.39996 + n.phase, d = rr + 2.4 * Math.sqrt(i + 1) * (0.75 + 0.5 * zufall(n.id, i));
+      P.rect(n.x + Math.cos(w) * d - g / 2, n.y + Math.sin(w) * d - g / 2, g, g);
+    }
+    return P;
+  }
+  function staubBauen() {
+    staubSkala = skala; staubPfade = new Map();
+    for (const n of knoten.values()) {
+      if (n.tod || !n.teile) continue;
+      n.staub = staubVon(n, skala); n.staubX = n.x; n.staubY = n.y;
+      const P = staubPfade.get(n.h) || staubPfade.set(n.h, new Path2D()).get(n.h);
+      P.addPath(n.staub);
+    }
+    staubKey = "";
+  }
+  function staubZeichnen(dimmen) {
+    if (!staubPfade || Math.abs(skala / staubSkala - 1) > 0.15) staubBauen();
+    const key = [skala, tx, ty, B, H, D].join();
+    if (key !== staubKey) {
+      staubKey = key;
+      staubBild ||= document.createElement("canvas");
+      staubBild.width = cv.width; staubBild.height = cv.height;
+      const g = staubBild.getContext("2d");
+      g.setTransform(D * skala, 0, 0, D * skala, D * (B / 2 + tx), D * (H / 2 + ty));
+      g.globalCompositeOperation = "lighter";
+      for (const [h, P] of staubPfade) { g.fillStyle = `hsla(${h},75%,66%,.26)`; g.fill(P); }
+    }
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = HELL * (0.4 + 0.1 * luft + 0.25 * wach) * (1 - dimmen) * klemm((jetzt - staubStart) / 2600);
+    ctx.drawImage(staubBild, 0, 0);
+    ctx.restore();
+  }
+
+  // Wallpaper: the same root system, stretched over the monitor(s).
+  function wandVerteilen() {
+    wandFelder();
+    skala = 1; tx = 0; ty = 0;
+    const R = baum();
+    const x0 = Math.min(...felder.map(f => f.x0)), x1 = Math.max(...felder.map(f => f.x1));
+    const y0 = Math.min(...felder.map(f => f.y0)), y1 = Math.max(...felder.map(f => f.y1));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    // fill every monitor: each side (left, right, up, down) of Start is scaled on its own so
+    // that nearly all neurons reach the edges; a few stragglers may sit a little outside
+    const rand = (werte) => { const w = werte.filter(v => v > 0).sort((a, b) => a - b); return w.length ? w[Math.floor(w.length * 0.97)] || w[w.length - 1] : R; };
+    const alle = [...knoten.values()];
+    const l = rand(alle.map(n => -n.x)), rr = rand(alle.map(n => n.x)), o = rand(alle.map(n => -n.y)), u = rand(alle.map(n => n.y));
+    const hb = (x1 - x0) / 2 * 0.92, hh = (y1 - y0) / 2 * 0.86;
+    const sl = hb / l, sr = hb / rr, so = hh / o, su = hh / u;
+    for (const n of knoten.values()) {
+      // stragglers past the 97 % mark are squeezed softly towards the edge, never cut off
+      const weich = t => Math.abs(t) < 0.85 ? t : Math.sign(t) * (0.85 + 0.15 * Math.tanh((Math.abs(t) - 0.85) / 0.15));
+      n.x = cx + hb * weich(n.x * (n.x < 0 ? sl : sr) / hb);
+      n.y = cy + hh * weich(n.y * (n.y < 0 ? so : su) / hh);
+      n.feld = null;
+      n.feld = feldVon(n);
+      [n.x, n.y] = inFeld(n.feld, n.x, n.y, n);
+    }
+  }
+
+  // ---------- life: signals running along the fibres ----------
+  function puls(k, von, verzug, hell, weiter) {
+    pulse.push({ k, von, t0: jetzt + verzug, dauer: (1700 + Math.hypot(k.b.x - k.a.x, k.b.y - k.a.y) * 11) * (1 - 0.6 * wach), hell, weiter });
+  }
+  const leuchten = n => {
+    const f = (jetzt - n.feuer) / 1000;
+    return f < 0 || f > 14 ? 0 : f < 0.4 ? f / 0.4 : f < 3 ? 1 : Math.exp(-(f - 3) * 0.45);
+  };
+  function feuern(n, verzug = 0, stark = 1) {
+    // no signals running along the fibres: the note and its own links just light up and fade
+    // a change (read, new, deleted) is meant to be seen: the neuron flashes, rings spread, and one
+    // signal runs along each of its own links to the direct neighbours, which glow when it arrives
+    if (stark < 1) return;
+    n.feuer = jetzt + verzug; n.schild = jetzt + verzug;
+    const nn = [...n.nach].filter(m => !m.tod).sort((a, b) => b.r - a.r).slice(0, 24);
+    for (const m of nn) {
+      const k = kanten.get(schluessel(n, m));
+      if (k) puls(k, n, verzug + 250, 1, 0);
+    }
+  }
+  const abschied = [];   // links of a deleted neuron, fading out
+
+  // ---------- drawing ----------
+  function groesse() {
+    const r = cv.getBoundingClientRect();
+    D = devicePixelRatio || 1; B = r.width; H = r.height;
+    cv.width = Math.max(1, B * D); cv.height = Math.max(1, H * D);
+    schleier = ctx.createRadialGradient(B / 2, H / 2, 0, B / 2, H / 2, Math.max(B, H) * 0.75);
+    schleier.addColorStop(0, "rgba(40,60,90,.16)");
+    schleier.addColorStop(1, "rgba(0,0,0,0)");
+  }
+  // At rest nothing changes but the breathing: draw the network once, then only fade that image.
+  let ruhBild = null, ruhKey = "", ruhe = false;
+  function ruhig() {
+    const still = !maus || performance.now() - maus.t > 4000;
+    if (erster || ueber || glueht.size || abschied.length || gebogen.size || gewaehlt || gezogen || zug || druck || dimm > 0.01 || wach > 0.02 || pulse.length) return false;
+    for (const n of knoten.values()) {
+      if (n.tod || jetzt - n.geburt < 2400 || jetzt - n.feuer < 15000 || n.hv > 0.01 || n.lv > 0.02 || jetzt - n.schild < 3200) return false;
+      // a pointer resting near neurons: once they have leaned over, the picture may rest too
+      if (!still && (n.wx || n.wy || n.lupe)) return false;
+      if (Math.abs(n.sx - n.x - n.wx) > 0.3 || Math.abs(n.sy - n.y - n.wy) > 0.3) return false;
+    }
+    return true;
+  }
+  function zeichnen() {
+    ruhe = knoten.size > 0 && ruhig();
+    if (!ruhe) { ruhKey = ""; szene(true, true); return; }
+    const key = [skala, tx, ty, B, H, D, knoten.size, kanten.size, staubKey].join();
+    if (key !== ruhKey) {
+      ruhBild ||= document.createElement("canvas");
+      ruhBild.width = cv.width; ruhBild.height = cv.height;
+      ctx = ruhBild.getContext("2d");
+      szene(false, true);
+      ctx = ctx0;
+      ruhKey = [skala, tx, ty, B, H, D, knoten.size, kanten.size, staubKey].join();
+    }
+    szene(true, false);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 0.86 + 0.14 * luft;
+    ctx.drawImage(ruhBild, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+  function hintergrund() {
+    ctx.fillStyle = "#05070a";
+    ctx.fillRect(0, 0, B, H);
+    if (tapete) {
+      // the normal wallpaper on every monitor, slightly darkened so the glow still reads
+      const d = devicePixelRatio || 1;
+      for (const m of WAND.schirme.length ? WAND.schirme : [{ x: 0, y: 0, b: B * d, h: H * d }]) {
+        const x = m.x / d, y = m.y / d, b = m.b / d, h = m.h / d;
+        const f = Math.max(b / tapete.width, h / tapete.height), w = tapete.width * f, hh = tapete.height * f;
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, b, h); ctx.clip();
+        ctx.drawImage(tapete, x + (b - w) / 2, y + (h - hh) / 2, w, hh);
+        ctx.restore();
+      }
+      ctx.fillStyle = "rgba(3,5,8,.38)";
+      ctx.fillRect(0, 0, B, H);
+    } else {
+      ctx.fillStyle = schleier;
+      ctx.fillRect(0, 0, B, H);
+    }
+      }
+  // wallpaper: the background lives on its own canvas below, drawn only when it changes, so the
+  // network canvas can be softened on its own
+  let grundKey = "";
+  function grundMalen() {
+    const key = [B, H, D, !!tapete].join();
+    if (key === grundKey) return;
+    grundKey = key;
+    const g = $("#grund"), c0 = ctx;
+    g.width = cv.width; g.height = cv.height;
+    ctx = g.getContext("2d");
+    ctx.setTransform(D, 0, 0, D, 0, 0);
+    hintergrund();
+    ctx = c0;
+  }
+  function szene(grund, netz) {
+    ctx.setTransform(D, 0, 0, D, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1;
+    if (!grund || WAND) {
+      ctx.clearRect(0, 0, B, H);
+      if (grund && WAND) grundMalen();
+    } else hintergrund();
+    if (!netz) return;
+    if (!knoten.size) {
+      if (!erster && !WAND) {
+        ctx.fillStyle = "rgba(160,175,190,.35)";
+        ctx.font = "13px 'Segoe UI', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Noch leer", B / 2, H / 2);
+      }
+      return;
+    }
+    ctx.translate(B / 2 + tx, H / 2 + ty);
+    ctx.scale(skala, skala);
+    // hover holds a moment after the pointer leaves, then fades out slowly
+    // every hovered neuron keeps its own glow and lets it fade over 10 s, also when the
+    // pointer moves on to another one
+    const direkt = ueber || gewaehlt;
+    if (direkt) { halt = direkt; glueht.add(direkt); }
+    const dt = Math.min(1000, jetzt - (glueZeit || jetzt)); glueZeit = jetzt;
+    let glueMax = 0;
+    for (const n of glueht) {
+      if (n === direkt) { n.hl = Math.min(1, (n.hl || 0) + dt / 350); n.weg = jetzt; n.hl0 = n.hl; }
+      else n.hl = n.hl0 * (1 - (jetzt - n.weg) / 10000);
+      if (n.hl <= 0 || n.tod) { n.hl = 0; glueht.delete(n); continue; }
+      glueMax = Math.max(glueMax, n.hl);
+    }
+    if (halt && !glueht.has(halt)) halt = null;
+    const aktiv = direkt;
+    const fokus = direkt || halt;
+    const naeh = new Map();   // neuron -> how strongly it belongs to something glowing
+    for (const n of glueht) {
+      naeh.set(n, Math.max(naeh.get(n) || 0, n.hl));
+      for (const m of n.nach) naeh.set(m, Math.max(naeh.get(m) || 0, n.hl));
+    }
+    // names around a big hub: only its 10 weightiest neighbours, the rest stay unlabelled
+    if (fokus !== namenVon) {
+      namenVon = fokus;
+      namen = fokus ? new Set([...fokus.nach].sort((a, b) => b.r - a.r).slice(0, 10)) : null;
+    }
+    const leise = WAND ? 0.5 : 0.2; // wallpaper hover stays subtle
+    const tempo = glatt(0.08);
+    dimm += (glueMax - dimm) * tempo;
+    for (const n of knoten.values()) {
+      const z = naeh.get(n) || 0;
+      n.sv += (1 - (1 - leise) * dimm * (1 - z) - n.sv) * tempo;
+      n.hv += ((n.hl || 0) * (WAND ? 0.6 : 1) + 0.25 * Math.max(0, z - (n.hl || 0)) - n.hv) * tempo;
+    }
+    const lw = 0.9 / skala;
+
+    // fibres
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineWidth = lw * 0.8;
+    // fine, quiet fibres; links of a big hub (an index note) are fainter still, so its fan
+    // does not cover everything
+    const faser = HELL * (0.06 + 0.015 * luft + 0.07 * wach) * (1 - 0.7 * dimm);
+    const nah2 = new Path2D(), fern = new Path2D();
+    const besonders = [], aeste = [], box = wellenBox();
+    // a connection inside the ripple area is drawn as a fine polyline that sways sideways;
+    // its ends (the neurons) never move
+    const wellig = c => {
+      if (!box) return null;
+      const x0 = Math.min(c[0], c[4]), x1 = Math.max(c[0], c[4]), y0 = Math.min(c[1], c[5]), y1 = Math.max(c[1], c[5]);
+      if (x1 < box[0] || x0 > box[2] || y1 < box[1] || y0 > box[3]) return null;
+      const st = klemm(Math.ceil(Math.hypot(c[4] - c[0], c[5] - c[1]) * skala / 12), 4, 24), pk = [];
+      let ruhe = true;
+      for (let j = 0; j <= st; j++) {
+        const t = j / st, [x, y] = punkt(c, t);
+        const [vx, vy] = welle(x, y), e = Math.sin(Math.PI * t);
+        if ((Math.abs(vx) + Math.abs(vy)) * e * skala > 0.08) ruhe = false;
+        pk.push([x + vx * e, y + vy * e]);
+      }
+      return ruhe ? null : pk;
+    };
+    for (const k of kanten.values()) {
+      if (k.a.tod || k.b.tod || jetzt < k.geburt) continue;
+      const u = (jetzt - k.geburt) / 1600;
+      const an = Math.max(k.a.hl || 0, k.b.hl || 0) > 0.005;
+      if (u < 1 || an) { besonders.push([k, u, an]); continue; }
+      const c = kurve(k);
+      if (k.baum && Math.max(k.a.r, k.b.r) * 0.34 * skala >= 0.9) { aeste.push(c, k); continue; }
+      const pfad = Math.max(k.a.nach.size, k.b.nach.size) > 12 || k.a.bereich !== k.b.bereich ? fern : nah2;
+      const pk = wellig(c);
+      if (pk) { pfad.moveTo(pk[0][0], pk[0][1]); for (const q of pk) pfad.lineTo(q[0], q[1]); continue; }
+      pfad.moveTo(c[0], c[1]); pfad.quadraticCurveTo(c[2], c[3], c[4], c[5]);
+    }
+    ctx.strokeStyle = `rgba(140,175,215,${faser})`;
+    ctx.stroke(nah2);
+    ctx.strokeStyle = `rgba(140,175,215,${faser * 0.4})`;
+    ctx.stroke(fern);
+    // main branches like on the icon: coloured, glowing, thick at the neurons, slim in the middle
+    const astA = HELL * (0.13 + 0.04 * luft + 0.2 * wach) * (1 - 0.6 * dimm);
+    for (let i = 0; i < aeste.length; i += 2) {
+      const c = aeste[i], k = aeste[i + 1];
+      const wa = Math.max(0.6 / skala, k.a.r * 0.34), wb = Math.max(0.6 / skala, k.b.r * 0.34);
+      const form = new Path2D(), links = [], rechts = [], wl = wellig(c);
+      for (let j = 0; j <= 10; j++) {
+        const t = j / 10;
+        let [x, y] = punkt(c, t);
+        if (wl) { const [vx, vy] = welle(x, y), e = Math.sin(Math.PI * t); x += vx * e; y += vy * e; }
+        const [x2, y2] = punkt(c, Math.min(1, t + 0.01)), [x1, y1] = punkt(c, Math.max(0, t - 0.01));
+        let nx = -(y2 - y1), ny = x2 - x1; const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+        const w = (wa + (wb - wa) * t) * (1 - 0.45 * Math.sin(Math.PI * t));
+        links.push([x + nx * w, y + ny * w]); rechts.push([x - nx * w, y - ny * w]);
+      }
+      form.moveTo(links[0][0], links[0][1]);
+      for (const [x, y] of links) form.lineTo(x, y);
+      for (const [x, y] of rechts.reverse()) form.lineTo(x, y);
+      form.closePath();
+      ctx.fillStyle = `hsla(${k.b.h},85%,62%,${astA})`;
+      ctx.fill(form);
+    }
+    for (const k of kanten.values()) {
+      if (k.a.tod || k.b.tod) continue;
+      const b = Math.max(leuchten(k.a), leuchten(k.b));
+      if (b < 0.02) continue;
+      const c = kurve(k), von = leuchten(k.a) >= leuchten(k.b) ? k.a : k.b;
+      ctx.strokeStyle = `hsla(${von.h},85%,68%,${0.5 * b})`;
+      ctx.lineWidth = lw * 1.2;
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(c[2], c[3], c[4], c[5]); ctx.stroke();
+    }
+    for (const [k, u, an] of besonders) {
+      const von = an ? ((k.a.hl || 0) >= (k.b.hl || 0) ? k.a : k.b) : k.von;
+      const c = kurve(k, von);
+      const t = klemm(u);
+      const e = 1 - (1 - t) ** 3;
+      const [ex, ey] = punkt(c, e);
+      const cx = c[0] + (c[2] - c[0]) * e, cy = c[1] + (c[3] - c[1]) * e;
+      ctx.strokeStyle = `hsla(${von.h},90%,70%,${an ? 0.38 * Math.max(k.a.hl || 0, k.b.hl || 0) : 0.05 + 0.25 * (1 - t)})`;
+      ctx.lineWidth = an ? lw * 1.4 : lw;
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+    }
+
+    // links of a deleted neuron: flare, then fade out within 2 s
+    for (let i = abschied.length - 1; i >= 0; i--) {
+      const { k, t0 } = abschied[i], u = (jetzt - t0) / 2000;
+      if (u >= 1) { abschied.splice(i, 1); continue; }
+      const c = kurve(k);
+      ctx.strokeStyle = `hsla(${k.a.tod ? k.a.h : k.b.h},90%,75%,${0.6 * (1 - u) ** 1.5})`;
+      ctx.lineWidth = lw * 1.6;
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(c[2], c[3], c[4], c[5]); ctx.stroke();
+    }
+
+    // signals
+    for (let i = pulse.length - 1; i >= 0; i--) {
+      const p = pulse[i];
+      if (!p.abschied && (p.k.a.tod || p.k.b.tod)) { pulse.splice(i, 1); continue; }
+      const u = (jetzt - p.t0) / p.dauer;
+      if (u < 0) continue;
+      const ziel = p.von === p.k.a ? p.k.b : p.k.a;
+      if (u >= 1) {
+        pulse.splice(i, 1);
+        ziel.glimm = jetzt;
+        if (p.weiter > 0) {
+          const nn = [...ziel.nach].filter(m => m !== p.von);
+          for (let j = 0; j < Math.min(2, nn.length); j++) {
+            if (Math.random() > 0.5) continue;
+            const m = nn[Math.floor(Math.random() * nn.length)];
+            const k = kanten.get(schluessel(ziel, m));
+            if (k) puls(k, ziel, 0, p.hell * 0.6, p.weiter - 1);
+          }
+        }
+        continue;
+      }
+      const c = kurve(p.k, p.von), s = sprite(p.von.h);
+      const sicht = Math.min(p.k.a.sv, p.k.b.sv);
+      for (let j = 0; j < 5; j++) {
+        const [x, y] = punkt(c, klemm(u - j * 0.025));
+        const g = (6 + 9 * p.hell) / Math.max(0.6, skala) * (1 - j * 0.17);
+        ctx.globalAlpha = (0.85 - j * 0.16) * Math.min(1, p.hell + 0.25) * Math.sin(Math.PI * klemm(u * 1.05)) * sicht;
+        ctx.drawImage(s, x - g / 2, y - g / 2, g, g);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // neurons
+    for (const n of knoten.values()) {
+      if (jetzt < n.geburt) continue;
+      const p = (jetzt - n.geburt) / 1600;
+      let s = p >= 1 ? 1 : Math.max(0, sanft(klemm(p)));
+      if (n.tod) { s *= klemm(1 - (jetzt - n.tod - 600) / 1800); if (s <= 0) continue; }
+      const f = (jetzt - n.feuer) / 1000;
+      // a search lights the neuron up fast, holds it, then lets it cool down slowly
+      const boost = leuchten(n);
+      const g = Math.exp(-(jetzt - n.glimm) / 450);
+      const atem = 1 + 0.06 * luft + 0.03 * Math.sin(jetzt / 1700 + n.phase);
+      const R = Math.max(n.r, 2.4 / skala) * s * atem * (1 + 0.45 * boost + 0.35 * g + 0.55 * n.hv + 0.18 * n.lupe);
+      ctx.globalAlpha = HELL * (0.42 + 0.1 * luft + 0.3 * wach + 0.25 * n.lupe) * n.sv * (0.3 + 0.7 * fein);
+      ctx.drawImage(sprite(n.h), n.sx - R * 3, n.sy - R * 3, R * 6, R * 6);
+      if (R * skala > 2.2) {
+        ctx.globalAlpha *= 0.8;
+        ctx.drawImage(klecks(n), n.sx - R * 3.2, n.sy - R * 3.2, R * 6.4, R * 6.4);
+      }
+      if (false) {
+        const a0 = ctx.globalAlpha;
+        ctx.globalAlpha = Math.max(boost, n.hv * 0.7, p < 1.4 ? 1 - p / 1.4 : 0);
+        ctx.fillStyle = `hsla(${n.h},95%,80%,1)`;
+        ctx.save(); ctx.translate(n.sx - n.staubX, n.sy - n.staubY); ctx.fill(n.staub); ctx.restore();
+        ctx.globalAlpha = a0;
+      }
+      const hell = Math.max(boost, n.hv * 0.8);
+      if (hell > 0.03) {
+        ctx.globalAlpha = hell;
+        ctx.drawImage(sprite(n.h, true), n.sx - R * 3, n.sy - R * 3, R * 6, R * 6);
+      }
+      // ripples: birth, firing, and a soft halo while hovered
+      const ringe = [];
+      if (p < 1.4 && !erster) ringe.push([p / 1.4, 0.5]);
+      if (f >= 0 && f < 1.6) ringe.push([f / 1.6, 0.9]);
+      if (f >= 0.35 && f < 1.95) ringe.push([(f - 0.35) / 1.6, 0.5]);
+      for (const [q, a] of ringe) {
+        ctx.globalAlpha = (1 - q) ** 2 * a;
+        ctx.strokeStyle = `hsl(${n.h},95%,75%)`;
+        ctx.lineWidth = 1.2 / skala;
+        ctx.beginPath(); ctx.arc(n.sx, n.sy, n.r * (1.5 + q * 9), 0, Math.PI * 2); ctx.stroke();
+      }
+      if (n.hv > 0.5) {
+        ctx.globalAlpha = (n.hv - 0.5) * 0.7;
+        ctx.strokeStyle = `hsl(${n.h},90%,78%)`;
+        ctx.lineWidth = 1 / skala;
+        ctx.beginPath(); ctx.arc(n.sx, n.sy, R * 2.1 + 3 / skala, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // names: only what is in focus, being born, or firing
+    ctx.globalCompositeOperation = "source-over";
+    ctx.textAlign = "center";
+    for (const n of knoten.values()) {
+      // never any names on the wallpaper: others may look at it, the notes can be private
+      if (WAND || n.tod || jetzt < n.geburt) { n.lv = 0; continue; }
+      const frisch = jetzt >= n.schild ? klemm(1 - (jetzt - n.schild - 2200) / 900) : 0;
+      let ziel = 0;
+      if (n === fokus) ziel = 1;
+      else if (namen && namen.has(n)) ziel = WAND ? 0.7 : 0.62;
+      else if (frisch > 0 && !erster) ziel = 0.8 * frisch;
+      n.lv += (ziel - n.lv) * glatt(n === fokus ? 0.14 : 0.05);
+      if (n.lv <= 0.02) continue;
+      const gross = WAND ? (n === fokus ? 17 : 13.5) : n === fokus ? 13 : 11;
+      ctx.globalAlpha = n.lv;
+      ctx.font = `${n === fokus ? 600 : 400} ${gross / skala}px "Segoe UI", system-ui, sans-serif`;
+      const R = n.r * (1 + 0.55 * n.hv);
+      const ty = n.sy + R * 1.7 + (12 + 4 * n.hv) / skala;
+      if (WAND && n === fokus) {
+        // a small dark plate so the name stays readable on any wallpaper
+        const b = ctx.measureText(n.name).width + 16, h = gross + 10;
+        ctx.fillStyle = "rgba(6,9,14,.72)";
+        ctx.beginPath(); ctx.roundRect(n.sx - b / 2, ty - gross - 2, b, h, 6); ctx.fill();
+      }
+      ctx.fillStyle = n === fokus ? "#f4f8fc" : "#c7d3df";
+      ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = 6;
+      ctx.fillText(n.name, n.sx, ty);
+    }
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
+
+  function lauf(t) {
+    requestAnimationFrame(lauf);
+    if (WAND && t - zuletztBild < (ruhe ? 100 : 32)) return; // wallpaper: 30 frames are plenty, 10 at rest
+    schritte = klemm((t - zuletztBild) / 16.7, 0.5, 4);
+    zuletztBild = t;
+    jetzt = t;
+    if (alpha > 0.004 && !WAND) schritt();
+    federn();
+    for (const [id, n] of knoten) if (n.tod && jetzt - n.tod > 2600) knoten.delete(id);
+    // At rest the network only breathes (about 7 s per breath). While Claude searches it gets
+    // awake: faster, brighter signals, held for a while, then it cools down to rest again.
+    luft = 0.5 + 0.5 * Math.sin(jetzt / 1100);
+    wach = jetzt < wachBis ? Math.min(1, wach + 0.08 * schritte) : wach * (1 - glatt(0.004));
+    if (false && pulse.length < 40 * wach && kanten.size && Math.random() < 0.2 * wach * schritte) {
+      const alle = [...kanten.values()];
+      const k = alle[Math.floor(Math.random() * alle.length)];
+      if (!k.a.tod && !k.b.tod && jetzt > k.geburt + 1000) puls(k, Math.random() < 0.5 ? k.a : k.b, 0, 0.3 + 0.5 * wach, 1);
+    }
+    zeichnen();
+  }
+
+  // ---------- data ----------
+  function aufnehmen(roh) {
+    const jetztIds = new Set(roh.knoten.map(k => k.id));
+    if (!aufgebaut) {
+      aufgebaut = true;
+      // Settle the whole layout first, then let it grow outward from the busiest neuron.
+      for (const b of [...new Set(roh.knoten.map(k => bereichG(k.pfad || "")))].sort((a, b) => a.localeCompare(b, "de"))) tonVon(b);
+      for (const k of roh.knoten) knotenNeu(k, 0);
+      for (const { von, nach } of roh.kanten) { const a = knoten.get(von), b = knoten.get(nach); if (a && b) kanteNeu(a, b, 0); }
+      radien();
+      alpha = 0;
+      if (WAND) wandVerteilen(); else baum();
+      radien();
+      for (const n of knoten.values()) { n.sx = n.x; n.sy = n.y; }
+      if (!WAND) einpassen();
+      // grow outwards from the root
+      const start = [...knoten.values()].sort((a, b) => (b === wurzel) - (a === wurzel) || b.nach.size - a.nach.size);
+      const reihe = new Map(), schlange = [];
+      for (const s of start) {
+        if (reihe.has(s)) continue;
+        reihe.set(s, reihe.size); schlange.push(s);
+        while (schlange.length) {
+          const n = schlange.shift();
+          for (const m of n.nach) if (!reihe.has(m)) { reihe.set(m, reihe.size); schlange.push(m); }
+        }
+      }
+      const t0 = performance.now() + 150, spanne = Math.min(2600, 500 + knoten.size * 6);
+      for (const [n, i] of reihe) n.geburt = t0 + (i / Math.max(1, reihe.size)) * spanne;
+      for (const k of kanten.values()) {
+        k.von = k.a.geburt <= k.b.geburt ? k.a : k.b;
+        k.geburt = Math.max(k.a.geburt, k.b.geburt);
+      }
+      staubStart = t0; staubPfade = null;
+      setTimeout(() => { erster = false; }, spanne + 1200);
+      return;
+    }
+    for (const n of knoten.values()) if (!jetztIds.has(n.id) && !n.tod) {
+      n.tod = jetzt; staubPfade = null; n.feuer = jetzt;
+      for (const m of n.nach) m.nach.delete(n);
+      for (const [key, k] of kanten) if (k.a === n || k.b === n) {
+        kanten.delete(key);
+        abschied.push({ k, t0: jetzt });
+
+        pulse.push({ k, von: n, t0: jetzt + 150, dauer: 900, hell: 1, weiter: 0, abschied: true });
+      }
+      if (ueber === n) ueber = null;
+      if (gewaehlt === n) gewaehlt = null;
+    }
+    // New neurons grow next to a neighbour, then reach out to it.
+    const nachbarn = new Map();
+    for (const { von, nach } of roh.kanten) {
+      (nachbarn.get(von) || nachbarn.set(von, []).get(von)).push(nach);
+      (nachbarn.get(nach) || nachbarn.set(nach, []).get(nach)).push(von);
+    }
+    let neu = 0, feuer = 0;
+    const geboren = [];
+    for (const k of roh.knoten) {
+      const alt = knoten.get(k.id);
+      if (alt && !alt.tod) {
+        if (k.zuletzt && k.zuletzt !== alt.zuletzt) feuern(alt, (feuer++ % 8) * 140);
+        alt.zuletzt = k.zuletzt || null;
+        continue;
+      }
+      const n0 = (nachbarn.get(k.id) || []).map(i => knoten.get(i)).find(n => n && !n.tod);
+      const n = knotenNeu(k, jetzt + (neu++ % 8) * 260, n0 ? { x: n0.x, y: n0.y } : null);
+      n.schild = n.geburt;
+      geboren.push(n);
+    }
+    for (const { von, nach } of roh.kanten) {
+      const a = knoten.get(von), b = knoten.get(nach);
+      if (!a || !b || a.tod || b.tod) continue;
+      const k = kanteNeu(a, b, Math.max(a.geburt, b.geburt) + 350);
+      if (k) k.von = a.geburt >= b.geburt ? a : b;
+    }
+    // a new memory: once its fibres have grown, it fires into its neighbours
+    for (const n of geboren) {
+      feuern(n, n.geburt - jetzt + 1900);
+    }
+    if (neu) {
+      radien();
+      for (const n of geboren) if (n.teile) { n.staub = staubVon(n, skala); n.staubX = n.x; n.staubY = n.y; }
+      setTimeout(() => { staubPfade = null; }, 2200);   // then they join the pre-drawn dust
+      if (WAND) {
+        for (const n of knoten.values()) if (n.feld == null) { const f = feldVon(n); n.feld = f; [n.x, n.y] = inFeld(f, n.x, n.y, n); n.sx = n.x; n.sy = n.y; }
+      }
+    }
+  }
+  async function holen() {
+    try { aufnehmen(await invoke("grafik_daten")); } catch { /* service busy: next round */ }
+  }
+
+  // ---------- input (window only) ----------
+  const welt = e => {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left - B / 2 - tx) / skala, (e.clientY - r.top - H / 2 - ty) / skala];
+  };
+  function treffer(e, griff = 10) {
+    const [x, y] = welt(e);
+    let best = null, bd = Infinity;
+    for (const n of knoten.values()) {
+      if (!lebt(n)) continue;
+      const d = Math.hypot(n.sx - x, n.sy - y);
+      if (d < Math.max(n.r * 2, griff / skala) && d < bd) { best = n; bd = d; }
+    }
+    return best;
+  }
+  function nachbarGewichte(n) {
+    const g = new Map([[n, 1]]);
+    for (const m of n.nach) g.set(m, 0.34);
+    for (const m of n.nach) for (const o of m.nach) if (!g.has(o)) g.set(o, 0.1);
+    return g;
+  }
+  if (!WAND) {
+    cv.onmousedown = e => {
+      if (e.button !== 0) return;
+      menueZu();
+      const n = treffer(e);
+      druck = { x: e.clientX, y: e.clientY, tx, ty, n, bewegt: false };
+      cv.classList.add("druck");
+    };
+    addEventListener("mousemove", e => {
+      if (druck) {
+        const dx = e.clientX - druck.x, dy = e.clientY - druck.y;
+        if (Math.abs(dx) + Math.abs(dy) > 3) druck.bewegt = true;
+        if (druck.n && druck.bewegt) {
+          if (!gezogen) { gezogen = druck.n; gewichte = nachbarGewichte(gezogen); }
+          const [x, y] = welt(e);
+          zug = { dx: x - gezogen.x, dy: y - gezogen.y };
+        } else if (!druck.n) { tx = druck.tx + dx; ty = druck.ty + dy; }
+        return;
+      }
+      if (e.target !== cv) { ueber = null; return; }
+      wind(...welt(e));
+      const n = treffer(e);
+      ueber = n;
+      cv.style.cursor = ueber ? "pointer" : "";
+    });
+    addEventListener("mouseup", e => {
+      if (e.button !== 0) return;
+      if (druck && !druck.bewegt) gewaehlt = druck.n && druck.n !== gewaehlt ? druck.n : null;
+      druck = null; gezogen = null; zug = null; gewichte = null; // everything springs back
+      cv.classList.remove("druck");
+    });
+    cv.onmouseleave = () => { ueber = null; maus = null; };
+    cv.ondblclick = async e => {
+      const n = treffer(e);
+      if (!n) return einpassen();
+      localStorage.reader_oeffnen = n.quelle;
+      await invoke("fenster_oeffnen", { wer: "reader" });
+      if (TAURI && TAURI.event.emitTo) TAURI.event.emitTo("reader", "oeffnen", n.quelle).then(() => localStorage.removeItem("reader_oeffnen"));
+    };
+    cv.onwheel = e => {
+      e.preventDefault();
+      const r = cv.getBoundingClientRect(), mx = e.clientX - r.left - B / 2, my = e.clientY - r.top - H / 2;
+      const neu = klemm(skala * Math.exp(-e.deltaY * 0.0015), 0.12, 6);
+      tx = mx - (mx - tx) * neu / skala; ty = my - (my - ty) * neu / skala; skala = neu;
+    };
+    addEventListener("keydown", e => {
+      if (e.key !== "Escape") return;
+      if ($(".menue")) return menueZu();
+      if (gewaehlt) gewaehlt = null;
+      else if (TAURI) TAURI.window.getCurrentWindow().close();
+    });
+
+    // ---------- right-click menu: live wallpaper ----------
+    function menueZu() { $(".menue")?.remove(); }
+    addEventListener("contextmenu", async e => {
+      e.preventDefault();
+      menueZu();
+      const [schirme, stand] = await Promise.all([invoke("bildschirme").catch(() => []), invoke("hintergrund_stand").catch(() => null)]);
+      let klar = stand ? stand.durchsichtig : false;
+      const m = el("div.menue");
+      const punktM = (text, an, wenn, extra) => {
+        const b = el("button" + (an ? ".an" : ""), {}, el("i"), el("span", { text }), extra ? el("small", { text: extra }) : null);
+        b.onclick = wenn;
+        return b;
+      };
+      const setzen = ziel => { menueZu(); invoke("hintergrund_setzen", { wand: ziel == null ? null : { ziel, durchsichtig: klar } }); };
+      m.append(el("div.kopf", { text: "Als Hintergrundbild" }));
+      m.append(punktM("Hauptbildschirm", stand?.ziel === "haupt", () => setzen("haupt")));
+      if (schirme.length > 1) m.append(punktM("Alle Bildschirme", stand?.ziel === "alle", () => setzen("alle"), `${schirme.length}`));
+      // background style: dark network, or the network over the normal Windows wallpaper
+      const art = [];
+      const stil = (text, wert) => {
+        const b = punktM(text, klar === wert, ev => {
+          ev.stopPropagation();
+          klar = wert;
+          art.forEach(x => x.classList.toggle("an", x === b));
+          if (stand) setzen(stand.ziel);
+        });
+        b.classList.add("wahl");
+        art.push(b);
+        return b;
+      };
+      m.append(el("div.kopf", { text: "Hintergrund" }));
+      m.append(stil("Mit Hintergrund", false), stil("Ohne Hintergrund", true));
+      if (stand) m.append(el("hr"), punktM("Hintergrundbild aus", false, () => setzen(null)));
+      m.append(el("hr"));
+      m.append(punktM("Netz neu einpassen", false, () => { menueZu(); einpassen(); }));
+      if (TAURI) m.append(punktM("Schließen", false, () => TAURI.window.getCurrentWindow().close(), "Esc"));
+      document.body.append(m);
+      const r = m.getBoundingClientRect();
+      m.style.left = Math.min(e.clientX, innerWidth - r.width - 6) + "px";
+      m.style.top = Math.min(e.clientY, innerHeight - r.height - 6) + "px";
+    });
+    addEventListener("blur", menueZu);
+  }
+
+  if (WAND) {
+    // The desktop icons take the mouse; the wallpaper only follows the cursor, gently.
+    let frei = true;
+    setInterval(async () => {
+      if (!frei || erster) return;
+      frei = false;
+      const p = await invoke("wand_maus").catch(() => null);
+      frei = true;
+      const d = devicePixelRatio || 1;
+      if (p) wind(...welt({ clientX: p[0] / d, clientY: p[1] / d }));
+      const n = p ? treffer({ clientX: p[0] / d, clientY: p[1] / d }, 38) : null;
+      ueber = n;
+    }, 70);
+  }
+
+  new ResizeObserver(() => {
+    groesse();
+    if (WAND && aufgebaut) { wandVerteilen(); for (const n of knoten.values()) { n.sx = n.x; n.sy = n.y; } }
+  }).observe(cv);
+  groesse();
+  if (WAND) streck = klemm(B / Math.max(1, H), 1, 6);
+  await holen();
+  requestAnimationFrame(lauf);
+  setInterval(holen, 3000);
+  // For tests in a plain browser: let neurons fire by hand.
+  if (!TAURI) window.netzProbe = {
+    feuern: id => knoten.get(id) && feuern(knoten.get(id)), holen, knoten,
+    // render one frame at a chosen time (hidden test browsers pause animation)
+    bild: t => { jetzt = t; erster = false; federn(); for (let i = 0; i < 30; i++) federn(); zeichnen(); },
+    zeit: t => { jetzt = t; }, gebogen,
+    suche: ids => { ids.forEach((id, i) => knoten.get(id) && feuern(knoten.get(id), i * 140)); },
+    zeige: id => { ueber = knoten.get(id) || null; },
+    schirm: id => { const n = knoten.get(id); return [B / 2 + tx + n.sx * skala, H / 2 + ty + n.sy * skala]; },
+  };
 })();

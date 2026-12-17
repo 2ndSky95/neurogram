@@ -118,6 +118,16 @@ fn umbauen(con: &Connection) -> Result<()> {
              COMMIT;",
         )?;
     }
+    // 0.2.1: paths in links were blacked out as if they were keys; read those files once more
+    let schon: bool = con
+        .query_row("SELECT 1 FROM meta WHERE schluessel='pfade_ungeschwaerzt'", [], |_| Ok(true))
+        .unwrap_or(false);
+    if !schon {
+        con.execute_batch(
+            "UPDATE quellen SET mtime=-1 WHERE inhalt LIKE '%[entfernt]%';
+             INSERT OR REPLACE INTO meta(schluessel, wert) VALUES ('pfade_ungeschwaerzt', '1');",
+        )?;
+    }
     Ok(())
 }
 

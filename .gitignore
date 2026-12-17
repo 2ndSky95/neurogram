@@ -4,3 +4,7 @@
 *.onnx
 *.db*
 /entwurf/
+/setup-huelle/out/
+/app/icons/quelle/entwurf*
+/app/icons/quelle/entwuerfe*
+/app/ui/echt-test.json

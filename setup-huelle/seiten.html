@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Neurogram Setup – Seiten</title>
+<!-- Template for the custom installer: render.js screenshots every page (2x) and the buttons in hover state.
+     Call: seiten.html?seite=start|laeuft|fertig|fertig2|fehler&v=0.2.0   (without seite= all pages are shown) -->
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#06080c}
+  body.alle{padding:20px;display:flex;flex-wrap:wrap;gap:20px}
+  .s{position:relative;width:620px;height:420px;overflow:hidden;background:#0b0f15;color:#d6dde6;font:400 14px/1.45 "Segoe UI",system-ui,sans-serif;
+     background-image:radial-gradient(55% 45% at 10% -8%,rgba(90,169,255,.20),transparent 70%),radial-gradient(45% 40% at 100% -6%,rgba(98,212,227,.09),transparent 70%),radial-gradient(70% 40% at 50% 118%,rgba(90,169,255,.07),transparent 70%);
+     background-repeat:no-repeat}
+  .s::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.07);pointer-events:none}
+  /* title bar */
+  .top{position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;padding:0 6px 0 14px;gap:8px;color:#8b95a3;font-size:12px}
+  .top img{width:18px;height:18px;border-radius:4px}
+  .top .x{margin-left:auto;width:32px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center}
+  .top .x svg{width:12px;height:12px;stroke:#aeb7c2;stroke-width:1.6;stroke-linecap:round}
+  .top .x.hov{background:rgba(242,63,67,.9)}.top .x.hov svg{stroke:#fff}
+  /* content */
+  .mid{position:absolute;left:0;right:0;top:40px;bottom:0;display:flex;flex-direction:column;align-items:center;padding:8px 48px 0;text-align:center}
+  .logo{width:92px;height:92px;border-radius:20px;margin:6px 0 10px;box-shadow:0 0 34px rgba(90,169,255,.28),0 0 0 1px rgba(255,255,255,.06)}
+  .logo.klein{width:72px;height:72px;border-radius:16px;margin:40px 0 16px}
+  h1{margin:0;font:700 26px/1.15 "Segoe UI",system-ui,sans-serif;color:#eef2f6;letter-spacing:.1px}
+  h1.gross{font-size:36px;font-weight:800;letter-spacing:-.3px}
+  .g{background:linear-gradient(100deg,#5aa9ff 15%,#62d4e3 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{margin:6px 0 0;color:#aab4c0}
+  .chips{display:flex;gap:8px;margin:16px 0 0;flex-wrap:wrap;justify-content:center}
+  .chip{display:flex;align-items:center;gap:7px;height:26px;padding:0 11px;border-radius:7px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075);font-size:12px;color:#c3cbd5}
+  .chip i{width:6px;height:6px;border-radius:3px;background:linear-gradient(120deg,#5aa9ff,#62d4e3);box-shadow:0 0 6px rgba(98,212,227,.7)}
+  .btn{margin-top:22px;min-width:210px;height:44px;padding:0 26px;border-radius:22px;border:0;display:inline-flex;align-items:center;justify-content:center;
+       font:700 15px "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,40,80,.35);background:linear-gradient(100deg,#4f9cff,#5aa9ff 40%,#62d4e3)}
+  .btn.hov{box-shadow:0 0 20px rgba(90,169,255,.6),0 0 2px rgba(255,255,255,.45) inset;filter:brightness(1.1)}
+  .link{margin-top:10px;height:26px;padding:0 12px;border-radius:7px;display:inline-flex;align-items:center;font-size:13px;color:#8b95a3}
+  .link.hov{color:#eef2f6;background:rgba(255,255,255,.06)}
+  .note{width:460px;height:20px;margin-top:10px}
+  .foot{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:11.5px;color:#626c78}
+  /* progress */
+  .track{width:420px;height:10px;margin-top:30px;border-radius:5px;background:#1a212b;box-shadow:0 0 0 1px rgba(255,255,255,.05) inset}
+  .pct{width:420px;height:22px;margin-top:10px}
+  .hint{margin-top:8px;font-size:12.5px;color:#76808c}
+  /* done / error */
+  .ring{width:64px;height:64px;border-radius:32px;margin:26px 0 16px;display:flex;align-items:center;justify-content:center;
+        background:linear-gradient(135deg,#5aa9ff,#62d4e3);box-shadow:0 0 28px rgba(90,169,255,.45)}
+  .ring svg{width:30px;height:30px;stroke:#fff;stroke-width:3.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .ring.bad{background:linear-gradient(135deg,#f23f43,#ff7a59);box-shadow:0 0 26px rgba(242,63,67,.4)}
+  .msg{width:480px;height:40px;margin-top:6px}
+  .row{display:flex;align-items:center;flex-direction:column}
+</style>
+</head>
+<body>
+<template id="kopf">
+  <div class="top"><img src="../app/icons/icon.png" alt=""><span>Neurogram Setup</span>
+    <div class="x" data-hit="x"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></div></div>
+</template>
+
+<div class="s" id="start">
+  <div class="mid">
+    <img class="logo" src="../app/icons/icon.png" alt="">
+    <h1 class="gross g">Neurogram</h1>
+    <p>Dein Gedächtnis für Claude.</p>
+    <div class="chips"><div class="chip"><i></i>Läuft komplett lokal</div><div class="chip"><i></i>Findet Wissen in Sekunden</div><div class="chip"><i></i>Leise im Tray</div></div>
+    <div class="btn" data-hit="go">Installieren</div>
+    <div class="note" data-hit="note"></div>
+  </div>
+  <div class="foot">Wird für alle Benutzer installiert · Version <span class="ver"></span></div>
+</div>
+
+<div class="s" id="laeuft">
+  <div class="mid">
+    <img class="logo klein" src="../app/icons/icon.png" alt="">
+    <h1>Neurogram wird installiert …</h1>
+    <div class="track" data-hit="bar"></div>
+    <div class="pct" data-hit="pct"></div>
+    <div class="hint">Dauert nur einen Moment.</div>
+  </div>
+</div>
+
+<div class="s" id="fertig">
+  <div class="mid">
+    <div class="ring"><svg viewBox="0 0 30 30"><path d="M7 15.5l5.2 5.2L23.5 9"/></svg></div>
+    <h1>Fertig!</h1>
+    <p>Neurogram ist installiert.<br>Es wartet dann leise im Tray bei der Uhr.</p>
+    <div class="row"><div class="btn" data-hit="go">Neurogram starten</div><div class="link" data-hit="zu">Schließen</div></div>
+  </div>
+</div>
+
+<div class="s" id="fertig2">
+  <div class="mid">
+    <div class="ring"><svg viewBox="0 0 30 30"><path d="M7 15.5l5.2 5.2L23.5 9"/></svg></div>
+    <h1>Aktualisiert!</h1>
+    <p>Neurogram ist auf dem neuesten Stand.<br>Dein Wissen bleibt, wie es war.</p>
+    <div class="row"><div class="btn" data-hit="go">Neurogram starten</div><div class="link" data-hit="zu">Schließen</div></div>
+  </div>
+</div>
+
+<div class="s" id="fehler">
+  <div class="mid">
+    <div class="ring bad"><svg viewBox="0 0 30 30"><path d="M15 7.5v9.5M15 22.3v.2"/></svg></div>
+    <h1>Das hat nicht geklappt</h1>
+    <div class="msg" data-hit="msg"></div>
+    <div class="row"><div class="btn" data-hit="go">Nochmal versuchen</div><div class="link" data-hit="zu">Schließen</div></div>
+  </div>
+</div>
+
+<script>
+  const q = new URLSearchParams(location.search);
+  for (const s of document.querySelectorAll(".s")) s.prepend(document.getElementById("kopf").content.cloneNode(true));
+  for (const v of document.querySelectorAll(".ver")) v.textContent = q.get("v") || "0.0.0";
+  const seite = q.get("seite");
+  if (seite) { for (const s of document.querySelectorAll(".s")) if (s.id !== seite) s.remove(); }
+  else document.body.classList.add("alle");
+  if (q.get("hover")) for (const e of document.querySelectorAll('[data-hit="' + q.get("hover") + '"]')) e.classList.add("hov");
+</script>
+</body>
+</html>

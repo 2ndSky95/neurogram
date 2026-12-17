@@ -1,5 +1,12 @@
 {
   "identifier": "default",
-  "windows": ["haupt", "reader", "grafik"],
-  "permissions": ["core:default", "dialog:allow-open"]
+  "windows": ["haupt", "reader", "grafik", "wand*"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-open",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-minimize"
+  ]
 }

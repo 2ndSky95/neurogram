@@ -359,11 +359,19 @@ function einrichtenStarten() {
   // After the service started it reads the knowledge; follow its progress.
   const uhr = setInterval(async () => {
     if (!einrichtenLaeuft) return clearInterval(uhr);
-    const s = await invoke("status");
-    if (s.aus || !s.fortschritt) return;
+    const s = await invoke("status").catch(() => ({ aus: true }));
+    if (!$(".ablauf li[data-s=dienst].fertig")) return;
+    if (s.aus || !s.fortschritt) return schrittSetzen("einlesen", "laeuft", "Warte auf den Hintergrund-Dienst …");
     const f = s.fortschritt;
-    if (f.laeuft) schrittSetzen("einlesen", "laeuft", f.gesamt ? `${zahl(f.fertig)} von ${zahl(f.gesamt)}` : f.text, f.gesamt ? f.fertig / f.gesamt : null);
+    if (f.laeuft) schrittSetzen("einlesen", "laeuft", f.text || "Läuft …", f.gesamt ? f.fertig / f.gesamt : null);
+    else if (s.letzter_fehler) {
+      schrittSetzen("einlesen", "", "Fehler, neuer Versuch in einer Minute");
+      const z = $(".seite.an .fehlerzeile") || $(".seite.an").appendChild(el("div.fehlerzeile"));
+      z.textContent = s.letzter_fehler;
+    }
+    else if (!s.letzter_abgleich) schrittSetzen("einlesen", "laeuft", "Startet gleich …");
     else if (s.letzter_abgleich) {
+      $(".seite.an .fehlerzeile")?.remove();
       schrittSetzen("einlesen", "fertig", `${zahl(s.abschnitte)} Abschnitte`);
       $("#weiter").textContent = "Fertig";
       einrichtenLaeuft = false;
@@ -414,7 +422,7 @@ const BAU = {
     const g = (await invoke("gelernt")).filter(x => !x.zurueck).slice(0, 5);
     const k = await invoke("dienst", { pfad: "/karten", daten: {} }).catch(() => null);
     const s = S || {};
-    const kachel = (a, b, c) => el("div.kachel", {}, el("span", { text: a }), el("b", { text: b }), el("em", { text: c }));
+    const kachel = (a, b, c) => el("div.kachel", { "data-k": a }, el("span", { text: a }), el("b", { text: b }), el("em", { text: c }));
     const lernListe = el("ul.liste");
     if (!g.length) lernListe.append(el("li.leise", { text: E.lernen === "aus" ? "Lernen ist aus. Einschalten unter „Lernen und Karten“." : "Noch nichts gelernt." }));
     for (const x of g) lernListe.append(el("li", {}, el("span.tag." + (x.art === "neu" ? "neu" : x.art === "karte" ? "ok" : "geaendert"), { text: x.art === "neu" ? "Neu" : x.art === "karte" ? "Karte" : "Ergänzt" }), el("span.ellipse.wachs", { text: x.titel }), el("em", { text: datum(x.zeit) })));
@@ -533,7 +541,7 @@ async function wachstum() {
   const monate = [], jetzt = new Date();
   for (let i = 11; i >= 0; i--) { const m = new Date(jetzt.getFullYear(), jetzt.getMonth() - i, 1); monate.push(`${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`); }
   const notizen = Object.fromEntries(monate.map(m => [m, 0])), chats = Object.fromEntries(monate.map(m => [m, 0]));
-  for (const k of d.knoten) { const m = (k.datum || "").slice(0, 7); if (m in notizen) notizen[m]++; }
+  for (const k of d.knoten) { if (k.art && k.art !== "wissen") continue; const m = (k.datum || "").slice(0, 7); if (m in notizen) notizen[m]++; }
   for (const c of d.chats || []) if (c.monat in chats) chats[c.monat] = c.zahl;
   const max = Math.max(1, ...monate.map(m => notizen[m] + chats[m]));
   const reihe = el("div.saeulen");
@@ -562,6 +570,11 @@ async function statusHolen() {
   } else {
     p.className = "punkt ok"; b.textContent = "Bereit";
     sp.textContent = (S.suchmodell ? (MODELLE[S.suchmodell]?.name || S.suchmodell) + (S.geladen ? " · " + S.geraet : " · entladen") : "nur Stichwörter");
+  }
+  // the overview may have been built while the service was still starting: keep its numbers live
+  if (!S.aus) for (const [k, v] of [["Notizen", S.quellen?.wissen], ["Chats", S.quellen?.chat], ["Abschnitte", S.abschnitte], ["Verbindungen", S.verbindungen]]) {
+    const b = $(`.kachel[data-k="${k}"] b`);
+    if (b && v != null) b.textContent = zahl(v);
   }
   const z = $("#gelernt-zahl");
   if (z) { z.hidden = !S.gelernt_neu; z.textContent = S.gelernt_neu || ""; }
