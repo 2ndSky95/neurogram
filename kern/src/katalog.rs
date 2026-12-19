@@ -63,7 +63,6 @@ enum Quelle {
     Netz { repo: &'static str, gpu: &'static [&'static str], cpu: &'static [&'static str], pooling: &'static str, frage: &'static str, text: &'static str },
 }
 
-const QWEN_FRAGE: &str = "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:";
 
 pub const KATALOG: &[Eintrag] = &[
     Eintrag {
@@ -82,38 +81,10 @@ pub const KATALOG: &[Eintrag] = &[
         laden_mb: 1100,
         laden_cpu_mb: 570,
         speicher_mb: 1100,
-        klasse: "mittel",
+        klasse: "gross",
         empfohlen: true,
         rolle: "suche",
         quelle: Quelle::Eigen,
-    },
-    Eintrag {
-        name: "qwen3-embedding-0.6b",
-        titel: "Qwen3 Embedding 0.6B",
-        hersteller: "Alibaba",
-        bauweise: "Neuronales Netz",
-        text: "Neuere Bauart auf Basis eines Sprachmodells. In den Ranglisten vor BGE-M3, braucht aber mehr Rechenzeit.",
-        sprache: "über 100 Sprachen",
-        lizenz: "Apache 2.0",
-        firmen: true,
-        parameter_mio: 596,
-        zahlen: 1024,
-        findet: 5,
-        antwort: "ca. 1 s",
-        laden_mb: 1210,
-        laden_cpu_mb: 625,
-        speicher_mb: 1400,
-        klasse: "gross",
-        empfohlen: false,
-        rolle: "suche",
-        quelle: Quelle::Netz {
-            repo: "onnx-community/Qwen3-Embedding-0.6B-ONNX",
-            gpu: &["onnx/model_fp16.onnx", "onnx/model_fp16.onnx_data"],
-            cpu: &["onnx/model_quantized.onnx"],
-            pooling: "letztes",
-            frage: QWEN_FRAGE,
-            text: "",
-        },
     },
     Eintrag {
         name: "arctic-embed-l-v2",
@@ -131,7 +102,7 @@ pub const KATALOG: &[Eintrag] = &[
         laden_mb: 1150,
         laden_cpu_mb: 590,
         speicher_mb: 1200,
-        klasse: "mittel",
+        klasse: "gross",
         empfohlen: false,
         rolle: "suche",
         quelle: Quelle::Netz {

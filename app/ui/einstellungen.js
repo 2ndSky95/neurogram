@@ -188,7 +188,7 @@ async function zurueckDialog() {
 // --- models --------------------------------------------------------------------------------
 const FERN = "@schnittstelle";
 const KLASSEN = { klein: "Kleine Rechner", mittel: "Laptop und Büro-PC", gross: "PC mit Grafikkarte" };
-const KLASSE_TEXT = { klein: "Raspberry Pi 5, ältere Laptops", mittel: "ab 8 GB Arbeitsspeicher", gross: "ab 6 GB Grafikspeicher" };
+const KLASSE_TEXT = { klein: "Raspberry Pi 5, ältere Laptops", mittel: "ab 8 GB Arbeitsspeicher", gross: "ab 4 GB Grafikspeicher oder starker Prozessor" };
 const STAERKE = ["", "einfach", "solide", "gut", "sehr gut", "Spitze"];
 /** Providers with an OpenAI-compatible address: [name, address, model, input_type, local, note]. */
 const ANBIETER = [
@@ -210,7 +210,7 @@ function passt(m) {
   const ram = L.arbeitsspeicher_mb, karte = L.grafikkarten.length > 0, vram = L.grafikspeicher_mb;
   if (m.klasse === "klein") return true;
   if (m.klasse === "mittel") return karte || (ram ? ram >= 7500 : null);
-  return karte ? (vram ? vram >= 5500 : null) : false;
+  return karte ? (vram ? vram >= 3500 : null) : (ram ? ram >= 15000 : null);
 }
 function rechnerZeile() {
   const t = [];
