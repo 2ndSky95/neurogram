@@ -1,15 +1,18 @@
 // Graph window: nothing but the network. Every note is a neuron; new knowledge grows in,
 // every search fires the neurons it handed to Claude. Also runs as live desktop wallpaper.
 (async () => {
-  // Wallpaper mode: monitor rectangles and, if wanted, the Windows wallpaper behind the network.
+  // Two renderers in one page. Window: every frame, with hover text and input. Wallpaper (?wand):
+  // a transparent window behind the desktop icons, 30 frames while something happens and a
+  // still picture at rest, so it costs nothing while the memory is quiet.
   const WAND = new URLSearchParams(location.search).has("wand") ? await invoke("hintergrund_bild").catch(() => ({ schirme: [] })) : null;
   const cv = $("#netz"), ctx0 = cv.getContext("2d");
   let ctx = ctx0;
-  let tapete = null;
-  if (WAND) {
-    document.body.classList.add("wand");
-    if (WAND.bild) { const i = new Image(); i.onload = () => { tapete = i; }; i.src = WAND.bild; }
-  }
+  if (WAND) document.body.classList.add("wand");
+  // Display options, shared by the window and the wallpaper (same storage, live through its event).
+  const OPT = { deck: 100, punkt: 100, magnet: true };
+  const optLesen = roh => { try { Object.assign(OPT, JSON.parse(roh || "{}")); } catch { /* keep defaults */ } };
+  optLesen(localStorage.grafik_opt);
+  let optNr = 0;
   let B = 0, H = 0, D = 1, skala = 1, tx = 0, ty = 0, alpha = 0, jetzt = performance.now(), zuletztBild = 0, schritte = 1, wach = 0, wachBis = -1e9, luft = 0;
   const knoten = new Map();
   const kanten = new Map();
@@ -135,8 +138,8 @@
       const text = Math.log2(1 + n.laenge / 400) * 0.9;            // ~0 tiny, ~3 for 4000 chars
       const enden = Math.sqrt(n.nach.size) * 0.9;
       const oft = Math.log2(1 + n.genutzt) * 0.45;
-      n.r = Math.min(16, 1.3 + 1.3 * text + 1.2 * enden + 1.4 * oft) * fein;
-      if (n === wurzel) n.r = Math.max(n.r, 15 * fein);
+      n.r = Math.min(16, 1.3 + 1.3 * text + 1.2 * enden + 1.4 * oft) * fein * OPT.punkt / 100;
+      if (n === wurzel) n.r = Math.max(n.r, 15 * fein * OPT.punkt / 100);
     }
   }
 
@@ -273,7 +276,7 @@
     biegen();
     // the magnet only ever takes the one neuron closest to the pointer
     let magnet = null;
-    if (maus && !druck) {
+    if (maus && !druck && OPT.magnet) {
       let bd = 80 / skala;
       for (const n of knoten.values()) {
         if (n.tod) continue;
@@ -592,7 +595,7 @@
     schleier.addColorStop(1, "rgba(0,0,0,0)");
   }
   // At rest nothing changes but the breathing: draw the network once, then only fade that image.
-  let ruhBild = null, ruhKey = "", ruhe = false;
+  let ruhBild = null, ruhKey = "", ruhe = false, standbild = "";
   function ruhig() {
     const still = !maus || performance.now() - maus.t > 4000;
     if (erster || ueber || glueht.size || abschied.length || gebogen.size || gewaehlt || gezogen || zug || druck || dimm > 0.01 || wach > 0.02 || pulse.length) return false;
@@ -606,65 +609,39 @@
   }
   function zeichnen() {
     ruhe = knoten.size > 0 && ruhig();
-    if (!ruhe) { ruhKey = ""; szene(true, true); return; }
-    const key = [skala, tx, ty, B, H, D, knoten.size, kanten.size, staubKey].join();
+    if (!ruhe) { ruhKey = ""; standbild = ""; szene(true, true); return; }
+    const key = [skala, tx, ty, B, H, D, knoten.size, kanten.size, staubKey, optNr].join();
+    // On the desktop a resting network is a still picture: paint it once and leave the canvas
+    // alone (no breathing), so the GPU has nothing to do until something changes.
+    if (WAND && standbild === key) return;
     if (key !== ruhKey) {
       ruhBild ||= document.createElement("canvas");
       ruhBild.width = cv.width; ruhBild.height = cv.height;
       ctx = ruhBild.getContext("2d");
       szene(false, true);
       ctx = ctx0;
-      ruhKey = [skala, tx, ty, B, H, D, knoten.size, kanten.size, staubKey].join();
+      ruhKey = key;
     }
     szene(true, false);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "source-over";
-    ctx.globalAlpha = 0.86 + 0.14 * luft;
+    ctx.globalAlpha = WAND ? 1 : 0.86 + 0.14 * luft;
     ctx.drawImage(ruhBild, 0, 0);
     ctx.globalAlpha = 1;
+    if (WAND) standbild = key;
   }
   function hintergrund() {
     ctx.fillStyle = "#05070a";
     ctx.fillRect(0, 0, B, H);
-    if (tapete) {
-      // the normal wallpaper on every monitor, slightly darkened so the glow still reads
-      const d = devicePixelRatio || 1;
-      for (const m of WAND.schirme.length ? WAND.schirme : [{ x: 0, y: 0, b: B * d, h: H * d }]) {
-        const x = m.x / d, y = m.y / d, b = m.b / d, h = m.h / d;
-        const f = Math.max(b / tapete.width, h / tapete.height), w = tapete.width * f, hh = tapete.height * f;
-        ctx.save(); ctx.beginPath(); ctx.rect(x, y, b, h); ctx.clip();
-        ctx.drawImage(tapete, x + (b - w) / 2, y + (h - hh) / 2, w, hh);
-        ctx.restore();
-      }
-      ctx.fillStyle = "rgba(3,5,8,.38)";
-      ctx.fillRect(0, 0, B, H);
-    } else {
-      ctx.fillStyle = schleier;
-      ctx.fillRect(0, 0, B, H);
-    }
-      }
-  // wallpaper: the background lives on its own canvas below, drawn only when it changes, so the
-  // network canvas can be softened on its own
-  let grundKey = "";
-  function grundMalen() {
-    const key = [B, H, D, !!tapete].join();
-    if (key === grundKey) return;
-    grundKey = key;
-    const g = $("#grund"), c0 = ctx;
-    g.width = cv.width; g.height = cv.height;
-    ctx = g.getContext("2d");
-    ctx.setTransform(D, 0, 0, D, 0, 0);
-    hintergrund();
-    ctx = c0;
+    ctx.fillStyle = schleier;
+    ctx.fillRect(0, 0, B, H);
   }
   function szene(grund, netz) {
     ctx.setTransform(D, 0, 0, D, 0, 0);
     ctx.globalCompositeOperation = "source-over";
     ctx.globalAlpha = 1;
-    if (!grund || WAND) {
-      ctx.clearRect(0, 0, B, H);
-      if (grund && WAND) grundMalen();
-    } else hintergrund();
+    if (!grund || WAND) ctx.clearRect(0, 0, B, H);   // wallpaper: the desktop shows through
+    else hintergrund();
     if (!netz) return;
     if (!knoten.size) {
       if (!erster && !WAND) {
@@ -920,8 +897,12 @@
   }
 
   function lauf(t) {
-    requestAnimationFrame(lauf);
-    if (WAND && t - zuletztBild < (ruhe ? 100 : 32)) return; // wallpaper: 30 frames are plenty, 10 at rest
+    // wallpaper: 30 frames are plenty; at rest only a few checks per second, without waking the GPU
+    if (WAND && ruhe && standbild) setTimeout(() => lauf(performance.now()), 200);
+    else {
+      requestAnimationFrame(lauf);
+      if (WAND && t - zuletztBild < 32) return;
+    }
     schritte = klemm((t - zuletztBild) / 16.7, 0.5, 4);
     zuletztBild = t;
     jetzt = t;
@@ -1100,43 +1081,26 @@
     addEventListener("keydown", e => {
       if (e.key !== "Escape") return;
       if ($(".menue")) return menueZu();
+      if ($(".feld.auf")) return feldZeigen(false);
       if (gewaehlt) gewaehlt = null;
       else if (TAURI) TAURI.window.getCurrentWindow().close();
     });
 
-    // ---------- right-click menu: live wallpaper ----------
+    // ---------- right-click menu ----------
     function menueZu() { $(".menue")?.remove(); }
     addEventListener("contextmenu", async e => {
       e.preventDefault();
+      if (e.target.closest(".feld")) return;
       menueZu();
-      const [schirme, stand] = await Promise.all([invoke("bildschirme").catch(() => []), invoke("hintergrund_stand").catch(() => null)]);
-      let klar = stand ? stand.durchsichtig : false;
+      const stand = await invoke("hintergrund_stand").catch(() => ({ an: false, ziel: "haupt" }));
       const m = el("div.menue");
       const punktM = (text, an, wenn, extra) => {
         const b = el("button" + (an ? ".an" : ""), {}, el("i"), el("span", { text }), extra ? el("small", { text: extra }) : null);
         b.onclick = wenn;
         return b;
       };
-      const setzen = ziel => { menueZu(); invoke("hintergrund_setzen", { wand: ziel == null ? null : { ziel, durchsichtig: klar } }); };
-      m.append(el("div.kopf", { text: "Als Hintergrundbild" }));
-      m.append(punktM("Hauptbildschirm", stand?.ziel === "haupt", () => setzen("haupt")));
-      if (schirme.length > 1) m.append(punktM("Alle Bildschirme", stand?.ziel === "alle", () => setzen("alle"), `${schirme.length}`));
-      // background style: dark network, or the network over the normal Windows wallpaper
-      const art = [];
-      const stil = (text, wert) => {
-        const b = punktM(text, klar === wert, ev => {
-          ev.stopPropagation();
-          klar = wert;
-          art.forEach(x => x.classList.toggle("an", x === b));
-          if (stand) setzen(stand.ziel);
-        });
-        b.classList.add("wahl");
-        art.push(b);
-        return b;
-      };
-      m.append(el("div.kopf", { text: "Hintergrund" }));
-      m.append(stil("Mit Hintergrund", false), stil("Ohne Hintergrund", true));
-      if (stand) m.append(el("hr"), punktM("Hintergrundbild aus", false, () => setzen(null)));
+      m.append(punktM("Live-Hintergrund", stand.an, () => { menueZu(); invoke("hintergrund_setzen", { ziel: stand.an ? null : stand.ziel }); }, stand.an ? "an" : "aus"));
+      m.append(punktM("Einstellungen", false, () => { menueZu(); feldZeigen(true); }));
       m.append(el("hr"));
       m.append(punktM("Netz neu einpassen", false, () => { menueZu(); einpassen(); }));
       if (TAURI) m.append(punktM("Schließen", false, () => TAURI.window.getCurrentWindow().close(), "Esc"));
@@ -1146,7 +1110,82 @@
       m.style.top = Math.min(e.clientY, innerHeight - r.height - 6) + "px";
     });
     addEventListener("blur", menueZu);
+
+    // ---------- settings panel: live wallpaper and display ----------
+    const feld = el("aside.feld", { "aria-label": "Grafik-Einstellungen" });
+    const zahnrad = el("button", { id: "zahnrad", title: "Einstellungen" }, ico("gear"));
+    document.body.append(zahnrad, feld);
+    let wandStand = { an: false, ziel: "haupt" }, schirme = [];
+    const gruppe = (titel, ...kinder) => el("section.fg", {}, el("h4", { text: titel }), ...kinder);
+    const zeile = (titel, text, steuer) => el("div.fz", {}, el("div", {}, el("b", { text: titel }), text ? el("span", { text }) : null), steuer);
+    function optSpeichern() {
+      localStorage.grafik_opt = JSON.stringify(OPT);
+      optAnwenden();
+    }
+    function reglerZeile(titel, k, min, max, einheit) {
+      const aus = el("output", { text: OPT[k] + einheit });
+      const r = el("input", { type: "range", min, max, step: 5, value: OPT[k] });
+      r.oninput = () => { OPT[k] = +r.value; aus.textContent = OPT[k] + einheit; optSpeichern(); };
+      return el("div.fr", {}, el("b", { text: titel }), r, aus);
+    }
+    function feldBauen() {
+      const zu = el("button.icoknopf", { title: "Schließen" }, ico("x"));
+      zu.onclick = () => feldZeigen(false);
+      // monitor map: the real arrangement, click one to put the network there
+      const karte = el("div.schirme");
+      if (schirme.length) {
+        const x0 = Math.min(...schirme.map(s => s.x)), y0 = Math.min(...schirme.map(s => s.y));
+        const b = Math.max(...schirme.map(s => s.x + s.b)) - x0, h = Math.max(...schirme.map(s => s.y + s.h)) - y0;
+        const f = Math.min(266 / b, 110 / h);
+        karte.style.height = Math.round(h * f) + "px";
+        karte.style.width = Math.round(b * f) + "px";
+        schirme.forEach((s, i) => {
+          const an = wandStand.an && (wandStand.ziel === "alle" || (wandStand.ziel === "haupt" ? s.haupt : wandStand.ziel === String(s.nr)));
+          const k = el("button" + (an ? ".an" : ""), { title: `${s.b} × ${s.h}${s.haupt ? " · Hauptbildschirm" : ""}`,
+            style: `left:${(s.x - x0) * f}px;top:${(s.y - y0) * f}px;width:${s.b * f - 3}px;height:${s.h * f - 3}px` }, el("b", { text: i + 1 }), s.haupt ? el("span", { text: "Haupt" }) : null);
+          k.onclick = () => invoke("hintergrund_setzen", { ziel: s.haupt ? "haupt" : String(s.nr) }).then(standHolen);
+          karte.append(k);
+        });
+      }
+      const alle = el("button.btn.klein" + (wandStand.an && wandStand.ziel === "alle" ? ".pri" : ""), { text: "Alle Bildschirme" });
+      alle.onclick = () => invoke("hintergrund_setzen", { ziel: "alle" }).then(standHolen);
+      feld.replaceChildren(
+        el("header", {}, ico("graph"), el("b", { text: "Grafik" }), el("span"), zu),
+        gruppe("Live-Hintergrund",
+          zeile("Netz auf dem Desktop", "Dein Hintergrundbild bleibt sichtbar.", schalter(wandStand.an, v => invoke("hintergrund_setzen", { ziel: v ? wandStand.ziel : null }).then(standHolen))),
+          el("div.fk", {}, karte),
+          schirme.length > 1 ? el("div.fz", {}, el("div", {}, el("span", { text: "Bildschirm anklicken oder" })), alle) : null),
+        gruppe("Darstellung",
+          reglerZeile("Deckkraft", "deck", 30, 100, " %"),
+          reglerZeile("Punktgröße", "punkt", 60, 160, " %"),
+          zeile("Maus-Magnet", "Ein Punkt neigt sich sanft zur Maus.", schalter(OPT.magnet, v => { OPT.magnet = v; optSpeichern(); }))),
+        el("div.ff", {}, (() => { const b = el("button.btn.klein", { text: "Netz neu einpassen" }); b.onclick = einpassen; return b; })(),
+          el("span", { text: "Esc schließt" })));
+    }
+    async function standHolen() {
+      [wandStand, schirme] = await Promise.all([invoke("hintergrund_stand").catch(() => wandStand), invoke("bildschirme").catch(() => [])]);
+      if (feld.classList.contains("auf")) feldBauen();
+    }
+    function feldZeigen(an) {
+      feld.classList.toggle("auf", an);
+      zahnrad.classList.toggle("weg", an);
+      if (an) standHolen().then(feldBauen);
+    }
+    zahnrad.onclick = () => feldZeigen(true);
+    hoeren("hintergrund", s => { wandStand = s; if (feld.classList.contains("auf")) feldBauen(); });
+    hoeren("einstellungen", () => feldZeigen(true));
+    if (location.hash === "#einstellungen" || await invoke("grafik_feld").catch(() => false)) feldZeigen(true);
   }
+
+  // Options changed here or in another window: new sizes, and the still picture is drawn afresh.
+  function optAnwenden() {
+    optNr++;
+    cv.style.opacity = OPT.deck / 100;
+    if (aufgebaut) radien();
+    ruhKey = ""; standbild = "";
+  }
+  addEventListener("storage", e => { if (e.key === "grafik_opt") { optLesen(e.newValue); optAnwenden(); } });
+  cv.style.opacity = OPT.deck / 100;
 
   if (WAND) {
     // The desktop icons take the mouse; the wallpaper only follows the cursor, gently.

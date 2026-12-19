@@ -1,0 +1,79 @@
+# Builds the Linux service (also the team server) for x86_64 and ARM (Raspberry Pi 5),
+# tests it end to end and checks the Docker image. A version tag adds the files to its release.
+name: Bau
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['kern/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/server-test.sh', '.github/workflows/bau.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lauf: ubuntu-24.04, name: x86_64 }
+          - { lauf: ubuntu-24.04-arm, name: aarch64 }
+    runs-on: ${{ matrix.lauf }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Bauen
+        run: cargo build --release --locked -p neurogram-kern --no-default-features --features rechnen
+      - name: Selbsttests
+        run: cargo test --release --locked -p neurogram-kern --no-default-features --features rechnen --lib
+      - name: Server von Anfang bis Ende
+        run: bash werkzeug/server-test.sh target/release/ngr
+      - name: Packen
+        run: tar czf ngr-linux-${{ matrix.name }}.tar.gz -C target/release ngr
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ngr-linux-${{ matrix.name }}
+          path: ngr-linux-${{ matrix.name }}.tar.gz
+
+  docker:
+    name: Docker-Abbild
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abbild bauen
+        run: docker build -t neurogram-server .
+      - name: Starten und prüfen
+        run: |
+          docker run -d --name ng -p 47800:47800 -e NEUROGRAM_MODELL= neurogram-server
+          for _ in $(seq 1 60); do
+            [ "$(docker inspect -f '{{.State.Health.Status}}' ng)" = healthy ] && break
+            sleep 2
+          done
+          docker logs ng 2>&1 | sed 's/ng_[0-9a-f]\{64\}/ng_…/'
+          [ "$(docker inspect -f '{{.State.Health.Status}}' ng)" = healthy ]
+          TOKEN="$(docker logs ng 2>&1 | grep -o 'ng_[0-9a-f]\{64\}' | head -1)"
+          curl -sS -X POST localhost:47800/merken -H "Authorization: Bearer $TOKEN" -d '{"titel":"Urlaubsregel","text":"Urlaub wird vier Wochen vorher eingetragen."}'
+          curl -sS -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel
+          docker exec ng ngr zugang neu anna lesen | grep -q 'ng_'
+          docker exec ng ngr zugang liste
+          # the data must survive a restart
+          docker restart ng && sleep 5
+          curl -sS --retry 10 --retry-connrefused -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel
+
+  freigabe:
+    name: Dateien an die Version hängen
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, docker]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" ngr-linux-*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"

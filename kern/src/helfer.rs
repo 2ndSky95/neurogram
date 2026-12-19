@@ -19,18 +19,68 @@ use serde_json::{Value, json};
 use crate::db::EIGEN;
 use crate::dienst::Dienst;
 use crate::einlesen::{self, VERLAUF_PRAEFIX};
-use crate::pfade::{self, Einstellungen};
+use crate::pfade::{self, Einstellungen, Feinlernen};
 
 const KARTEN_BEREICH: &str = "Übersicht";
-const LERNEN_PROMPT: &str = "Below is a finished conversation between a user and an AI coding assistant.
-Extract at most 5 lasting facts worth remembering for future conversations: decisions, settings, paths,
-versions, names, preferences, corrections by the user. Skip anything temporary, obvious or already solved.
-Answer ONLY with a JSON array, no other text: [{\"titel\": \"short topic (2-5 words)\", \"bereich\": \"area (1-2 words)\", \"text\": \"one or two sentences in the language of the conversation, with dates as DD.MM.YYYY\"}]
-If nothing is worth keeping, answer [].";
-const KARTE_PROMPT: &str = "Below are the documents of one knowledge area (title, headings, first lines).
-Write a short overview card for it in Markdown, in the language of the documents: one sentence what the area is,
-then at most 8 bullet points with the most important facts and which document holds the details (as [[title]]).
-At most 180 words. Answer only with the card.";
+
+fn sprache(f: &Feinlernen, sonst: &str) -> String {
+    match f.sprache.as_str() {
+        "de" => "in German".into(),
+        "en" => "in English".into(),
+        _ => sonst.into(),
+    }
+}
+
+/// The instruction for learning from one conversation, built from the fine values.
+fn lernen_prompt(f: &Feinlernen) -> String {
+    let arten: Vec<&str> = f
+        .arten
+        .iter()
+        .filter_map(|a| match a.as_str() {
+            "entscheidung" => Some("decisions"),
+            "einstellung" => Some("settings and versions"),
+            "pfad" => Some("paths, addresses and names"),
+            "vorliebe" => Some("preferences of the user"),
+            "korrektur" => Some("corrections by the user"),
+            "aufgabe" => Some("open tasks and plans"),
+            _ => None,
+        })
+        .collect();
+    let arten = if arten.is_empty() { "decisions and corrections by the user".to_string() } else { arten.join(", ") };
+    let strenge = match f.strenge.as_str() {
+        "streng" => "Be strict: keep only what the user decided, set or corrected explicitly. When in doubt, leave it out.",
+        "grosszuegig" => "Be generous: also keep useful findings and context, as long as they stay true beyond this conversation.",
+        _ => "Skip anything temporary, obvious or already solved.",
+    };
+    let mut p = format!(
+        "Below is a finished conversation between a user and an AI coding assistant.
+Extract at most {} lasting facts worth remembering for future conversations: {arten}. {strenge}
+Answer ONLY with a JSON array, no other text: [{{\"titel\": \"short topic (2-5 words)\", \"bereich\": \"area (1-2 words)\", \"text\": \"one or two sentences {}, with dates as DD.MM.YYYY\"}}]
+If nothing is worth keeping, answer [].",
+        f.fakten.clamp(1, 15),
+        sprache(f, "in the language of the conversation"),
+    );
+    if !f.hinweis.trim().is_empty() {
+        p.push_str(&format!("\nAdditional wish of the user: {}", f.hinweis.trim()));
+    }
+    p
+}
+
+fn karte_prompt(f: &Feinlernen) -> String {
+    let mut p = format!(
+        "Below are the documents of one knowledge area (title, headings, first lines).
+Write a short overview card for it in Markdown, {}: one sentence what the area is,
+then at most {} bullet points with the most important facts and which document holds the details (as [[title]]).
+At most {} words. Answer only with the card.",
+        sprache(f, "in the language of the documents"),
+        f.karte_punkte.clamp(3, 20),
+        f.karte_woerter.clamp(60, 600),
+    );
+    if !f.karte_hinweis.trim().is_empty() {
+        p.push_str(&format!("\nAdditional wish of the user: {}", f.karte_hinweis.trim()));
+    }
+    p
+}
 
 fn jetzt() -> String {
     chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string()
@@ -74,7 +124,7 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
                 bail!("kein lokales Modell eingetragen");
             }
             let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(600))).build().into();
-            let anf = json!({"model": e.lokal_modell, "temperature": 0.2,
+            let anf = json!({"model": e.lokal_modell, "temperature": e.schreiber.temperatur.clamp(0.0, 1.5),
                 "messages": [{"role": "user", "content": frage}]});
             let mut r = agent.post(&format!("{}/chat/completions", e.lokal_adresse.trim_end_matches('/'))).send(anf.to_string())?;
             let v: Value = serde_json::from_str(&r.body_mut().read_to_string()?)?;
@@ -112,26 +162,43 @@ fn naechster_chat(con: &Connection) -> Result<Option<(String, String, String)>> 
         .optional()?)
 }
 
-fn lernen(d: &Arc<Dienst>) -> Result<bool> {
+fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
+    let f = &e.schreiber;
     let con = crate::db::oeffnen(&d.db)?;
     let Some((pfad, titel, inhalt)) = naechster_chat(&con)? else { return Ok(false) };
+    if f.je_tag > 0 {
+        let heute: u32 = con.query_row("SELECT count(*) FROM ausgewertet WHERE zeit >= ?1", [&jetzt()[..10]], |r| r.get(0))?;
+        if heute >= f.je_tag {
+            return Ok(false); // enough for today; the rest waits
+        }
+    }
+    if inhalt.chars().count() < f.min_zeichen as usize {
+        // too short to hold anything lasting: mark as looked at, without asking the writer
+        d.schreiben(|con| Ok(con.execute("INSERT OR REPLACE INTO ausgewertet VALUES (?1, ?2)", params![pfad, jetzt()]).map(|_| ())?))?;
+        return Ok(true);
+    }
     status(d, &format!("Lernt aus „{titel}“"));
-    let antwort = schreiben(&d.e, &d.e.lernen, &format!("{LERNEN_PROMPT}\n\n---\n{}", ende(&inhalt, 40_000)))?;
+    let antwort = schreiben(e, &e.lernen, &format!("{}\n\n---\n{}", lernen_prompt(f), ende(&inhalt, f.lesen_zeichen.clamp(4_000, 400_000) as usize)))?;
     let start = antwort.find('[').unwrap_or(0);
     let ende_i = antwort.rfind(']').map(|i| i + 1).unwrap_or(antwort.len());
     let fakten: Vec<Value> = serde_json::from_str(&antwort[start..ende_i]).unwrap_or_default();
     let herkunft = format!("Chat: {titel}");
     d.schreiben(|con| {
-        for f in fakten.iter().take(5) {
-            let (t, b, x) = (f["titel"].as_str().unwrap_or(""), f["bereich"].as_str().unwrap_or(""), f["text"].as_str().unwrap_or(""));
+        for k in fakten.iter().take(f.fakten.clamp(1, 15) as usize) {
+            let (t, b, x) = (k["titel"].as_str().unwrap_or(""), k["bereich"].as_str().unwrap_or(""), k["text"].as_str().unwrap_or(""));
             if !t.is_empty() && !x.is_empty() {
-                einlesen::merken(con, t, x, b, &herkunft)?;
+                einlesen::merken(con, t, &gestempelt(f, x), b, &herkunft)?;
             }
         }
         con.execute("INSERT OR REPLACE INTO ausgewertet VALUES (?1, ?2)", params![pfad, jetzt()])?;
         Ok(())
     })?;
     Ok(true)
+}
+
+/// The fact with the date it was learned, when the user wants that.
+pub fn gestempelt(f: &Feinlernen, text: &str) -> String {
+    if f.stempel { format!("{} (Stand {})", text.trim(), chrono::Local::now().format("%d.%m.%Y")) } else { text.trim().to_string() }
 }
 
 /// Area of a document: first folder (own documents: the folder below neurogram/).
@@ -143,6 +210,7 @@ fn bereich(pfad: &str) -> Option<String> {
 
 /// Areas whose content changed since their card was written: (area, fingerprint, documents).
 pub fn wartende_bereiche(con: &Connection) -> Result<Vec<(String, String, usize)>> {
+    let ab = Einstellungen::laden().schreiber.karte_ab.clamp(2, 50) as usize;
     let mut st = con.prepare("SELECT pfad, hash FROM quellen WHERE art='wissen' ORDER BY pfad")?;
     let mut je: std::collections::BTreeMap<String, sha1_smol::Sha1> = Default::default();
     let mut zahl: std::collections::HashMap<String, usize> = Default::default();
@@ -158,7 +226,7 @@ pub fn wartende_bereiche(con: &Connection) -> Result<Vec<(String, String, usize)
     let mut aus = Vec::new();
     for (b, h) in je {
         let n = zahl[&b];
-        if n < 3 {
+        if n < ab {
             continue; // a card for one or two documents says nothing new
         }
         let fp = h.digest().to_string();
@@ -170,7 +238,7 @@ pub fn wartende_bereiche(con: &Connection) -> Result<Vec<(String, String, usize)
     Ok(aus)
 }
 
-fn verdichten(d: &Arc<Dienst>) -> Result<bool> {
+fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
     let con = crate::db::oeffnen(&d.db)?;
     let Some((b, fp, _)) = wartende_bereiche(&con)?.into_iter().next() else { return Ok(false) };
     status(d, &format!("Schreibt Übersichtskarte „{b}“"));
@@ -191,7 +259,7 @@ fn verdichten(d: &Arc<Dienst>) -> Result<bool> {
         }
         text.push_str(&zeile);
     }
-    let karte = schreiben(&d.e, &d.e.verdichten, &format!("{KARTE_PROMPT}\n\n---\n{text}"))?;
+    let karte = schreiben(e, &e.verdichten, &format!("{}\n\n---\n{text}", karte_prompt(&e.schreiber)))?;
     if karte.trim().is_empty() {
         bail!("leere Karte");
     }
@@ -217,12 +285,24 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
         status(d, "Wartet, bis Claude ruht");
         return;
     }
-    let mut erg = Ok(false);
-    if d.e.lernen != "aus" {
-        erg = lernen(d);
+    // the fine values fresh from the file: the window changes them without a restart
+    let mut e = d.e.clone();
+    e.schreiber = Einstellungen::laden().schreiber;
+    let (von, bis) = (e.schreiber.von_uhr.min(24), e.schreiber.bis_uhr.min(24));
+    if !sofort && von != bis {
+        let h = chrono::Timelike::hour(&chrono::Local::now());
+        let drin = if von < bis { h >= von && h < bis } else { h >= von || h < bis };
+        if !drin {
+            status(d, &format!("Wartet auf das Zeitfenster ({von} bis {bis} Uhr)"));
+            return;
+        }
     }
-    if matches!(erg, Ok(false)) && d.e.verdichten != "aus" {
-        erg = verdichten(d);
+    let mut erg = Ok(false);
+    if e.lernen != "aus" {
+        erg = lernen(d, &e);
+    }
+    if matches!(erg, Ok(false)) && e.verdichten != "aus" {
+        erg = verdichten(d, &e);
     }
     match erg {
         Ok(true) => status(d, "Arbeitet"),

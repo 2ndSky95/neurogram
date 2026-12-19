@@ -260,8 +260,8 @@ select.eingabe { padding:5px 8px; }
 .weg b { color:var(--tx); font-weight:500; background:var(--card2); border:1px solid var(--bd); border-radius:5px; padding:2px 8px; }
 .weg .ico { color:var(--faint); width:14px; height:14px; }
 .weg.aus { opacity:.45; }
-.modell .zustand { font-size:11px; color:var(--dim); }
-.modell .zustand.da { color:var(--ok); }
+.modell .zustand, .mz .zustand { font-size:11px; color:var(--dim); white-space:nowrap; }
+.modell .zustand.da, .mz .zustand.da { color:var(--ok); }
 .modell.aus { opacity:.5; cursor:default; }
 .modell .balken5 { width:70px; }
 .knopfzeile { display:flex; gap:8px; justify-content:flex-end; }

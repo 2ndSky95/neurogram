@@ -1,0 +1,19 @@
+# Neurogram team server.   Start: docker compose up -d   First access token: docker compose logs neurogram
+services:
+  neurogram:
+    build: .
+    image: neurogram-server
+    restart: unless-stopped
+    ports:
+      - "47800:47800"
+    environment:
+      # Name the members see in their settings and next to shared hits.
+      NEUROGRAM_NAME: Team
+      # Search model, fetched on the first start. Small machines (Raspberry Pi 5): multilingual-e5-small.
+      # Strong servers: bge-m3. Empty: search by words only, nothing is downloaded.
+      NEUROGRAM_MODELL: multilingual-e5-small
+    volumes:
+      - neurogram-daten:/daten
+
+volumes:
+  neurogram-daten:

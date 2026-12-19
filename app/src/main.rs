@@ -17,15 +17,12 @@ use kern::pfade::{self, Einstellungen};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tauri::menu::{Menu, MenuItem};
+use tauri::menu::{CheckMenuItem, Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
-/// Release with the BGE model files (asset name = "<model>.<file>").
-const MODELL_URL: &str = "https://github.com/2ndSky95/neurogram/releases/download/modelle-1";
-const POTION_URL: &str = "https://huggingface.co/minishlab/potion-multilingual-128M/resolve/main";
 const AUTOSTART_SCHLUESSEL: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const SORTIERER: &str = "bge-reranker-v2-m3";
+use kern::katalog;
 
 fn f<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
@@ -59,18 +56,8 @@ fn groesse(p: &Path) -> u64 {
 
 // --- models ----------------------------------------------------------------------------
 
-/// Files a known model needs on this machine: (file name, download address).
 fn modell_dateien(name: &str, gpu: bool) -> Option<Vec<(String, String)>> {
-    match name {
-        "bge-m3" | SORTIERER => {
-            let netz = if gpu { "model.onnx" } else { "model_cpu.onnx" };
-            Some([netz, "tokenizer.json"].iter().map(|d| (d.to_string(), format!("{MODELL_URL}/{name}.{d}"))).collect())
-        }
-        "potion-multilingual-128M" => {
-            Some(["model.safetensors", "tokenizer.json", "config.json"].iter().map(|d| (d.to_string(), format!("{POTION_URL}/{d}"))).collect())
-        }
-        _ => None,
-    }
+    katalog::dateien(name, gpu)
 }
 
 /// What a model folder holds: "netz", "statisch" or None (incomplete).
@@ -80,7 +67,8 @@ fn modell_art(o: &Path) -> Option<&'static str> {
     }
     if o.join("model.safetensors").is_file() {
         Some("statisch")
-    } else if o.join("model.onnx").is_file() || o.join("model_cpu.onnx").is_file() {
+    } else if ["model.onnx", "model_cpu.onnx", "onnx/model.onnx", "modell.json"].iter().any(|d| o.join(d).is_file()) {
+        // own export, a folder as Hugging Face ships it, or one that describes itself
         Some("netz")
     } else {
         None
@@ -104,20 +92,45 @@ fn modell_quelle() -> Option<PathBuf> {
     kandidaten.into_iter().flatten().find(|p| p.is_dir())
 }
 
+/// This machine: graphics cards (name, memory in MB) and main memory in MB. Asked once.
+struct Rechner {
+    karten: Vec<(String, u64)>,
+    ram_mb: u64,
+}
+
+fn rechner() -> &'static Rechner {
+    static R: std::sync::OnceLock<Rechner> = std::sync::OnceLock::new();
+    R.get_or_init(|| {
+        // The driver's registry entry holds the real size; Win32_VideoController stops at 4 GB.
+        let frage = "$ErrorActionPreference='SilentlyContinue'; \
+            Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*' | % { 'K|' + $_.DriverDesc + '|' + $_.'HardwareInformation.qwMemorySize' }; \
+            'R|' + (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory";
+        let mut c = std::process::Command::new("powershell");
+        c.args(["-NoProfile", "-Command", frage]);
+        ohne_fenster(&mut c);
+        let aus = c.output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+        let mut r = Rechner { karten: vec![], ram_mb: 0 };
+        for l in aus.lines().map(str::trim) {
+            let t: Vec<&str> = l.split('|').collect();
+            match t.as_slice() {
+                ["K", name, mem] if !name.is_empty() && !name.contains("Basic") && !name.contains("Virtual") && !name.contains("Remote") => {
+                    let mb = mem.trim().parse::<u64>().unwrap_or(0) / (1 << 20);
+                    if !r.karten.iter().any(|k| k.0 == *name) {
+                        r.karten.push((name.to_string(), mb));
+                    }
+                }
+                ["R", mem] => r.ram_mb = mem.trim().parse::<u64>().unwrap_or(0) / (1 << 20),
+                _ => {}
+            }
+        }
+        // the strongest card first: that is the one DirectML picks
+        r.karten.sort_by_key(|k| std::cmp::Reverse(k.1));
+        r
+    })
+}
+
 fn grafikkarten() -> Vec<String> {
-    let mut c = std::process::Command::new("powershell");
-    c.args(["-NoProfile", "-Command", "(Get-CimInstance Win32_VideoController) | % { $_.Name + '|' + $_.AdapterRAM }"]);
-    ohne_fenster(&mut c);
-    c.output()
-        .map(|o| {
-            String::from_utf8_lossy(&o.stdout)
-                .lines()
-                .map(str::trim)
-                .filter(|l| !l.is_empty() && !l.contains("Basic") && !l.contains("Virtual"))
-                .map(|l| l.split('|').next().unwrap_or(l).to_string())
-                .collect()
-        })
-        .unwrap_or_default()
+    rechner().karten.iter().map(|k| k.0.clone()).collect()
 }
 
 fn melden(app: &AppHandle, schritt: &str, text: &str, fertig: u64, gesamt: u64) {
@@ -189,22 +202,30 @@ fn modell_laden(app: AppHandle, name: String) {
 #[tauri::command(async)]
 fn modell_eigen(pfad: String) -> Result<String, String> {
     let q = PathBuf::from(&pfad);
-    modell_art(&q).ok_or("Im Ordner fehlt tokenizer.json und model.onnx oder model.safetensors.")?;
+    modell_art(&q).ok_or("Im Ordner fehlt tokenizer.json oder das Netz (model.onnx, onnx/model.onnx oder model.safetensors).")?;
     let name = q.file_name().ok_or("kein Ordnername")?.to_string_lossy().to_string();
     let ziel = Einstellungen::laden().modelle().join(&name);
-    std::fs::create_dir_all(&ziel).map_err(f)?;
-    for d in std::fs::read_dir(&q).map_err(f)?.flatten() {
-        if d.path().is_file() {
-            std::fs::copy(d.path(), ziel.join(d.file_name())).map_err(f)?;
+    // the files at the top, plus the two subfolders a Hugging Face model keeps its network and pooling in
+    for unter in ["", "onnx", "1_Pooling"] {
+        let Ok(rd) = std::fs::read_dir(q.join(unter)) else { continue };
+        std::fs::create_dir_all(ziel.join(unter)).map_err(f)?;
+        for d in rd.flatten().filter(|d| d.path().is_file()) {
+            std::fs::copy(d.path(), ziel.join(unter).join(d.file_name())).map_err(f)?;
         }
     }
     Ok(name)
 }
 
+/// Protects an access key the user typed, for the settings file (never stored readable).
+#[tauri::command]
+fn schluessel_schuetzen(klar: String) -> String {
+    pfade::schuetzen(klar.trim())
+}
+
 #[tauri::command(async)]
 fn modell_loeschen(name: String) -> Result<(), String> {
     let e = Einstellungen::laden();
-    if e.suchmodell == name {
+    if e.suchmodell == name || (e.nachsortieren && e.sortierer == name) {
         return Err("Dieses Modell ist gerade in Benutzung.".into());
     }
     std::fs::remove_dir_all(e.modelle().join(name)).map_err(f)
@@ -212,24 +233,30 @@ fn modell_loeschen(name: String) -> Result<(), String> {
 
 fn modelle_liste(e: &Einstellungen) -> Vec<Value> {
     let ordner = e.modelle();
-    let mut namen = vec!["bge-m3".to_string(), "potion-multilingual-128M".to_string(), SORTIERER.to_string()];
+    let gpu = e.grafikkarte;
+    // the catalogue first (with its texts), then own folders the user added
+    let mut liste: Vec<Value> = katalog::KATALOG
+        .iter()
+        .map(|k| {
+            let p = ordner.join(k.name);
+            let mut v = serde_json::to_value(k).unwrap_or_default();
+            v["da"] = (k.name.is_empty() || modell_da(&ordner, k.name, gpu)).into();
+            v["art"] = modell_art(&p).into();
+            v["mb"] = (!k.name.is_empty() && p.is_dir()).then(|| groesse(&p) / 1_000_000).into();
+            v["bekannt"] = true.into();
+            v
+        })
+        .collect();
     if let Ok(rd) = std::fs::read_dir(&ordner) {
         for d in rd.flatten() {
             let n = d.file_name().to_string_lossy().to_string();
-            if d.path().is_dir() && !namen.contains(&n) && modell_art(&d.path()).is_some() {
-                namen.push(n);
+            if d.path().is_dir() && katalog::eintrag(&n).is_none() && modell_art(&d.path()).is_some() {
+                liste.push(json!({"name": n, "titel": n, "rolle": "suche", "da": true, "art": modell_art(&d.path()),
+                    "mb": groesse(&d.path()) / 1_000_000, "bekannt": false}));
             }
         }
     }
-    let gpu = e.grafikkarte;
-    namen
-        .into_iter()
-        .map(|n| {
-            let p = ordner.join(&n);
-            json!({"name": n, "da": modell_da(&ordner, &n, gpu), "art": modell_art(&p),
-                   "mb": p.is_dir().then(|| groesse(&p) / 1_000_000), "bekannt": modell_dateien(&n, gpu).is_some()})
-        })
-        .collect()
+    liste
 }
 
 // --- settings --------------------------------------------------------------------------
@@ -256,6 +283,25 @@ fn autostart_setzen(an: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Registers the .ng file type for this user: a double click opens the file in the reader.
+fn endung_eintragen() -> anyhow::Result<()> {
+    let exe = std::env::current_exe()?;
+    let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+    let befehl = format!("\"{}\" \"%1\"", exe.display());
+    let (k, _) = hkcu.create_subkey(r"Software\Classes\Neurogram.Wissen\shell\open\command")?;
+    if k.get_value::<String, _>("").ok().as_deref() == Some(befehl.as_str()) {
+        return Ok(());
+    }
+    k.set_value("", &befehl)?;
+    let (k, _) = hkcu.create_subkey(r"Software\Classes\Neurogram.Wissen")?;
+    k.set_value("", &"Neurogram-Wissensdatei")?;
+    let (k, _) = hkcu.create_subkey(r"Software\Classes\Neurogram.Wissen\DefaultIcon")?;
+    k.set_value("", &format!("\"{}\",0", exe.display()))?;
+    let (k, _) = hkcu.create_subkey(r"Software\Classes\.ng")?;
+    k.set_value("", &"Neurogram.Wissen")?;
+    Ok(())
+}
+
 fn installiert_fuer() -> &'static str {
     let p = pfade::programm().to_string_lossy().to_lowercase();
     if p.contains("program files") { "alle" } else if p.contains("appdata") { "benutzer" } else { "entwicklung" }
@@ -278,6 +324,8 @@ fn lage() -> Value {
         "modelle_ordner": e.modelle(),
         "modelle": modelle_liste(&e),
         "grafikkarten": grafikkarten(),
+        "grafikspeicher_mb": rechner().karten.first().map(|k| k.1).filter(|m| *m > 0),
+        "arbeitsspeicher_mb": Some(rechner().ram_mb).filter(|m| *m > 0),
         "notizen_zahl": notizen.map(|n| n.0),
         "notizen_mb": notizen.map(|n| n.1 / 1_000_000),
         "verlaeufe_ordner": verlaeufe,
@@ -308,8 +356,8 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 16] = [
-    "notizen", "verlaeufe", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
+const DIENST_FELDER: [&str; 21] = [
+    "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
     "modell_halten_min", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
@@ -346,8 +394,72 @@ fn einstellungen_speichern(neu: Value) -> Result<bool, String> {
     let neustart = uebernehmen(&neu).map_err(f)?;
     if neustart {
         std::thread::spawn(dienst_neu);
+    } else if neu.get("suche").is_some() && client::laeuft() {
+        // fine values of the search: the running service takes them over at once
+        let _ = client::anfrage("/fein", &json!({"suche": Einstellungen::laden().suche}), Duration::from_secs(5));
     }
     Ok(neustart)
+}
+
+/// What switching the place of the knowledge would touch (for the explaining dialog).
+#[tauri::command(async)]
+fn umstieg_stand() -> Result<Value, String> {
+    let mut v = client::anfrage("/umstieg", &json!({}), Duration::from_secs(120)).map_err(f)?;
+    v["claude_md"] = kern::claude::anweisung_stand();
+    Ok(v)
+}
+
+#[derive(Deserialize)]
+struct Umstieg {
+    /// "datenbank" or "notizen".
+    ziel: String,
+    /// Exchange (or bring back) CLAUDE.md.
+    claude_md: bool,
+    /// Rules from the old CLAUDE.md that go into the core.
+    #[serde(default)]
+    kern: Vec<String>,
+    /// Going back: write notes changed in the knowledge file into the notes folder.
+    #[serde(default)]
+    zurueckschreiben: bool,
+}
+
+/// Makes the knowledge file the original (or the notes folder again). Returns what was done.
+#[tauri::command(async)]
+fn umstieg(wahl: Umstieg) -> Result<Value, String> {
+    let e = Einstellungen::laden();
+    let mut geschrieben = 0;
+    if wahl.ziel == "datenbank" {
+        // read the folder once more, so the file holds the latest state of every note
+        client::anfrage("/import", &json!({}), Duration::from_secs(7200)).map_err(f)?;
+        if wahl.claude_md {
+            kern::claude::anweisung_ersetzen().map_err(f)?;
+        }
+        for t in wahl.kern.iter().map(|t| t.trim()).filter(|t| !t.is_empty()) {
+            client::anfrage("/merken", &json!({"text": t, "kern": true}), Duration::from_secs(30)).map_err(f)?;
+        }
+    } else if wahl.ziel == "notizen" {
+        if wahl.zurueckschreiben {
+            let n = e.notizen.as_ref().filter(|n| n.is_dir()).ok_or("Der Notizen-Ordner ist nicht erreichbar.")?;
+            let r = client::anfrage("/ausgeben", &json!({"ordner": n, "alle": false}), Duration::from_secs(600)).map_err(f)?;
+            geschrieben = r["geschrieben"].as_u64().unwrap_or(0);
+        }
+        if wahl.claude_md {
+            kern::claude::anweisung_zurueck().map_err(f)?;
+        }
+    } else {
+        return Err("unbekanntes Ziel".into());
+    }
+    if uebernehmen(&json!({"wissen_ort": wahl.ziel})).map_err(f)? {
+        std::thread::spawn(dienst_neu);
+    }
+    Ok(json!({"geschrieben": geschrieben}))
+}
+
+/// The whole knowledge as Markdown files into a folder the user chose.
+#[tauri::command(async)]
+fn ausgeben(ordner: String) -> Result<u64, String> {
+    let r = client::anfrage("/ausgeben", &json!({"ordner": ordner, "alle": true}), Duration::from_secs(1800)).map_err(f)?;
+    Ok(r["geschrieben"].as_u64().unwrap_or(0))
 }
 
 #[derive(Deserialize)]
@@ -365,7 +477,7 @@ fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
         melden(app, "modelle", "Suchmodell prüfen", 0, 1);
         modell_holen(app, &e.modelle(), &e.suchmodell.clone(), e.grafikkarte)?;
         if e.nachsortieren {
-            modell_holen(app, &e.modelle(), SORTIERER, e.grafikkarte)?;
+            modell_holen(app, &e.modelle(), &e.sortierer.clone(), e.grafikkarte)?;
         }
     }
     melden(app, "modelle", "Fertig", 1, 1);
@@ -411,7 +523,7 @@ fn status() -> Value {
 
 #[tauri::command(async)]
 async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
-    if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import"].contains(&pfad.as_str()) {
+    if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen"].contains(&pfad.as_str()) {
         return Err("nicht erlaubt".into());
     }
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?
@@ -431,6 +543,46 @@ fn ordner_oeffnen(pfad: String) {
 
 fn db() -> Result<Connection, String> {
     kern::db::oeffnen(&Einstellungen::laden().datenbank()).map_err(f)
+}
+
+/// The user's own memory, or (reader opened by a double click on a .ng file) that file, read only.
+fn db_von(datei: &Option<String>) -> Result<Connection, String> {
+    let Some(d) = datei.as_deref().filter(|d| !d.is_empty()) else { return db() };
+    let p = Path::new(d);
+    let endung = p.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+    if !p.is_file() || !matches!(endung.as_str(), "ng" | "db") {
+        return Err("Keine Neurogram-Wissensdatei.".into());
+    }
+    let nur_lesen = rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    // A file at rest (no -wal beside it) is opened as immutable: nothing is written next to it,
+    // and it also opens from a read-only share or stick. A file in use is opened the normal way.
+    let mut wal = p.as_os_str().to_owned();
+    wal.push("-wal");
+    let con = if Path::new(&wal).exists() {
+        Connection::open_with_flags(p, nur_lesen)
+    } else {
+        let weg = p.to_string_lossy().replace('\\', "/").replace('%', "%25").replace('#', "%23").replace('?', "%3f");
+        let uri = format!("file:{}{weg}?immutable=1", if weg.starts_with('/') { "" } else { "///" });
+        Connection::open_with_flags(uri, nur_lesen | rusqlite::OpenFlags::SQLITE_OPEN_URI)
+    }
+    .map_err(f)?;
+    con.query_row("SELECT count(*) FROM quellen", [], |r| r.get::<_, i64>(0)).map_err(|_| "Die Datei ist keine Neurogram-Wissensdatei.".to_string())?;
+    Ok(con)
+}
+
+/// Keyword search inside an opened .ng file (the service only knows the user's own memory).
+#[tauri::command(async)]
+fn datei_suche(datei: String, frage: String) -> Result<Value, String> {
+    let t = std::time::Instant::now();
+    let con = db_von(&Some(datei))?;
+    let w: Vec<String> = frage.split(|c: char| !c.is_alphanumeric()).filter(|w| w.chars().count() >= 2).map(|w| format!("\"{w}\"")).collect();
+    if w.is_empty() {
+        return Ok(json!({"treffer": [], "ms": 0}));
+    }
+    let tr = zeilen(&con, "SELECT q.titel, a.ueberschrift, q.pfad, q.art, q.geaendert, substr(a.text, 1, 600) FROM abschnitte_fts f
+        JOIN abschnitte a ON a.id=f.rowid JOIN quellen q ON q.id=a.quelle_id WHERE abschnitte_fts MATCH ?1
+        ORDER BY bm25(abschnitte_fts, 3.0, 2.0, 1.0) LIMIT 8", [w.join(" OR ")], &["titel", "ueberschrift", "pfad", "art", "stand", "text"])?;
+    Ok(json!({"treffer": tr, "ms": t.elapsed().as_millis() as u64}))
 }
 
 fn zeilen(con: &Connection, sql: &str, p: impl rusqlite::Params, felder: &[&str]) -> Result<Vec<Value>, String> {
@@ -457,8 +609,8 @@ fn zeilen(con: &Connection, sql: &str, p: impl rusqlite::Params, felder: &[&str]
 }
 
 #[tauri::command(async)]
-fn dokumente(chats: bool) -> Result<Vec<Value>, String> {
-    let con = db()?;
+fn dokumente(chats: bool, datei: Option<String>) -> Result<Vec<Value>, String> {
+    let con = db_von(&datei)?;
     let sql = format!(
         "SELECT q.id, q.pfad, q.titel, q.art, q.geaendert, coalesce(n.zaehler,0) FROM quellen q LEFT JOIN nutzung n ON n.pfad=q.pfad
          {} ORDER BY q.pfad COLLATE NOCASE",
@@ -468,8 +620,13 @@ fn dokumente(chats: bool) -> Result<Vec<Value>, String> {
 }
 
 #[tauri::command(async)]
-fn dokument(id: Option<i64>, titel: Option<String>) -> Result<Value, String> {
-    let con = db()?;
+fn dokument(id: Option<i64>, titel: Option<String>, pfad: Option<String>, datei: Option<String>) -> Result<Value, String> {
+    let con = db_von(&datei)?;
+    // a search hit names its note by path: exact, where titles can repeat
+    let id = match (id, &pfad) {
+        (None, Some(p)) => con.query_row("SELECT id FROM quellen WHERE pfad=?1", [p], |r| r.get(0)).optional().map_err(f)?,
+        _ => id,
+    };
     let id: i64 = match (id, titel) {
         (Some(i), _) => i,
         (None, Some(t)) => match con
@@ -515,13 +672,14 @@ fn dokument(id: Option<i64>, titel: Option<String>) -> Result<Value, String> {
 }
 
 #[tauri::command(async)]
-fn grafik_daten() -> Result<Value, String> {
+fn grafik_daten(datei: Option<String>) -> Result<Value, String> {
     // Like Obsidian: every file is a neuron, every [[link]] between files a fibre.
-    let con = db()?;
+    let fremd = datei.as_deref().is_some_and(|d| !d.is_empty());
+    let con = db_von(&datei)?;
     let knoten = zeilen(&con, "SELECT q.id, q.titel, q.id, q.pfad, q.geaendert, coalesce(n.zaehler,0), n.zuletzt, length(coalesce(q.inhalt,'')),
         (SELECT count(*) FROM abschnitte a WHERE a.quelle_id=q.id), q.art
         FROM quellen q LEFT JOIN nutzung n ON n.pfad=q.pfad", [], &["id", "name", "quelle", "pfad", "datum", "genutzt", "zuletzt", "laenge", "teile", "art"])?;
-    let kanten = grafik_kanten(&con)?;
+    let kanten = grafik_kanten(&con, !fremd)?;
     let chats = zeilen(&con, "SELECT substr(coalesce(geaendert, importiert),1,7) m, COUNT(*) FROM quellen WHERE art='chat' GROUP BY m ORDER BY m", [], &["monat", "zahl"])?;
     Ok(json!({"knoten": knoten, "kanten": kanten, "chats": chats}))
 }
@@ -581,11 +739,11 @@ fn aehnlich_verbinden(con: &Connection, paare: &mut std::collections::BTreeSet<(
     }
 }
 
-fn grafik_kanten(con: &Connection) -> Result<Value, String> {
+fn grafik_kanten(con: &Connection, merken: bool) -> Result<Value, String> {
     let stand: String = con
         .query_row("SELECT count(*)||'|'||coalesce(sum(mtime),0)||'|'||coalesce(max(importiert),'')||'|'||(SELECT count(*) FROM verbindungen) FROM quellen", [], |r| r.get(0))
         .map_err(f)?;
-    if let Some((s, v)) = GRAFIK_KANTEN.lock().unwrap().as_ref() {
+    if let Some((s, v)) = GRAFIK_KANTEN.lock().unwrap().as_ref().filter(|_| merken) {
         if *s == stand {
             return Ok(v.clone());
         }
@@ -627,7 +785,9 @@ fn grafik_kanten(con: &Connection) -> Result<Value, String> {
     }
     aehnlich_verbinden(con, &mut paare);
     let v: Value = paare.into_iter().map(|(a, b)| json!({"von": a, "nach": b})).collect();
-    *GRAFIK_KANTEN.lock().unwrap() = Some((stand, v.clone()));
+    if merken {
+        *GRAFIK_KANTEN.lock().unwrap() = Some((stand, v.clone()));
+    }
     Ok(v)
 }
 
@@ -682,9 +842,11 @@ fn bildschirme(app: AppHandle) -> Value {
     wand::bildschirme(&app)
 }
 
+/// On or off, and the monitor choice (kept while off).
 #[tauri::command(async)]
-fn hintergrund_stand(app: AppHandle) -> Option<wand::Wahl> {
-    wand::stand(&app)
+fn hintergrund_stand(app: AppHandle) -> Value {
+    let w = wand::letzte();
+    json!({"an": wand::stand(&app).is_some(), "ziel": w.ziel})
 }
 
 #[tauri::command(async)]
@@ -697,19 +859,38 @@ fn hintergrund_bild(app: AppHandle) -> Value {
     wand::bild(&app)
 }
 
+/// `ziel` None switches the live wallpaper off (the monitor choice is kept).
 #[tauri::command(async)]
-fn hintergrund_setzen(app: AppHandle, wand: Option<wand::Wahl>) {
+fn hintergrund_setzen(app: AppHandle, ziel: Option<String>) {
     let a = app.clone();
-    let _ = app.run_on_main_thread(move || wand::setzen(&a, wand));
+    let _ = app.run_on_main_thread(move || wand::setzen(&a, ziel.map(|ziel| wand::Wahl { ziel, an: true })));
 }
 
 #[tauri::command(async)]
 fn fenster_oeffnen(app: AppHandle, wer: String) {
     if wer == "haupt" {
         zeigen(&app);
+    } else if wer == "grafik-einstellungen" {
+        // the graph window with its settings panel open
+        let neu = app.get_webview_window("grafik").is_none();
+        fenster(&app, "grafik");
+        if neu {
+            // the page is still loading: it looks at this mark when it is ready
+            GRAFIK_FELD.store(true, std::sync::atomic::Ordering::Relaxed);
+        } else {
+            let _ = app.emit_to("grafik", "einstellungen", ());
+        }
     } else {
         fenster(&app, &wer);
     }
+}
+
+static GRAFIK_FELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Asked once by a freshly opened graph window: open the settings panel right away?
+#[tauri::command(async)]
+fn grafik_feld() -> bool {
+    GRAFIK_FELD.swap(false, std::sync::atomic::Ordering::Relaxed)
 }
 
 fn zeigen(app: &AppHandle) {
@@ -720,8 +901,33 @@ fn zeigen(app: &AppHandle) {
     }
 }
 
+/// Reader window for a knowledge file opened by double click (not the user's own memory).
+fn datei_fenster(app: &AppHandle, pfad: &Path) {
+    static NR: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let name = pfad.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    // percent-encode the path for the page address
+    let kodiert: String = pfad.to_string_lossy().bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+    let _ = WebviewWindowBuilder::new(app, format!("datei{}", NR.fetch_add(1, std::sync::atomic::Ordering::Relaxed)), WebviewUrl::App(format!("reader.html?datei={kodiert}").into()))
+        .title(format!("{name} – Neurogram Reader"))
+        .inner_size(1240.0, 800.0)
+        .min_inner_size(720.0, 480.0)
+        .center()
+        .build();
+}
+
 fn aus_argumenten(app: &AppHandle, args: &[String]) -> bool {
-    if args.iter().any(|a| a == "--reader") {
+    // a .ng file (double click in Explorer): the own memory opens the normal reader
+    if let Some(p) = args.iter().skip(1).map(PathBuf::from).find(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("ng") || e.eq_ignore_ascii_case("db")) && p.is_file()) {
+        let eigen = Einstellungen::laden().datenbank();
+        let gleich = std::fs::canonicalize(&p).ok().zip(std::fs::canonicalize(&eigen).ok()).is_some_and(|(a, b)| a == b);
+        if gleich { fenster(app, "reader") } else { datei_fenster(app, &p) }
+        return true;
+    }
+    if args.iter().any(|a| a == "--live") {
+        // quick switch for a shortcut or hotkey: live wallpaper on or off
+        wand::umschalten(app);
+        true
+    } else if args.iter().any(|a| a == "--reader") {
         fenster(app, "reader");
         true
     } else if args.iter().any(|a| a == "--grafik") {
@@ -735,18 +941,20 @@ fn aus_argumenten(app: &AppHandle, args: &[String]) -> bool {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let hintergrund = args.iter().any(|a| a == "--hintergrund");
-    tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, argv, _| {
+    let mut bau = tauri::Builder::default();
+    // a test instance with its own data folder may run next to the installed program
+    if std::env::var_os("NEUROGRAM_DATEN").is_none() {
+        bau = bau.plugin(tauri_plugin_single_instance::init(|app, argv, _| {
             if !aus_argumenten(app, &argv) && !argv.iter().any(|a| a == "--hintergrund") {
                 zeigen(app);
             }
-        }))
-        .plugin(tauri_plugin_dialog::init())
-        .register_uri_scheme_protocol("tapete", |_, _| wand::tapete_antwort())
+        }));
+    }
+    bau.plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
-            dienst_starten, ordner_oeffnen, dokumente, dokument, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus
+            dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, umstieg_stand, umstieg, ausgeben
         ])
         .setup(move |app| {
             let einst = MenuItem::with_id(app, "haupt", "Einstellungen", true, None::<&str>)?;
@@ -754,10 +962,10 @@ fn main() {
             let grafik = MenuItem::with_id(app, "grafik", "Grafik", true, None::<&str>)?;
             let lesen = MenuItem::with_id(app, "einlesen", "Jetzt einlesen", true, None::<&str>)?;
             let ende = MenuItem::with_id(app, "beenden", "Beenden", true, None::<&str>)?;
-            let wand_aus = MenuItem::with_id(app, "wand_aus", "Hintergrundbild aus", wand::gespeichert().is_some(), None::<&str>)?;
+            let wand_an = CheckMenuItem::with_id(app, "wand", "Live-Hintergrund", true, wand::gespeichert().is_some(), None::<&str>)?;
             app.manage(wand::Wand::default());
-            *app.state::<wand::Wand>().aus.lock().unwrap() = Some(wand_aus.clone());
-            let menue = Menu::with_items(app, &[&reader, &grafik, &einst, &wand_aus, &lesen, &ende])?;
+            *app.state::<wand::Wand>().schalter.lock().unwrap() = Some(wand_an.clone());
+            let menue = Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &ende])?;
             TrayIconBuilder::with_id("neurogram")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Neurogram")
@@ -766,7 +974,7 @@ fn main() {
                 .on_menu_event(|app, ev| match ev.id.as_ref() {
                     "haupt" => zeigen(app),
                     "reader" | "grafik" => fenster(app, ev.id.as_ref()),
-                    "wand_aus" => wand::setzen(app, None),
+                    "wand" => wand::umschalten(app),
                     "einlesen" => {
                         std::thread::spawn(|| client::anfrage("/import", &json!({}), Duration::from_secs(7200)));
                     }
@@ -783,6 +991,9 @@ fn main() {
                 })
                 .build(app)?;
             let e = Einstellungen::laden();
+            if installiert_fuer() != "entwicklung" {
+                let _ = endung_eintragen();
+            }
             if e.eingerichtet {
                 dienst_starten();
                 wand::wiederherstellen(app.handle());

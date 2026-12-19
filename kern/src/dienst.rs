@@ -52,6 +52,14 @@ pub struct Dienst {
     /// Last search request (any) and last request from Claude (hook or tool).
     benutzt: Mutex<Instant>,
     pub claude_zuletzt: Mutex<Instant>,
+    /// Sections each Claude session already got from the automatic injection (not repeated).
+    gezeigt: Mutex<std::collections::HashMap<String, std::collections::HashSet<i64>>>,
+    /// Why the search model could not be loaded (shown in the window).
+    modell_fehler: Mutex<Option<String>>,
+    /// Fine values of the search; the window changes them while the service runs.
+    fein: RwLock<pfade::Feinsuche>,
+    /// The team's server did not answer: when, and why. It is left alone for a minute then.
+    geteilt_aus: Arc<Mutex<Option<(Instant, String)>>>,
     import: Mutex<()>,
     fortschritt: Mutex<Fortschritt>,
     pub helfer_text: Mutex<String>,
@@ -62,30 +70,33 @@ pub struct Dienst {
 }
 
 impl Dienst {
-    fn modell_ordner(&self) -> Option<PathBuf> {
-        (!self.e.suchmodell.is_empty()).then(|| self.e.modelle().join(&self.e.suchmodell))
-    }
-
     /// The search model, loaded on first use.
     pub fn einbetter(&self) -> Option<Arc<Einbetter>> {
-        let ordner = self.modell_ordner()?;
+        if self.e.suchmodell.is_empty() {
+            return None;
+        }
         let mut g = self.einb.lock().unwrap();
         if g.is_none() {
-            match Einbetter::laden(&ordner, self.e.grafikkarte) {
-                Ok(e) => *g = Some(Arc::new(e)),
-                Err(f) => pfade::melden(&format!("Suchmodell {} nicht geladen: {f}", self.e.suchmodell)),
+            match Einbetter::fuer(&self.e) {
+                Ok(Some(e)) => *g = Some(Arc::new(e)),
+                Ok(None) => {}
+                Err(f) => {
+                    let t = format!("Suchmodell {} nicht geladen: {f}", self.e.suchmodell_name());
+                    pfade::melden(&t);
+                    *self.modell_fehler.lock().unwrap() = Some(t);
+                }
             }
         }
         g.clone()
     }
 
     fn sortierer(&self) -> Option<Arc<Netz>> {
-        if !self.e.nachsortieren || self.e.suchmodell.is_empty() {
+        if !self.e.nachsortieren || self.e.suchmodell.is_empty() || self.e.sortierer.is_empty() {
             return None;
         }
         let mut g = self.sort.lock().unwrap();
         if g.is_none() {
-            match Netz::laden(&self.e.modelle().join("bge-reranker-v2-m3"), self.e.grafikkarte, 32, 160) {
+            match Netz::laden(&self.e.modelle().join(&self.e.sortierer), self.e.grafikkarte, 32, 160) {
                 Ok(s) => *g = Some(Arc::new(s)),
                 Err(f) => pfade::melden(&format!("Nachsortierer nicht geladen: {f}")),
             }
@@ -94,15 +105,15 @@ impl Dienst {
     }
 
     fn index_neu(&self, con: &Connection) -> Result<()> {
-        let id = (!self.e.suchmodell.is_empty()).then(|| pfade::modell_id(&self.e.suchmodell));
+        let id = self.e.vektor_id();
         *self.index.write().unwrap() = Arc::new(Index::laden(con, id.as_deref())?);
         Ok(())
     }
 
-    fn rechner(&self) -> (Option<Arc<Einbetter>>, PathBuf, String, bool) {
-        let e = self.einbetter();
-        let gpu = e.as_ref().is_some_and(|x| x.geraet() == "Grafikkarte");
-        (e, self.e.modelle(), self.e.suchmodell.clone(), gpu)
+    /// What the importer needs to turn sections into vectors.
+    fn rechner<'a>(&self, einb: &'a Option<Arc<Einbetter>>) -> Rechner<'a> {
+        let gpu = einb.as_ref().is_some_and(|x| x.geraet() == "Grafikkarte");
+        Rechner { modelle: self.e.modelle(), modell: self.e.suchmodell.clone(), id: self.e.vektor_id().unwrap_or_default(), gpu, abfrage: einb.as_deref() }
     }
 
     fn abgleichen(&self, alles_neu: bool) -> Result<(einlesen::Ergebnis, Vec<String>)> {
@@ -115,8 +126,8 @@ impl Dienst {
         };
         let lauf = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<einlesen::Ergebnis> {
             let con = crate::db::oeffnen(&self.db)?;
-            let (einb, modelle, modell, gpu) = self.rechner();
-            let r = Rechner { modelle, modell, gpu, abfrage: einb.as_deref() };
+            let einb = self.einbetter();
+            let r = self.rechner(&einb);
             let erg = einlesen::importieren(&con, &self.e, &r, alles_neu, &melden)?;
             if erg.neu > 0 || erg.entfernt > 0 || erg.vektoren > 0 || alles_neu {
                 self.index_neu(&con)?;
@@ -146,8 +157,8 @@ impl Dienst {
 
     /// After own documents changed: vectors for the new text, then a fresh index.
     pub fn nachziehen(&self, con: &Connection) -> Result<()> {
-        let (einb, modelle, modell, gpu) = self.rechner();
-        let r = Rechner { modelle, modell, gpu, abfrage: einb.as_deref() };
+        let einb = self.einbetter();
+        let r = self.rechner(&einb);
         einlesen::vektoren_berechnen(con, &r, &|_, _, _| {})?;
         self.index_neu(con)
     }
@@ -181,6 +192,8 @@ impl Dienst {
             "version": VERSION,
             "laeuft_seit_s": self.start.elapsed().as_secs(),
             "suchmodell": self.e.suchmodell,
+            "suchmodell_name": self.e.suchmodell_name(),
+            "modell_fehler": *self.modell_fehler.lock().unwrap(),
             "geraet": einb,
             "geladen": einb.is_some(),
             "nachsortierer": self.sort.lock().unwrap().as_ref().map(|s| s.geraet),
@@ -193,6 +206,7 @@ impl Dienst {
             "dinge": zahl("SELECT COUNT(*) FROM dinge"),
             "verbindungen": zahl("SELECT COUNT(*) FROM verbindungen"),
             "kern": zahl("SELECT COUNT(*) FROM kern"),
+            "geteilt": self.geteilt().map(|s| json!({"name": s.name, "suchen": s.suchen, "schreiben": s.schreiben, "fehler": self.geteilt_aus.lock().unwrap().as_ref().map(|(_, f)| f.clone())})),
             "gelernt_neu": zahl("SELECT COUNT(*) FROM gelernt WHERE zurueck=0 AND art IN ('neu','geaendert') AND zeit > date('now','-7 day')"),
             "letzter_abgleich": *self.letzter_abgleich.lock().unwrap(),
             "letzter_fehler": *self.letzter_fehler.lock().unwrap(),
@@ -203,7 +217,25 @@ impl Dienst {
         }))
     }
 
-    fn bearbeiten(self: &Arc<Self>, pfad: &str, d: &Value) -> Result<Value> {
+    /// The team's server, when this user has one set up.
+    fn geteilt(&self) -> Option<&pfade::Geteilt> {
+        self.e.server.as_ref().filter(|s| !s.adresse.trim().is_empty())
+    }
+
+    /// Passes a request on to the team's server (shared notes carry negative numbers here).
+    fn weiter(&self, pfad: &str, d: &Value, schreibt: bool) -> Result<Value> {
+        let s = self.geteilt().ok_or_else(|| anyhow!("Es ist kein Server für geteiltes Wissen eingerichtet."))?;
+        if schreibt && !s.schreiben {
+            return Err(anyhow!("Schreiben ins geteilte Wissen ist in den Einstellungen ausgeschaltet."));
+        }
+        let mut d = d.clone();
+        if let Some(n) = d["nr"].as_i64() {
+            d["nr"] = (-n).into();
+        }
+        crate::server::fragen(s, pfad, &d, Duration::from_secs(60))
+    }
+
+    pub(crate) fn bearbeiten(self: &Arc<Self>, pfad: &str, d: &Value) -> Result<Value> {
         let s = |k: &str| d[k].as_str().unwrap_or("").to_string();
         match pfad {
             "/status" => self.status(),
@@ -214,6 +246,15 @@ impl Dienst {
                 if von_claude {
                     *self.claude_zuletzt.lock().unwrap() = Instant::now();
                 }
+                // the saved fine values; a request may bring its own (trying out in the window)
+                let mut fein = self.fein.read().unwrap().clone();
+                if let Some(eigen) = d["fein"].as_object() {
+                    let mut v = serde_json::to_value(&fein)?;
+                    for (k, w) in eigen {
+                        v[k] = w.clone();
+                    }
+                    fein = serde_json::from_value(v)?;
+                }
                 let a = Anfrage {
                     frage: d["frage"].as_str().unwrap_or(""),
                     n: d["n"].as_u64().unwrap_or(5).clamp(1, 20) as usize,
@@ -221,12 +262,39 @@ impl Dienst {
                     max_zeichen: d["max_zeichen"].as_u64().unwrap_or(600) as usize,
                     min_punkte: d["min_punkte"].as_f64(),
                     rang: self.e.rang_nutzung,
+                    ab: d["ab"].as_u64().unwrap_or(0) as usize,
+                    fein: &fein,
+                    ordner: d["ordner"].as_str().filter(|o| !o.is_empty()),
+                    seit: d["seit"].as_str().filter(|o| !o.is_empty()),
+                    ohne_sortierer: d["schnell"].as_bool().unwrap_or(false),
                 };
+                // the team's server is asked at the same time; it must not slow the own search down
+                let pause = self.geteilt_aus.lock().unwrap().as_ref().is_some_and(|(t, _)| t.elapsed() < Duration::from_secs(60));
+                let fern = self.geteilt().filter(|s| s.suchen && !pause && a.ab == 0 && a.ordner.is_none() && d["nur_lokal"].as_bool() != Some(true)).cloned().map(|s| {
+                    let anf = json!({"frage": a.frage, "n": a.n.min(3), "max_zeichen": a.max_zeichen, "min_punkte": a.min_punkte, "seit": a.seit});
+                    let (hin, her) = std::sync::mpsc::channel();
+                    let aus = self.geteilt_aus.clone();
+                    std::thread::spawn(move || {
+                        match crate::server::fragen(&s, "/suche", &anf, Duration::from_secs(4)) {
+                            Ok(v) => {
+                                *aus.lock().unwrap() = None;
+                                let tr: Vec<suche::Treffer> = serde_json::from_value(v["treffer"].clone()).unwrap_or_default();
+                                let _ = hin.send(tr.into_iter().map(|mut t| { t.id = -t.id; t.geteilt = Some(s.name.clone()); t }).collect::<Vec<_>>());
+                            }
+                            Err(f) => {
+                                pfade::melden(&format!("Geteiltes Wissen nicht erreichbar, eine Minute Pause: {f}"));
+                                *aus.lock().unwrap() = Some((Instant::now(), f.to_string()));
+                            }
+                        }
+                    });
+                    her
+                });
                 let idx = self.index.read().unwrap().clone();
                 let einb = self.einbetter();
                 let sort = self.sortierer();
                 let con = self.lesen.lock().unwrap();
-                let tr = suche::suchen(&con, &idx, einb.as_deref(), sort.as_deref(), &a)?;
+                let fund = suche::suchen(&con, &idx, einb.as_deref(), sort.as_deref(), &a)?;
+                let mut tr = fund.treffer;
                 if von_claude && !tr.is_empty() {
                     // Handed to Claude: counts towards the rank of the document.
                     let j = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
@@ -241,13 +309,97 @@ impl Dienst {
                         }
                     }
                 }
-                Ok(json!({"text": suche::als_text(&tr), "treffer": tr, "ms": t.elapsed().as_millis() as u64}))
+                // Automatic injection (has a session): strong hits with text, weak ones as a title
+                // line, and nothing twice in one session. Tools get every hit with its text.
+                let sitzung = d["sitzung"].as_str().filter(|x| !x.is_empty());
+                let mut alle = self.gezeigt.lock().unwrap();
+                let schon = sitzung.and_then(|x| alle.get(x)).cloned();
+                let form = suche::Form {
+                    stark: if sitzung.is_some() && self.e.einblenden_sparsam { fein.stark } else { 0.0 },
+                    gezeigt: schon.as_ref(),
+                    weitere: fund.weitere,
+                    hinweis: d["hinweis"].as_bool().unwrap_or(false),
+                };
+                let (mut text, mut mit_text) = suche::als_text_mit(&tr, &form);
+                // shared knowledge: its own block below, so Claude sees where a hit comes from
+                // the own answer waits for the server only a moment
+                let fremd: Vec<suche::Treffer> = fern.and_then(|f| f.recv_timeout(Duration::from_millis(1200)).ok()).unwrap_or_default();
+                if !fremd.is_empty() {
+                    let f2 = suche::Form { stark: form.stark, gezeigt: form.gezeigt, weitere: 0, hinweis: false };
+                    let (t2, m2) = suche::als_text_mit(&fremd, &f2);
+                    if !t2.is_empty() {
+                        text.push_str(&format!("{}Geteiltes Wissen ({}):\n{t2}", if text.is_empty() { "" } else { "\n" }, fremd[0].geteilt.as_deref().unwrap_or("Server")));
+                    }
+                    mit_text.extend(m2);
+                    tr.extend(fremd);
+                }
+                if let Some(x) = sitzung {
+                    if alle.len() > 60 && !alle.contains_key(x) {
+                        alle.clear(); // old sessions: start over rather than grow for ever
+                    }
+                    alle.entry(x.to_string()).or_default().extend(mit_text);
+                }
+                Ok(json!({"text": text, "treffer": tr, "weitere": fund.weitere, "ms": t.elapsed().as_millis() as u64}))
+            }
+            "/lesen" => {
+                *self.claude_zuletzt.lock().unwrap() = Instant::now();
+                let nr = d["nr"].as_i64().ok_or_else(|| anyhow!("nr fehlt"))?;
+                if nr < 0 {
+                    return self.weiter("/lesen", d, false);
+                }
+                let umfang = d["umfang"].as_str().filter(|u| !u.is_empty()).unwrap_or("abschnitt");
+                let max = d["max_zeichen"].as_u64().unwrap_or(if umfang == "notiz" { 8000 } else { 4000 }) as usize;
+                let con = self.lesen.lock().unwrap();
+                match suche::lesen(&con, nr, umfang, max)? {
+                    Some((pfad, text)) => {
+                        let j = chrono::Local::now().format("%Y-%m-%dT%H:%M:%S").to_string();
+                        let _ = con.execute(
+                            "INSERT INTO nutzung(pfad, zaehler, zuletzt) VALUES (?1, 1, ?2)
+                             ON CONFLICT(pfad) DO UPDATE SET zaehler=zaehler+1, zuletzt=?2",
+                            rusqlite::params![pfad, j],
+                        );
+                        Ok(json!({"text": text}))
+                    }
+                    None => Ok(json!({"text": "Diesen Abschnitt gibt es nicht mehr (die Notiz wurde geändert). Bitte neu suchen."})),
+                }
+            }
+            "/fein" => {
+                // the window saved new fine values: use them from now on
+                *self.fein.write().unwrap() = serde_json::from_value(d["suche"].clone())?;
+                Ok(json!({"ok": true}))
+            }
+            "/anbieter_pruefen" => {
+                // one question and one text through the address the window is setting up
+                let a: pfade::Anbieter = serde_json::from_value(d["anbieter"].clone())?;
+                let (zahlen, ms) = crate::fern::pruefen(&a)?;
+                Ok(json!({"zahlen": zahlen, "ms": ms}))
+            }
+            "/anbieter_modelle" => {
+                let a: pfade::Anbieter = serde_json::from_value(d["anbieter"].clone())?;
+                let mut probe = a.clone();
+                if probe.modell.trim().is_empty() {
+                    probe.modell = "-".into(); // the list needs no model yet
+                }
+                Ok(json!({"modelle": crate::fern::Fern::neu(&probe)?.modelle()?}))
+            }
+            "/sitzung" => {
+                // a session started, was cleared or compacted: it may get everything again
+                if let Some(x) = d["sitzung"].as_str() {
+                    self.gezeigt.lock().unwrap().remove(x);
+                }
+                Ok(json!({"ok": true}))
             }
             "/merken" => {
                 *self.claude_zuletzt.lock().unwrap() = Instant::now();
                 let text = s("text");
                 if text.trim().is_empty() {
                     return Err(anyhow!("text fehlt"));
+                }
+                if d["geteilt"].as_bool() == Some(true) {
+                    // for everyone: the team's server keeps it
+                    let mut r = self.weiter("/merken", &json!({"titel": s("titel"), "text": text, "bereich": s("bereich")}), true)?;
+                    r["geteilt"] = true.into();
+                    return Ok(r);
                 }
                 if d["kern"].as_bool().unwrap_or(false) {
                     let con = crate::db::oeffnen(&self.db)?;
@@ -257,8 +409,50 @@ impl Dienst {
                 }
                 let titel = s("titel");
                 let titel = if titel.trim().is_empty() { text.chars().take(60).collect() } else { titel };
+                let text = helfer::gestempelt(&Einstellungen::laden().schreiber, &text);
                 let (p, neu) = self.schreiben(|con| einlesen::merken(con, &titel, &text, &s("bereich"), &s("herkunft")))?;
                 Ok(json!({"pfad": p, "neu": neu}))
+            }
+            "/aendern" | "/loeschen" if d["nr"].as_i64().is_some_and(|n| n < 0) => self.weiter(pfad, d, true),
+            "/server_pruefen" => {
+                // the window tests the address and token it is setting up
+                let s: pfade::Geteilt = serde_json::from_value(d["server"].clone())?;
+                crate::server::fragen(&s, "/status", &json!({}), Duration::from_secs(8))
+            }
+            "/aendern" => {
+                *self.claude_zuletzt.lock().unwrap() = Instant::now();
+                let p = self.schreiben(|con| einlesen::aendern(con, &self.e, &s("pfad"), d["nr"].as_i64(), &s("titel"), &s("alt"), &s("neu"), &s("herkunft")))?;
+                Ok(json!({"pfad": p}))
+            }
+            "/loeschen" => {
+                *self.claude_zuletzt.lock().unwrap() = Instant::now();
+                let p = self.schreiben(|con| einlesen::loeschen(con, &self.e, &s("pfad"), d["nr"].as_i64(), &s("titel"), &s("herkunft")))?;
+                Ok(json!({"pfad": p}))
+            }
+            "/ausgeben" => {
+                // the knowledge as Markdown files: all of it into a folder, or only what differs back into the notes folder
+                let ziel = PathBuf::from(s("ordner"));
+                if !ziel.is_dir() {
+                    return Err(anyhow!("Den Ordner gibt es nicht: {}", ziel.display()));
+                }
+                let con = crate::db::oeffnen(&self.db)?;
+                Ok(json!({"geschrieben": einlesen::ausgeben(&con, &ziel, d["alle"].as_bool().unwrap_or(true))?}))
+            }
+            "/umstieg" => {
+                // what switching the place of the knowledge would touch
+                let con = self.lesen.lock().unwrap();
+                let zahl = |sql: &str| con.query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap_or(0);
+                let abweichend = match &self.e.notizen {
+                    Some(n) if n.is_dir() => Some(einlesen::abweichende(&con, n)?.len()),
+                    _ => None,
+                };
+                Ok(json!({
+                    "ort": self.e.wissen_ort,
+                    "notizen": zahl(&format!("SELECT count(*) FROM quellen WHERE art='wissen' AND pfad NOT LIKE '{}%'", crate::db::EIGEN)),
+                    "eigene": zahl(&format!("SELECT count(*) FROM quellen WHERE art='wissen' AND pfad LIKE '{}%'", crate::db::EIGEN)),
+                    "ohne_text": zahl("SELECT count(*) FROM quellen WHERE art='wissen' AND inhalt IS NULL"),
+                    "abweichend": abweichend,
+                }))
             }
             "/kern" => {
                 let con = self.lesen.lock().unwrap();
@@ -312,13 +506,29 @@ impl Dienst {
 
 /// Runs the service until /beenden. Blocks.
 pub fn starten() -> Result<()> {
+    starten_mit(None)
+}
+
+/// The service; with `offen` it also answers over the network (`ngr server`).
+pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
     let e = Einstellungen::laden();
-    let db = e.datenbank();
     let t = Instant::now();
-    // Only one service per user: if one answers, leave.
+    // Only one service per user. An OS file lock is taken before anything heavy is loaded, so a
+    // second start exits at once even while the first is still loading its models (it does not
+    // answer /status yet then). The lock is held until the process ends; Windows releases it then.
+    let _ = std::fs::create_dir_all(pfade::daten());
+    let sperre = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(pfade::daten().join(".dienst"))?;
+    if sperre.try_lock().is_err() {
+        return Err(anyhow!("Dienst läuft schon"));
+    }
+    std::mem::forget(sperre);
     if anfrage("/status", &json!({}), Duration::from_secs(2)).is_ok() {
         return Err(anyhow!("Dienst läuft schon"));
     }
+    if e.datenbank.is_none() {
+        pfade::datei_umziehen();
+    }
+    let db = e.datenbank();
     let con = crate::db::oeffnen(&db)?;
     let d = Arc::new(Dienst {
         e: e.clone(),
@@ -329,6 +539,10 @@ pub fn starten() -> Result<()> {
         sort: Mutex::new(None),
         benutzt: Mutex::new(Instant::now()),
         claude_zuletzt: Mutex::new(Instant::now()),
+        gezeigt: Mutex::new(Default::default()),
+        modell_fehler: Mutex::new(None),
+        fein: RwLock::new(e.suche.clone()),
+        geteilt_aus: Arc::new(Mutex::new(None)),
         import: Mutex::new(()),
         fortschritt: Mutex::new(Fortschritt::default()),
         helfer_text: Mutex::new(String::new()),
@@ -341,7 +555,7 @@ pub fn starten() -> Result<()> {
     // Load models now, so the first question is fast.
     let geraet = d.einbetter().map(|x| x.geraet()).unwrap_or("ohne Modell");
     d.sortierer();
-    pfade::melden(&format!("Dienst {VERSION}: {} Abschnitte, {} {geraet} ({:?})", d.index.read().unwrap().anzahl(), e.suchmodell, t.elapsed()));
+    pfade::melden(&format!("Dienst {VERSION}: {} Abschnitte, {} {geraet} ({:?})", d.index.read().unwrap().anzahl(), e.suchmodell_name(), t.elapsed()));
 
     let server = tiny_http::Server::http(("127.0.0.1", e.port()))
         .or_else(|_| tiny_http::Server::http(("127.0.0.1", 0)))
@@ -349,6 +563,10 @@ pub fn starten() -> Result<()> {
     let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
     let schluessel = schluessel_neu();
     std::fs::write(adresse_datei(), json!({"port": port, "schluessel": schluessel, "pid": std::process::id()}).to_string())?;
+
+    if let Some(o) = &offen {
+        crate::server::lauschen(d.clone(), o)?;
+    }
 
     // Watcher: keeps the memory in step with the notes and conversations.
     let w = d.clone();

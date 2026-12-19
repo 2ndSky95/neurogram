@@ -1,0 +1,36 @@
+# Loads every model of the catalogue once on the processor and checks that it tells a fitting
+# text from an unfitting one. Started by hand (Actions → Modelle prüfen → Run workflow).
+name: Modelle prüfen
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  modelle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked -p neurogram-kern --no-default-features --features rechnen
+      - name: Jedes Modell laden und prüfen
+        run: |
+          export NEUROGRAM_DATEN="$RUNNER_TEMP/daten"
+          mkdir -p "$NEUROGRAM_DATEN/modelle"
+          echo '{"modelle":"'"$NEUROGRAM_DATEN"'/modelle","grafikkarte":false}' > "$NEUROGRAM_DATEN/einstellungen.json"
+          schlecht=0
+          echo "| Modell | Ergebnis |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for m in $(target/release/ngr katalog); do
+            echo "::group::$m"
+            if aus="$(target/release/ngr modell "$m" --prozessor --holen 2>&1)"; then
+              echo "$aus"; echo "| $m | $(echo "$aus" | tail -2 | tr '\n' ' ') |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "$aus"; schlecht=1; echo "| $m | FEHLER: $(echo "$aus" | tail -1) |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            echo "::endgroup::"
+            rm -rf "$NEUROGRAM_DATEN/modelle/$m"
+          done
+          exit $schlecht

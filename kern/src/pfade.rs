@@ -1,16 +1,243 @@
 //! Where things live, and the per-user settings.
 //!
 //! Per user (each Windows user has their own knowledge): %LOCALAPPDATA%\Neurogram\
-//!   neurogram.db, einstellungen.json, protokoll.log
+//!   neurogram.ng (the knowledge file), einstellungen.json, protokoll.log
 //! Per machine (shared, downloaded once): %PROGRAMDATA%\Neurogram\modelle\
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 pub const NAME: &str = "Neurogram";
+/// Knowledge file: SQLite inside, own ending so Windows opens it with the Neurogram reader.
+pub const DATEI: &str = "neurogram.ng";
+const DATEI_ALT: &str = "neurogram.db";
+
+/// Renames neurogram.db to neurogram.ng. Call only while nothing has the file open (the service
+/// does, right after taking its lock). If anything fails the old name simply stays in use.
+pub fn datei_umziehen() {
+    let (neu, alt) = (daten().join(DATEI), daten().join(DATEI_ALT));
+    if neu.exists() || !alt.exists() {
+        return;
+    }
+    // fold the write-ahead log into the file first, so one file holds everything
+    if let Ok(con) = rusqlite::Connection::open(&alt) {
+        let _ = con.execute_batch("PRAGMA wal_checkpoint(TRUNCATE)");
+    }
+    if std::fs::rename(&alt, &neu).is_ok() {
+        for e in ["-wal", "-shm"] {
+            let a = daten().join(format!("{DATEI_ALT}{e}"));
+            if std::fs::rename(&a, daten().join(format!("{DATEI}{e}"))).is_err() {
+                let _ = std::fs::remove_file(a);
+            }
+        }
+        melden("Wissensdatei heißt jetzt neurogram.ng");
+    }
+}
 pub const STANDARD_PORT: u16 = 47821;
+/// Value of `suchmodell` when the vectors come from an address instead of a model folder.
+pub const FERN: &str = "@schnittstelle";
+
+/// A search model behind an OpenAI-compatible address.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(default)]
+pub struct Anbieter {
+    /// Shown in the window: "NVIDIA", "Ollama", ...
+    pub name: String,
+    /// Base address, usually ending in /v1.
+    pub adresse: String,
+    pub modell: String,
+    /// The access key, protected with the user's Windows account (never the plain key).
+    pub schluessel: String,
+    /// Send input_type query/passage with every request (NVIDIA wants it).
+    pub eingabe_typ: bool,
+    /// Shorten the vectors to this many numbers where the model allows it; 0 = full length.
+    pub dim: u32,
+}
+
+/// Fine tuning of the search. The defaults are what Neurogram always did.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct Feinsuche {
+    /// Weight of the meaning list against the word list, 0..2 (1 = equal).
+    pub bedeutung: f64,
+    /// Candidates each of the two lists contributes.
+    pub breite: u32,
+    /// Candidates the reranker reads again.
+    pub kandidaten: u32,
+    /// Most sections of one note in a result.
+    pub je_notiz: u32,
+    /// Factor for chats against curated notes, 0.5..1 (1 = equal).
+    pub chats: f64,
+    /// Bonus for notes changed in the last weeks, 0..1 (0 = off).
+    pub neues: f64,
+    /// Sparing injection: text only from this confidence on, below it a title line.
+    pub stark: f64,
+}
+
+/// The team's server with shared knowledge, as this user reaches it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct Geteilt {
+    pub name: String,
+    /// http(s)://host:port
+    pub adresse: String,
+    /// The access token, protected like a provider key.
+    pub schluessel: String,
+    /// Ask the server with every search.
+    pub suchen: bool,
+    /// Claude may write there (merken with geteilt, aendern on shared notes).
+    pub schreiben: bool,
+}
+
+impl Default for Geteilt {
+    fn default() -> Self {
+        Self { name: String::new(), adresse: String::new(), schluessel: String::new(), suchen: true, schreiben: false }
+    }
+}
+
+/// Fine values for learning from chats, the overview cards and for writing facts down.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct Feinlernen {
+    /// Most facts kept from one conversation, 1..15.
+    pub fakten: u32,
+    /// "streng", "normal" or "grosszuegig".
+    pub strenge: String,
+    /// Kinds of facts to keep: entscheidung, einstellung, pfad, vorliebe, korrektur, aufgabe.
+    pub arten: Vec<String>,
+    /// Characters from the end of a conversation the writer reads.
+    pub lesen_zeichen: u32,
+    /// Conversations shorter than this are skipped.
+    pub min_zeichen: u32,
+    /// Most conversations looked at per day, 0 = no limit (saves the Claude quota).
+    pub je_tag: u32,
+    /// Language of what is written: "" = like the source, "de", "en".
+    pub sprache: String,
+    /// Own extra instruction for learning.
+    pub hinweis: String,
+    /// Every fact written down gets the date it was learned.
+    pub stempel: bool,
+    /// Overview cards: most words, most bullet points, smallest area in documents.
+    pub karte_woerter: u32,
+    pub karte_punkte: u32,
+    pub karte_ab: u32,
+    pub karte_hinweis: String,
+    /// Work only between these hours (0..24); equal values = any time.
+    pub von_uhr: u32,
+    pub bis_uhr: u32,
+    /// Local language model: 0 = always the same wording, 1 = free.
+    pub temperatur: f64,
+}
+
+impl Default for Feinlernen {
+    fn default() -> Self {
+        Self {
+            fakten: 5,
+            strenge: "normal".into(),
+            arten: ["entscheidung", "einstellung", "pfad", "vorliebe", "korrektur"].iter().map(|x| x.to_string()).collect(),
+            lesen_zeichen: 40_000,
+            min_zeichen: 0,
+            je_tag: 0,
+            sprache: String::new(),
+            hinweis: String::new(),
+            stempel: false,
+            karte_woerter: 180,
+            karte_punkte: 8,
+            karte_ab: 3,
+            karte_hinweis: String::new(),
+            von_uhr: 0,
+            bis_uhr: 0,
+            temperatur: 0.2,
+        }
+    }
+}
+
+impl Default for Feinsuche {
+    fn default() -> Self {
+        Self { bedeutung: 1.0, breite: 60, kandidaten: 24, je_notiz: 2, chats: 0.8, neues: 0.0, stark: 0.6 }
+    }
+}
+
+// --- protecting access keys ---------------------------------------------------------------
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn aus_hex(s: &str) -> Option<Vec<u8>> {
+    (s.len() % 2 == 0).then(|| (0..s.len()).step_by(2).map(|i| u8::from_str_radix(&s[i..i + 2], 16).ok()).collect::<Option<Vec<u8>>>())?
+}
+
+#[cfg(windows)]
+mod dpapi {
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct Blob {
+        len: u32,
+        data: *mut u8,
+    }
+
+    #[link(name = "crypt32")]
+    unsafe extern "system" {
+        fn CryptProtectData(ein: *const Blob, text: *const u16, extra: *const Blob, r: *mut c_void, p: *mut c_void, flags: u32, aus: *mut Blob) -> i32;
+        fn CryptUnprotectData(ein: *const Blob, text: *mut *mut u16, extra: *const Blob, r: *mut c_void, p: *mut c_void, flags: u32, aus: *mut Blob) -> i32;
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn LocalFree(h: *mut c_void) -> *mut c_void;
+    }
+
+    /// Encrypts for the signed-in Windows user (Data Protection API), or decrypts again.
+    pub fn wandeln(daten: &[u8], schuetzen: bool) -> Option<Vec<u8>> {
+        let ein = Blob { len: daten.len() as u32, data: daten.as_ptr() as *mut u8 };
+        let mut aus = Blob { len: 0, data: std::ptr::null_mut() };
+        let null = std::ptr::null_mut();
+        // SAFETY: both blobs live for the whole call; Windows allocates the output, which is
+        // copied and then released with LocalFree as the API asks. Flag 1 = never show a prompt.
+        unsafe {
+            let ok = if schuetzen {
+                CryptProtectData(&ein, std::ptr::null(), std::ptr::null(), null, null, 1, &mut aus)
+            } else {
+                CryptUnprotectData(&ein, std::ptr::null_mut(), std::ptr::null(), null, null, 1, &mut aus)
+            };
+            if ok == 0 || aus.data.is_null() {
+                return None;
+            }
+            let v = std::slice::from_raw_parts(aus.data, aus.len as usize).to_vec();
+            LocalFree(aus.data as *mut c_void);
+            Some(v)
+        }
+    }
+}
+
+/// Protects an access key for the settings file. Windows: only this Windows user can read it
+/// back. Elsewhere there is no such store: the key is kept readable and the settings file is
+/// the user's own.
+pub fn schuetzen(klar: &str) -> String {
+    #[cfg(windows)]
+    if let Some(b) = dpapi::wandeln(klar.as_bytes(), true) {
+        return format!("dpapi:{}", hex(&b));
+    }
+    format!("klar:{}", hex(klar.as_bytes()))
+}
+
+pub fn entschuetzen(s: &str) -> Option<String> {
+    if let Some(h) = s.strip_prefix("klar:") {
+        return String::from_utf8(aus_hex(h)?).ok();
+    }
+    #[cfg(windows)]
+    if let Some(h) = s.strip_prefix("dpapi:") {
+        return String::from_utf8(dpapi::wandeln(&aus_hex(h)?, false)?).ok();
+    }
+    None
+}
 
 pub fn daten() -> PathBuf {
+    // NEUROGRAM_DATEN: another data folder, for tests next to a running installation
+    if let Some(p) = std::env::var_os("NEUROGRAM_DATEN").filter(|p| !p.is_empty()) {
+        return PathBuf::from(p);
+    }
     dirs::data_local_dir().unwrap_or_else(std::env::temp_dir).join(NAME)
 }
 
@@ -64,9 +291,25 @@ pub struct Einstellungen {
     /// Embedding model = folder name under the models folder; "" = keywords only.
     #[serde(default = "suchmodell_standard")]
     pub suchmodell: String,
-    /// Second pass with the reranker (folder bge-reranker-v2-m3).
+    /// The address to ask when `suchmodell` is FERN.
+    #[serde(default)]
+    pub such_anbieter: Option<Anbieter>,
+    /// Second pass with a reranker (folder name under the models folder).
     #[serde(default = "ja")]
     pub nachsortieren: bool,
+    #[serde(default = "sortierer_standard")]
+    pub sortierer: String,
+    #[serde(default)]
+    pub suche: Feinsuche,
+    #[serde(default)]
+    pub schreiber: Feinlernen,
+    /// Where the knowledge lives: "notizen" (the folder is the original and is read every
+    /// minute) or "datenbank" (the knowledge file is the original; the folder is left alone).
+    #[serde(default = "ort_standard")]
+    pub wissen_ort: String,
+    /// The team's server with shared knowledge (None = only the own memory).
+    #[serde(default)]
+    pub server: Option<Geteilt>,
     /// Minutes the models stay loaded without requests; 0 = always.
     #[serde(default)]
     pub modell_halten_min: u32,
@@ -76,6 +319,9 @@ pub struct Einstellungen {
     /// Characters per injected snippet.
     #[serde(default = "sechshundert")]
     pub einblenden_zeichen: u32,
+    /// Saving mode: weak hits as a title line only, nothing twice per session.
+    #[serde(default = "ja")]
+    pub einblenden_sparsam: bool,
     /// Core facts at session start, with a token budget.
     #[serde(default = "ja")]
     pub kern_an: bool,
@@ -102,8 +348,14 @@ pub struct Einstellungen {
     pub ruhe_min: u32,
 }
 
+fn ort_standard() -> String {
+    "notizen".into()
+}
 fn suchmodell_standard() -> String {
     "bge-m3".into()
+}
+fn sortierer_standard() -> String {
+    crate::katalog::SORTIERER.into()
 }
 fn drei() -> u32 {
     3
@@ -169,8 +421,42 @@ impl Einstellungen {
         self.modelle.clone().unwrap_or_else(modelle_standard)
     }
 
+    /// The knowledge file is the original; the notes folder is no longer read.
+    pub fn in_datenbank(&self) -> bool {
+        self.wissen_ort == "datenbank"
+    }
+
+    /// The search model as shown to the user.
+    pub fn suchmodell_name(&self) -> String {
+        if self.suchmodell == FERN {
+            self.such_anbieter.as_ref().map(|a| format!("{} ({})", a.modell, a.name)).unwrap_or_else(|| "Schnittstelle".into())
+        } else {
+            self.suchmodell.clone()
+        }
+    }
+
+    /// Key under which the vectors of the search model in use are stored; None = keywords only.
+    /// Another model, another address or another vector length gets its own vectors.
+    pub fn vektor_id(&self) -> Option<String> {
+        if self.suchmodell.is_empty() {
+            None
+        } else if self.suchmodell == FERN {
+            let a = self.such_anbieter.as_ref()?;
+            let ort = a.adresse.trim().trim_end_matches('/').split("//").last().unwrap_or("").to_lowercase();
+            Some(format!("fern:{ort}|{}|{}", a.modell.trim(), a.dim))
+        } else {
+            Some(modell_id(&self.suchmodell))
+        }
+    }
+
+    /// The knowledge file. Up to 0.2 it was called neurogram.db; that name keeps working until
+    /// `datei_umziehen` could rename it.
     pub fn datenbank(&self) -> PathBuf {
-        self.datenbank.clone().unwrap_or_else(|| daten().join("neurogram.db"))
+        if let Some(p) = &self.datenbank {
+            return p.clone();
+        }
+        let (neu, alt) = (daten().join(DATEI), daten().join(DATEI_ALT));
+        if !neu.exists() && alt.exists() { alt } else { neu }
     }
 
     pub fn port(&self) -> u16 {
@@ -189,5 +475,38 @@ pub fn melden(text: &str) {
     let _ = std::fs::create_dir_all(daten());
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(protokoll()) {
         let _ = writeln!(f, "{} {text}", chrono::Local::now().format("%Y-%m-%d %H:%M:%S"));
+    }
+    // the server also says it on the console (docker logs, journal)
+    if std::env::var_os("NEUROGRAM_LAUT").is_some() {
+        println!("{} {text}", chrono::Local::now().format("%Y-%m-%d %H:%M:%S"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn schluessel_hin_und_zurueck() {
+        let s = schuetzen("geheim-äöü-123");
+        assert!(!s.contains("geheim"));
+        #[cfg(windows)]
+        assert!(s.starts_with("dpapi:"));
+        assert_eq!(entschuetzen(&s).as_deref(), Some("geheim-äöü-123"));
+        assert_eq!(entschuetzen("klar:6162").as_deref(), Some("ab"));
+        assert_eq!(entschuetzen("unsinn"), None);
+        assert_eq!(entschuetzen("dpapi:zz"), None);
+    }
+
+    #[test]
+    fn vektor_id_je_modell() {
+        let mut e = Einstellungen::default();
+        assert_eq!(e.vektor_id().as_deref(), Some("BAAI/bge-m3"));
+        e.suchmodell = String::new();
+        assert_eq!(e.vektor_id(), None);
+        e.suchmodell = FERN.into();
+        assert_eq!(e.vektor_id(), None);
+        e.such_anbieter = Some(Anbieter { adresse: "https://Beispiel.test/v1/".into(), modell: "m1".into(), ..Default::default() });
+        assert_eq!(e.vektor_id().as_deref(), Some("fern:beispiel.test/v1|m1|0"));
     }
 }

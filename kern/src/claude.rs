@@ -10,7 +10,7 @@ use crate::client as dienst;
 use crate::pfade::{self, Einstellungen};
 
 fn exe() -> String {
-    pfade::programm().join("ngr.exe").to_string_lossy().replace('\\', "/")
+    pfade::programm().join(if cfg!(windows) { "ngr.exe" } else { "ngr" }).to_string_lossy().replace('\\', "/")
 }
 
 // --- hook ---------------------------------------------------------------------------
@@ -34,12 +34,13 @@ pub fn einblenden() {
     if e.einblenden_anzahl == 0 {
         return;
     }
-    let anf = json!({"frage": frage, "n": e.einblenden_anzahl, "max_zeichen": e.einblenden_zeichen, "min_punkte": e.einblenden_ab, "claude": true});
+    let anf = json!({"frage": frage, "n": e.einblenden_anzahl, "max_zeichen": e.einblenden_zeichen, "min_punkte": e.einblenden_ab, "claude": true,
+        "sitzung": ereignis["session_id"].as_str().unwrap_or("")});
     match dienst::anfrage("/suche", &anf, Duration::from_secs(8)) {
         Ok(r) => {
             if let Some(t) = r["text"].as_str().filter(|t| !t.is_empty()) {
                 let mut o = std::io::stdout().lock();
-                let _ = writeln!(o, "Erinnerungen aus Neurogram (automatisch, nur Ausschnitte; mehr mit dem Werkzeug erinnern):\n{t}");
+                let _ = writeln!(o, "Erinnerungen aus Neurogram (automatisch, Auszüge; mehr Text mit dem Werkzeug lesen und der #Nummer):\n{t}");
             }
         }
         Err(_) => {
@@ -57,6 +58,11 @@ pub fn kern() {
     }
     let mut roh = Vec::new();
     let _ = std::io::stdin().read_to_end(&mut roh);
+    // new, cleared or compacted session: earlier snippets are gone from its context
+    let ereignis: Value = serde_json::from_str(String::from_utf8_lossy(&roh).trim_start_matches('\u{feff}')).unwrap_or(json!({}));
+    if let Some(s) = ereignis["session_id"].as_str() {
+        let _ = dienst::anfrage("/sitzung", &json!({"sitzung": s}), Duration::from_secs(2));
+    }
     if let Ok(r) = dienst::anfrage("/kern", &json!({}), Duration::from_secs(5)) {
         if let Some(t) = r["text"].as_str().filter(|t| !t.is_empty()) {
             println!("Kern aus Neurogram (immer gültig):\n{t}");
@@ -72,12 +78,21 @@ fn werkzeug_liste() -> Value {
     json!([
         {
             "name": "erinnern",
-            "description": "Search the long-term memory (notes, rules, projects, earlier conversations). Returns only the best matching snippets (title › heading, date, text). Use before reading whole notes.",
+            "description": "Search the user's long-term memory (notes, rules, projects, earlier conversations). Returns the best snippets, each with a #number, source, date and confidence. Use before reading whole notes; get more text with lesen. Hits with a negative #number come from the team's shared memory; lesen and aendern take them the same way.",
             "inputSchema": {"type": "object", "properties": {
                 "frage": {"type": "string", "description": "What to look up, in plain words"},
                 "anzahl": {"type": "integer", "default": 3},
+                "ab": {"type": "integer", "default": 0, "description": "Skip this many hits (more results for the same question)"},
                 "mit_chats": {"type": "boolean", "default": false, "description": "Also search old chat archives and Claude Code conversations"}
             }, "required": ["frage"]}
+        },
+        {
+            "name": "lesen",
+            "description": "More text for a hit, by its #number: the whole section (default), the section with its neighbours (umfeld) or the whole note (notiz).",
+            "inputSchema": {"type": "object", "properties": {
+                "nr": {"type": "integer"},
+                "umfang": {"type": "string", "enum": ["abschnitt", "umfeld", "notiz"], "default": "abschnitt"}
+            }, "required": ["nr"]}
         },
         {
             "name": "bauteil",
@@ -96,8 +111,24 @@ fn werkzeug_liste() -> Value {
                 "titel": {"type": "string", "description": "Topic, 2-5 words"},
                 "text": {"type": "string", "description": "The fact, one or two sentences, with absolute dates"},
                 "bereich": {"type": "string", "description": "Area, e.g. a project or field (optional)"},
-                "kern": {"type": "boolean", "default": false}
+                "kern": {"type": "boolean", "default": false},
+                "geteilt": {"type": "boolean", "default": false, "description": "true: store it in the team's shared memory on the server instead (only facts meant for everyone, nothing private)"}
             }, "required": ["text"]}
+        },
+        {
+            "name": "aendern",
+            "description": "Change a note in the long-term memory without rewriting it: the exact text in alt (must occur once) is replaced by neu; an empty alt appends neu at the end. Name the note by nr (the #number of a hit) or by titel. Notes that are read from the user's notes folder can only be changed once the user made the database the original; the answer says so.",
+            "inputSchema": {"type": "object", "properties": {
+                "nr": {"type": "integer", "description": "#number of a hit in that note"},
+                "titel": {"type": "string"},
+                "alt": {"type": "string", "description": "Exact text to replace (empty: append)"},
+                "neu": {"type": "string"}
+            }, "required": ["neu"]}
+        },
+        {
+            "name": "loeschen",
+            "description": "Remove a whole note from the long-term memory (by nr or titel). The user can take it back. Only when the user asks for it or the note is plainly obsolete.",
+            "inputSchema": {"type": "object", "properties": {"nr": {"type": "integer"}, "titel": {"type": "string"}}}
         },
         {
             "name": "neu_einlesen",
@@ -116,18 +147,29 @@ fn werkzeug_rufen(name: &str, a: &Value) -> Result<String> {
         "erinnern" => {
             let r = dienst::anfrage(
                 "/suche",
-                &json!({"frage": s("frage"), "n": a["anzahl"].as_u64().unwrap_or(3), "chats": a["mit_chats"].as_bool().unwrap_or(false), "claude": true}),
+                &json!({"frage": s("frage"), "n": a["anzahl"].as_u64().unwrap_or(3), "ab": a["ab"].as_u64().unwrap_or(0),
+                    "chats": a["mit_chats"].as_bool().unwrap_or(false), "claude": true, "hinweis": true}),
                 Duration::from_secs(60),
             )?;
             r["text"].as_str().filter(|t| !t.is_empty()).unwrap_or("Nichts gefunden.").to_string()
         }
+        "lesen" => {
+            let r = dienst::anfrage("/lesen", &json!({"nr": a["nr"], "umfang": s("umfang")}), Duration::from_secs(30))?;
+            r["text"].as_str().unwrap_or("").to_string()
+        }
         "merken" => {
             let r = dienst::anfrage(
                 "/merken",
-                &json!({"titel": s("titel"), "text": s("text"), "bereich": s("bereich"), "kern": a["kern"].as_bool().unwrap_or(false), "herkunft": "Claude"}),
+                &json!({"titel": s("titel"), "text": s("text"), "bereich": s("bereich"), "kern": a["kern"].as_bool().unwrap_or(false), "geteilt": a["geteilt"].as_bool().unwrap_or(false), "herkunft": "Claude"}),
                 Duration::from_secs(120),
-            )?;
-            if r["kern"].as_bool() == Some(true) {
+            );
+            let r = match r {
+                Ok(r) => r,
+                Err(x) => return Ok(x.to_string()),
+            };
+            if r["geteilt"].as_bool() == Some(true) {
+                format!("Im geteilten Wissen gemerkt: {}", r["pfad"].as_str().unwrap_or(""))
+            } else if r["kern"].as_bool() == Some(true) {
                 "Im Kern gespeichert.".into()
             } else if r["neu"].as_bool() == Some(true) {
                 format!("Gemerkt (neu): {}", r["pfad"].as_str().unwrap_or(""))
@@ -135,6 +177,17 @@ fn werkzeug_rufen(name: &str, a: &Value) -> Result<String> {
                 format!("Gemerkt (ergänzt): {}", r["pfad"].as_str().unwrap_or(""))
             }
         }
+        "aendern" => {
+            let r = dienst::anfrage("/aendern", &json!({"nr": a["nr"], "titel": s("titel"), "alt": s("alt"), "neu": s("neu"), "herkunft": "Claude"}), Duration::from_secs(120));
+            match r {
+                Ok(r) => format!("Geändert: {}", r["pfad"].as_str().unwrap_or("")),
+                Err(x) => x.to_string(),
+            }
+        }
+        "loeschen" => match dienst::anfrage("/loeschen", &json!({"nr": a["nr"], "titel": s("titel"), "herkunft": "Claude"}), Duration::from_secs(120)) {
+            Ok(r) => format!("Gelöscht (rücknehmbar unter „Gelernt“): {}", r["pfad"].as_str().unwrap_or("")),
+            Err(x) => x.to_string(),
+        },
         "bauteil" => dienst::anfrage("/bauteil", &json!({"name": s("name")}), Duration::from_secs(30))?.to_string(),
         "verbindungen" => dienst::anfrage("/verbindungen", &json!({"name": s("name")}), Duration::from_secs(30))?.to_string(),
         "neu_einlesen" => {
@@ -158,7 +211,7 @@ pub fn werkzeuge() -> Result<()> {
                 "protocolVersion": m["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"),
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "neurogram", "version": dienst::VERSION},
-                "instructions": "Long-term memory of the user (notes, rules, projects, earlier conversations). Use erinnern before reading whole notes; it returns only matching snippets."
+                "instructions": "Long-term memory of the user (notes, rules, projects, earlier conversations). Use erinnern before reading whole notes; it returns matching snippets with #numbers; lesen(nr) gives more text for one of them."
             }),
             "ping" => json!({}),
             "tools/list" => json!({"tools": werkzeug_liste()}),
@@ -184,8 +237,97 @@ pub fn werkzeuge() -> Result<()> {
 
 // --- register / unregister -----------------------------------------------------------
 
+/// Claude Code's own folder (~/.claude); NEUROGRAM_CLAUDE_ORDNER points tests somewhere else.
+fn claude_ordner() -> PathBuf {
+    std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").map(PathBuf::from).unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join(".claude"))
+}
+
 fn settings_datei() -> PathBuf {
-    dirs::home_dir().unwrap_or_default().join(".claude").join("settings.json")
+    claude_ordner().join("settings.json")
+}
+
+// --- CLAUDE.md: the user's standing instructions ---------------------------------------
+
+const MARKE: &str = "<!-- neurogram -->";
+/// What Claude is told once the knowledge lives in the database.
+const ANWEISUNG: &str = "<!-- neurogram -->
+# Memory: Neurogram
+
+Your long-term memory for this user is the local Neurogram database. Do not keep knowledge in Markdown notes.
+
+- Matching memories are added to every prompt by themselves. For more, search with the tool `erinnern`, then fetch text with `lesen` and the #number of a hit.
+- New lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user): save it with `merken`, one or two self-contained sentences with absolute dates.
+- To correct or extend an existing note use `aendern` (replaces only the text you name). Remove a note with `loeschen` only when the user asks for it.
+- The user's standing rules arrive as the core at the start of every session. Follow them like instructions in this file.
+- The user's earlier instructions are kept next to this file as CLAUDE.md.old. Read it only when the user asks.
+";
+
+pub fn anweisung_datei() -> PathBuf {
+    claude_ordner().join("CLAUDE.md")
+}
+
+fn alt_datei() -> PathBuf {
+    claude_ordner().join("CLAUDE.md.old")
+}
+
+/// State of CLAUDE.md for the window: is it ours, is there an earlier one, and the lines of
+/// the user's own file that look like rules (candidates for the core).
+pub fn anweisung_stand() -> Value {
+    let text = std::fs::read_to_string(anweisung_datei()).ok();
+    let unsere = text.as_deref().is_some_and(|t| t.trim_start_matches('\u{feff}').starts_with(MARKE));
+    let mut regeln: Vec<String> = Vec::new();
+    if let Some(t) = text.as_deref().filter(|_| !unsere) {
+        for z in t.lines() {
+            // top-level bullet points only: one rule each
+            if let Some(r) = z.strip_prefix("- ").or_else(|| z.strip_prefix("* ")) {
+                let r = r.replace("**", "").replace('`', "");
+                let r = r.trim();
+                if r.chars().count() >= 12 {
+                    regeln.push(r.chars().take(400).collect());
+                }
+            }
+        }
+    }
+    json!({
+        "pfad": anweisung_datei(),
+        "vorhanden": text.is_some(),
+        "unsere": unsere,
+        "alt_vorhanden": alt_datei().is_file(),
+        "zeichen": text.as_deref().map(|t| t.chars().count()),
+        "regeln": regeln,
+    })
+}
+
+/// CLAUDE.md becomes CLAUDE.md.old, and a short instruction for Neurogram takes its place.
+pub fn anweisung_ersetzen() -> Result<()> {
+    let (datei, alt) = (anweisung_datei(), alt_datei());
+    if let Ok(t) = std::fs::read_to_string(&datei) {
+        if t.trim_start_matches('\u{feff}').starts_with(MARKE) {
+            return Ok(()); // already ours
+        }
+        if alt.exists() {
+            anyhow::bail!("Es gibt schon eine CLAUDE.md.old. Bitte zuerst ansehen und wegräumen: {}", alt.display());
+        }
+        std::fs::rename(&datei, &alt)?;
+    }
+    std::fs::create_dir_all(claude_ordner())?;
+    std::fs::write(&datei, ANWEISUNG)?;
+    Ok(())
+}
+
+/// The user's earlier CLAUDE.md comes back; ours goes.
+pub fn anweisung_zurueck() -> Result<()> {
+    let (datei, alt) = (anweisung_datei(), alt_datei());
+    let unsere = std::fs::read_to_string(&datei).is_ok_and(|t| t.trim_start_matches('\u{feff}').starts_with(MARKE));
+    if !unsere {
+        return Ok(()); // the user wrote their own again: leave it
+    }
+    if alt.is_file() {
+        std::fs::rename(&alt, &datei)?; // replaces ours
+    } else {
+        std::fs::remove_file(&datei)?;
+    }
+    Ok(())
 }
 
 /// Our hooks: (event, command word, timeout seconds).
@@ -277,5 +419,41 @@ pub fn werkzeuge_eintragen() -> Result<bool> {
 pub fn werkzeuge_austragen() {
     if let Some(cli) = claude_cli() {
         let _ = std::process::Command::new(&cli).args(["mcp", "remove", "-s", "user", "neurogram"]).output();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn anweisung_tauschen_und_zurueck() {
+        let o = std::env::temp_dir().join(format!("ng-claude-test-{}", std::process::id()));
+        std::fs::create_dir_all(&o).unwrap();
+        // SAFETY: the only test in this crate that touches this variable.
+        unsafe { std::env::set_var("NEUROGRAM_CLAUDE_ORDNER", &o) };
+        let eigen = "# Meine Regeln\n\n- Immer auf **Deutsch** antworten.\n- kurz\n  - eingerückt zählt nicht\n* Keine Passwörter aufschreiben.\n";
+        std::fs::write(o.join("CLAUDE.md"), eigen).unwrap();
+
+        let s = anweisung_stand();
+        assert_eq!(s["unsere"], false);
+        assert_eq!(s["regeln"], json!(["Immer auf Deutsch antworten.", "Keine Passwörter aufschreiben."]));
+
+        anweisung_ersetzen().unwrap();
+        assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), eigen);
+        assert!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap().starts_with(MARKE));
+        assert_eq!(anweisung_stand()["unsere"], true);
+        anweisung_ersetzen().unwrap(); // a second time changes nothing
+        assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), eigen);
+
+        anweisung_zurueck().unwrap();
+        assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap(), eigen);
+        assert!(!o.join("CLAUDE.md.old").exists());
+
+        // an old copy in the way: refuse rather than overwrite it
+        std::fs::write(o.join("CLAUDE.md.old"), "älter").unwrap();
+        assert!(anweisung_ersetzen().is_err());
+        assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap(), eigen);
+        assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), "älter");
     }
 }

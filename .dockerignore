@@ -1,0 +1,11 @@
+target
+modelle
+entwurf
+.git
+.github
+app/gen
+app/ui/echt-test.json
+setup-huelle/out
+*.onnx
+*.db*
+*.ng

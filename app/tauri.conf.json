@@ -1,24 +1,24 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Neurogram",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "identifier": "app.neurogram.desktop",
-  "build": { "frontendDist": "ui" },
+  "build": { "frontendDist": "ui", "beforeBuildCommand": "cargo build --release -p neurogram-kern" },
   "app": {
     "withGlobalTauri": true,
     "windows": [
       {
         "label": "haupt",
         "title": "Neurogram Einstellungen",
-        "width": 1060,
-        "height": 680,
+        "width": 1240,
+        "height": 740,
         "minWidth": 860,
         "minHeight": 560,
         "visible": false,
         "center": true
       }
     ],
-    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: tapete: http://tapete.localhost" }
+    "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" }
   },
   "bundle": {
     "active": true,

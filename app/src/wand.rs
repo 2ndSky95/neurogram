@@ -6,31 +6,52 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use tauri::menu::MenuItem;
-use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Wry};
+use tauri::menu::CheckMenuItem;
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, Wry};
 use windows_sys::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
+fn ja() -> bool {
+    true
+}
+
+/// The wallpaper is always the bare network: the window is transparent, so every monitor keeps
+/// showing its own Windows wallpaper behind it.
 #[derive(Clone, Serialize, Deserialize, PartialEq)]
 pub struct Wahl {
     /// "haupt" (primary monitor), "alle", or a monitor index as text
     pub ziel: String,
-    /// show the normal Windows wallpaper behind the network
-    pub durchsichtig: bool,
+    /// off keeps the monitor choice for the next time it is switched on
+    #[serde(default = "ja")]
+    pub an: bool,
 }
 
 #[derive(Default)]
 pub struct Wand {
     pub stand: Mutex<Option<Wahl>>,
-    pub aus: Mutex<Option<MenuItem<Wry>>>,
+    pub schalter: Mutex<Option<CheckMenuItem<Wry>>>,
 }
 
 fn datei() -> std::path::PathBuf {
-    dirs::data_local_dir().unwrap_or_default().join("Neurogram").join("wand.json")
+    kern::pfade::daten().join("wand.json")
+}
+
+/// The last choice, switched on or not (a fresh install: primary monitor, off).
+pub fn letzte() -> Wahl {
+    std::fs::read_to_string(datei())
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or(Wahl { ziel: "haupt".into(), an: false })
 }
 
 pub fn gespeichert() -> Option<Wahl> {
-    serde_json::from_str(&std::fs::read_to_string(datei()).ok()?).ok()
+    Some(letzte()).filter(|w| w.an)
+}
+
+/// Tray and quick switch: on with the last monitor choice, or off.
+pub fn umschalten(app: &AppHandle) {
+    let neu = if stand(app).is_some() { None } else { Some(Wahl { an: true, ..letzte() }) };
+    setzen(app, neu);
 }
 
 /// Physical rectangle (x, y, w, h) the wallpaper covers.
@@ -62,8 +83,10 @@ fn flaeche(app: &AppHandle, ziel: &str) -> Option<(i32, i32, i32, i32, Vec<(i32,
 
 pub fn bildschirme(app: &AppHandle) -> Value {
     let mons = app.available_monitors().unwrap_or_default();
+    let haupt = app.primary_monitor().ok().flatten().map(|m| (m.position().x, m.position().y));
     json!(mons.iter().enumerate().map(|(i, m)| json!({
-        "nr": i, "name": m.name().cloned().unwrap_or_default(), "b": m.size().width, "h": m.size().height
+        "nr": i, "name": m.name().cloned().unwrap_or_default(), "b": m.size().width, "h": m.size().height,
+        "x": m.position().x, "y": m.position().y, "haupt": haupt == Some((m.position().x, m.position().y))
     })).collect::<Vec<_>>())
 }
 
@@ -83,28 +106,43 @@ fn fenster(app: &AppHandle) -> Option<tauri::WebviewWindow> {
 
 /// Turn the wallpaper on (Some) or off (None); remembered for the next start.
 pub fn setzen(app: &AppHandle, wahl: Option<Wahl>) {
-    if let Some(w) = fenster(app) {
-        let _ = w.destroy();
-        neu_malen();
-    }
+    // the old window stays until the new one is up, so there is never a gap or a black frame
+    let alt = fenster(app);
     {
         let st = app.state::<Wand>();
         *st.stand.lock().unwrap_or_else(|p| p.into_inner()) = wahl.clone();
-        if let Some(m) = st.aus.lock().unwrap_or_else(|p| p.into_inner()).as_ref() {
-            let _ = m.set_enabled(wahl.is_some());
+        if let Some(m) = st.schalter.lock().unwrap_or_else(|p| p.into_inner()).as_ref() {
+            let _ = m.set_checked(wahl.is_some());
         }
     }
+    let merken = match &wahl {
+        Some(w) => Wahl { an: true, ..w.clone() },
+        None => Wahl { an: false, ..letzte() },
+    };
+    let _ = std::fs::write(datei(), serde_json::to_string(&merken).unwrap_or_default());
+    // every open window (settings panel in the graph window) shows the new state
+    let _ = app.emit("hintergrund", json!({"an": merken.an, "ziel": merken.ziel}));
     match &wahl {
-        Some(w) => {
-            let _ = std::fs::write(datei(), serde_json::to_string(w).unwrap_or_default());
-        }
+        Some(_) => {}
         None => {
-            let _ = std::fs::remove_file(datei());
+            if let Some(w) = alt {
+                let _ = w.destroy();
+                neu_malen();
+            }
             return;
         }
     }
     let wahl = wahl.unwrap();
-    let Some((x, y, b, h, _)) = flaeche(app, &wahl.ziel) else { return };
+    let weg = move |app: &AppHandle| {
+        if let Some(w) = alt {
+            let a = app.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(1500));
+                let _ = a.run_on_main_thread(move || { let _ = w.destroy(); });
+            });
+        }
+    };
+    let Some((x, y, b, h, _)) = flaeche(app, &wahl.ziel) else { weg(app); return };
     let Ok(w) = WebviewWindowBuilder::new(app, format!("wand{}", NR.fetch_add(1, std::sync::atomic::Ordering::Relaxed)), WebviewUrl::App("grafik.html?wand".into()))
         .title("Neurogram Hintergrund")
         .decorations(false)
@@ -112,15 +150,18 @@ pub fn setzen(app: &AppHandle, wahl: Option<Wahl>) {
         .focused(false)
         .shadow(false)
         .resizable(false)
+        .transparent(true)
         .visible(false)
         .build()
     else {
+        weg(app);
         return;
     };
-    let Ok(hwnd) = w.hwnd() else { return };
+    let Ok(hwnd) = w.hwnd() else { weg(app); return };
     let hwnd = hwnd.0 as HWND;
     let Some(hinter) = (unsafe { schreibtisch() }) else {
         let _ = w.destroy();
+        weg(app);
         return;
     };
     unsafe {
@@ -130,6 +171,8 @@ pub fn setzen(app: &AppHandle, wahl: Option<Wahl>) {
         SetWindowLongPtrW(hwnd, GWL_STYLE, (stil & !(WS_POPUP as isize) & !(WS_CAPTION as isize)) | WS_CHILD as isize);
         if !darunter.is_null() {
             // 24H2+: Progman draws without a redirection bitmap, children must be layered to show up
+            // (the window itself is transparent, so the real desktop wallpaper of every monitor
+            // shows through wherever the network is not drawn)
             let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | WS_EX_LAYERED as isize);
             SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
@@ -140,6 +183,7 @@ pub fn setzen(app: &AppHandle, wahl: Option<Wahl>) {
         let nach = if darunter.is_null() { HWND_TOP } else { darunter };
         SetWindowPos(hwnd, nach, x - vx, y - vy, b, h, SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_FRAMECHANGED);
     }
+    weg(app);
 }
 
 /// Window to hang the wallpaper into and the sibling it goes below (the icon layer), if any.
@@ -185,46 +229,10 @@ fn neu_malen() {
     }
 }
 
-/// What the wallpaper page needs: monitor rectangles inside the window and the Windows wallpaper.
+/// What the wallpaper page needs: the monitor rectangles inside its window.
 pub fn bild(app: &AppHandle) -> Value {
-    let wahl = stand(app);
-    let schirme = wahl.as_ref().and_then(|w| flaeche(app, &w.ziel)).map(|f| f.4).unwrap_or_default();
-    // the page loads the picture straight from disk through the "tapete" protocol (no huge IPC)
-    let data = wahl.as_ref().filter(|w| w.durchsichtig).and_then(|_| tapete_pfad()).map(|p| {
-        let stand = std::fs::metadata(&p).and_then(|m| m.modified()).ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs()).unwrap_or(0);
-        format!("http://tapete.localhost/bild?{stand}")
-    });
-    json!({
-        "schirme": schirme.iter().map(|r| json!({"x": r.0, "y": r.1, "b": r.2, "h": r.3})).collect::<Vec<_>>(),
-        "durchsichtig": wahl.is_some_and(|w| w.durchsichtig),
-        "bild": data,
-    })
-}
-
-fn tapete_pfad() -> Option<String> {
-    let mut puffer = [0u16; 520];
-    let ok = unsafe { SystemParametersInfoW(SPI_GETDESKWALLPAPER, puffer.len() as u32, puffer.as_mut_ptr().cast(), 0) } != 0;
-    let n = puffer.iter().position(|&c| c == 0).unwrap_or(0);
-    (ok && n > 0).then(|| String::from_utf16_lossy(&puffer[..n]))
-}
-
-/// Answer for tapete://: the current Windows wallpaper file.
-pub fn tapete_antwort() -> tauri::http::Response<Vec<u8>> {
-    let bytes = tapete_pfad().and_then(|p| std::fs::read(p).ok()).unwrap_or_default();
-    let art = if bytes.starts_with(&[0x89, b'P']) {
-        "image/png"
-    } else if bytes.starts_with(b"BM") {
-        "image/bmp"
-    } else {
-        "image/jpeg"
-    };
-    tauri::http::Response::builder()
-        .status(if bytes.is_empty() { 404 } else { 200 })
-        .header("Content-Type", art)
-        .header("Access-Control-Allow-Origin", "*")
-        .body(bytes)
-        .unwrap()
+    let schirme = stand(app).as_ref().and_then(|w| flaeche(app, &w.ziel)).map(|f| f.4).unwrap_or_default();
+    json!({"schirme": schirme.iter().map(|r| json!({"x": r.0, "y": r.1, "b": r.2, "h": r.3})).collect::<Vec<_>>()})
 }
 
 /// Restore the wallpaper after login; explorer may still be starting.

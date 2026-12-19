@@ -4,6 +4,8 @@ const $$ = (s, w = document) => [...w.querySelectorAll(s)];
 const TAURI = window.__TAURI__;
 const invoke = TAURI ? TAURI.core.invoke : (c, a) => window.probe(c, a);
 const hoeren = TAURI ? (n, f) => TAURI.event.listen(n, e => f(e.payload)) : () => {};
+/** Reader opened by a double click on a .ng file: that file instead of the own memory. */
+const DATEI = new URLSearchParams(location.search).get("datei") || null;
 
 /** Element builder: el("div.klasse", {attr}, kinder...). Text only via textContent. */
 function el(art, attr = {}, ...kinder) {

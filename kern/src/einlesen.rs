@@ -321,8 +321,14 @@ fn bauteile(con: &Connection, ding_id: i64, abschnitt: i64, text: &str, datum: &
 }
 
 /// Index note: every line with [[links]] gives the text before them as an alias.
-fn stichwortverzeichnis(con: &Connection, notizen: &Path) -> Result<usize> {
-    let Ok(text) = lesen_text(&notizen.join("Stichwortverzeichnis.md")) else { return Ok(0) };
+fn stichwortverzeichnis(con: &Connection, e: &Einstellungen) -> Result<usize> {
+    // the index note: from the folder, or from the knowledge file once that is the original
+    let text = if e.in_datenbank() {
+        con.query_row("SELECT inhalt FROM quellen WHERE pfad='Stichwortverzeichnis.md'", [], |r| r.get::<_, Option<String>>(0)).optional()?.flatten()
+    } else {
+        e.notizen.as_ref().and_then(|n| lesen_text(&n.join("Stichwortverzeichnis.md")).ok())
+    };
+    let Some(text) = text else { return Ok(0) };
     let mut n = 0;
     for zeile in text.lines() {
         let ziele: Vec<String> = LINK.captures_iter(zeile).map(|c| c[1].trim().to_string()).collect();
@@ -371,7 +377,9 @@ pub type Melden<'a> = &'a dyn Fn(&str, usize, usize);
 fn quellen_liste(e: &Einstellungen) -> (Vec<(PathBuf, String, &'static str)>, bool) {
     let mut v = Vec::new();
     let mut notizen_ok = true;
-    if let Some(n) = &e.notizen {
+    if e.in_datenbank() {
+        notizen_ok = false; // the knowledge file is the original: keep every note, read no folder
+    } else if let Some(n) = &e.notizen {
         if n.is_dir() {
             let it = walkdir::WalkDir::new(n).into_iter().filter_entry(|d| {
                 !(d.file_type().is_dir() && IGNORIEREN.contains(&d.file_name().to_string_lossy().as_ref()))
@@ -402,8 +410,10 @@ fn quellen_liste(e: &Einstellungen) -> (Vec<(PathBuf, String, &'static str)>, bo
 
 pub struct Rechner<'a> {
     pub modelle: PathBuf,
-    /// Search model folder name; "" = keywords only (no vectors).
+    /// Search model folder name; "" = keywords only (no vectors), FERN = behind an address.
     pub modell: String,
+    /// Key the vectors are stored under (`Einstellungen::vektor_id`).
+    pub id: String,
     pub gpu: bool,
     /// The running service's loaded model: reused for small batches.
     pub abfrage: Option<&'a Einbetter>,
@@ -534,9 +544,7 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
     let geaendert = neu_n > 0 || !weg.is_empty() || alles_neu;
     if geaendert {
         con.execute("DELETE FROM aliase", [])?;
-        if let Some(n) = &e.notizen {
-            stichwortverzeichnis(con, n)?;
-        }
+        stichwortverzeichnis(con, e)?;
     }
     con.execute_batch("COMMIT")?;
     if !geaendert {
@@ -562,7 +570,7 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
     if r.modell.is_empty() {
         return Ok(0); // keywords only
     }
-    let modell_id = pfade::modell_id(&r.modell);
+    let modell_id = r.id.clone();
     let fehlend: Vec<(String, String)> = {
         let mut st = con.prepare(
             "SELECT a.hash, q.titel, a.ueberschrift, a.text FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id
@@ -597,12 +605,18 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
         }
         Ok(gesamt)
     };
-    // Static model: no network, plain table lookups.
-    if ordner.join("model.safetensors").is_file() {
-        return match r.abfrage {
-            Some(e @ Einbetter::Statisch(_)) => speichern_alle(e, 1024),
-            _ => speichern_alle(&Einbetter::laden(&ordner, false)?, 1024),
-        };
+    // Static table or a model behind an address: nothing to plan, plain batches. With an
+    // address every finished batch is kept, so a failed run goes on where it stopped.
+    match r.abfrage {
+        Some(e @ Einbetter::Statisch(_)) => return speichern_alle(e, 1024),
+        Some(e @ Einbetter::Fern(_)) => return speichern_alle(e, 64),
+        _ => {}
+    }
+    if r.modell == pfade::FERN {
+        return Err(anyhow::anyhow!("Die Schnittstelle für das Suchmodell ist nicht bereit."));
+    }
+    if modell::ist_statisch(&ordner) {
+        return speichern_alle(&Einbetter::laden(&ordner, false)?, 1024);
     }
     let abfrage = r.abfrage.and_then(Einbetter::netz);
     let laengen = modell::token_laengen(&ordner, fehlend.iter().map(|f| f.1.as_str()))?;
@@ -701,6 +715,112 @@ pub fn merken(con: &Connection, titel: &str, text: &str, bereich: &str, herkunft
     };
     eigen_setzen(con, &pfad, titel, Some(&inhalt), if neu { "neu" } else { "geaendert" }, herkunft)?;
     Ok((pfad, neu))
+}
+
+/// A note Claude names by path, by the #number of one of its sections, or by its title.
+/// Returns (path, title, text); chats cannot be changed.
+pub fn notiz_finden(con: &Connection, pfad: &str, nr: Option<i64>, titel: &str) -> Result<(String, String, String)> {
+    let zeile = |sql: &str, p: &dyn rusqlite::ToSql| -> Result<Option<(String, String, String, Option<String>)>> {
+        Ok(con.query_row(sql, [p], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))).optional()?)
+    };
+    let fund = if !pfad.trim().is_empty() {
+        zeile("SELECT pfad, titel, art, inhalt FROM quellen WHERE pfad=?1", &pfad.trim())?
+    } else if let Some(n) = nr {
+        zeile("SELECT q.pfad, q.titel, q.art, q.inhalt FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id WHERE a.id=?1", &n)?
+    } else if !titel.trim().is_empty() {
+        zeile("SELECT pfad, titel, art, inhalt FROM quellen WHERE titel=?1 COLLATE NOCASE AND art='wissen' ORDER BY pfad LIMIT 1", &titel.trim())?
+    } else {
+        anyhow::bail!("Welche Notiz? Bitte nr (die #Nummer eines Treffers) oder titel angeben.");
+    };
+    let Some((pfad, titel, art, inhalt)) = fund else { anyhow::bail!("Diese Notiz gibt es nicht. Bitte mit erinnern suchen und die #Nummer nehmen.") };
+    if art != "wissen" {
+        anyhow::bail!("„{titel}“ ist ein Gespräch und kann nicht geändert werden.");
+    }
+    let Some(inhalt) = inhalt else { anyhow::bail!("„{titel}“ hat keinen gespeicherten Volltext. Bitte einmal neu einlesen.") };
+    Ok((pfad, titel, inhalt))
+}
+
+/// May Claude change this note? Own notes always; notes from the folder only once the
+/// knowledge file is the original (otherwise the next reading of the folder would undo it).
+fn schreibbar(e: &Einstellungen, pfad: &str, titel: &str) -> Result<()> {
+    if pfad.starts_with(EIGEN) || e.in_datenbank() {
+        return Ok(());
+    }
+    anyhow::bail!("„{titel}“ liegt im Notizen-Ordner ({pfad}) und wird von dort gelesen. Bitte die Datei ändern, oder mit merken einen Fakt dazu festhalten.")
+}
+
+/// Claude changes a note: `alt` (must occur exactly once) becomes `neu`; an empty `alt` appends.
+pub fn aendern(con: &Connection, e: &Einstellungen, pfad: &str, nr: Option<i64>, titel: &str, alt: &str, neu: &str, herkunft: &str) -> Result<String> {
+    let (pfad, titel, inhalt) = notiz_finden(con, pfad, nr, titel)?;
+    schreibbar(e, &pfad, &titel)?;
+    let text = if alt.is_empty() {
+        if neu.trim().is_empty() {
+            anyhow::bail!("Nichts zu ändern: alt und neu sind leer.");
+        }
+        format!("{}\n\n{}", inhalt.trim_end(), neu.trim())
+    } else {
+        match inhalt.matches(alt).count() {
+            0 => anyhow::bail!("Der Text aus alt steht so nicht in „{titel}“. Bitte die Stelle mit lesen holen und genau übernehmen."),
+            1 => inhalt.replacen(alt, neu, 1),
+            n => anyhow::bail!("Der Text aus alt steht {n}-mal in „{titel}“. Bitte mehr Umgebung mitgeben, damit die Stelle eindeutig ist."),
+        }
+    };
+    eigen_setzen(con, &pfad, &titel, Some(&text), "geaendert", herkunft)?;
+    Ok(pfad)
+}
+
+/// Claude removes a whole note. Logged with its text, so it can be taken back.
+pub fn loeschen(con: &Connection, e: &Einstellungen, pfad: &str, nr: Option<i64>, titel: &str, herkunft: &str) -> Result<String> {
+    let (pfad, titel, _) = notiz_finden(con, pfad, nr, titel)?;
+    schreibbar(e, &pfad, &titel)?;
+    eigen_setzen(con, &pfad, &titel, None, "geloescht", herkunft)?;
+    Ok(pfad)
+}
+
+/// Is this stored path safe to write below a folder (no way out of it)?
+fn pfad_sauber(pfad: &str) -> bool {
+    !pfad.is_empty() && Path::new(pfad).components().all(|k| matches!(k, std::path::Component::Normal(_)))
+}
+
+/// Notes from the folder whose text in the knowledge file differs from the file (or whose file is missing).
+pub fn abweichende(con: &Connection, notizen: &Path) -> Result<Vec<(String, String)>> {
+    let mut st = con.prepare("SELECT pfad, inhalt, hash FROM quellen WHERE art='wissen' AND inhalt IS NOT NULL ORDER BY pfad")?;
+    let mut aus = Vec::new();
+    for z in st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))? {
+        let (pfad, inhalt, h) = z?;
+        if pfad.starts_with(EIGEN) || !pfad_sauber(&pfad) {
+            continue;
+        }
+        let gleich = lesen_text(&notizen.join(&pfad)).is_ok_and(|t| hash(&t) == h);
+        if !gleich {
+            aus.push((pfad, inhalt));
+        }
+    }
+    Ok(aus)
+}
+
+/// Writes the knowledge as Markdown files below `ziel`: every note (`alle`) or only those that
+/// differ from the file there. Own notes land in the folder "neurogram". Returns the number written.
+pub fn ausgeben(con: &Connection, ziel: &Path, alle: bool) -> Result<usize> {
+    let liste: Vec<(String, String)> = if alle {
+        let mut st = con.prepare("SELECT pfad, inhalt FROM quellen WHERE art='wissen' AND inhalt IS NOT NULL ORDER BY pfad")?;
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<rusqlite::Result<_>>()?
+    } else {
+        abweichende(con, ziel)?
+    };
+    let mut n = 0;
+    for (pfad, inhalt) in liste {
+        if !pfad_sauber(&pfad) {
+            continue;
+        }
+        let datei = ziel.join(&pfad);
+        if let Some(o) = datei.parent() {
+            std::fs::create_dir_all(o)?;
+        }
+        std::fs::write(&datei, inhalt)?;
+        n += 1;
+    }
+    Ok(n)
 }
 
 /// Takes back one logged change: the document gets its earlier text again.

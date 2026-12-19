@@ -16,7 +16,9 @@
   .gruppe.zu .eintraege { display:none; }
   .eintraege a { display:flex; gap:6px; align-items:center; padding:4px 8px 4px 22px; border-radius:var(--r); color:var(--dim); cursor:pointer; }
   .eintraege a.an { background:var(--card2); color:var(--tx); }
-  .eintraege a .ico { width:13px; height:13px; color:var(--faint); }
+  .eintraege a .ico { width:13px; height:13px; color:var(--faint); flex:none; }
+  .eintraege a em { margin-left:auto; font-style:normal; font-size:11px; color:var(--faint); white-space:nowrap; padding-left:6px; }
+  .eintraege.flach a { padding-left:8px; }
   @media (hover:hover) { .eintraege a:hover { color:var(--tx); background:var(--card); } .gruppe > button:hover { color:var(--tx); } }
   .mitte { flex:1; display:flex; flex-direction:column; min-width:0; }
   .oben { display:flex; gap:10px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--bd); min-height:45px; }
@@ -24,11 +26,36 @@
   .ansicht { flex:1; min-height:0; display:none; }
   .ansicht.an { display:flex; }
   .dok { max-width:860px; margin:0 auto; width:100%; }
-  #v-suche { flex-direction:column; gap:10px; padding:16px 20px; overflow:auto; }
-  #v-suche .treffer { max-width:860px; width:100%; margin:0 auto; }
-  #v-suche .suchinfo { max-width:860px; width:100%; margin:0 auto; }
-  .tr { cursor:pointer; }
+  #v-suche { flex-direction:column; gap:8px; padding:14px 20px; overflow:auto; }
+  #v-suche > * { max-width:900px; width:100%; margin:0 auto; flex:none; }
+  .suchkopf { display:flex; flex-direction:column; gap:8px; position:sticky; top:-14px; z-index:2; background:var(--bg); padding:14px 0 6px; margin-top:-14px !important; }
+  .suchfeld.gross .btn { flex:none; }
+  .filterzeile { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+  .fg { display:flex; gap:6px; align-items:center; }
+  .fg > span { font-size:11px; color:var(--faint); }
+  .eingabe.klein { padding:4px 8px; font-size:12px; max-width:190px; }
+  .tr { cursor:pointer; padding:10px 14px; outline:none; }
+  .tr:focus-visible { border-color:var(--acc-50); box-shadow:0 0 0 1px var(--acc-30); }
+  .tk { align-items:center; gap:8px; min-width:0; }
+  .tk > .ico { width:14px; height:14px; color:var(--faint); flex:none; }
+  .tk b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:0 1 auto; min-width:60px; }
+  .tk > span { white-space:nowrap; }
+  .tk .ellipse { flex:0 10 auto; min-width:0; }
+  .marke-b { display:inline-flex; gap:5px; align-items:center; font-size:11px; color:var(--dim); border:1px solid var(--bd); border-radius:5px; padding:0 6px; line-height:17px; }
+  .marke-b i { width:6px; height:6px; border-radius:50%; background:var(--f); }
+  .marke-b.geteilt { color:var(--acc); border-color:var(--acc-30); }
+  .marke-b.geteilt svg { width:11px; height:11px; }
+  .proz { display:inline-flex; gap:6px; align-items:center; font-size:12px; color:var(--tx); font-variant-numeric:tabular-nums; min-width:92px; justify-content:flex-end; }
+  .proz .sicher { margin:0; width:44px; }
+  #mehr { align-self:center; width:auto !important; }
   @media (hover:hover) { .tr:hover { border-color:var(--acc-50); } }
+  .dok mark, .tr mark { background:var(--acc-15, rgba(90,169,255,.18)); color:inherit; border-radius:3px; padding:0 1px; }
+  .dok .ziel { animation:ziel 2.6s ease-out; border-radius:4px; }
+  @keyframes ziel { 0%, 35% { background:var(--acc-10); box-shadow:0 0 0 6px var(--acc-10); } 100% { background:transparent; box-shadow:0 0 0 6px transparent; } }
+  .gliederung { display:flex; flex-direction:column; gap:1px; max-height:34vh; overflow:auto; margin-bottom:4px; }
+  .gliederung a { color:var(--dim); cursor:pointer; padding:2px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; }
+  .gliederung a.tief { padding-left:16px; font-size:11px; }
+  @media (hover:hover) { .gliederung a:hover { color:var(--tx); background:var(--card); } }
   #v-grafik { position:relative; }
   #netz { width:100%; height:100%; display:block; }
   .netzhinweis { position:absolute; left:12px; bottom:10px; font-size:11px; color:var(--faint); pointer-events:none; }
@@ -43,21 +70,30 @@
   <aside class="seitenleiste">
     <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram <span class="leise" style="font-weight:400">Reader</span></div>
     <label class="suchfeld"><svg class="ico"><use href="#i-search"/></svg><input id="suche" placeholder="Suchen oder Frage stellen"></label>
-    <div class="umschalter" id="art"><button data-a="0" class="an">Notizen</button><button data-a="1">mit Chats</button></div>
+    <div class="zeile" style="margin:0 10px 6px">
+      <div class="umschalter wachs" id="art" style="margin:0"><button data-a="0" class="an">Notizen</button><button data-a="1">mit Chats</button></div>
+      <div class="umschalter" id="sort" style="margin:0" title="Nach Ordnern oder die zuletzt geänderten zuerst"><button data-s="az">A–Z</button><button data-s="neu">Neu</button></div>
+    </div>
     <div class="baum2" id="baum"></div>
   </aside>
   <main class="mitte">
     <div class="oben">
       <button class="icoknopf" id="zurueck" title="Zurück"><svg class="ico" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
       <div class="pfadzeile leise ellipse" id="pfad"></div>
+      <button class="icoknopf" id="schrift" title="Schriftgröße wechseln"><svg class="ico"><use href="#i-text"/></svg></button>
       <div class="umschalter" id="modus"><button data-m="lesen" class="an">Lesen</button><button data-m="suche">Suche</button><button data-m="grafik">Grafik</button></div>
     </div>
     <section class="ansicht an" id="v-lesen">
       <div class="dok" id="dok"><div class="leer-gross"><svg class="ico"><use href="#i-book"/></svg>Links ein Dokument wählen</div></div>
     </section>
     <section class="ansicht" id="v-suche">
-      <div class="suchinfo"><span id="suchtext">Frage oben links eingeben und Enter drücken.</span><span id="suchzeit"></span></div>
+      <div class="suchkopf">
+        <label class="suchfeld gross"><svg class="ico"><use href="#i-search"/></svg><input id="frage" placeholder="Frage stellen, so wie Claude sie stellen würde"><button class="btn pri klein" id="los">Suchen</button></label>
+        <div class="filterzeile" id="filter"></div>
+      </div>
+      <div class="suchinfo"><span id="suchtext">Die Suche findet nach Bedeutung, nicht nur nach Wörtern. Strg+K springt hierher.</span><span id="suchzeit"></span></div>
       <div class="treffer" id="treffer"></div>
+      <button class="btn klein" id="mehr" hidden>Weitere Treffer</button>
     </section>
     <section class="ansicht" id="v-grafik">
       <canvas id="netz"></canvas>

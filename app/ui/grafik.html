@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <title>Neurogram Grafik</title>
 <link rel="stylesheet" href="basis.css">
+<script>if (location.search.includes("wand")) document.documentElement.className = "wandseite";</script>
 <style>
   html, body { background:#05070a; }
+  html.wandseite, html.wandseite body { background:transparent !important; }
   #netz { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; }
   #netz.druck { cursor:grabbing; }
-  #grund { position:fixed; inset:0; width:100%; height:100%; display:none; }
-  body.wand #grund { display:block; }
   /* invisible strip at the top: drag it to move the window, double-click to maximise */
   #zieh { position:fixed; left:0; right:0; top:0; height:30px; z-index:2; }
   body.wand #zieh { display:none; }
@@ -28,12 +28,52 @@
   .menue button span { flex:1; }
   .menue button small { font-size:11px; color:#6f7c88; }
   @media (hover:hover) { .menue button:hover { background:rgba(98,212,227,.1); color:#fff; } }
+  /* settings: a glass panel over the living network */
+  #zahnrad { position:fixed; top:8px; right:10px; z-index:4; width:30px; height:30px; display:grid; place-items:center; padding:0;
+    background:rgba(14,17,21,.55); border:1px solid rgba(255,255,255,.08); border-radius:6px; color:#9fb0c0; cursor:pointer;
+    backdrop-filter:blur(10px); transition:color .15s, border-color .15s, box-shadow .15s, opacity .2s; }
+  #zahnrad .ico { width:16px; height:16px; }
+  #zahnrad.weg { opacity:0; pointer-events:none; }
+  #zahnrad:active { transform:scale(.96); }
+  @media (hover:hover) { #zahnrad:hover { color:#fff; border-color:rgba(98,212,227,.5); box-shadow:0 0 18px rgba(98,212,227,.3); } }
+  .feld { position:fixed; top:8px; right:8px; bottom:8px; width:min(318px, calc(100vw - 16px)); z-index:4; display:flex; flex-direction:column; gap:10px; padding:12px;
+    background:linear-gradient(165deg, rgba(22,29,38,.8), rgba(8,11,15,.9)); border:1px solid rgba(255,255,255,.09); border-radius:8px;
+    box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter:blur(18px) saturate(1.3);
+    transform:translateX(calc(100% + 16px)); opacity:0; pointer-events:none; overflow:auto; user-select:none;
+    transition:transform .28s cubic-bezier(.2,.9,.3,1), opacity .2s; }
+  .feld.auf { transform:none; opacity:1; pointer-events:auto; }
+  .feld::before { content:""; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg, transparent, #62d4e3, #b48cff, transparent); opacity:.75; }
+  .feld header { display:flex; align-items:center; gap:8px; font-size:14px; color:#eef3f8; }
+  .feld header .ico { width:17px; height:17px; color:#62d4e3; filter:drop-shadow(0 0 6px rgba(98,212,227,.6)); }
+  .feld header span { flex:1; }
+  .fg { display:flex; flex-direction:column; gap:8px; padding:10px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:6px; }
+  .fg h4 { margin:0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#7f8d9a; }
+  .fz { display:flex; align-items:center; gap:10px; min-height:22px; }
+  .fz > div:first-child { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .fz b, .fr b { font-weight:500; font-size:12.5px; color:#dfe7ee; }
+  .fz span, .ff span { font-size:11.5px; color:#7f8d9a; }
+  .fr { display:grid; grid-template-columns:82px 1fr 46px; align-items:center; gap:8px; }
+  .fr input { accent-color:#62d4e3; width:100%; min-width:0; }
+  .fr output { font-size:11.5px; color:#9fb0c0; text-align:right; }
+  .fk { display:flex; justify-content:center; padding:4px 0; }
+  .schirme { position:relative; }
+  .schirme button { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.16); border-radius:4px; color:#8fa0b0; font:inherit; cursor:pointer;
+    transition:background .15s, border-color .15s, box-shadow .15s, color .15s; }
+  .schirme button b { font-size:13px; font-weight:600; }
+  .schirme button span { font-size:9.5px; }
+  .schirme button.an { background:rgba(98,212,227,.14); border-color:#62d4e3; color:#eaf9fc; box-shadow:0 0 16px rgba(98,212,227,.35), inset 0 0 14px rgba(98,212,227,.12); }
+  .schirme button:active { transform:scale(.96); }
+  @media (hover:hover) { .schirme button:hover { border-color:rgba(98,212,227,.6); background:rgba(98,212,227,.1); } }
+  .feld .schalter.an { background:#62d4e3; box-shadow:0 0 12px rgba(98,212,227,.45); }
+  .ff { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; }
+  body.wand #zahnrad, body.wand .feld { display:none; }
 </style>
 </head>
 <body>
 <div id="zieh" data-tauri-drag-region></div>
-<canvas id="grund"></canvas>
 <canvas id="netz"></canvas>
+<script src="symbole.js"></script>
 <script src="gemeinsam.js"></script>
 <script src="probe.js"></script>
 <script src="grafik.js"></script>
