@@ -373,20 +373,22 @@ function anbieterFormular() {
     } catch (x) { ergebnis.className = "zustand rot"; ergebnis.textContent = String(x); }
   };
   const pruefen = el("button.btn.klein", {}, ico("check"), "Verbindung prüfen");
-  let geprueft = null;
+  // what was typed when the check passed, and the provider as it was checked (its key protected once)
+  const getippt = () => JSON.stringify([wer.value, adr.value.trim(), mod.value.trim(), key.value.trim(), a.eingabe_typ]);
+  let geprueft = null, gepruefter = null;
   pruefen.onclick = async () => {
     ergebnis.className = "zustand"; ergebnis.textContent = "Prüft …";
     try {
       const an = await lesen();
       const r = await invoke("dienst", { pfad: "/anbieter_pruefen", daten: { anbieter: an } });
-      geprueft = JSON.stringify(an);
+      geprueft = getippt(); gepruefter = an;
       ergebnis.className = "zustand da"; ergebnis.textContent = `Antwortet · ${zahl(r.zahlen)} Zahlen je Abschnitt · ${zahl(r.ms)} ms`;
     } catch (x) { geprueft = null; ergebnis.className = "zustand rot"; ergebnis.textContent = String(x); }
   };
   const nehmen = el("button.btn.klein.pri", { text: "Als Suchmodell nehmen" });
   nehmen.onclick = async () => {
-    const an = await lesen();
-    if (geprueft !== JSON.stringify(an)) { ergebnis.className = "zustand rot"; ergebnis.textContent = "Bitte zuerst die Verbindung prüfen."; return; }
+    if (geprueft !== getippt()) { ergebnis.className = "zustand rot"; ergebnis.textContent = "Bitte zuerst die Verbindung prüfen."; return; }
+    const an = gepruefter;
     if (!lokal() && !nehmen.dataset.sicher) { nehmen.dataset.sicher = 1; nehmen.textContent = "Texte senden und umstellen?"; return; }
     speichern({ such_anbieter: an, suchmodell: FERN });
     zeigeBereich("modelle");
@@ -431,25 +433,27 @@ function teamSeite() {
       schluessel: neu ? await invoke("schluessel_schuetzen", { klar: neu }) : (a.schluessel || "") };
   };
   const ROLLE = { lesen: "nur lesen", schreiben: "lesen und schreiben", verwalten: "verwalten" };
-  let geprueft = null;
+  // what was typed when the check passed, and the server as it was checked (its key protected once)
+  const getippt = () => JSON.stringify([adr.value.trim(), key.value.trim()]);
+  let geprueft = null, gepruefter = null;
   const pruefen = el("button.btn.klein", {}, ico("check"), "Verbindung prüfen");
-  pruefen.onclick = async () => {
+  const pruefe = async () => {
     ergebnis.className = "zustand"; ergebnis.textContent = "Prüft …";
     try {
       const s = await lesen();
       const r = await invoke("dienst", { pfad: "/server_pruefen", daten: { server: s } });
-      a.name = r.name || a.name; a.rolle = r.rolle;
-      geprueft = JSON.stringify({ ...s, name: a.name });
+      a.name = r.name || a.name;
+      geprueft = getippt(); gepruefter = { ...s, name: a.name };
       ergebnis.className = "zustand da";
       ergebnis.textContent = `${r.name} antwortet · ${zahl(r.notizen)} Notizen · du darfst ${ROLLE[r.rolle] || r.rolle}`;
-      return r;
-    } catch (x) { geprueft = null; ergebnis.className = "zustand rot"; ergebnis.textContent = String(x); return null; }
+      return true;
+    } catch (x) { geprueft = null; ergebnis.className = "zustand rot"; ergebnis.textContent = String(x); return false; }
   };
+  pruefen.onclick = pruefe;
   const nehmen = el("button.btn.klein.pri", { text: verbunden ? "Speichern" : "Verbinden" });
   nehmen.onclick = async () => {
-    const s = await lesen();
-    if (geprueft !== JSON.stringify({ ...s, name: a.name }) && !(await pruefen())) return;
-    speichern({ server: { ...(await lesen()), name: a.name } });
+    if (geprueft !== getippt() && !(await pruefe())) return;
+    speichern({ server: { ...gepruefter, suchen: a.suchen, schreiben: a.schreiben } });
     zeigeBereich("team");
   };
   const feld = (t, tipp, ...k) => el("div.ff2", { title: tipp }, el("span", { text: t }), el("div.zeile", {}, ...k));
@@ -564,7 +568,7 @@ function ausprobieren() {
       const r = await invoke("dienst", { pfad: "/suche", daten: { frage, n: 5, max_zeichen: 120, chats: true } });
       zeit.textContent = `${r.treffer.length} Treffer · ${zahl(r.ms)} ms`;
       box.replaceChildren(...r.treffer.map((t, i) => el("div.pt", {}, el("span.nr", { text: i + 1 }), el("b.ellipse", { text: t.titel }), t.ueberschrift ? el("span.leise.ellipse", { text: "› " + t.ueberschrift }) : null,
-        el("span.wachs"), t.art === "chat" ? tag("Chat") : null,
+        el("span.wachs"), t.art === "chat" ? tag("Chat") : null, t.geteilt ? tag(t.geteilt, "ok", "Aus dem geteilten Wissen auf dem Team-Server") : null,
         t.sicher > 0 ? el("span.proz", {}, el("i.sicher", { style: `--w:${Math.round(t.sicher * 100)}%` }), proz(t.sicher)) : el("span.leise.klein", { text: "ohne Nachsortierer" }))));
       if (!r.treffer.length) box.replaceChildren(el("span.leise.klein", { text: "Nichts gefunden." }));
     } catch (e) { zeit.textContent = "Der Dienst antwortet nicht."; }
