@@ -5,15 +5,16 @@
 <h1 align="center">Neurogram</h1>
 
 <p align="center">
-  <b>Langzeitgedächtnis für Claude Code</b><br>
-  Findet in Notizen und alten Gesprächen die passenden Stellen und gibt Claude nur diese mit.<br>
-  Lokal auf dem eigenen Rechner, auf Wunsch mit einem gemeinsamen Server fürs Team.
+  <b>Langzeitgedächtnis für KI-Werkzeuge zum Programmieren</b><br>
+  Findet in Notizen und alten Gesprächen die passenden Stellen und gibt der KI nur diese mit.<br>
+  Für Claude Code, OpenAI Codex, Gemini CLI, Cursor, Antigravity, Grok Build und jedes Werkzeug mit MCP.<br>
+  Lokal auf dem eigenen Rechner, auf Wunsch mit einem eigenen Server für alle Geräte oder fürs Team.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.3.0-6f42c1" alt="Version 0.3.0">
-  <img src="https://img.shields.io/badge/programm-Windows%2010%20%7C%2011-0078d4" alt="Windows">
-  <img src="https://img.shields.io/badge/server-Linux%20%7C%20Docker%20%7C%20ARM64-e95420" alt="Server">
+  <img src="https://img.shields.io/badge/version-0.4.0-6f42c1" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/programm-Windows%20%7C%20Linux%20%7C%20macOS-0078d4" alt="Windows, Linux, macOS">
+  <img src="https://img.shields.io/badge/server-Linux%20%7C%20macOS%20%7C%20Docker%20%7C%20ARM64-e95420" alt="Server">
   <img src="https://img.shields.io/badge/lizenz-MIT-2ea44f" alt="MIT">
   <a href="../../actions/workflows/bau.yml"><img src="../../actions/workflows/bau.yml/badge.svg" alt="Bau"></a>
 </p>
@@ -26,8 +27,9 @@
 - [Schnellstart mit Claude](#schnellstart-mit-claude)
 - [Funktionen](#funktionen)
 - [Suchmodelle](#suchmodelle)
+- [KI-Werkzeuge](#ki-werkzeuge)
 - [Installation](#installation)
-- [Team-Server](#team-server)
+- [Server](#server)
 - [Wissen in der Datenbank statt in Markdown](#wissen-in-der-datenbank-statt-in-markdown)
 - [Befehlszeile](#befehlszeile)
 - [Leistung](#leistung)
@@ -37,16 +39,16 @@
 
 ## Überblick
 
-Neurogram verbindet [Claude Code](https://claude.com/claude-code) mit dem Wissen, das schon da ist: Markdown-Notizen (zum Beispiel ein Obsidian-Tresor), Claude-Code-Verläufe und claude.ai-Exporte. Zu jeder Nachricht blendet es die passenden Abschnitte ein, statt ganze Dateien lesen zu lassen. Das spart Token und Zeit und macht auch alte Gespräche wieder auffindbar.
+Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum Beispiel ein Obsidian-Tresor), frühere Gespräche und claude.ai-Exporte. Zu jeder Nachricht legt es die passenden Abschnitte dazu, statt ganze Dateien lesen zu lassen. Das spart Token und Zeit und macht auch alte Gespräche wieder auffindbar. Alle verbundenen Werkzeuge teilen sich dasselbe Gedächtnis.
 
 Das Programm besteht aus zwei Teilen:
 
 | Teil | Läuft auf | Aufgabe |
 |---|---|---|
-| **Neurogram** (Programm) | Windows 10 und 11 | Eigenes Gedächtnis, Einstellungen, Reader, Grafik, Anbindung an Claude Code |
-| **Team-Server** (optional) | Linux, Docker, Raspberry Pi 5, Windows | Geteiltes Wissen für mehrere Leute, mit Zugangsschlüsseln und Rollen |
+| **Neurogram** (Programm) | Windows 10 und 11, Linux, macOS (Apple Silicon) | Eigenes Gedächtnis, Einstellungen, Reader, Grafik, Anbindung an die KI-Werkzeuge |
+| **Server** (optional) | Linux, macOS, Docker, Raspberry Pi 5, Windows | Ein Gedächtnis im Netz: für die eigenen Geräte oder als geteiltes Wissen für ein Team |
 
-Ohne Team-Server und ohne Online-Suchmodell verlässt nichts den Rechner.
+Ohne Server und ohne Online-Suchmodell verlässt nichts den Rechner.
 
 ## Schnellstart mit Claude
 
@@ -67,10 +69,10 @@ Installiere Neurogram, ein Langzeitgedächtnis für Claude Code, auf diesem Wind
 5. Ändere nichts an meinen Notizen und an meiner CLAUDE.md.
 ```
 
-**Team-Server auf einem Linux-Rechner mit Docker einrichten**
+**Server auf einem Linux-Rechner mit Docker einrichten**
 
 ```text
-Richte auf diesem Rechner den Neurogram Team-Server ein (geteiltes Wissen für Claude Code).
+Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine Geräte oder mein Team).
 
 1. Prüfe, ob Docker und Docker Compose vorhanden sind. Fehlt etwas, sag es mir und
    installiere nichts ungefragt.
@@ -79,9 +81,9 @@ Richte auf diesem Rechner den Neurogram Team-Server ein (geteiltes Wissen für C
 3. Warte, bis "docker compose ps" den Zustand "healthy" zeigt.
 4. Lies mit "docker compose logs neurogram" den ersten Zugangsschlüssel (beginnt mit ng_)
    und zeig ihn mir genau einmal. Er gehört der Verwaltung.
-5. Frag mich, wer Zugang bekommen soll, und lege je Person einen eigenen an:
+5. Frag mich, welche Geräte oder Personen Zugang bekommen sollen, und lege je einen eigenen an:
    docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
-6. Nenne mir die Adresse für Einstellungen → Team-Server (http://<IP>:47800) und weise mich
+6. Nenne mir die Adresse für Einstellungen → Server (http://<IP>:47800) und weise mich
    darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
 
@@ -89,33 +91,41 @@ Richte auf diesem Rechner den Neurogram Team-Server ein (geteiltes Wissen für C
 
 **Suchen und Einblenden**
 
-- **Automatisches Einblenden:** Ein Claude-Code-Hook ergänzt jede Nachricht um die passenden Stellen (typisch 400–750 Token). Schwächere Treffer erscheinen nur als Titelzeile, in einer Sitzung kommt nichts doppelt.
-- **Hybride Suche:** Bedeutungssuche, Wortsuche (SQLite FTS5) und Nachsortieren kombiniert.
+- **Automatisches Einblenden:** Ein Hook ergänzt jede Nachricht um die passenden Stellen (typisch 300–500 Token). Schwächere Treffer erscheinen nur als Titelzeile, in einer Sitzung kommt nichts doppelt.
+- **Auch anders formulierte Fragen:** Passt eine Stelle dem Sinn nach, ohne dass die Suche sicher ist, nennt Neurogram sie als „vielleicht passend“: die beste mit kurzem Text, wenn sonst nichts sicher ist, weitere als Titelzeile. Das kostet nur wenige Token.
+- **Vier Stufen statt vieler Regler:** Sparsam, Ausgewogen, Gründlich, Maximal. Jede Stufe zeigt, wie viele Token sie höchstens kostet. Wer will, stellt jeden Wert einzeln ein (Profi-Werte).
+- **Ausprobieren mit Bilanz:** Eine Probefrage zeigt, was die KI bekäme, wie viele Token das sind und wie viel die ganzen Notizen gekostet hätten.
+- **Hybride Suche:** Bedeutungssuche, Wortsuche (SQLite FTS5), Karteikarten ganzer Notizen, verlinkte Nachbarn und Nachsortieren kombiniert.
+- **Läuft durch:** Verliert die Grafikkarte die Modelle (Treiber-Update, Ruhezustand), lädt der Dienst sie selbst neu, notfalls auf dem Prozessor.
+- **Bekannte Werte zuerst:** Fragt die Nachricht nach Adresse, Nummer oder Version eines bekannten Dings, steht der Wert als eine Zeile ganz oben.
 - **Wählbare Suchmodelle:** Katalog mit Modellen mehrerer Hersteller für schwache und starke Rechner, dazu jede OpenAI-kompatible Schnittstelle (Ollama, LM Studio, NVIDIA, Mistral, OpenAI und andere). Siehe [Suchmodelle](#suchmodelle).
-- **Feineinstellung:** Gewicht von Bedeutung und Wortlaut, Gründlichkeit, Stellen je Notiz, Neues bevorzugen, Chats gegenüber Notizen. Jede Änderung lässt sich sofort an einer Probefrage ansehen.
-- **MCP-Werkzeuge für Claude:** `erinnern`, `lesen`, `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`.
+- **MCP-Werkzeuge:** `erinnern`, `lesen` (auch nur die Gliederung einer langen Notiz), `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`.
 
 **Wissen**
 
 - **Eine Datei:** Das ganze Wissen liegt in einer `.ng`-Datei. Ein Doppelklick öffnet sie im Reader.
 - **Vorhandenes nutzen:** Markdown-Ordner mit `[[Wikilinks]]`, Claude-Code-Verläufe und claude.ai-Exporte werden eingelesen. Neue und geänderte Dateien sind innerhalb einer Minute da.
-- **Datenbank statt Markdown:** Auf Wunsch wird die Wissensdatei zum Original. Claude schreibt dann direkt hinein. Siehe [unten](#wissen-in-der-datenbank-statt-in-markdown).
-- **Kern und Lernen:** Ein kleiner, fester Kern kommt bei jedem Chat-Start mit. Optional sammelt Neurogram Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar.
+- **Datenbank statt Markdown:** Auf Wunsch wird die Wissensdatei zum Original. Die KI schreibt dann direkt hinein. Siehe [unten](#wissen-in-der-datenbank-statt-in-markdown).
+- **Lernt von selbst, ohne KI:** Sagst du in einem Gespräch, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das kostet keine Token und braucht kein Konto.
+- **Kern, der sich selbst füllt:** Zu Beginn jeder Sitzung bekommt die KI das Wichtigste: deine festen Zeilen, deine Wünsche und Korrekturen, eine Landkarte des Gedächtnisses und was sich zuletzt geändert hat. Jeder Teil lässt sich abschalten, der Platz ist begrenzt.
+- **Lernen mit KI (optional):** Ein Schreiber (Claude oder ein eigenes Modell) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar.
+- **Verlauf:** Die Übersicht zeigt pro Tag oder pro Monat, wie oft gesucht wurde, wie viele Token geliefert und gegenüber ganzen Notizen gespart wurden und was neu ins Gedächtnis kam.
 - **Schutz sensibler Daten:** Passwörter, Schlüssel und Token werden beim Einlesen entfernt.
-- **Alles rücknehmbar:** Was Claude oder Neurogram eingetragen, geändert oder gelöscht hat, steht unter „Gelernt" und lässt sich zurücknehmen.
+- **Alles rücknehmbar:** Was die KI oder Neurogram eingetragen, geändert oder gelöscht hat, steht unter „Gelernt" und lässt sich zurücknehmen.
 
-**Team**
+**Server**
 
-- **Team-Server:** Geteiltes Wissen auf einem eigenen Server. Jede Person behält ihr eigenes Gedächtnis und fragt das gemeinsame mit. Siehe [Team-Server](#team-server).
+- **Meine Geräte:** Ein Gedächtnis für PC, Laptop und Server. Was sich die KI merkt, landet auf dem eigenen Server; die Notizen eines Geräts lassen sich mit einem Klick hochladen.
+- **Team:** Geteiltes Wissen für mehrere Leute. Jede Person behält ihr eigenes Gedächtnis und fragt das gemeinsame mit. Siehe [Server](#server).
 
 **Fenster**
 
 | Fenster | Beschreibung |
 |---|---|
 | **Einstellungen** | Einrichtungs-Assistent und alle Optionen. Profi-Werte lassen sich ein- und ausblenden. |
-| **Reader** | Lesen, suchen mit Filtern (Ordner, Zeitraum, Quelle), Gliederung, Links folgen. |
+| **Reader** | Eigenes Fenster mit eigenem Symbol: Ordnerbaum, Reiter, Schnellwahl, Suche mit Filtern, Gliederung, Rückverweise, Nachbarschaft als Netz, Grafik-Ansicht. Seitenleisten lassen sich ziehen und ausblenden. |
 | **Grafik** | Das Gedächtnis als Netz. Lesen, Hinzufügen und Löschen werden sichtbar. |
-| **Live-Hintergrund** | Die Netzansicht als Desktop-Hintergrund, auch transparent und über mehrere Monitore. Zeigt keine Namen. |
+| **Live-Hintergrund** | Nur Windows: die Netzansicht als Desktop-Hintergrund, auch transparent und über mehrere Monitore. Zeigt keine Namen. |
 
 ## Suchmodelle
 
@@ -124,8 +134,8 @@ Das Suchmodell rechnet Texte in Zahlen um, damit die Suche nach Bedeutung findet
 <!-- modelle:anfang -->
 | Modell | Hersteller | Größe | Download | Für | Lizenz |
 |---|---|---|---|---|---|
+| Arctic Embed L 2.0 (höchste Trefferqualität) | Snowflake | 568 Mio. | 1,2 GB | Grafikkarte ab 4 GB | Apache 2.0 |
 | **BGE-M3** (empfohlen) | BAAI | 568 Mio. | 1,1 GB | Grafikkarte ab 4 GB oder guter Prozessor | MIT |
-| Arctic Embed L 2.0 | Snowflake | 568 Mio. | 1,2 GB | Grafikkarte ab 4 GB | Apache 2.0 |
 | EmbeddingGemma 300M | Google | 308 Mio. | 1,3 GB | Grafikkarte oder Prozessor | Gemma |
 | Arctic Embed M 2.0 | Snowflake | 305 Mio. | 0,6 GB | Grafikkarte oder Prozessor | Apache 2.0 |
 | Granite Embedding 278M | IBM | 278 Mio. | 1,1 GB | Grafikkarte oder Prozessor | Apache 2.0 |
@@ -159,19 +169,40 @@ Noch größere Modelle (Qwen3 Embedding 0.6B bis 8B, NVIDIA NV-Embed, E5-Mistral
 
 Bei einem Cloud-Anbieter gehen alle Abschnitte einmal zum Umrechnen dorthin, danach jede Frage. Neurogram sagt das vor dem Umstellen und fragt nach.
 
+## KI-Werkzeuge
+
+Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf dem Rechner findet, und verbindet sie mit einem Schalter. Auf Linux und macOS geht dasselbe mit `ngr verbinden`. Neurogram ändert in den Dateien der Werkzeuge nur den eigenen Eintrag und nimmt ihn beim Trennen wieder heraus.
+
+| Werkzeug | Werkzeuge (MCP) | Automatisches Einblenden | Eintrag in |
+|---|---|---|---|
+| Claude Code | ja | ja | `~/.claude/settings.json`, `claude mcp` |
+| OpenAI Codex | ja | ja (Hooks) | `~/.codex/config.toml`, `~/.codex/hooks.json` |
+| Gemini CLI | ja | ja (Hooks) | `~/.gemini/settings.json` |
+| Google Antigravity | ja | – | `~/.gemini/config/mcp_config.json` |
+| Cursor (auch Grok Build im Editor) | ja | – | `~/.cursor/mcp.json` |
+| Grok Build (Terminal) | ja | – | `~/.grok/config.toml` |
+| GitHub Copilot (Befehlszeile und Agenten in VS Code) | ja | – | `~/.copilot/mcp-config.json` |
+| OpenCode | ja | – | `~/.config/opencode/opencode.json` (neues und älteres Format) |
+| VS Code (eigene Datei), Windsurf / Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
+| Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr verbinden` |
+
+Ohne automatisches Einblenden schlägt die KI selbst nach (`erinnern`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
+
+Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihrer Dokumentation angebunden (Stand Dezember 2026) und noch nicht an echten Installationen erprobt; Rückmeldungen sind willkommen.
+
 ## Installation
 
 **Voraussetzungen**
 
 | | Minimum | Empfohlen |
 |---|---|---|
-| Betriebssystem | Windows 10 (64 Bit) | Windows 11 |
+| Betriebssystem | Windows 10 (64 Bit), Linux mit glibc 2.39 (Ubuntu 24.04, Debian 13), macOS 11 auf Apple Silicon | Windows 11 |
 | Arbeitsspeicher | 4 GB (kleines Modell) | 16 GB |
-| Grafikkarte | nicht nötig | DirectML-fähig (NVIDIA, AMD, Intel) mit 4 GB |
+| Grafikkarte | nicht nötig | Windows: DirectML-fähig (NVIDIA, AMD, Intel) mit 4 GB |
 | Speicherplatz | 0,5–3 GB je nach Suchmodell, plus Wissensdatei | SSD |
-| Software | Claude Code | – |
+| Software | ein KI-Werkzeug, zum Beispiel Claude Code | – |
 
-**Schritte**
+**Windows**
 
 1. Den Installer `Neurogram-Installer-x.y.z.exe` unter [Releases](../../releases) herunterladen und ausführen.
 2. Der Assistent zeigt vorab alle Bestandteile mit Ort und Größe und führt durch die Einrichtung.
@@ -184,11 +215,34 @@ Bei einem Cloud-Anbieter gehen alle Abschnitte einmal zum Umrechnen dorthin, dan
 | Claude-Code-Anbindung (Hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
 | Autostart | Windows-Anmeldung, Symbol im Infobereich |
 
-**Deinstallation:** über *Windows-Einstellungen → Apps*. Hook, MCP-Werkzeuge und Autostart werden entfernt, die Wissensdatei bleibt erhalten.
+**Deinstallation:** über *Windows-Einstellungen → Apps*. Hooks, MCP-Einträge aller verbundenen Werkzeuge und Autostart werden entfernt, die Wissensdatei bleibt erhalten.
 
-## Team-Server
+**Linux und macOS**
 
-Der Team-Server ist derselbe Dienst wie im Programm, nur übers Netz erreichbar und mit Zugangsschlüsseln geschützt. Er hält das geteilte Wissen in einer eigenen Wissensdatei. Die Programme der Mitglieder fragen ihn bei jeder Suche mit; geteilte Treffer sind klar markiert. Das eigene Wissen eines Mitglieds wird nie hochgeladen.
+An jeder [Version](../../releases) hängen Pakete: `.deb` und `.rpm` für Linux (x86_64 und ARM64) und ein `.dmg` für macOS auf Apple Silicon. Sie werden bei jedem Stand automatisch gebaut; unter Linux prüft der Bau zusätzlich, dass das Programm startet. Auf echten Rechnern sind diese Pakete noch wenig erprobt.
+
+```bash
+sudo apt install ./Neurogram-linux-x86_64.deb     # Fedora: sudo dnf install ./Neurogram-linux-x86_64.rpm
+ngr verbinden                                     # zeigt die gefundenen KI-Werkzeuge
+ngr verbinden claude                              # oder codex, gemini, cursor …
+```
+
+- Das macOS-Paket ist nicht bei Apple beglaubigt. Beim ersten Start: Rechtsklick auf das Programm → *Öffnen*.
+- Die Suche rechnet auf Linux und macOS auf dem Prozessor. Der Live-Hintergrund ist Windows vorbehalten.
+- Wer nur den Dienst will (ohne Fenster), nimmt `ngr-linux-….tar.gz` oder `ngr-macos-arm64.tar.gz`.
+
+## Server
+
+Der Server ist derselbe Dienst wie im Programm, nur übers Netz erreichbar und mit Zugangsschlüsseln geschützt. Er hält sein Wissen in einer eigenen Wissensdatei. Im Programm wählt man, wofür er da ist:
+
+| | Meine Geräte | Team |
+|---|---|---|
+| Gedacht für | PC, Laptop und Server einer Person | mehrere Leute |
+| Suche | fragt den Server bei jeder Suche mit | fragt den Server bei jeder Suche mit |
+| Merken | landet auf dem Server, gilt auf allen Geräten | bleibt beim Mitglied; geteilt wird nur auf ausdrücklichen Wunsch |
+| Eigene Notizen | mit einem Klick hochladen (*Notizen hochladen*) | werden nie hochgeladen |
+
+Treffer vom Server sind als solche markiert. Fällt er aus, läuft die eigene Suche normal weiter, und Gemerktes bleibt auf dem Gerät.
 
 ### Mit Docker
 
@@ -203,7 +257,7 @@ Einstellungen stehen in [`compose.yaml`](compose.yaml):
 
 | Variable | Bedeutung | Standard |
 |---|---|---|
-| `NEUROGRAM_NAME` | Name, den die Mitglieder sehen | `Team` |
+| `NEUROGRAM_NAME` | Name, den die Programme anzeigen | `Team` |
 | `NEUROGRAM_MODELL` | Suchmodell aus dem Katalog; leer = nur Wortsuche | `multilingual-e5-small` |
 | `NEUROGRAM_PORT` | Port im Container | `47800` |
 
@@ -211,27 +265,27 @@ Alle Daten liegen im Volume `neurogram-daten` (Wissensdatei, Zugänge, Suchmodel
 
 ### Als Programm
 
-Fertige Dateien für Linux (x86_64 und ARM64, zum Beispiel Raspberry Pi 5) hängen an jeder [Version](../../releases). Sie brauchen glibc 2.39 oder neuer (Ubuntu 24.04, Debian 13, aktuelles Raspberry Pi OS); auf älteren Systemen Docker nehmen.
+Fertige Dateien für Linux (x86_64 und ARM64, zum Beispiel Raspberry Pi 5) und macOS (Apple Silicon) hängen an jeder [Version](../../releases). Die Linux-Dateien brauchen glibc 2.39 oder neuer (Ubuntu 24.04, Debian 13, aktuelles Raspberry Pi OS); auf älteren Systemen Docker nehmen.
 
 ```bash
 tar xzf ngr-linux-x86_64.tar.gz
-NEUROGRAM_DATEN=/var/lib/neurogram ./ngr server --name Team
+NEUROGRAM_DATEN=/var/lib/neurogram ./ngr server --name Zuhause
 ```
 
-Unter Windows genügt `ngr.exe server --name Team` aus dem Programmordner.
+Unter Windows genügt `ngr.exe server --name Zuhause` aus dem Programmordner.
 
 <details>
 <summary>Beispiel für einen systemd-Dienst</summary>
 
 ```ini
 [Unit]
-Description=Neurogram Team-Server
+Description=Neurogram-Server
 After=network-online.target
 
 [Service]
 User=neurogram
 Environment=NEUROGRAM_DATEN=/var/lib/neurogram
-ExecStart=/usr/local/bin/ngr server --name Team
+ExecStart=/usr/local/bin/ngr server --name Zuhause
 Restart=on-failure
 
 [Install]
@@ -241,25 +295,25 @@ WantedBy=multi-user.target
 
 ### Zugänge und Rollen
 
-Jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck.
+Jedes Gerät und jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck.
 
 ```bash
-ngr zugang neu anna schreiben      # mit Docker: docker compose exec neurogram ngr zugang …
+ngr zugang neu laptop schreiben    # mit Docker: docker compose exec neurogram ngr zugang …
 ngr zugang liste
-ngr zugang weg anna
+ngr zugang weg laptop
 ```
 
 | Rolle | Darf |
 |---|---|
 | `lesen` | suchen und lesen |
-| `schreiben` | zusätzlich Notizen anlegen, ändern und löschen |
+| `schreiben` | zusätzlich Notizen anlegen, ändern, löschen und von einem Gerät hochladen |
 | `verwalten` | zusätzlich Kernregeln setzen, neu einlesen, Einträge zurücknehmen |
 
 Wer etwas geschrieben hat, legt der Server anhand des Schlüssels fest, nicht die Anfrage.
 
 ### Programm verbinden
 
-Im Programm unter *Einstellungen → Team-Server* Adresse und Schlüssel eintragen und auf *Verbindung prüfen* klicken. Zwei Schalter legen fest, ob bei jeder Suche mitgefragt wird und ob Claude dort schreiben darf. Fällt der Server aus, läuft die eigene Suche normal weiter.
+Im Programm unter *Einstellungen → Server* zuerst *Meine Geräte* oder *Team* wählen, dann Adresse und Schlüssel eintragen und auf *Verbindung prüfen* klicken. Danach lässt sich einstellen, wie viele Treffer vom Server dazukommen und ob dort geschrieben wird.
 
 ### https
 
@@ -299,8 +353,10 @@ ngr einlesen [--neu]                 Einlesen anstoßen (--neu: komplett neu)
 ngr einstellen notizen=D:\Notizen    Einstellung ändern
 ngr modell <name> [--holen]          Ein Suchmodell laden und prüfen
 ngr katalog                          Namen aller ladbaren Modelle
+ngr verbinden [werkzeug] [--hooks] [--hinweis]    KI-Werkzeuge zeigen oder eines verbinden
+ngr trennen <werkzeug>               Eintrag wieder herausnehmen
 ngr claude ein|aus                   Claude-Code-Anbindung an- oder abmelden
-ngr server [--port 47800] [--name Team]    Team-Server starten
+ngr server [--port 47800] [--name Zuhause]    Server starten
 ngr zugang neu <name> <rolle> | liste | weg <name>
 ngr beenden                          Dienst und Fenster beenden
 ```
@@ -334,29 +390,37 @@ cd app && cargo tauri build        # Dienst, Fenster und NSIS-Installer
 node setup-huelle/bauen.js         # Installer-Oberfläche
 ```
 
-**Dienst und Team-Server (Linux).** Voraussetzung: Rust (stable).
+**Dienst und Server (Linux, macOS).** Voraussetzung: Rust (stable).
 
 ```bash
 cargo build --release -p neurogram-kern --no-default-features --features rechnen
 bash werkzeug/server-test.sh target/release/ngr     # Selbsttest von Anfang bis Ende
 ```
 
-Jeder Stand auf `main` wird automatisch für x86_64 und ARM64 gebaut und getestet, samt Docker-Abbild ([Bau](../../actions/workflows/bau.yml)).
+**Programm (Linux, macOS).** Zusätzlich die [Tauri-Voraussetzungen](https://tauri.app/start/prerequisites/) und `cargo install tauri-cli`.
+
+```bash
+sh werkzeug/ngr-bauen.sh           # baut den Dienst und legt ihn für das Paket bereit
+cd app && cargo tauri build        # .deb und .rpm, auf macOS .dmg
+```
+
+Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Linux (x86_64, ARM64) und macOS, das Docker-Abbild und das Programm für Linux und macOS ([Bau](../../actions/workflows/bau.yml)).
 
 | Ordner | Inhalt |
 |---|---|
-| `kern/` | Dienst, Suche, Einlesen, Team-Server, Claude-Anbindung (`ngr`) |
+| `kern/` | Dienst, Suche, Einlesen, Server, Anbindung der KI-Werkzeuge (`ngr`) |
 | `app/` | Fenster (Tauri): Einstellungen, Reader, Grafik, Live-Hintergrund |
 | `setup-huelle/` | Oberfläche des Installers |
-| `werkzeug/` | Modell-Export und Server-Selbsttest |
+| `werkzeug/` | Modell-Export, Server-Selbsttest, Bau-Helfer für Linux und macOS |
 
 ## Datenschutz
 
 - Standard: Alles wird lokal verarbeitet. Es gibt kein Konto und keine Übertragung an Dritte.
 - **Online-Suchmodell** (nur wenn gewählt): Texte und Fragen gehen an den gewählten Anbieter.
-- **Team-Server** (nur wenn verbunden): Fragen gehen an den eigenen Server. Das eigene Wissen wird nicht hochgeladen. Geschrieben wird dort nur, wenn der Schalter an ist.
-- **Lernen mit Claude** (nur wenn gewählt): nutzt das Claude-Konto des Benutzers. Alternativ ein lokales Modell.
-- Zugangsschlüssel werden mit dem Windows-Konto verschlüsselt gespeichert.
+- **Server** (nur wenn verbunden): Fragen gehen an den eigenen Server. Als *Team* wird das eigene Wissen nie hochgeladen, und geschrieben wird dort nur auf ausdrücklichen Wunsch. Als *Meine Geräte* landet Gemerktes dort; Notizen nur, wenn man sie hochlädt.
+- **KI-Werkzeuge:** Neurogram trägt in deren Einstellungen nur den eigenen Eintrag ein und lässt eine Datei unberührt, die es nicht sicher lesen kann.
+- **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude-Konto des Benutzers oder ein eigenes Modell.
+- Zugangsschlüssel werden unter Windows mit dem Windows-Konto verschlüsselt gespeichert, auf Linux und macOS in der eigenen Einstellungsdatei.
 - Der Desktop-Hintergrund zeigt keine Notiznamen oder Inhalte.
 
 ## Lizenz

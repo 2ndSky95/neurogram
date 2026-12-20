@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts a team server in a temporary folder and checks it end to end:
+# Starts a server in a temporary folder and checks it end to end:
 # access tokens and roles, writing, and that the search finds by meaning.
 # Usage: server-test.sh <path to ngr> [model]      (model "" = words only, nothing is downloaded)
 set -euo pipefail
@@ -38,8 +38,17 @@ ruf /merken "$TOKEN" '{"titel":"Sicherung","text":"Das Backup startet jede Nacht
 LESER="$("$NGR" zugang neu leser lesen | grep -o 'ng_[0-9a-f]\{64\}')"
 [ "$(code /merken "$LESER" '{"titel":"X","text":"y"}')" = 403 ] || fehler "Ein Leser durfte schreiben."
 
+# notes of another device arrive whole; a path cannot leave the server's own tree
+ABL="$(ruf /ablegen "$TOKEN" '{"herkunft":"Laptop","notizen":[{"pfad":"Haus/Heizung.md","titel":"Heizung","inhalt":"# Heizung\n\nDie Therme wird jedes Jahr im Oktober gewartet."},{"pfad":"../../etc/draussen.txt","inhalt":"x"},{"pfad":"leer.md","inhalt":"  "}]}')"
+echo "$ABL" | grep -q '"neu":1' || fehler "Ablegen hat die Notiz nicht angenommen: $ABL"
+echo "$ABL" | grep -q '"ausgelassen":2' || fehler "Ablegen hat einen unerlaubten Pfad nicht ausgelassen: $ABL"
+ruf /ablegen "$TOKEN" '{"notizen":[{"pfad":"Haus/Heizung.md","titel":"Heizung","inhalt":"# Heizung\n\nDie Therme wird jedes Jahr im Oktober gewartet."}]}' | grep -q '"gleich":1' || fehler "Dieselbe Notiz wurde ein zweites Mal abgelegt."
+[ "$(code /ablegen "$LESER" '{"notizen":[]}')" = 403 ] || fehler "Ein Leser durfte Notizen ablegen."
+[ "$(code /hochladen "$TOKEN" '{}')" = 404 ] || fehler "/hochladen ist übers Netz erreichbar."
+
 erster() { python3 -c 'import json,sys; t=json.load(sys.stdin)["treffer"]; print(t[0]["titel"] if t else "")'; }
 [ "$(ruf /suche "$LESER" '{"frage":"Urlaub Kalender","n":1}' | erster)" = Urlaubsregel ] || fehler "Die Wortsuche findet die Notiz nicht."
+[ "$(ruf /suche "$LESER" '{"frage":"Therme gewartet","n":1}' | erster)" = Heizung ] || fehler "Die abgelegte Notiz wird nicht gefunden."
 
 if [ -n "$MODELL" ]; then
   # question and note share no word: only a working search model finds this

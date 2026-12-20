@@ -7,6 +7,10 @@
 //! The reader and the graph only read the database; they never change it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+#[cfg(windows)]
+mod wand;
+#[cfg(not(windows))]
+#[path = "wand_ohne.rs"]
 mod wand;
 
 use std::path::{Path, PathBuf};
@@ -21,6 +25,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
+#[cfg(windows)]
 const AUTOSTART_SCHLUESSEL: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 use kern::katalog;
 
@@ -105,11 +110,23 @@ fn rechner() -> &'static Rechner {
         let frage = "$ErrorActionPreference='SilentlyContinue'; \
             Get-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0*' | % { 'K|' + $_.DriverDesc + '|' + $_.'HardwareInformation.qwMemorySize' }; \
             'R|' + (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory";
-        let mut c = std::process::Command::new("powershell");
-        c.args(["-NoProfile", "-Command", frage]);
-        ohne_fenster(&mut c);
-        let aus = c.output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+        let aus = if cfg!(windows) {
+            let mut c = std::process::Command::new("powershell");
+            c.args(["-NoProfile", "-Command", frage]);
+            ohne_fenster(&mut c);
+            c.output().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default()
+        } else {
+            String::new()
+        };
         let mut r = Rechner { karten: vec![], ram_mb: 0 };
+        if cfg!(target_os = "linux") {
+            // "MemTotal:       65803220 kB"
+            let t = std::fs::read_to_string("/proc/meminfo").unwrap_or_default();
+            r.ram_mb = t.lines().find_map(|l| l.strip_prefix("MemTotal:")).and_then(|l| l.split_whitespace().next()).and_then(|z| z.parse::<u64>().ok()).unwrap_or(0) / 1024;
+        } else if cfg!(target_os = "macos") {
+            let o = std::process::Command::new("sysctl").args(["-n", "hw.memsize"]).output();
+            r.ram_mb = o.ok().and_then(|o| String::from_utf8_lossy(&o.stdout).trim().parse::<u64>().ok()).unwrap_or(0) / (1 << 20);
+        }
         for l in aus.lines().map(str::trim) {
             let t: Vec<&str> = l.split('|').collect();
             match t.as_slice() {
@@ -216,6 +233,20 @@ fn modell_eigen(pfad: String) -> Result<String, String> {
     Ok(name)
 }
 
+/// Other coding assistants on this computer and whether they use the memory.
+#[tauri::command(async)]
+fn werkzeuge_stand() -> Value {
+    json!({"liste": kern::anbinden::stand(&kern::anbinden::Orte::echt()), "schnipsel": kern::anbinden::schnipsel()})
+}
+
+/// Connects one assistant (or takes our entry out of its files again).
+#[tauri::command(async)]
+fn werkzeug_setzen(id: String, an: bool, hooks: bool, hinweis: bool) -> Result<Value, String> {
+    let orte = kern::anbinden::Orte::echt();
+    kern::anbinden::setzen(&orte, &id, an, hooks, hinweis).map_err(f)?;
+    Ok(kern::anbinden::stand(&orte))
+}
+
 /// Protects an access key the user typed, for the settings file (never stored readable).
 #[tauri::command]
 fn schluessel_schuetzen(klar: String) -> String {
@@ -265,6 +296,7 @@ fn alte_db(e: &Einstellungen) -> Option<PathBuf> {
     e.notizen.as_ref().map(|n| n.join(".gedaechtnis").join("gedaechtnis.db")).filter(|p| p.is_file())
 }
 
+#[cfg(windows)]
 fn autostart_an() -> bool {
     winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
         .open_subkey(AUTOSTART_SCHLUESSEL)
@@ -272,6 +304,7 @@ fn autostart_an() -> bool {
         .is_ok()
 }
 
+#[cfg(windows)]
 fn autostart_setzen(an: bool) -> anyhow::Result<()> {
     let (k, _) = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER).create_subkey(AUTOSTART_SCHLUESSEL)?;
     if an {
@@ -283,7 +316,47 @@ fn autostart_setzen(an: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Linux: an entry in ~/.config/autostart. macOS: a launch agent of this user.
+#[cfg(not(windows))]
+fn autostart_datei() -> PathBuf {
+    if cfg!(target_os = "macos") {
+        dirs::home_dir().unwrap_or_default().join("Library/LaunchAgents/app.neurogram.desktop.plist")
+    } else {
+        dirs::config_dir().unwrap_or_default().join("autostart/neurogram.desktop")
+    }
+}
+
+#[cfg(not(windows))]
+fn autostart_an() -> bool {
+    autostart_datei().is_file()
+}
+
+#[cfg(not(windows))]
+fn autostart_setzen(an: bool) -> anyhow::Result<()> {
+    let datei = autostart_datei();
+    if !an {
+        let _ = std::fs::remove_file(&datei);
+        return Ok(());
+    }
+    let exe = std::env::current_exe()?;
+    let exe = exe.to_string_lossy();
+    let text = if cfg!(target_os = "macos") {
+        let x = exe.replace('&', "&amp;").replace('<', "&lt;");
+        format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>Label</key><string>app.neurogram.desktop</string>\n<key>ProgramArguments</key><array><string>{x}</string><string>--hintergrund</string></array>\n<key>RunAtLoad</key><true/>\n</dict></plist>\n"
+        )
+    } else {
+        format!("[Desktop Entry]\nType=Application\nName=Neurogram\nExec=\"{}\" --hintergrund\nX-GNOME-Autostart-enabled=true\n", exe.replace('"', "\\\""))
+    };
+    if let Some(o) = datei.parent() {
+        std::fs::create_dir_all(o)?;
+    }
+    std::fs::write(&datei, text)?;
+    Ok(())
+}
+
 /// Registers the .ng file type for this user: a double click opens the file in the reader.
+#[cfg(windows)]
 fn endung_eintragen() -> anyhow::Result<()> {
     let exe = std::env::current_exe()?;
     let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
@@ -302,9 +375,21 @@ fn endung_eintragen() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Elsewhere the package itself declares the file type.
+#[cfg(not(windows))]
+fn endung_eintragen() -> anyhow::Result<()> {
+    Ok(())
+}
+
 fn installiert_fuer() -> &'static str {
     let p = pfade::programm().to_string_lossy().to_lowercase();
-    if p.contains("program files") { "alle" } else if p.contains("appdata") { "benutzer" } else { "entwicklung" }
+    if p.contains("program files") || p.starts_with("/usr/") || p.starts_with("/applications/") {
+        "alle"
+    } else if p.contains("appdata") || p.contains("/applications/") {
+        "benutzer"
+    } else {
+        "entwicklung"
+    }
 }
 
 #[tauri::command(async)]
@@ -315,7 +400,8 @@ fn lage() -> Value {
     let chats = std::fs::read_dir(&verlaeufe).map(|r| r.flatten().filter_map(|p| std::fs::read_dir(p.path()).ok()).flatten().flatten().filter(|d| d.path().extension().is_some_and(|x| x == "jsonl")).count()).unwrap_or(0);
     json!({
         "einstellungen": e,
-        "benutzer": std::env::var("USERNAME").unwrap_or_default(),
+        "benutzer": std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default(),
+        "system": std::env::consts::OS,
         "programm": pfade::programm(),
         "installiert_fuer": installiert_fuer(),
         "daten": pfade::daten(),
@@ -345,7 +431,7 @@ fn ordner_zahl(pfad: String) -> Value {
 }
 
 fn ngr(args: &[&str]) -> anyhow::Result<String> {
-    let mut c = std::process::Command::new(pfade::programm().join("ngr.exe"));
+    let mut c = std::process::Command::new(pfade::programm().join(if cfg!(windows) { "ngr.exe" } else { "ngr" }));
     c.args(args);
     ohne_fenster(&mut c);
     let o = c.output()?;
@@ -523,7 +609,8 @@ fn status() -> Value {
 
 #[tauri::command(async)]
 async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
-    if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen"].contains(&pfad.as_str()) {
+    // every path the windows call has to stand here; a test in the core compares both sides
+    if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen", "/verlauf", "/kern", "/merksatz", "/hochladen"].contains(&pfad.as_str()) {
         return Err("nicht erlaubt".into());
     }
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?
@@ -793,8 +880,14 @@ fn grafik_kanten(con: &Connection, merken: bool) -> Result<Value, String> {
 
 #[tauri::command(async)]
 fn gelernt() -> Result<Vec<Value>, String> {
-    zeilen(&db()?, "SELECT id, zeit, art, pfad, titel, nachher, vorher, herkunft, zurueck FROM gelernt WHERE art<>'zurueck' ORDER BY id DESC LIMIT 300", [],
-        &["id", "zeit", "art", "pfad", "titel", "nachher", "vorher", "herkunft", "zurueck"])
+    let con = db()?;
+    // with kind, weight and origin of each entry; a file the service has not opened since the
+    // update has no such table yet
+    zeilen(&con, "SELECT g.id, g.zeit, g.art, g.pfad, g.titel, g.nachher, g.vorher, g.herkunft, g.zurueck, m.sorte, m.gewicht, m.wie, m.kern
+        FROM gelernt g LEFT JOIN merksaetze m ON m.pfad=g.pfad WHERE g.art<>'zurueck' ORDER BY g.id DESC LIMIT 500", [],
+        &["id", "zeit", "art", "pfad", "titel", "nachher", "vorher", "herkunft", "zurueck", "sorte", "gewicht", "wie", "kern"])
+    .or_else(|_| zeilen(&con, "SELECT id, zeit, art, pfad, titel, nachher, vorher, herkunft, zurueck FROM gelernt WHERE art<>'zurueck' ORDER BY id DESC LIMIT 300", [],
+        &["id", "zeit", "art", "pfad", "titel", "nachher", "vorher", "herkunft", "zurueck"]))
 }
 
 #[tauri::command(async)]
@@ -827,7 +920,7 @@ fn fenster(app: &AppHandle, wer: &str) {
         "grafik" => ("grafik.html", "Neurogram Grafik", 1100.0, 760.0),
         _ => return,
     };
-    let _ = WebviewWindowBuilder::new(app, wer, WebviewUrl::App(datei.into()))
+    let w = WebviewWindowBuilder::new(app, wer, WebviewUrl::App(datei.into()))
         .title(titel)
         .inner_size(b, h)
         .min_inner_size(720.0, 480.0)
@@ -835,7 +928,62 @@ fn fenster(app: &AppHandle, wer: &str) {
         // the graph is nothing but the network: no title bar
         .decorations(wer != "grafik")
         .build();
+    if let (Ok(w), "reader") = (w, wer) {
+        reader_eigen(app, w);
+    }
 }
+
+/// The reader is a program of its own to the eye: own icon, own button in the taskbar.
+fn reader_eigen(app: &AppHandle, w: tauri::WebviewWindow) {
+    let _ = w.set_icon(tauri::image::Image::new(include_bytes!("../icons/reader-128.rgba"), 128, 128));
+    let _ = app.run_on_main_thread(move || eigene_taskleiste(&w, "app.neurogram.reader"));
+}
+
+/// Gives a window its own group in the Windows taskbar, apart from the other windows of the program.
+#[cfg(windows)]
+fn eigene_taskleiste(w: &tauri::WebviewWindow, kennung: &str) {
+    use std::ffi::c_void;
+    #[repr(C)]
+    struct Guid(u32, u16, u16, [u8; 8]);
+    #[repr(C)]
+    struct Schluessel {
+        fmtid: Guid,
+        pid: u32,
+    }
+    // PROPVARIANT holding a wide string (VT_LPWSTR)
+    #[repr(C)]
+    struct Variante {
+        vt: u16,
+        r: [u16; 3],
+        zeiger: *const u16,
+        rest: usize,
+    }
+    #[link(name = "shell32")]
+    unsafe extern "system" {
+        fn SHGetPropertyStoreForWindow(hwnd: *mut c_void, riid: *const Guid, ppv: *mut *mut c_void) -> i32;
+    }
+    let Ok(hwnd) = w.hwnd() else { return };
+    // IPropertyStore and PKEY_AppUserModel_ID
+    let iid = Guid(0x886d8eeb, 0x8cf2, 0x4446, [0x8d, 0x02, 0xcd, 0xba, 0x1d, 0xbd, 0xcf, 0x99]);
+    let key = Schluessel { fmtid: Guid(0x9F4C2855, 0x9F79, 0x4B39, [0xA8, 0xD0, 0xE1, 0xD4, 0x2D, 0xE1, 0xD5, 0xF3]), pid: 5 };
+    let text: Vec<u16> = kennung.encode_utf16().chain(Some(0)).collect();
+    let wert = Variante { vt: 31, r: [0; 3], zeiger: text.as_ptr(), rest: 0 };
+    unsafe {
+        let mut lager: *mut c_void = std::ptr::null_mut();
+        if SHGetPropertyStoreForWindow(hwnd.0 as *mut c_void, &iid, &mut lager) < 0 || lager.is_null() {
+            return;
+        }
+        // method table: QueryInterface, AddRef, Release, GetCount, GetAt, GetValue, SetValue, Commit
+        let tafel = *(lager as *const *const [usize; 8]);
+        let setzen: unsafe extern "system" fn(*mut c_void, *const Schluessel, *const Variante) -> i32 = std::mem::transmute((*tafel)[6]);
+        let frei: unsafe extern "system" fn(*mut c_void) -> u32 = std::mem::transmute((*tafel)[2]);
+        setzen(lager, &key, &wert);
+        frei(lager);
+    }
+}
+
+#[cfg(not(windows))]
+fn eigene_taskleiste(_w: &tauri::WebviewWindow, _kennung: &str) {}
 
 #[tauri::command(async)]
 fn bildschirme(app: AppHandle) -> Value {
@@ -907,12 +1055,15 @@ fn datei_fenster(app: &AppHandle, pfad: &Path) {
     let name = pfad.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     // percent-encode the path for the page address
     let kodiert: String = pfad.to_string_lossy().bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
-    let _ = WebviewWindowBuilder::new(app, format!("datei{}", NR.fetch_add(1, std::sync::atomic::Ordering::Relaxed)), WebviewUrl::App(format!("reader.html?datei={kodiert}").into()))
+    let w = WebviewWindowBuilder::new(app, format!("datei{}", NR.fetch_add(1, std::sync::atomic::Ordering::Relaxed)), WebviewUrl::App(format!("reader.html?datei={kodiert}").into()))
         .title(format!("{name} – Neurogram Reader"))
         .inner_size(1240.0, 800.0)
         .min_inner_size(720.0, 480.0)
         .center()
         .build();
+    if let Ok(w) = w {
+        reader_eigen(app, w);
+    }
 }
 
 fn aus_argumenten(app: &AppHandle, args: &[String]) -> bool {
@@ -954,7 +1105,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, umstieg_stand, umstieg, ausgeben
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, umstieg_stand, umstieg, ausgeben, werkzeuge_stand, werkzeug_setzen
         ])
         .setup(move |app| {
             let einst = MenuItem::with_id(app, "haupt", "Einstellungen", true, None::<&str>)?;
@@ -965,7 +1116,7 @@ fn main() {
             let wand_an = CheckMenuItem::with_id(app, "wand", "Live-Hintergrund", true, wand::gespeichert().is_some(), None::<&str>)?;
             app.manage(wand::Wand::default());
             *app.state::<wand::Wand>().schalter.lock().unwrap() = Some(wand_an.clone());
-            let menue = Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &ende])?;
+            let menue = if cfg!(windows) { Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &ende])? } else { Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &ende])? };
             TrayIconBuilder::with_id("neurogram")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Neurogram")

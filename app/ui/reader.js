@@ -1,82 +1,244 @@
-// Reader: read the memory like a notes app, search it like Claude does, see it as a graph.
-// Read only: nothing here changes the database.
-let liste = [], mitChats = false, aktuell = null, verlauf = [], netz = null, zu = new Set(JSON.parse(localStorage.zu || "[]"));
-let sortierung = localStorage.reader_sort || "az";
+// Reader: read the memory like a notes app (folder tree, tabs, links both ways), search it the
+// way the assistant does, see it as a graph. Read only: nothing here changes the knowledge file.
+const app = $("#app");
+let liste = [], nachId = new Map();
+const merk = (k, v) => v === undefined ? localStorage["reader_" + k] : (localStorage["reader_" + k] = v);
+let mitChats = merk("chats") === "1";
+let sortierung = merk("sort") || "az";
+const offen = new Set(JSON.parse(merk("offen") || "[]"));
+let ansicht = "lesen";
 
-const ARTEN = { neu: "Neu angelegt", geaendert: "Ergänzt", karte: "Karte neu", zurueck: "Zurückgenommen" };
+// --- widths: drag the handle between the panels -------------------------------------------------
+const BREITEN = { links: [270, 170, 560], rechts: [260, 180, 520] };
+for (const [k, [std]] of Object.entries(BREITEN)) app.style.setProperty("--" + k, (+merk("b_" + k) || std) + "px");
+$$(".griff").forEach(g => {
+  const k = g.dataset.g, [std, min, max] = BREITEN[k];
+  g.onpointerdown = e => {
+    e.preventDefault();
+    g.setPointerCapture(e.pointerId);
+    g.classList.add("zieht"); document.body.classList.add("zieht");
+    const start = e.clientX, vorher = parseFloat(getComputedStyle(app).getPropertyValue("--" + k));
+    g.onpointermove = m => {
+      const b = Math.round(Math.min(max, Math.max(min, vorher + (m.clientX - start) * (k === "links" ? 1 : -1))));
+      app.style.setProperty("--" + k, b + "px");
+      merk("b_" + k, b);
+    };
+    g.onpointerup = () => { g.onpointermove = g.onpointerup = null; g.classList.remove("zieht"); document.body.classList.remove("zieht"); };
+  };
+  g.ondblclick = () => { app.style.setProperty("--" + k, std + "px"); merk("b_" + k, std); };
+});
+function leiste(seite, an) {
+  if (an === undefined) an = app.classList.contains("ohne-" + seite);
+  app.classList.toggle("ohne-" + seite, !an);
+  merk("zeige_" + seite, an ? "1" : "0");
+  $(seite === "links" ? "#b-dateien" : "#b-rechts").classList.toggle("an", an);
+}
+leiste("links", merk("zeige_links") !== "0");
+leiste("rechts", merk("zeige_rechts") !== "0");
 
+// --- file tree ----------------------------------------------------------------------------------
+const CC = "Claude-Code-Verlauf/";
+/** Folders of a document as shown in the tree; saved Claude Code sessions are filed by month. */
+function wegVon(d) {
+  if (d.pfad.startsWith(CC)) return ["Claude-Code-Gespräche", (d.geaendert || "").slice(0, 7) || "ohne Datum"];
+  const t = d.pfad.split("/").slice(0, -1);
+  if (t[0] === "neurogram") t[0] = "Neurogram";
+  return t;
+}
+function nameVon(d) {
+  if (d.pfad.startsWith(CC)) return d.titel.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") || d.titel;
+  return d.pfad.split("/").pop().replace(/\.md$/i, "") || d.titel;
+}
+function baumDaten() {
+  const neu = (name, pfad) => ({ name, pfad, ordner: new Map(), dateien: [], zahl: 0 });
+  const wurzel = neu("", "");
+  for (const d of liste) {
+    let k = wurzel;
+    for (const t of wegVon(d)) {
+      if (!k.ordner.has(t)) k.ordner.set(t, neu(t, k.pfad + t + "/"));
+      k = k.ordner.get(t);
+      k.zahl++;
+    }
+    k.dateien.push(d);
+  }
+  return wurzel;
+}
+const MONAT = /^\d{4}-\d{2}$/;
+function ordnerName(n) {
+  if (!MONAT.test(n)) return n;
+  const [j, m] = n.split("-");
+  return new Date(+j, +m - 1, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+}
+function sortiert(dateien) {
+  const d = [...dateien];
+  if (sortierung === "az") d.sort((a, b) => nameVon(a).localeCompare(nameVon(b), "de", { numeric: true }));
+  else if (sortierung === "za") d.sort((a, b) => nameVon(b).localeCompare(nameVon(a), "de", { numeric: true }));
+  else if (sortierung === "neu") d.sort((a, b) => (b.geaendert || "").localeCompare(a.geaendert || ""));
+  else if (sortierung === "alt") d.sort((a, b) => (a.geaendert || "9").localeCompare(b.geaendert || "9"));
+  else d.sort((a, b) => (b.genutzt || 0) - (a.genutzt || 0) || nameVon(a).localeCompare(nameVon(b), "de"));
+  return d;
+}
+function dateiEl(d, flach) {
+  const chat = d.art !== "wissen";
+  const zusatz = sortierung === "neu" || sortierung === "alt" || flach ? datum(d.geaendert) : sortierung === "oft" && d.genutzt ? d.genutzt + "×" : "";
+  const a = el("div.kn.datei" + (chat ? ".chat" : "") + (aktiverTab() && aktiverTab().id === d.id ? ".an" : ""), { title: d.pfad.startsWith(CC) ? d.titel : d.pfad, "data-id": d.id },
+    chat ? ico("chat", "art") : null, el("span", { text: nameVon(d) }), zusatz ? el("em", { text: zusatz }) : null);
+  a.onclick = e => oeffnen({ id: d.id }, { neuerTab: e.ctrlKey || e.metaKey });
+  a.onauxclick = e => { if (e.button === 1) { e.preventDefault(); oeffnen({ id: d.id }, { neuerTab: true, imHintergrund: true }); } };
+  return a;
+}
+/** Fills a folder only when it is opened: thousands of chats cost nothing until then. */
+function ordnerFuellen(k, ziel) {
+  const ord = [...k.ordner.values()].sort((a, b) => MONAT.test(a.name) && MONAT.test(b.name) ? b.name.localeCompare(a.name) : a.name.localeCompare(b.name, "de", { numeric: true }));
+  for (const o of ord) ziel.append(ordnerEl(o));
+  const dat = sortiert(k.dateien);
+  let gezeigt = 0;
+  const weiter = () => {
+    for (const d of dat.slice(gezeigt, gezeigt + 250)) ziel.append(dateiEl(d));
+    gezeigt = Math.min(dat.length, gezeigt + 250);
+    if (gezeigt < dat.length) {
+      const m = el("div.kn.mehr", { text: `${zahl(dat.length - gezeigt)} weitere zeigen` });
+      m.onclick = () => { m.remove(); weiter(); };
+      ziel.append(m);
+    }
+  };
+  weiter();
+}
+function ordnerEl(k) {
+  const auf = offen.has(k.pfad);
+  const kinder = el("div.kinder");
+  const kopf = el("div.kn", { title: k.pfad.slice(0, -1) }, ico("chev", "chev"), el("span", { text: ordnerName(k.name) }), el("em", { text: zahl(k.zahl) }));
+  const box = el("div.ordner" + (auf ? ".auf" : ""), {}, kopf, kinder);
+  const fuellen = () => { if (!kinder.dataset.voll) { kinder.dataset.voll = 1; ordnerFuellen(k, kinder); } };
+  kopf.onclick = () => {
+    const an = box.classList.toggle("auf");
+    an ? offen.add(k.pfad) : offen.delete(k.pfad);
+    merk("offen", JSON.stringify([...offen]));
+    if (an) fuellen();
+  };
+  if (auf) fuellen();
+  return box;
+}
+function baum() {
+  const b = $("#baum"), f = $("#filter").value.trim().toLowerCase();
+  b.replaceChildren();
+  $("#lkopf-text").textContent = liste.length ? `Dateien · ${zahl(liste.length)}` : "Dateien";
+  if (!liste.length) return b.append(el("div.leer-hinweis", { text: "Noch nichts eingelesen." }));
+  if (f) {
+    // typing filters by title and path: a flat list, best matches first
+    const worte = f.split(/\s+/);
+    const passend = liste.filter(d => { const t = (d.titel + " " + d.pfad).toLowerCase(); return worte.every(w => t.includes(w)); })
+      .sort((a, c) => (nameVon(a).toLowerCase().startsWith(worte[0]) ? 0 : 1) - (nameVon(c).toLowerCase().startsWith(worte[0]) ? 0 : 1) || (a.art !== "wissen") - (c.art !== "wissen") || nameVon(a).localeCompare(nameVon(c), "de"));
+    if (!passend.length) return b.append(el("div.leer-hinweis", { text: "Kein Titel passt. Enter sucht im Inhalt." }));
+    for (const d of passend.slice(0, 300)) b.append(dateiEl(d, true));
+    if (passend.length > 300) b.append(el("div.leer-hinweis", { text: `${zahl(passend.length - 300)} weitere. Mehr tippen, um einzugrenzen.` }));
+    return;
+  }
+  ordnerFuellen(baumDaten(), b);
+}
+/** Marks the open document in the tree and opens the folders above it. */
+function imBaumZeigen(d) {
+  let p = "", neu = false;
+  for (const t of wegVon(d)) { p += t + "/"; if (!offen.has(p)) { offen.add(p); neu = true; } }
+  if (neu) { merk("offen", JSON.stringify([...offen])); if (!$("#filter").value) baum(); }
+  $$("#baum .kn.datei").forEach(a => a.classList.toggle("an", +a.dataset.id === d.id));
+  const a = $("#baum .kn.datei.an");
+  if (a) a.scrollIntoView({ block: "nearest" });
+}
 async function laden() {
-  liste = await invoke("dokumente", { chats: mitChats, datei: DATEI });
-  farbenVerteilen(liste.filter(d => d.art !== "chat").map(d => bereichVon(d.pfad)));
-  baum($("#suche").value);
+  try { liste = await invoke("dokumente", { chats: mitChats, datei: DATEI }); }
+  catch (e) { liste = []; $("#baum").replaceChildren(el("div.leer-hinweis", { text: "Die Wissensdatei lässt sich nicht lesen: " + e })); return; }
+  nachId = new Map(liste.map(d => [d.id, d]));
+  farbenVerteilen(liste.filter(d => d.art === "wissen").map(d => bereichVon(d.pfad)));
+  baum();
   bereicheFuellen();
 }
 
-function gruppeVon(d) {
-  return d.art === "chat" ? (d.pfad.startsWith("Claude-Code-Verlauf/") ? "Claude-Code-Chats" : "Chat-Archiv") : d.pfad.startsWith("neurogram/") ? "Neurogram · " + bereichVon(d.pfad) : bereichVon(d.pfad);
+// small menus ---------------------------------------------------------------------------------
+function menue(anker, punkte) {
+  $(".kmenue")?.remove();
+  const m = el("div.kmenue");
+  for (const [text, an, wenn] of punkte) { const b = el("button" + (an ? ".an" : ""), {}, el("i"), text); b.onclick = () => { m.remove(); wenn(); }; m.append(b); }
+  document.body.append(m);
+  const r = anker.getBoundingClientRect(), g = m.getBoundingClientRect();
+  m.style.left = Math.max(6, Math.min(r.left, innerWidth - g.width - 6)) + "px";
+  m.style.top = Math.min(r.bottom + 4, innerHeight - g.height - 6) + "px";
+  setTimeout(() => addEventListener("mousedown", function zu(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener("mousedown", zu); } }));
 }
-function eintrag(d, mitDatum) {
-  const a = el("a" + (aktuell && aktuell.id === d.id ? ".an" : ""), { title: d.pfad, "data-id": d.id }, ico(d.art === "chat" ? "chat" : "file"), el("span.ellipse", { text: d.titel }),
-    mitDatum ? el("em", { text: datum(d.geaendert) }) : null);
-  a.onclick = () => oeffnen({ id: d.id });
-  return a;
+$("#k-sort").onclick = e => menue(e.currentTarget, [["Name (A bis Z)", "az"], ["Name (Z bis A)", "za"], ["Geändert (neu zuerst)", "neu"], ["Geändert (alt zuerst)", "alt"], ["Oft an die KI gegeben", "oft"]]
+  .map(([t, w]) => [t, sortierung === w, () => { sortierung = w; merk("sort", w); baum(); }]));
+$("#k-zu").onclick = () => { offen.clear(); merk("offen", "[]"); baum(); };
+function chatsSetzen(an) {
+  mitChats = an; merk("chats", an ? "1" : "0");
+  $("#k-chats").classList.toggle("an", an);
+  $("#k-chats").title = an ? "Chats im Baum ausblenden" : "Chats im Baum zeigen";
+  return laden();
 }
-function baum(filter = "") {
-  const b = $("#baum");
-  b.replaceChildren();
-  const f = filter.toLowerCase();
-  const passend = liste.filter(d => !f || d.titel.toLowerCase().includes(f) || d.pfad.toLowerCase().includes(f));
-  if (!passend.length) {
-    if (f && liste.length) { baum(""); b.prepend(el("div.leer-hinweis", { text: "Kein Titel passt. Enter sucht im Inhalt." })); }
-    else b.append(el("div.leer-hinweis", { text: "Noch nichts eingelesen." }));
-    return;
-  }
-  if (sortierung === "neu") {
-    // newest first, flat: what changed lately
-    const e = el("div.eintraege.flach");
-    for (const d of passend.filter(d => d.geaendert).sort((x, y) => y.geaendert.localeCompare(x.geaendert)).slice(0, 150)) e.append(eintrag(d, true));
-    b.append(e);
-    return;
-  }
-  const gruppen = new Map();
-  for (const d of passend) {
-    const g = gruppeVon(d);
-    if (!gruppen.has(g)) gruppen.set(g, []);
-    gruppen.get(g).push(d);
-  }
-  for (const [g, doks] of [...gruppen].sort((x, y) => x[0].localeCompare(y[0], "de"))) {
-    const kopf = el("button", {}, el("i", { style: `background:${farbe(g.replace("Neurogram · ", ""))}` }), g, el("span", { text: doks.length }));
-    const box = el("div.gruppe" + (zu.has(g) && !f ? ".zu" : ""), {}, kopf);
-    kopf.onclick = () => { box.classList.toggle("zu"); box.classList.contains("zu") ? zu.add(g) : zu.delete(g); localStorage.zu = JSON.stringify([...zu]); };
-    const e = el("div.eintraege");
-    for (const d of doks.slice(0, 400)) e.append(eintrag(d));
-    box.append(e);
-    b.append(box);
-  }
-}
+$("#k-chats").onclick = () => chatsSetzen(!mitChats);
+$("#k-chats").classList.toggle("an", mitChats);
+$("#filter").oninput = () => baum();
+$("#filter").onkeydown = e => {
+  if (e.key === "Enter" && e.target.value.trim()) suchen(e.target.value.trim());
+  if (e.key === "Escape") { e.target.value = ""; baum(); }
+};
 
-/** Opens a document. `ziel` (from a search hit): jump to that heading and mark the question words. */
-async function oeffnen(was, merken = true, ziel = null) {
-  let d;
-  if (was.geteilt) {
-    // a note of the team's server: fetched from there, it is not in this file
-    try {
-      const r = await invoke("dienst", { pfad: "/lesen", daten: { nr: was.nr, umfang: "notiz", max_zeichen: 200000 } });
-      const text = (r.text || "").replace(/^[^\n]*\n/, "");
-      d = { id: 0, titel: was.titel, pfad: was.geteilt + "/" + (was.pfad || was.titel).replace(/^neurogram\//, ""), inhalt: text, geaendert: was.stand, rueck: [], verlauf: [], geteilt: was.geteilt };
-    } catch (x) { $("#suchzeit").textContent = "Der Server antwortet nicht: " + x; return; }
-  } else
-  try { d = await invoke("dokument", { ...was, datei: DATEI }); } catch { return; }
-  if (merken && aktuell) verlauf.push({ id: aktuell.id });
-  aktuell = d;
+// --- tabs ---------------------------------------------------------------------------------------
+let tabs = [], aktiv = 0, tabZaehler = 0;
+const aktiverTab = () => tabs[aktiv];
+function tabsMerken() { merk("tabs", JSON.stringify({ ids: tabs.map(t => t.id).filter(Boolean), aktiv })); }
+function tabsZeichnen() {
+  const leisteEl = $("#tabs");
+  leisteEl.replaceChildren();
+  tabs.forEach((t, i) => {
+    const x = el("button.x", { title: "Tab schließen (Strg+W)" }, ico("x"));
+    x.onclick = e => { e.stopPropagation(); tabZu(i); };
+    const b = el("div.reiter" + (i === aktiv && ansicht === "lesen" ? ".an" : ""), { title: t.dok ? t.dok.pfad : "" }, el("span", { text: t.titel }), x);
+    b.onclick = () => tabWaehlen(i);
+    b.onauxclick = e => { if (e.button === 1) tabZu(i); };
+    leisteEl.append(b);
+  });
+  const plus = el("button.kb.tabplus", { title: "Neuer Tab (Strg+T)" }, ico("plus"));
+  plus.onclick = () => { tabNeu(); schnellwahl(); };
+  leisteEl.append(plus);
+}
+function tabNeu() {
+  tabs.push({ nr: ++tabZaehler, id: null, titel: "Neuer Tab", dok: null, zurueck: [], vor: [], oben: 0 });
+  aktiv = tabs.length - 1;
+  zeigeTab();
+  return aktiverTab();
+}
+function tabZu(i) {
+  tabs.splice(i, 1);
+  if (!tabs.length) tabNeu();
+  aktiv = Math.min(i <= aktiv ? Math.max(0, aktiv - (i < aktiv ? 1 : 0)) : aktiv, tabs.length - 1);
+  zeigeTab();
+}
+function tabWaehlen(i) {
+  if (aktiverTab()) aktiverTab().oben = $("#v-lesen").scrollTop;
+  aktiv = i;
+  zeigeTab();
+}
+/** Shows the active tab's document (or the empty page) in the reading view. */
+function zeigeTab(ziel) {
+  const t = aktiverTab();
   modus("lesen");
-  $$("#baum a").forEach(a => a.classList.toggle("an", +a.dataset.id === d.id));
-  $("#pfad").textContent = d.pfad.replace(/\.md$/, "").replace(/^neurogram\//, "Neurogram/").split("/").join("  ›  ");
+  tabsZeichnen(); tabsMerken();
+  $("#zurueck").disabled = !t.zurueck.length;
+  $("#vor").disabled = !t.vor.length;
   const dok = $("#dok");
-  dok.replaceChildren(mdRender(d.inhalt || "", t => oeffnen({ titel: t })));
+  if (!t.dok) {
+    dok.replaceChildren(el("div.leer-gross", { style: "min-height:50vh" }, ico("book"), "Links eine Notiz wählen", el("span", {}, el("kbd", { text: "Strg+O" }), " öffnet schnell nach Titel · ", el("kbd", { text: "Strg+K" }), " sucht im Inhalt")));
+    $("#pfad").textContent = ""; info(null); fuss(null);
+    $$("#baum .kn.datei.an").forEach(a => a.classList.remove("an"));
+    return;
+  }
+  const d = t.dok;
+  const teile = d.pfad.replace(/\.md$/i, "").replace(/^neurogram\//, "Neurogram/").split("/");
+  $("#pfad").replaceChildren(...teile.flatMap((x, i) => i === teile.length - 1 ? [el("b", { text: d.pfad.startsWith(CC) ? d.titel : x })] : [x, "  ›  "]));
+  dok.replaceChildren(mdRender(d.inhalt || "", (titel, e) => oeffnen({ titel }, { neuerTab: e && (e.ctrlKey || e.metaKey) })));
   if (!/^#\s/.test(d.inhalt || "")) dok.prepend(el("h1", { text: d.titel }));
-  dok.parentElement.scrollTop = 0; dok.scrollTop = 0;
-  info(d);
+  $("#v-lesen").scrollTop = ziel ? 0 : t.oben || 0;
+  info(d); fuss(d);
   if (ziel) {
     if (ziel.woerter && ziel.woerter.length) markieren(dok, ziel.woerter);
     // the hit's heading; without one, the first marked word
@@ -84,10 +246,50 @@ async function oeffnen(was, merken = true, ziel = null) {
     const h = (kurz && $$("h1,h2,h3,h4,h5,h6", dok).find(x => x.textContent.trim().toLowerCase() === kurz)) || $("mark", dok);
     if (h) zeigen(h);
   }
-  if (netz) netz.waehlen(graphId(d));
+  if (!d.geteilt) imBaumZeigen(d);
+}
+/** Opens a document. `ziel` (from a search hit): jump to that heading and mark the question words. */
+async function oeffnen(was, opt = {}) {
+  let d;
+  if (was.geteilt) {
+    // a note from the server: fetched from there, it is not in this file
+    try {
+      const r = await invoke("dienst", { pfad: "/lesen", daten: { nr: was.nr, umfang: "notiz", max_zeichen: 200000 } });
+      const text = (r.text || "").replace(/^[^\n]*\n/, "");
+      d = { id: 0, titel: was.titel, pfad: was.geteilt + "/" + (was.pfad || was.titel).replace(/^neurogram\//, ""), inhalt: text, geaendert: was.stand, rueck: [], verlauf: [], geteilt: was.geteilt };
+    } catch (x) { $("#suchzeit").textContent = "Der Server antwortet nicht: " + x; return; }
+  } else {
+    try { d = await invoke("dokument", { ...was, datei: DATEI }); } catch { return opt.still ? null : melden(was.titel ? `„${was.titel}“ gibt es im Gedächtnis nicht.` : "Diese Notiz gibt es nicht mehr."); }
+  }
+  // a chat that is not in the tree yet: show chats, so the open document can be found there
+  if (d.art && d.art !== "wissen" && !mitChats && !DATEI) await chatsSetzen(true);
+  const vorher = aktiv;
+  let t = aktiverTab();
+  if (opt.neuerTab || !t) { if (t) t.oben = $("#v-lesen").scrollTop; t = tabNeu(); }
+  else if (t.dok && opt.merken !== false && t.dok.id !== d.id) { t.zurueck.push({ id: t.dok.id, oben: $("#v-lesen").scrollTop }); t.vor = []; }
+  t.id = d.id || null; t.dok = d; t.titel = d.pfad.startsWith(CC) ? d.titel.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") : d.titel; t.oben = opt.oben || 0;
+  if (opt.imHintergrund) { aktiv = vorher; tabsZeichnen(); tabsMerken(); return d; }
+  zeigeTab(opt.ziel || (opt.oben ? null : { }));
+  return d;
+}
+async function schritt(von, nach) {
+  const t = aktiverTab(), z = t[von].pop();
+  if (!z) return;
+  if (t.dok) t[nach].push({ id: t.dok.id, oben: $("#v-lesen").scrollTop });
+  await oeffnen({ id: z.id }, { merken: false, oben: z.oben || 1 });
+}
+$("#zurueck").onclick = () => schritt("zurueck", "vor");
+$("#vor").onclick = () => schritt("vor", "zurueck");
+let meldeUhr;
+function melden(text) {
+  const f = $("#f-links");
+  f.textContent = text; f.style.color = "var(--amb)";
+  clearTimeout(meldeUhr);
+  meldeUhr = setTimeout(() => { f.style.color = ""; fuss(aktiverTab() && aktiverTab().dok); }, 3500);
 }
 function zeigen(stelle) {
   stelle.scrollIntoView({ block: "start" });
+  $("#v-lesen").scrollTop -= 14;
   const kopf = stelle.closest("h1,h2,h3,h4,h5,h6");
   if (kopf) { kopf.classList.remove("ziel"); void kopf.offsetWidth; kopf.classList.add("ziel"); }
 }
@@ -103,54 +305,98 @@ function markieren(wurzel, woerter) {
   }
 }
 
+// --- right panel: this note ---------------------------------------------------------------------
+const ARTEN = { neu: "Neu angelegt", geaendert: "Ergänzt", karte: "Karte neu", zurueck: "Zurückgenommen", geloescht: "Gelöscht" };
+let nahNetz = null;
+/** Titles this note links to, in the order they appear. */
+function ausgehend(text) {
+  const aus = [], da = new Set();
+  for (const m of (text || "").matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g)) {
+    const t = m[1].trim().split("/").pop();
+    if (t && !da.has(t.toLowerCase())) { da.add(t.toLowerCase()); aus.push(t); }
+  }
+  return aus;
+}
 function info(d) {
   const i = $("#info");
-  i.hidden = false;
+  if (nahNetz) { nahNetz.ende(); nahNetz = null; }
   i.replaceChildren();
-  // outline: the document's headings, a click jumps there
-  const koepfe = $$("h2,h3", $("#dok"));
-  if (koepfe.length >= 3) {
-    i.append(el("h4", { text: "Inhalt" }));
+  if (!d) return i.append(el("span.leise", { style: "padding-top:8px", text: "Keine Notiz geöffnet." }));
+  const titelZuDok = new Map(liste.filter(x => x.art === "wissen").map(x => [nameVon(x).toLowerCase(), x]));
+  const hin = d.geteilt ? [] : ausgehend(d.inhalt);
+  // the neighbourhood as a small graph: what links here, what this links to
+  if (!d.geteilt && (d.rueck.length || hin.length)) {
+    const knoten = [{ id: "m", name: d.titel, bereich: bereichVon(d.pfad), quelle: d.id, genutzt: 6 }], kanten = [];
+    const dabei = new Set([d.id]);
+    for (const r of d.rueck.slice(0, 24)) if (!dabei.has(r.id)) { dabei.add(r.id); const q = nachId.get(r.id); knoten.push({ id: "q" + r.id, name: r.titel, bereich: q ? bereichVon(q.pfad) : "", quelle: r.id }); kanten.push(["q" + r.id, "m"]); }
+    for (const t of hin.slice(0, 24)) { const q = titelZuDok.get(t.toLowerCase()); if (q && !dabei.has(q.id)) { dabei.add(q.id); knoten.push({ id: "q" + q.id, name: nameVon(q), bereich: bereichVon(q.pfad), quelle: q.id }); kanten.push(["m", "q" + q.id]); } }
+    if (knoten.length > 1) {
+      const cv = el("canvas", { id: "nahnetz" });
+      i.append(el("h4", {}, "Umfeld", el("span", { text: `${knoten.length - 1} Nachbarn` })), cv);
+      requestAnimationFrame(() => { if (cv.isConnected) nahNetz = netzZeichnen(cv, { knoten, kanten }, { gewaehlt: "m", klein: true, beiKlick: k => k.quelle !== d.id && oeffnen({ id: k.quelle }) }); });
+    }
+  }
+  const koepfe = $$("h2,h3,h4", $("#dok"));
+  if (koepfe.length >= 2) {
+    i.append(el("h4", {}, "Gliederung", el("span", { text: koepfe.length })));
     const nav = el("div.gliederung");
-    for (const h of koepfe.slice(0, 60)) { const a = el("a" + (h.tagName === "H3" ? ".tief" : ""), { text: h.textContent, title: h.textContent }); a.onclick = () => zeigen(h); nav.append(a); }
+    for (const h of koepfe.slice(0, 120)) { const a = el("a.t" + h.tagName[1], { text: h.textContent, title: h.textContent }); a.onclick = () => zeigen(h); nav.append(a); }
     i.append(nav);
   }
+  if (!d.geteilt) {
+    i.append(el("h4", {}, "Verlinkt von", el("span", { text: d.rueck.length })));
+    if (!d.rueck.length) i.append(el("span.leise", { text: "Keine Notiz zeigt hierher." }));
+    for (const r of d.rueck) { const a = el("a.link", { text: r.titel, title: r.titel }); a.onclick = e => oeffnen({ id: r.id }, { neuerTab: e.ctrlKey }); i.append(a); }
+    if (hin.length) {
+      i.append(el("h4", {}, "Verlinkt nach", el("span", { text: hin.length })));
+      for (const t of hin.slice(0, 80)) {
+        const q = titelZuDok.get(t.toLowerCase());
+        const a = el("a.link" + (q ? "" : ".tot"), { text: t, title: q ? q.pfad : "Diese Notiz gibt es nicht im Gedächtnis" });
+        if (q) a.onclick = e => oeffnen({ id: q.id }, { neuerTab: e.ctrlKey });
+        i.append(a);
+      }
+    }
+  }
   const dl = el("dl");
-  const zeile = (k, v) => v != null && v !== "" && dl.append(el("dt", { text: k }), el("dd", { text: v }));
+  const zeile = (k, v) => v != null && v !== "" && dl.append(el("dt", { text: k }), el("dd", { text: v, title: v }));
   if (d.geteilt) zeile("Geteilt von", d.geteilt);
-  zeile("Bereich", d.art === "chat" ? "Chat" : bereichVon(d.geteilt ? d.pfad.slice(d.geteilt.length + 1) : d.pfad));
+  zeile("Bereich", d.art && d.art !== "wissen" ? "Chat" : bereichVon(d.geteilt ? d.pfad.slice(d.geteilt.length + 1) : d.pfad));
   zeile("Stand", datum(d.geaendert));
   zeile("Eingelesen", datum(d.importiert));
   zeile("Abschnitte", zahl(d.abschnitte));
-  zeile("Umfang", d.inhalt ? `${zahl(d.inhalt.length)} Zeichen · ≈ ${zahl(Math.round(d.inhalt.length / 4 / 10) * 10)} Token` : null);
-  if (!d.geteilt) zeile("An Claude", d.genutzt ? `${d.genutzt}×` + (d.zuletzt ? `, zuletzt ${datum(d.zuletzt)}` : "") : "noch nie");
+  if (!d.geteilt) zeile("An die KI", d.genutzt ? `${d.genutzt}×` + (d.zuletzt ? `, zuletzt ${datum(d.zuletzt)}` : "") : "noch nie");
   if (d.pfad.startsWith("neurogram/")) zeile("Herkunft", "von Neurogram angelegt");
   i.append(el("h4", { text: "Eigenschaften" }), dl);
-  if (d.geteilt) return;
-  i.append(el("h4", { text: `Verlinkt von (${d.rueck.length})` }));
-  if (!d.rueck.length) i.append(el("span.leise", { text: "Kein Dokument zeigt hierher." }));
-  for (const r of d.rueck) { const a = el("a.link", { text: r.titel }); a.onclick = () => oeffnen({ id: r.id }); i.append(a); }
-  if (d.verlauf.length) {
+  if (!d.geteilt && d.verlauf.length) {
     i.append(el("h4", { text: "Verlauf" }));
     const ul = el("ul.verlauf");
     for (const v of d.verlauf) ul.append(el("li", {}, el("b", { text: ARTEN[v.art] || v.art }), v.herkunft ? el("span.leise", { text: v.herkunft }) : null, el("em", { text: datum(v.zeit) })));
     i.append(ul);
   }
 }
+function fuss(d) {
+  $("#f-links").style.color = "";
+  if (!d) { $("#f-links").textContent = DATEI ? "Fremde Wissensdatei, nur lesen" : ""; $("#f-woerter").textContent = $("#f-token").textContent = $("#f-claude").textContent = ""; return; }
+  const text = d.inhalt || "";
+  $("#f-links").textContent = d.geteilt ? `Vom Server „${d.geteilt}“` : d.pfad.startsWith(CC) ? "Claude-Code-Gespräch" : d.pfad;
+  $("#f-woerter").textContent = `${zahl((text.match(/\S+/g) || []).length)} Wörter · ${zahl(text.length)} Zeichen`;
+  $("#f-token").textContent = `≈ ${zahl(Math.round(text.length / 4 / 10) * 10)} Token`;
+  $("#f-claude").textContent = d.geteilt ? "" : `${d.rueck.length} Rückverweise`;
+}
 
-// --- search: the same search Claude uses, with filters --------------------------------------
-const F = Object.assign({ bereich: "", zeit: "", chats: false, art: "gruendlich", n: 8 }, JSON.parse(localStorage.reader_filter || "{}"));
+// --- search: the same search the assistant uses, with filters -----------------------------------
+const F = Object.assign({ bereich: "", zeit: "", chats: false, art: "gruendlich", n: 8 }, JSON.parse(merk("filter") || "{}"));
 let letzte = null;
-function filterMerken() { localStorage.reader_filter = JSON.stringify(F); }
+function filterMerken() { merk("filter", JSON.stringify(F)); }
 function bereicheFuellen() {
   const sel = $("#f-bereich");
   if (!sel) return;
-  const namen = [...new Set(liste.filter(d => d.art !== "chat").map(d => d.pfad.split("/")[0]).filter((b, _, a) => b && !b.endsWith(".md")))].sort((a, b) => a.localeCompare(b, "de"));
+  const namen = [...new Set(liste.filter(d => d.art === "wissen").map(d => d.pfad.split("/")[0]).filter(b => b && !b.endsWith(".md")))].sort((a, b) => a.localeCompare(b, "de"));
   sel.replaceChildren(el("option", { value: "", text: "Alle Bereiche" }), ...namen.map(n => el("option", { value: n, text: n === "neurogram" ? "Neurogram (Gelerntes)" : n, selected: F.bereich === n })));
   if (!namen.includes(F.bereich)) F.bereich = "";
 }
 function filterBauen() {
-  const f = $("#filter");
+  const f = $("#filterzeile");
   if (DATEI) { f.append(el("span.leise.klein", { text: "Fremde Datei: Stichwortsuche ohne Modell." })); return; }
   const neu = () => { filterMerken(); if (letzte) suchen(letzte); };
   const sel = el("select.eingabe.klein", { id: "f-bereich", title: "Nur in diesem Ordner suchen" });
@@ -182,21 +428,22 @@ async function suchen(frage, ab = 0) {
   if (!ab) $("#treffer").replaceChildren();
   let r;
   try { r = DATEI ? await invoke("datei_suche", { datei: DATEI, frage }) : await invoke("dienst", { pfad: "/suche", daten: anfrage(frage, ab) }); }
-  catch (e) { $("#suchtext").textContent = "Der Hintergrund-Dienst antwortet nicht. In den Einstellungen starten."; return; }
-  const tr = r.treffer || [];
+  catch (e) { $("#suchtext").textContent = "Der Hintergrund-Dienst antwortet nicht. In den Neurogram-Einstellungen starten."; return; }
+  const tr = (r.treffer || []).filter(t => !t.nur_titel);
   const alle = $$("#treffer .tr").length + tr.length;
   const zeichen = tr.slice(0, 3).reduce((s, t) => s + t.text.length + t.titel.length + 20, 0);
+  const ganz = new Map(tr.slice(0, 3).map(t => [t.pfad, t.notiz_zeichen || 0]));
+  const ganzT = Math.round([...ganz.values()].reduce((a, b) => a + b, 0) / 4);
   const s = $("#suchtext");
   s.replaceChildren(!alle ? "Nichts gefunden. Weniger Filter oder andere Wörter versuchen." : DATEI ? `${alle} Stellen (Stichwortsuche in dieser Datei)`
-    : el("span", {}, el("b", { text: `${alle} Stellen` }), ab ? "" : ` · die ersten 3 kosten Claude ≈ ${Math.round(zeichen / 4)} Token`));
+    : el("span", {}, el("b", { text: `${alle} Stellen` }), ab ? "" : ` · die ersten 3 kosten die KI ≈ ${zahl(Math.round(zeichen / 4))} Token` + (ganzT > zeichen / 4 * 1.5 ? `, die ganzen Notizen wären ≈ ${zahl(ganzT)}` : "")));
   $("#suchzeit").textContent = `${zahl(r.ms)} ms`;
   $("#mehr").hidden = !(r.weitere > 0) || !!DATEI;
   const woerter = frage.toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}-]/gu, "")).filter(w => w.length > 3);
   for (const t of tr) {
     const p = el("p");
     // Plain text for the snippet: no link brackets, callout markers or emphasis.
-    let rest = t.text.replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, "$2").replace(/\[!\w+\][-+]?/g, "").replace(/(\*\*|__|==|`)/g, "").replace(/^#+\s*/gm, "").replace(/\s+/g, " ").trim();
-    // Highlight question words.
+    const rest = t.text.replace(/\[\[([^\]|]+\|)?([^\]]+)\]\]/g, "$2").replace(/\[!\w+\][-+]?/g, "").replace(/(\*\*|__|==|`)/g, "").replace(/^#+\s*/gm, "").replace(/\s+/g, " ").trim();
     const re = woerter.length ? new RegExp("(" + woerter.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "i") : null;
     // split() with a capture group: odd parts are the matches.
     if (re) rest.split(re).forEach((teil, k) => p.append(k % 2 ? el("mark", { text: teil }) : teil));
@@ -206,71 +453,129 @@ async function suchen(frage, ab = 0) {
     const box = el("div.tr", { tabindex: 0 },
       el("div.tk", {}, ico(chat ? "chat" : "file"), el("b", { text: t.titel }), t.ueberschrift ? el("span.leise.ellipse", { text: "› " + t.ueberschrift }) : null,
         el("span.wachs"),
-        t.geteilt ? el("span.marke-b.geteilt", { title: "Aus dem geteilten Wissen auf dem Team-Server" }, ico("team"), t.geteilt) : null,
+        t.geteilt ? el("span.marke-b.geteilt", { title: "Aus dem Wissen auf dem Server" }, ico("server"), t.geteilt) : null,
         el("span.marke-b", { style: `--f:${chat ? "var(--faint)" : farbe(bereich)}` }, el("i"), bereich),
         t.stand ? el("span.leise", { text: datum(t.stand) }) : null,
         proz != null ? el("span.proz", { title: "So sicher ist der Nachsortierer, dass diese Stelle zur Frage passt." }, el("i.sicher", { style: `--w:${proz}%` }), `${proz} %`) : null),
       p);
-    const auf = () => oeffnen(t.geteilt ? { geteilt: t.geteilt, nr: t.id, titel: t.titel, pfad: t.pfad, stand: t.stand } : t.pfad ? { pfad: t.pfad } : { titel: t.titel }, true, { ueberschrift: t.ueberschrift, woerter });
+    const auf = e => oeffnen(t.geteilt ? { geteilt: t.geteilt, nr: t.id, titel: t.titel, pfad: t.pfad, stand: t.stand } : t.pfad ? { pfad: t.pfad } : { titel: t.titel },
+      { ziel: { ueberschrift: t.ueberschrift, woerter }, neuerTab: e && (e.ctrlKey || e.metaKey) });
     box.onclick = auf;
-    box.onkeydown = e => { if (e.key === "Enter") auf(); if (e.key === "ArrowDown" && box.nextElementSibling) { e.preventDefault(); box.nextElementSibling.focus(); } if (e.key === "ArrowUp") { e.preventDefault(); (box.previousElementSibling || $("#frage")).focus(); } };
+    box.onkeydown = e => { if (e.key === "Enter") auf(e); if (e.key === "ArrowDown" && box.nextElementSibling) { e.preventDefault(); box.nextElementSibling.focus(); } if (e.key === "ArrowUp") { e.preventDefault(); (box.previousElementSibling || $("#frage")).focus(); } };
     $("#treffer").append(box);
   }
 }
 
-let graphKnoten = [];
-function graphId(d) { const k = graphKnoten.find(k => k.quelle === d.id); return k ? k.id : null; }
-
-async function modus(m) {
-  $$("#modus button").forEach(b => b.classList.toggle("an", b.dataset.m === m));
+// --- views --------------------------------------------------------------------------------------
+function modus(m) {
+  ansicht = m;
   $$(".ansicht").forEach(a => a.classList.toggle("an", a.id === "v-" + m));
-  if (m === "grafik" && !netz) {
-    const daten = netzDaten(await invoke("grafik_daten", { datei: DATEI }));
-    graphKnoten = daten.knoten;
-    netz = netzZeichnen($("#netz"), daten, { beiKlick: k => oeffnen({ id: k.quelle }) });
-    if (aktuell) netz.waehlen(graphId(aktuell));
+  $("#b-suche").classList.toggle("an", m === "suche");
+  $("#b-grafik").classList.toggle("an", m === "grafik");
+  $$("#tabs .reiter").forEach((b, i) => b.classList.toggle("an", m === "lesen" && i === aktiv));
+  if (m === "grafik" && !$("#grafikrahmen")) {
+    // the graph window itself, shown inside: one graph, the same everywhere
+    $("#v-grafik").prepend(el("iframe", { id: "grafikrahmen", src: "grafik.html?drin=1" + (DATEI ? "&datei=" + encodeURIComponent(DATEI) : ""), title: "Grafik" }));
   }
+  $("#grafikrahmen")?.contentWindow?.postMessage({ neurogram: "ruhe", an: m !== "grafik" }, location.origin);
+  if (m !== "lesen") $("#pfad").textContent = m === "suche" ? "Suche" : "Grafik";
 }
-
-$$("#modus button").forEach(b => b.onclick = () => { modus(b.dataset.m); if (b.dataset.m === "suche") $("#frage").focus(); });
-$$("#art button").forEach(b => b.onclick = () => {
-  $$("#art button").forEach(x => x.classList.toggle("an", x === b));
-  mitChats = b.dataset.a === "1";
-  laden();
+addEventListener("message", e => {
+  if (e.origin !== location.origin || !e.data || e.data.neurogram !== "oeffnen") return;
+  oeffnen({ id: e.data.id });
 });
-$$("#sort button").forEach(b => {
-  b.classList.toggle("an", b.dataset.s === sortierung);
-  b.onclick = () => { sortierung = localStorage.reader_sort = b.dataset.s; $$("#sort button").forEach(x => x.classList.toggle("an", x === b)); baum($("#suche").value); };
-});
-$("#suche").oninput = e => baum(e.target.value);
-$("#suche").onkeydown = e => { if (e.key === "Enter" && e.target.value.trim()) suchen(e.target.value.trim()); };
+$("#b-dateien").onclick = () => leiste("links");
+$("#b-rechts").onclick = () => leiste("rechts");
+$("#b-suche").onclick = () => { if (ansicht === "suche") return zeigeTab(); modus("suche"); $("#frage").focus(); };
+$("#b-grafik").onclick = () => ansicht === "grafik" ? zeigeTab() : modus("grafik");
+$("#b-wahl").onclick = () => schnellwahl();
+$("#b-haupt").onclick = () => invoke("fenster_oeffnen", { wer: "haupt" });
 $("#frage").onkeydown = e => {
   if (e.key === "Enter" && e.target.value.trim()) suchen(e.target.value.trim());
   if (e.key === "ArrowDown" && $("#treffer .tr")) { e.preventDefault(); $("#treffer .tr").focus(); }
 };
 $("#los").onclick = () => { const f = $("#frage").value.trim(); if (f) suchen(f); };
 $("#mehr").onclick = () => suchen(letzte, $$("#treffer .tr").length);
-$("#zurueck").onclick = () => { const v = verlauf.pop(); if (v) oeffnen(v, false); };
-// reading size: three steps, remembered
+
+// reading size (three steps) and reading width (narrow, normal, wide, whole window), remembered
 const GROESSEN = ["14px", "15.5px", "17px"];
-let gross = +(localStorage.reader_gross || 0);
+let gross = +(merk("gross") || 0);
 const groesseSetzen = () => $("#dok").style.fontSize = GROESSEN[gross];
-$("#schrift").onclick = () => { gross = (gross + 1) % GROESSEN.length; localStorage.reader_gross = gross; groesseSetzen(); };
+$("#schrift").onclick = () => { gross = (gross + 1) % GROESSEN.length; merk("gross", gross); groesseSetzen(); };
 groesseSetzen();
+const LESE = [["Schmal", 640], ["Normal", 780], ["Breit", 980], ["Ganze Breite", 0]];
+let lese = +(merk("lese") ?? 1);
+const leseSetzen = () => { app.classList.toggle("voll", !LESE[lese][1]); if (LESE[lese][1]) app.style.setProperty("--lesebreite", LESE[lese][1] + "px"); };
+$("#breite").onclick = e => menue(e.currentTarget, LESE.map(([t], i) => [t, lese === i, () => { lese = i; merk("lese", i); leseSetzen(); }]));
+if (!LESE[lese]) lese = 1;
+leseSetzen();
+
+// --- quick switcher: open by title --------------------------------------------------------------
+function schnellwahl() {
+  if ($(".schleier")) return;
+  const feld = el("input", { placeholder: "Notiz öffnen: Titel tippen", spellcheck: false });
+  const box = el("div.liste");
+  let wahl = 0, treffer = [];
+  const zu = () => schleier.remove();
+  const nehmen = (i, neuerTab) => { const d = treffer[i]; zu(); if (d) oeffnen({ id: d.id }, { neuerTab }); else if (feld.value.trim()) suchen(feld.value.trim()); };
+  const zeichnen = () => {
+    const f = feld.value.trim().toLowerCase(), worte = f.split(/\s+/).filter(Boolean);
+    const punkte = d => {
+      const n = nameVon(d).toLowerCase(), p = d.pfad.toLowerCase();
+      if (!worte.every(w => n.includes(w) || p.includes(w))) return -1;
+      return (n === f ? 1000 : n.startsWith(f) ? 500 : n.includes(f) ? 200 : 50) + (d.art === "wissen" ? 30 : 0) + Math.min(20, d.genutzt || 0);
+    };
+    treffer = f ? liste.map(d => [punkte(d), d]).filter(x => x[0] >= 0).sort((a, b) => b[0] - a[0] || nameVon(a[1]).localeCompare(nameVon(b[1]), "de")).slice(0, 40).map(x => x[1])
+      : [...liste].filter(d => d.art === "wissen").sort((a, b) => (b.geaendert || "").localeCompare(a.geaendert || "")).slice(0, 12);
+    wahl = Math.min(wahl, Math.max(0, treffer.length - 1));
+    box.replaceChildren(...treffer.map((d, i) => { const z = el("div.z" + (i === wahl ? ".an" : ""), {}, ico(d.art === "wissen" ? "file" : "chat"), el("b", { text: nameVon(d) }), el("span", { text: wegVon(d).map(ordnerName).join(" › ") })); z.onclick = e => nehmen(i, e.ctrlKey); return z; }));
+    if (!treffer.length) box.append(el("div.z", {}, ico("search"), el("b", { text: "Kein Titel passt. Enter sucht im Inhalt." })));
+  };
+  feld.oninput = () => { wahl = 0; zeichnen(); };
+  feld.onkeydown = e => {
+    if (e.key === "Escape") zu();
+    if (e.key === "Enter") nehmen(wahl, e.ctrlKey);
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); wahl = (wahl + (e.key === "ArrowDown" ? 1 : treffer.length - 1)) % Math.max(1, treffer.length); zeichnen(); $(".z.an", box)?.scrollIntoView({ block: "nearest" }); }
+  };
+  const schleier = el("div.schleier", {}, el("div.wahl", {}, feld, box, el("div.fuss", {}, el("span", {}, el("kbd", { text: "↑↓" }), " wählen"), el("span", {}, el("kbd", { text: "Enter" }), " öffnen"), el("span", {}, el("kbd", { text: "Strg+Enter" }), " in neuem Tab"), el("span", {}, el("kbd", { text: "Esc" }), " schließen"))));
+  schleier.onmousedown = e => { if (e.target === schleier) zu(); };
+  document.body.append(schleier);
+  zeichnen();
+  feld.focus();
+}
+
 addEventListener("keydown", e => {
-  if (e.key === "f" && e.ctrlKey) { e.preventDefault(); $("#suche").focus(); $("#suche").select(); }
-  if (e.key === "k" && e.ctrlKey) { e.preventDefault(); modus("suche"); $("#frage").focus(); $("#frage").select(); }
-  if (e.key === "Backspace" && e.altKey) $("#zurueck").click();
+  const strg = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (strg && (k === "o" || k === "p")) { e.preventDefault(); schnellwahl(); }
+  else if (strg && k === "k" || strg && e.shiftKey && k === "f") { e.preventDefault(); modus("suche"); $("#frage").focus(); $("#frage").select(); }
+  else if (strg && k === "f") { e.preventDefault(); leiste("links", true); $("#filter").focus(); $("#filter").select(); }
+  else if (strg && k === "g") { e.preventDefault(); modus("grafik"); }
+  else if (strg && k === "t") { e.preventDefault(); tabNeu(); schnellwahl(); }
+  else if (strg && k === "w") { e.preventDefault(); tabZu(aktiv); }
+  else if (strg && e.key === "Tab") { e.preventDefault(); tabWaehlen((aktiv + (e.shiftKey ? tabs.length - 1 : 1)) % tabs.length); }
+  else if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); $("#zurueck").click(); }
+  else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); $("#vor").click(); }
+  else if (e.key === "Escape" && ansicht !== "lesen" && !$(".schleier")) zeigeTab();
 });
 // Opened from the graph window: which document to show.
 hoeren("oeffnen", id => oeffnen({ id }));
 
 filterBauen();
-laden().then(() => {
+tabNeu();
+laden().then(async () => {
   const w = localStorage.reader_oeffnen;
-  if (w) { localStorage.removeItem("reader_oeffnen"); oeffnen({ id: +w }); }
-  else {
-    const start = liste.find(d => /^(start|index|readme|übersicht)$/i.test(d.titel)) || liste.find(d => d.pfad.startsWith("neurogram/Übersicht/"));
-    if (start) oeffnen({ id: start.id }, false);
+  if (w) { localStorage.removeItem("reader_oeffnen"); return oeffnen({ id: +w }); }
+  // the tabs of last time; the first start opens the entry note
+  let alt = null;
+  try { alt = JSON.parse(merk("tabs") || "null"); } catch { /* fresh start */ }
+  if (alt && alt.ids && alt.ids.length && !DATEI) {
+    const soll = alt.aktiv || 0;
+    let erster = true;
+    for (const id of alt.ids.slice(0, 12)) { await oeffnen({ id }, { neuerTab: !erster, still: true }); erster = false; }
+    tabs = tabs.filter(t => t.dok);
+    if (!tabs.length) tabNeu(); else { aktiv = Math.min(soll, tabs.length - 1); zeigeTab(); }
+    if (tabs.some(t => t.dok)) return;
   }
+  const start = liste.find(d => /^(start|index|readme|übersicht)$/i.test(d.titel)) || liste.find(d => d.pfad.startsWith("neurogram/Übersicht/"));
+  if (start) oeffnen({ id: start.id }, { merken: false });
 });

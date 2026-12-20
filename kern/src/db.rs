@@ -82,6 +82,22 @@ CREATE TABLE IF NOT EXISTS kern (id INTEGER PRIMARY KEY, text TEXT NOT NULL, nr 
 CREATE TABLE IF NOT EXISTS karten (bereich TEXT PRIMARY KEY, fingerabdruck TEXT, stand TEXT);
 -- Conversations already handed to the learning helper.
 CREATE TABLE IF NOT EXISTS ausgewertet (pfad TEXT PRIMARY KEY, zeit TEXT);
+-- What went to the assistant, per day and way (einblenden, werkzeug, lesen, kern): requests,
+-- hits, characters handed over, and the characters of the whole notes those hits come from.
+CREATE TABLE IF NOT EXISTS verbrauch (
+  tag TEXT NOT NULL, art TEXT NOT NULL, anfragen INTEGER NOT NULL DEFAULT 0, treffer INTEGER NOT NULL DEFAULT 0,
+  zeichen INTEGER NOT NULL DEFAULT 0, ganz INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (tag, art)
+);
+-- Conversations already looked through for remembered sentences (again when they grew).
+CREATE TABLE IF NOT EXISTS gesichtet (pfad TEXT PRIMARY KEY, hash TEXT, zeit TEXT);
+-- What kind of memory an own note is, how important, and how it came about:
+-- wie = 'woertlich' (read from the source word for word) or 'gefolgert' (written by a model).
+-- kern: 1 = pinned into the core by the user, -1 = kept out of it, 0 = decided by kind and weight.
+CREATE TABLE IF NOT EXISTS merksaetze (
+  id INTEGER PRIMARY KEY, pfad TEXT NOT NULL UNIQUE, sorte TEXT NOT NULL, gewicht INTEGER NOT NULL DEFAULT 2,
+  wie TEXT NOT NULL, quelle TEXT, text TEXT NOT NULL, norm TEXT NOT NULL, zeit TEXT NOT NULL, kern INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS ix_merksaetze_norm ON merksaetze(norm);
 ";
 
 /// Paths of documents Neurogram keeps itself (not backed by a file).
@@ -107,6 +123,10 @@ fn umbauen(con: &Connection) -> Result<()> {
     };
     if !spalten("quellen")?.iter().any(|(n, _)| n == "inhalt") {
         con.execute_batch("ALTER TABLE quellen ADD COLUMN inhalt TEXT")?;
+    }
+    // 0.4: one index card per note (hash of its text, the vector sits with the others)
+    if !spalten("quellen")?.iter().any(|(n, _)| n == "karte") {
+        con.execute_batch("ALTER TABLE quellen ADD COLUMN karte TEXT")?;
     }
     if spalten("vektoren")?.iter().filter(|(_, pk)| *pk > 0).count() == 1 {
         con.execute_batch(

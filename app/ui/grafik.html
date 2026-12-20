@@ -10,9 +10,15 @@
   html.wandseite, html.wandseite body { background:transparent !important; }
   #netz { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; }
   #netz.druck { cursor:grabbing; }
-  /* invisible strip at the top: drag it to move the window, double-click to maximise */
-  #zieh { position:fixed; left:0; right:0; top:0; height:30px; z-index:2; }
-  body.wand #zieh { display:none; }
+  /* title bar: unseen until the mouse is at the top, then a pane of glass over the network.
+     Drag it to move the window, double-click to maximise. */
+  #zieh { position:fixed; left:0; right:0; top:0; height:38px; z-index:2; display:flex; align-items:center; gap:8px; padding:0 12px;
+    background:rgba(14,17,21,.5); border-bottom:1px solid rgba(255,255,255,.07); backdrop-filter:blur(12px) saturate(1.2);
+    color:#9fb0c0; font-size:12px; opacity:0; user-select:none; transition:opacity .2s; }
+  #zieh > * { pointer-events:none; }
+  #zieh .ico { width:15px; height:15px; color:#62d4e3; }
+  @media (hover:hover) { #zieh:hover, body:has(#zahnrad:hover) #zieh, body:has(#fzu:hover) #zieh { opacity:1; } }
+  body.wand #zieh, body.drin #zieh, body.wand #fzu, body.drin #fzu { display:none; }
   .menue { position:fixed; z-index:5; min-width:220px; padding:5px; display:flex; flex-direction:column; gap:1px;
     background:rgba(14,17,21,.94); border:1px solid rgba(255,255,255,.09); border-radius:6px;
     box-shadow:0 14px 40px rgba(0,0,0,.55); backdrop-filter:blur(14px); animation:auf .12s ease-out; }
@@ -29,13 +35,18 @@
   .menue button small { font-size:11px; color:#6f7c88; }
   @media (hover:hover) { .menue button:hover { background:rgba(98,212,227,.1); color:#fff; } }
   /* settings: a glass panel over the living network */
-  #zahnrad { position:fixed; top:8px; right:10px; z-index:4; width:30px; height:30px; display:grid; place-items:center; padding:0;
+  #zahnrad, #fzu { position:fixed; top:4px; right:44px; z-index:4; width:30px; height:30px; display:grid; place-items:center; padding:0;
     background:rgba(14,17,21,.55); border:1px solid rgba(255,255,255,.08); border-radius:6px; color:#9fb0c0; cursor:pointer;
     backdrop-filter:blur(10px); transition:color .15s, border-color .15s, box-shadow .15s, opacity .2s; }
-  #zahnrad .ico { width:16px; height:16px; }
-  #zahnrad.weg { opacity:0; pointer-events:none; }
-  #zahnrad:active { transform:scale(.96); }
-  @media (hover:hover) { #zahnrad:hover { color:#fff; border-color:rgba(98,212,227,.5); box-shadow:0 0 18px rgba(98,212,227,.3); } }
+  #fzu { right:8px; }
+  body.drin #zahnrad { top:8px; right:10px; }
+  #zahnrad .ico, #fzu .ico { width:16px; height:16px; }
+  #zahnrad.weg, #fzu.weg { opacity:0; pointer-events:none; }
+  #zahnrad:active, #fzu:active { transform:scale(.96); }
+  @media (hover:hover) {
+    #zahnrad:hover { color:#fff; border-color:rgba(98,212,227,.5); box-shadow:0 0 18px rgba(98,212,227,.3); }
+    #fzu:hover { color:#fff; border-color:rgba(255,90,90,.6); background:rgba(255,90,90,.18); box-shadow:0 0 18px rgba(255,90,90,.3); }
+  }
   .feld { position:fixed; top:8px; right:8px; bottom:8px; width:min(318px, calc(100vw - 16px)); z-index:4; display:flex; flex-direction:column; gap:10px; padding:12px;
     background:linear-gradient(165deg, rgba(22,29,38,.8), rgba(8,11,15,.9)); border:1px solid rgba(255,255,255,.09); border-radius:8px;
     box-shadow:0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); backdrop-filter:blur(18px) saturate(1.3);

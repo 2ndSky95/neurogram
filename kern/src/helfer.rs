@@ -43,6 +43,8 @@ fn lernen_prompt(f: &Feinlernen) -> String {
             "vorliebe" => Some("preferences of the user"),
             "korrektur" => Some("corrections by the user"),
             "aufgabe" => Some("open tasks and plans"),
+            "ablauf" => Some("procedures (how something is done, as short steps)"),
+            "erlebnis" => Some("experiences (a problem, its cause and what fixed it)"),
             _ => None,
         })
         .collect();
@@ -55,7 +57,8 @@ fn lernen_prompt(f: &Feinlernen) -> String {
     let mut p = format!(
         "Below is a finished conversation between a user and an AI coding assistant.
 Extract at most {} lasting facts worth remembering for future conversations: {arten}. {strenge}
-Answer ONLY with a JSON array, no other text: [{{\"titel\": \"short topic (2-5 words)\", \"bereich\": \"area (1-2 words)\", \"text\": \"one or two sentences {}, with dates as DD.MM.YYYY\"}}]
+Answer ONLY with a JSON array, no other text: [{{\"titel\": \"short topic (2-5 words)\", \"bereich\": \"area (1-2 words)\", \"text\": \"one or two sentences {}, with dates as DD.MM.YYYY\", \"art\": \"fakt|vorliebe|entscheidung|korrektur|ablauf|erlebnis|aufgabe\", \"wichtig\": 1-3}}]
+\"wichtig\": 3 = the user insists on it or it must never be forgotten, 2 = useful again, 1 = nice to know.
 If nothing is worth keeping, answer [].",
         f.fakten.clamp(1, 15),
         sprache(f, "in the language of the conversation"),
@@ -90,6 +93,24 @@ fn status(d: &Dienst, t: &str) {
     *d.helfer_text.lock().unwrap() = t.to_string();
 }
 
+/// What the Claude program printed when it failed, as a message the user can act on.
+/// It reports some errors on its normal output and leaves the error channel empty.
+pub fn cli_fehler(aus: &[u8], fehler: &[u8]) -> String {
+    let t = format!("{} {}", String::from_utf8_lossy(fehler).trim(), String::from_utf8_lossy(aus).trim());
+    let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+    let klein = t.to_lowercase();
+    if klein.contains("not logged in") || klein.contains("/login") || klein.contains("oauth") || klein.contains("authentication") || klein.contains("invalid api key") {
+        return "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.".into();
+    }
+    if klein.contains("usage limit") || klein.contains("rate limit") || klein.contains("limit reached") || klein.contains("quota") {
+        return "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.".into();
+    }
+    if t.is_empty() {
+        return "Claude Code hat ohne Meldung abgebrochen.".into();
+    }
+    format!("Claude Code meldet: {}", t.chars().take(300).collect::<String>())
+}
+
 /// One question to the chosen writer, answer as text.
 pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
     match art {
@@ -112,12 +133,38 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
                 c.creation_flags(0x0800_0000);
             }
             let mut k = c.spawn()?;
-            k.stdin.take().unwrap().write_all(frage.as_bytes())?;
-            let o = k.wait_with_output()?;
-            if !o.status.success() {
-                bail!("claude: {}", String::from_utf8_lossy(&o.stderr).trim());
+            // question in and both outputs out on their own threads: a full pipe must not block,
+            // and a program that hangs is ended after a quarter of an hour
+            let mut ein = k.stdin.take().unwrap();
+            let f2 = frage.to_string();
+            std::thread::spawn(move || {
+                let _ = ein.write_all(f2.as_bytes());
+            });
+            fn alles(mut r: impl std::io::Read + Send + 'static) -> std::thread::JoinHandle<Vec<u8>> {
+                std::thread::spawn(move || {
+                    let mut v = Vec::new();
+                    let _ = r.read_to_end(&mut v);
+                    v
+                })
             }
-            Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
+            let (aus, fehler) = (alles(k.stdout.take().unwrap()), alles(k.stderr.take().unwrap()));
+            let bis = std::time::Instant::now() + Duration::from_secs(900);
+            let ende = loop {
+                if let Some(s) = k.try_wait()? {
+                    break s;
+                }
+                if std::time::Instant::now() > bis {
+                    let _ = k.kill();
+                    let _ = k.wait();
+                    bail!("Claude Code hat nach 15 Minuten nicht geantwortet.");
+                }
+                std::thread::sleep(Duration::from_millis(200));
+            };
+            let (aus, fehler) = (aus.join().unwrap_or_default(), fehler.join().unwrap_or_default());
+            if !ende.success() {
+                bail!("{}", cli_fehler(&aus, &fehler));
+            }
+            Ok(String::from_utf8_lossy(&aus).trim().to_string())
         }
         "lokal" => {
             if e.lokal_modell.is_empty() {
@@ -126,7 +173,11 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
             let agent: ureq::Agent = ureq::Agent::config_builder().timeout_global(Some(Duration::from_secs(600))).build().into();
             let anf = json!({"model": e.lokal_modell, "temperature": e.schreiber.temperatur.clamp(0.0, 1.5),
                 "messages": [{"role": "user", "content": frage}]});
-            let mut r = agent.post(&format!("{}/chat/completions", e.lokal_adresse.trim_end_matches('/'))).send(anf.to_string())?;
+            let mut anfrage = agent.post(&format!("{}/chat/completions", e.lokal_adresse.trim_end_matches('/'))).header("Content-Type", "application/json");
+            if let Some(k) = pfade::entschuetzen(&e.lokal_schluessel).filter(|k| !k.is_empty()) {
+                anfrage = anfrage.header("Authorization", &format!("Bearer {k}"));
+            }
+            let mut r = anfrage.send(anf.to_string()).map_err(|f| anyhow!("Das Sprachmodell unter {} antwortet nicht: {f}", e.lokal_adresse))?;
             let v: Value = serde_json::from_str(&r.body_mut().read_to_string()?)?;
             Ok(v["choices"][0]["message"]["content"].as_str().unwrap_or("").trim().to_string())
         }
@@ -187,7 +238,9 @@ fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
         for k in fakten.iter().take(f.fakten.clamp(1, 15) as usize) {
             let (t, b, x) = (k["titel"].as_str().unwrap_or(""), k["bereich"].as_str().unwrap_or(""), k["text"].as_str().unwrap_or(""));
             if !t.is_empty() && !x.is_empty() {
-                einlesen::merken(con, t, &gestempelt(f, x), b, &herkunft)?;
+                let (p, _) = einlesen::merken(con, t, &gestempelt(f, x), b, &herkunft)?;
+                // written by a model from the conversation: marked as inferred, not as a quote
+                crate::merk::eintragen(con, &p, k["art"].as_str().unwrap_or("fakt"), k["wichtig"].as_i64().unwrap_or(2), "gefolgert", &pfad, x, &jetzt())?;
             }
         }
         con.execute("INSERT OR REPLACE INTO ausgewertet VALUES (?1, ?2)", params![pfad, jetzt()])?;
@@ -272,13 +325,49 @@ fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
     Ok(true)
 }
 
+/// After a failure the helper waits, longer each time: a writer that is not signed in or has no
+/// quota left does not get better by being asked every minute.
+struct Pause {
+    bis: Option<std::time::Instant>,
+    fehler: u32,
+    text: String,
+}
+static PAUSE: std::sync::Mutex<Pause> = std::sync::Mutex::new(Pause { bis: None, fehler: 0, text: String::new() });
+
+/// Minutes to wait after the n-th failure in a row.
+pub fn wartezeit_min(fehler: u32) -> u64 {
+    match fehler {
+        0 | 1 => 5,
+        2 => 15,
+        3 => 60,
+        4 => 180,
+        _ => 360,
+    }
+}
+
 /// One step of work if the moment is right (or `jetzt`: on request from the window).
 pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     static LAEUFT: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let Ok(_g) = LAEUFT.try_lock() else { return };
+    // remembered sentences: no model, no tokens, so no need to wait for a quiet moment
+    if d.e.merksaetze && !d.importiert_gerade() {
+        match crate::merk::sichten(d, &d.e) {
+            Ok(n) if n > 0 => pfade::melden(&format!("Merksätze: {n} neu erkannt")),
+            Ok(_) => {}
+            Err(f) => pfade::melden(&format!("Merksätze: {f}")),
+        }
+    }
     if d.e.lernen == "aus" && d.e.verdichten == "aus" {
         status(d, "");
         return;
+    }
+    if !sofort {
+        let p = PAUSE.lock().unwrap();
+        if let Some(bis) = p.bis.filter(|b| *b > std::time::Instant::now()) {
+            let um = chrono::Local::now() + chrono::Duration::seconds(bis.duration_since(std::time::Instant::now()).as_secs() as i64);
+            status(d, &format!("Fehler: {} Nächster Versuch um {} Uhr.", p.text, um.format("%H:%M")));
+            return;
+        }
     }
     let ruhe = Duration::from_secs(60 * d.e.ruhe_min.max(1) as u64);
     if !sofort && (d.claude_zuletzt.lock().unwrap().elapsed() < ruhe || d.importiert_gerade()) {
@@ -304,12 +393,51 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     if matches!(erg, Ok(false)) && e.verdichten != "aus" {
         erg = verdichten(d, &e);
     }
+    let mut p = PAUSE.lock().unwrap();
     match erg {
-        Ok(true) => status(d, "Arbeitet"),
-        Ok(false) => status(d, "Alles aktuell"),
-        Err(f) => {
-            pfade::melden(&format!("Helfer: {f}"));
-            status(d, &format!("Fehler: {f}"));
+        Ok(arbeit) => {
+            *p = Pause { bis: None, fehler: 0, text: String::new() };
+            status(d, if arbeit { "Arbeitet" } else { "Alles aktuell" });
         }
+        Err(f) => {
+            let text = f.to_string();
+            // the log gets the error once, not once a minute
+            if p.text != text {
+                pfade::melden(&format!("Helfer: {text}"));
+            }
+            p.fehler += 1;
+            let min = wartezeit_min(p.fehler);
+            p.bis = Some(std::time::Instant::now() + Duration::from_secs(60 * min));
+            p.text = text.clone();
+            let um = chrono::Local::now() + chrono::Duration::minutes(min as i64);
+            status(d, &format!("Fehler: {text} Nächster Versuch um {} Uhr.", um.format("%H:%M")));
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fehler_auf_der_normalen_ausgabe_wird_gelesen() {
+        // the Claude program writes this to its normal output and leaves the error channel empty
+        let t = cli_fehler("Not logged in · Please run /login".as_bytes(), b"");
+        assert!(t.contains("nicht angemeldet"), "{t}");
+        assert!(t.contains("/login"));
+    }
+
+    #[test]
+    fn leerer_abbruch_hat_einen_text() {
+        assert!(!cli_fehler(b"", b"  ").is_empty());
+        assert!(cli_fehler(b"", b"boom").contains("boom"));
+    }
+
+    #[test]
+    fn pausen_wachsen() {
+        assert_eq!(wartezeit_min(1), 5);
+        assert!(wartezeit_min(2) > wartezeit_min(1));
+        assert!(wartezeit_min(3) > wartezeit_min(2));
+        assert_eq!(wartezeit_min(9), 360);
     }
 }

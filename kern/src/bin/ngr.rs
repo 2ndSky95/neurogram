@@ -3,16 +3,19 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, bail};
-use kern::{claude, client, db, dienst, einlesen, pfade::Einstellungen, suche};
+use kern::{anbinden, claude, client, db, dienst, einlesen, pfade::Einstellungen, suche};
 use serde_json::json;
 
 const HILFE: &str = "ngr dienst | einblenden | kern | werkzeuge | einlesen [--neu] | suche <frage> | status | beenden
 ngr einstellen notizen=<ordner|aus> modelle=<ordner> verlaeufe=ja|nein grafikkarte=ja|nein
 ngr uebernehmen <alte datenbank>   (Vektoren übernehmen)
 ngr modell <name> [--prozessor] [--holen]   (ein Modell laden und prüfen; --holen lädt es vorher aus dem Katalog)
-ngr server [--port 47800] [--adresse 0.0.0.0] [--name Team]   (geteiltes Wissen fürs Netzwerk)
+ngr server [--port 47800] [--adresse 0.0.0.0] [--name Zuhause]   (ein Gedächtnis fürs Netzwerk: für die eigenen Geräte oder ein Team)
 ngr zugang neu <name> lesen|schreiben|verwalten | liste | weg <name>   (Zugänge zum Server)
-ngr claude ein|aus                 (Hook und Werkzeuge in Claude Code)\nngr aufraeumen                     (vor dem Deinstallieren)";
+ngr claude ein|aus                 (Hook und Werkzeuge in Claude Code)
+ngr verbinden                      (zeigt, welche KI-Werkzeuge Neurogram kennt und welche verbunden sind)
+ngr verbinden <werkzeug> [--hooks] [--hinweis]   (Codex, Gemini CLI, Cursor, Antigravity, Grok Build …)
+ngr trennen <werkzeug>             (nimmt den Eintrag wieder heraus)\nngr aufraeumen                     (vor dem Deinstallieren)";
 
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -62,11 +65,11 @@ fn main() -> Result<()> {
             Ok(())
         }
         "einblenden" => {
-            claude::einblenden();
+            claude::einblenden(a.get(1).map(String::as_str).unwrap_or(""));
             Ok(())
         }
         "kern" => {
-            claude::kern();
+            claude::kern(a.get(1).map(String::as_str).unwrap_or(""));
             Ok(())
         }
         "werkzeuge" => claude::werkzeuge(),
@@ -170,12 +173,40 @@ fn main() -> Result<()> {
             let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(5));
             let _ = claude::hook_austragen();
             claude::werkzeuge_austragen();
+            anbinden::alle_trennen(&anbinden::Orte::echt());
             let _ = std::process::Command::new("reg")
                 .args(["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "Neurogram", "/f"])
                 .output();
             // the .ng file type (opens knowledge files in the reader)
             for k in [r"HKCU\Software\Classes\.ng", r"HKCU\Software\Classes\Neurogram.Wissen"] {
                 let _ = std::process::Command::new("reg").args(["delete", k, "/f"]).output();
+            }
+            Ok(())
+        }
+        "verbinden" | "trennen" => {
+            let orte = anbinden::Orte::echt();
+            match a.get(1).map(String::as_str) {
+                Some("claude") if befehl == "verbinden" => {
+                    claude::hook_eintragen()?;
+                    println!("Claude Code: Hooks eingetragen, Werkzeuge: {}", claude::werkzeuge_eintragen()?);
+                }
+                Some("claude") => {
+                    claude::hook_austragen()?;
+                    claude::werkzeuge_austragen();
+                }
+                Some(id) => {
+                    let hat = |x: &str| a.iter().any(|y| y == x);
+                    anbinden::setzen(&orte, id, befehl == "verbinden", hat("--hooks"), hat("--hinweis"))?;
+                    println!("{}", if befehl == "verbinden" { "Verbunden. Das Werkzeug einmal neu starten." } else { "Getrennt." });
+                }
+                None => {
+                    println!("{:<16} {:<20} {:<12} {}", "Kürzel", "Werkzeug", "Stand", "Datei");
+                    for w in anbinden::stand(&orte).as_array().into_iter().flatten() {
+                        let s = if w["verbunden"] == true { "verbunden" } else if w["da"] == true { "gefunden" } else { "-" };
+                        println!("{:<16} {:<20} {:<12} {}", w["id"].as_str().unwrap_or(""), w["name"].as_str().unwrap_or(""), s, w["datei"].as_str().unwrap_or(""));
+                    }
+                    println!("\nFür ein anderes Werkzeug mit MCP:\n{}", anbinden::schnipsel());
+                }
             }
             Ok(())
         }

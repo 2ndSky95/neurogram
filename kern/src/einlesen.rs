@@ -161,7 +161,7 @@ static GEHEIM: LazyLock<Vec<Regex>> = LazyLock::new(|| {
 static GEMISCHT: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b[A-Za-z0-9+/_-]{32,}={0,2}").unwrap());
 static SCHLUESSEL_WERT: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(
-        r#"(?i)\b(passw(?:or)?t|password|passwd|pwd|kennwort|token|secret|api[_-]?key|apikey|schl(?:ü|ue)ssel|auth)(\s*[:=]\s*|\s+(?:ist|lautet|is)\s+)("[^"]+"|'[^']+'|\S+)"#,
+        r#"(?i)\b(passw(?:or)?t|password|passwd|pwd|kennwort|token|secret|api[_-]?key|apikey|schl(?:ü|ue)ssel|auth)(\s*[:=]\s*|\s+(?:ist|lautet|is)\s+)(\[entfernt\]|"[^"]+"|'[^']+'|\S+)"#,
     )
     .unwrap()
 });
@@ -566,12 +566,57 @@ fn whoami() -> String {
 /// Embeds every chunk whose text hash has no vector yet.
 /// GPU: chunks are grouped by token length into fixed shapes (32x128, 16x256, 8x512); each
 /// group gets its own session for the time it runs. Small batches reuse the query session.
+/// One index card per note: what it is about, in a few lines. A question that describes a thing
+/// without naming it ("my server") fits the card where no single section fits.
+fn karte_text(con: &Connection, qid: i64, titel: &str, pfad: &str) -> Result<String> {
+    let ordner = pfad.rsplit_once('/').map(|x| x.0).unwrap_or("");
+    let (mut ue, mut anfang): (Vec<String>, String) = (Vec::new(), String::new());
+    let mut st = con.prepare_cached("SELECT ueberschrift, text FROM abschnitte WHERE quelle_id=?1 ORDER BY nr")?;
+    for z in st.query_map([qid], |r| Ok((r.get::<_, Option<String>>(0)?, r.get::<_, String>(1)?)))? {
+        let (u, t) = z?;
+        if let Some(u) = u.filter(|u| !u.is_empty()) {
+            if !ue.contains(&u) && ue.len() < 24 {
+                ue.push(u);
+            }
+        }
+        let frei = 500usize.saturating_sub(zeichen(&anfang));
+        if frei > 0 {
+            anfang.push_str(bis(&t, frei));
+            anfang.push(' ');
+        }
+    }
+    let mut st = con.prepare_cached("SELECT al.alias FROM aliase al JOIN dinge d ON d.id=al.ding_id WHERE d.quelle_id=?1 ORDER BY al.alias LIMIT 8")?;
+    let al: Vec<String> = st.query_map([qid], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(format!("{titel} ({ordner})\n{}\n{}\n{}", al.join("; "), ue.join("; "), anfang.trim()))
+}
+
+/// Brings the index cards up to date; returns those that still need a vector.
+fn karten(con: &Connection, modell_id: &str) -> Result<Vec<(String, String)>> {
+    let quellen: Vec<(i64, String, String, Option<String>)> = {
+        let mut st = con.prepare("SELECT id, titel, pfad, karte FROM quellen WHERE art='wissen'")?;
+        st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?
+    };
+    let mut fehlt = Vec::new();
+    for (id, titel, pfad, alt) in quellen {
+        let t = karte_text(con, id, &titel, &pfad)?;
+        let h = hash(&format!("karte\n{t}"));
+        if alt.as_deref() != Some(h.as_str()) {
+            con.execute("UPDATE quellen SET karte=?1 WHERE id=?2", params![h, id])?;
+        }
+        let da = con.query_row("SELECT 1 FROM vektoren WHERE hash=?1 AND modell=?2", params![h, modell_id], |_| Ok(())).optional()?.is_some();
+        if !da {
+            fehlt.push((h, t));
+        }
+    }
+    Ok(fehlt)
+}
+
 pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Result<usize> {
     if r.modell.is_empty() {
         return Ok(0); // keywords only
     }
     let modell_id = r.id.clone();
-    let fehlend: Vec<(String, String)> = {
+    let mut fehlend: Vec<(String, String)> = {
         let mut st = con.prepare(
             "SELECT a.hash, q.titel, a.ueberschrift, a.text FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id
              WHERE a.hash NOT IN (SELECT hash FROM vektoren WHERE modell=?1) GROUP BY a.hash",
@@ -584,6 +629,7 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
         })?
         .collect::<rusqlite::Result<_>>()?
     };
+    fehlend.extend(karten(con, &modell_id)?);
     if fehlend.is_empty() {
         return Ok(0);
     }
@@ -699,6 +745,31 @@ pub fn eigen_setzen(con: &Connection, pfad: &str, titel: &str, inhalt: Option<&s
     })();
     con.execute_batch(if erg.is_ok() { "COMMIT" } else { "ROLLBACK" })?;
     erg
+}
+
+/// Where a note sent by a device is kept: under the own documents, with its folders. Every part
+/// is cleaned, so no path can leave the knowledge file's own tree. None: not a usable path.
+pub fn abgelegt_pfad(p: &str) -> Option<String> {
+    let p = p.replace('\\', "/");
+    let p = p.strip_prefix(EIGEN).unwrap_or(&p);
+    let teile: Vec<String> = p.split('/').map(sauberer_name).filter(|t| !t.is_empty() && t != "." && t != "..").collect();
+    let letzter = teile.last()?;
+    if !letzter.to_lowercase().ends_with(".md") || letzter.len() <= 3 || teile.len() > 12 {
+        return None;
+    }
+    Some(format!("{EIGEN}{}", teile.join("/")))
+}
+
+/// Keeps a whole note sent by one of the user's devices. Returns false when it is already there
+/// with the same text.
+pub fn ablegen(con: &Connection, pfad: &str, titel: &str, inhalt: &str, herkunft: &str) -> Result<bool> {
+    let vorher: Option<String> = con.query_row("SELECT inhalt FROM quellen WHERE pfad=?1", [pfad], |r| r.get(0)).optional()?.flatten();
+    // secrets are taken out on the way in, so the stored text may differ from the one sent
+    if vorher.as_deref() == Some(inhalt) || vorher.as_deref() == Some(geheimnisse_entfernen(inhalt).as_str()) {
+        return Ok(false);
+    }
+    eigen_setzen(con, pfad, titel, Some(inhalt), if vorher.is_none() { "neu" } else { "geaendert" }, herkunft)?;
+    Ok(true)
 }
 
 /// Claude (or the helper) keeps a fact: appended to the document `titel` in `bereich`.
@@ -831,4 +902,31 @@ pub fn zuruecknehmen(con: &Connection, id: i64) -> Result<()> {
     con.execute("UPDATE gelernt SET zurueck=1 WHERE id=?1", [id])?;
     con.execute("DELETE FROM gelernt WHERE id=(SELECT max(id) FROM gelernt WHERE art='zurueck')", [])?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn schwaerzen_zweimal_ist_einmal() {
+        use super::geheimnisse_entfernen;
+        // a note that went through once (on the device) must come out the same on the server
+        let roh = "Der Dienst nutzt `Token=abcDEF123456`, das reicht. passwort: hunter2 und weiter.";
+        let einmal = geheimnisse_entfernen(roh);
+        assert!(!einmal.contains("abcDEF123456") && !einmal.contains("hunter2"), "{einmal}");
+        assert_eq!(geheimnisse_entfernen(&einmal), einmal);
+        let alt = "ser Token=[entfernt]`, das funktioniert";
+        assert_eq!(geheimnisse_entfernen(alt), alt);
+    }
+
+    #[test]
+    fn abgelegte_pfade_bleiben_im_eigenen_baum() {
+        use super::abgelegt_pfad;
+        assert_eq!(abgelegt_pfad("Projekte/Haus/Plan.md").as_deref(), Some("neurogram/Projekte/Haus/Plan.md"));
+        assert_eq!(abgelegt_pfad("neurogram/Gemerkt/Regel.md").as_deref(), Some("neurogram/Gemerkt/Regel.md"));
+        assert_eq!(abgelegt_pfad("..\\..\\Windows\\x.md").as_deref(), Some("neurogram/Windows/x.md"));
+        assert_eq!(abgelegt_pfad("/etc/../a.md").as_deref(), Some("neurogram/etc/a.md"));
+        assert_eq!(abgelegt_pfad("C:/geheim.txt"), None);
+        assert_eq!(abgelegt_pfad(".md"), None);
+        assert_eq!(abgelegt_pfad(""), None);
+    }
 }

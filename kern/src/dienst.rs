@@ -69,6 +69,22 @@ pub struct Dienst {
     beenden: AtomicBool,
 }
 
+/// The graphics card went away under a loaded model (driver update, standby, a hung device).
+/// Its sessions are dead then and every further call fails until they are loaded afresh.
+fn geraet_verloren(f: &anyhow::Error) -> bool {
+    let t = format!("{f:#}");
+    ["887A", "DmlExecutionProvider", "DXGI_ERROR", "device removed", "device hung"].iter().any(|m| t.contains(m))
+}
+
+/// Adds one request to today's usage. Never fails the request it counts.
+fn zaehlen(con: &Connection, art: &str, treffer: usize, zeichen: usize, ganz: usize) {
+    let _ = con.execute(
+        "INSERT INTO verbrauch(tag, art, anfragen, treffer, zeichen, ganz) VALUES (?1, ?2, 1, ?3, ?4, ?5)
+         ON CONFLICT(tag, art) DO UPDATE SET anfragen=anfragen+1, treffer=treffer+?3, zeichen=zeichen+?4, ganz=ganz+?5",
+        rusqlite::params![chrono::Local::now().format("%Y-%m-%d").to_string(), art, treffer as i64, zeichen as i64, ganz.max(zeichen) as i64],
+    );
+}
+
 impl Dienst {
     /// The search model, loaded on first use.
     pub fn einbetter(&self) -> Option<Arc<Einbetter>> {
@@ -102,6 +118,18 @@ impl Dienst {
             }
         }
         g.clone()
+    }
+
+    /// After a lost graphics card: forget the loaded models, the next use loads them again
+    /// (on the processor if the card stays away). Returns whether that was the reason.
+    fn modelle_neu(&self, f: &anyhow::Error) -> bool {
+        if !geraet_verloren(f) {
+            return false;
+        }
+        pfade::melden("Die Grafikkarte hat die Modelle verloren. Sie werden neu geladen.");
+        *self.einb.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        *self.sort.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        true
     }
 
     fn index_neu(&self, con: &Connection) -> Result<()> {
@@ -168,7 +196,12 @@ impl Dienst {
         let _sperre = self.import.lock().unwrap();
         let con = crate::db::oeffnen(&self.db)?;
         let t = f(&con)?;
-        self.nachziehen(&con)?;
+        if let Err(f) = self.nachziehen(&con) {
+            // what was written stays; its vectors follow with the next run of the watcher
+            if !self.modelle_neu(&f) {
+                return Err(f);
+            }
+        }
         Ok(t)
     }
 
@@ -267,11 +300,13 @@ impl Dienst {
                     ordner: d["ordner"].as_str().filter(|o| !o.is_empty()),
                     seit: d["seit"].as_str().filter(|o| !o.is_empty()),
                     ohne_sortierer: d["schnell"].as_bool().unwrap_or(false),
+                    // the assistant gets pointers to further hits; the window asks for them itself
+                    titel_mehr: d["titel_mehr"].as_u64().map(|x| x as usize).unwrap_or(if von_claude { fein.titel_mehr.min(10) as usize } else { 0 }),
                 };
                 // the team's server is asked at the same time; it must not slow the own search down
                 let pause = self.geteilt_aus.lock().unwrap().as_ref().is_some_and(|(t, _)| t.elapsed() < Duration::from_secs(60));
                 let fern = self.geteilt().filter(|s| s.suchen && !pause && a.ab == 0 && a.ordner.is_none() && d["nur_lokal"].as_bool() != Some(true)).cloned().map(|s| {
-                    let anf = json!({"frage": a.frage, "n": a.n.min(3), "max_zeichen": a.max_zeichen, "min_punkte": a.min_punkte, "seit": a.seit});
+                    let anf = json!({"frage": a.frage, "n": a.n.min(s.anzahl.clamp(1, 20)), "max_zeichen": a.max_zeichen, "min_punkte": a.min_punkte, "seit": a.seit});
                     let (hin, her) = std::sync::mpsc::channel();
                     let aus = self.geteilt_aus.clone();
                     std::thread::spawn(move || {
@@ -293,7 +328,14 @@ impl Dienst {
                 let einb = self.einbetter();
                 let sort = self.sortierer();
                 let con = self.lesen.lock().unwrap();
-                let fund = suche::suchen(&con, &idx, einb.as_deref(), sort.as_deref(), &a)?;
+                let fund = match suche::suchen(&con, &idx, einb.as_deref(), sort.as_deref(), &a) {
+                    Ok(f) => f,
+                    Err(f) if self.modelle_neu(&f) => {
+                        let (einb, sort) = (self.einbetter(), self.sortierer());
+                        suche::suchen(&con, &idx, einb.as_deref(), sort.as_deref(), &a)?
+                    }
+                    Err(f) => return Err(f),
+                };
                 let mut tr = fund.treffer;
                 if von_claude && !tr.is_empty() {
                     // Handed to Claude: counts towards the rank of the document.
@@ -321,14 +363,42 @@ impl Dienst {
                     hinweis: d["hinweis"].as_bool().unwrap_or(false),
                 };
                 let (mut text, mut mit_text) = suche::als_text_mit(&tr, &form);
+                if fein.fakten && von_claude && a.ab == 0 {
+                    let f = suche::fakten(&con, a.frage);
+                    if !f.is_empty() {
+                        text = format!("Bekannte Werte: {}\n\n{text}", f.join(" · "));
+                    }
+                }
+                // whole notes against what was handed over: the saving this search made
+                let mut notizen: std::collections::HashMap<&str, usize> = Default::default();
+                for x in tr.iter().filter(|x| !x.nur_titel) {
+                    notizen.insert(x.pfad.as_str(), x.notiz_zeichen);
+                }
+                let ganz: usize = notizen.values().sum();
+                if von_claude {
+                    zaehlen(&con, if sitzung.is_some() { "einblenden" } else { "werkzeug" }, tr.iter().filter(|x| !x.nur_titel).count(), text.chars().count(), ganz);
+                }
                 // shared knowledge: its own block below, so Claude sees where a hit comes from
                 // the own answer waits for the server only a moment
-                let fremd: Vec<suche::Treffer> = fern.and_then(|f| f.recv_timeout(Duration::from_millis(1200)).ok()).unwrap_or_default();
+                let mut fremd: Vec<suche::Treffer> = fern.and_then(|f| f.recv_timeout(Duration::from_millis(1200)).ok()).unwrap_or_default();
+                // The same thing twice costs tokens and tells nothing new. On the user's own server
+                // lie the notes this device sent there: what the device has itself, it has already
+                // searched, so the server adds only what is missing here.
+                let eigen_server = self.geteilt().is_some_and(|g| g.art == "eigen");
+                fremd.retain(|f| {
+                    let gleich = tr.iter().any(|t| (t.titel == f.titel && t.ueberschrift == f.ueberschrift) || (!f.text.is_empty() && t.text == f.text));
+                    let hier = eigen_server && {
+                        let ohne = f.pfad.strip_prefix(crate::db::EIGEN).unwrap_or(&f.pfad);
+                        con.query_row("SELECT 1 FROM quellen WHERE pfad=?1 OR pfad=?2", rusqlite::params![ohne, f.pfad], |_| Ok(())).is_ok()
+                    };
+                    !gleich && !hier
+                });
                 if !fremd.is_empty() {
                     let f2 = suche::Form { stark: form.stark, gezeigt: form.gezeigt, weitere: 0, hinweis: false };
                     let (t2, m2) = suche::als_text_mit(&fremd, &f2);
                     if !t2.is_empty() {
-                        text.push_str(&format!("{}Geteiltes Wissen ({}):\n{t2}", if text.is_empty() { "" } else { "\n" }, fremd[0].geteilt.as_deref().unwrap_or("Server")));
+                        let eigen = self.geteilt().is_some_and(|g| g.art == "eigen");
+                        text.push_str(&format!("{}{} ({}):\n{t2}", if text.is_empty() { "" } else { "\n" }, if eigen { "Von deinem Server" } else { "Geteiltes Wissen" }, fremd[0].geteilt.as_deref().unwrap_or("Server")));
                     }
                     mit_text.extend(m2);
                     tr.extend(fremd);
@@ -339,7 +409,7 @@ impl Dienst {
                     }
                     alle.entry(x.to_string()).or_default().extend(mit_text);
                 }
-                Ok(json!({"text": text, "treffer": tr, "weitere": fund.weitere, "ms": t.elapsed().as_millis() as u64}))
+                Ok(json!({"text": text, "treffer": tr, "weitere": fund.weitere, "ganz": ganz, "ms": t.elapsed().as_millis() as u64, "ueblich": [fund.ueblich.0, fund.ueblich.1]}))
             }
             "/lesen" => {
                 *self.claude_zuletzt.lock().unwrap() = Instant::now();
@@ -358,6 +428,8 @@ impl Dienst {
                              ON CONFLICT(pfad) DO UPDATE SET zaehler=zaehler+1, zuletzt=?2",
                             rusqlite::params![pfad, j],
                         );
+                        let ganz: i64 = con.query_row("SELECT length(coalesce(inhalt, '')) FROM quellen WHERE pfad=?1", [&pfad], |r| r.get(0)).unwrap_or(0);
+                        zaehlen(&con, "lesen", 1, text.chars().count(), (ganz as usize).max(text.chars().count()));
                         Ok(json!({"text": text}))
                     }
                     None => Ok(json!({"text": "Diesen Abschnitt gibt es nicht mehr (die Notiz wurde geändert). Bitte neu suchen."})),
@@ -395,11 +467,18 @@ impl Dienst {
                 if text.trim().is_empty() {
                     return Err(anyhow!("text fehlt"));
                 }
-                if d["geteilt"].as_bool() == Some(true) {
-                    // for everyone: the team's server keeps it
-                    let mut r = self.weiter("/merken", &json!({"titel": s("titel"), "text": text, "bereich": s("bereich")}), true)?;
-                    r["geteilt"] = true.into();
-                    return Ok(r);
+                // one's own server keeps what is remembered, so every device knows it; without
+                // the server it is kept here instead of being lost
+                let eigener = self.geteilt().is_some_and(|g| g.art == "eigen" && g.schreiben) && d["lokal"].as_bool() != Some(true) && !d["kern"].as_bool().unwrap_or(false);
+                if d["geteilt"].as_bool() == Some(true) || eigener {
+                    match self.weiter("/merken", &json!({"titel": s("titel"), "text": text, "bereich": s("bereich"), "art": s("art"), "wichtig": d["wichtig"]}), true) {
+                        Ok(mut r) => {
+                            r["geteilt"] = true.into();
+                            return Ok(r);
+                        }
+                        Err(f) if eigener && d["geteilt"].as_bool() != Some(true) => pfade::melden(&format!("Server nicht erreichbar, hier gemerkt: {f}")),
+                        Err(f) => return Err(f),
+                    }
                 }
                 if d["kern"].as_bool().unwrap_or(false) {
                     let con = crate::db::oeffnen(&self.db)?;
@@ -410,7 +489,17 @@ impl Dienst {
                 let titel = s("titel");
                 let titel = if titel.trim().is_empty() { text.chars().take(60).collect() } else { titel };
                 let text = helfer::gestempelt(&Einstellungen::laden().schreiber, &text);
-                let (p, neu) = self.schreiben(|con| einlesen::merken(con, &titel, &text, &s("bereich"), &s("herkunft")))?;
+                // a kind without an area files itself: wishes with wishes, procedures with procedures
+                let sorte = s("art");
+                let bereich = if s("bereich").trim().is_empty() && !sorte.is_empty() { crate::merk::bereich_von(&sorte).to_string() } else { s("bereich") };
+                let (p, neu) = self.schreiben(|con| {
+                    let (p, neu) = einlesen::merken(con, &titel, &text, &bereich, &s("herkunft"))?;
+                    if !sorte.is_empty() {
+                        let j = chrono::Local::now().format("%Y-%m-%d %H:%M").to_string();
+                        crate::merk::eintragen(con, &p, &sorte, d["wichtig"].as_i64().unwrap_or(2), "gefolgert", &s("herkunft"), text.trim(), &j)?;
+                    }
+                    Ok((p, neu))
+                })?;
                 Ok(json!({"pfad": p, "neu": neu}))
             }
             "/aendern" | "/loeschen" if d["nr"].as_i64().is_some_and(|n| n < 0) => self.weiter(pfad, d, true),
@@ -455,25 +544,119 @@ impl Dienst {
                 }))
             }
             "/kern" => {
-                let con = self.lesen.lock().unwrap();
-                let mut st = con.prepare("SELECT text FROM kern ORDER BY nr, id")?;
-                let zeilen: Vec<String> = st.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
-                // ~4 characters per token: stop at the budget.
-                let mut rest = self.e.kern_token as usize * 4;
-                let mut aus = Vec::new();
-                for z in zeilen {
-                    if z.chars().count() > rest {
-                        break;
+                // the window tries its own switches before saving them
+                let mut e = self.e.clone();
+                for (k, ziel) in [("gelernt", &mut e.kern_gelernt), ("karte", &mut e.kern_karte), ("neu", &mut e.kern_neu)] {
+                    if let Some(w) = d[k].as_bool() {
+                        *ziel = w;
                     }
-                    rest -= z.chars().count();
-                    aus.push(format!("- {z}"));
                 }
-                Ok(json!({"text": aus.join("\n")}))
+                if let Some(t) = d["token"].as_u64() {
+                    e.kern_token = t as u32;
+                }
+                let con = self.lesen.lock().unwrap();
+                let teile = crate::merk::kern(&con, &e)?;
+                let text = crate::merk::kern_text(&teile);
+                if d["claude"].as_bool() == Some(true) && !text.is_empty() {
+                    zaehlen(&con, "kern", teile.iter().map(|t| t.zeilen.len()).sum(), text.chars().count(), text.chars().count());
+                }
+                Ok(json!({"text": text, "teile": teile}))
+            }
+            // a device hands whole notes over (its own server, or this service itself)
+            "/ablegen" => {
+                let leer = Vec::new();
+                let notizen = d["notizen"].as_array().unwrap_or(&leer);
+                if notizen.len() > 200 {
+                    return Err(anyhow!("Höchstens 200 Notizen auf einmal."));
+                }
+                let herkunft = s("herkunft");
+                let (neu, gleich, aus) = self.schreiben(|con| {
+                    let (mut neu, mut gleich, mut aus) = (0u32, 0u32, 0u32);
+                    for n in notizen {
+                        let (pfad, inhalt) = (n["pfad"].as_str().unwrap_or(""), n["inhalt"].as_str().unwrap_or(""));
+                        let Some(ziel) = einlesen::abgelegt_pfad(pfad).filter(|_| !inhalt.trim().is_empty()) else {
+                            aus += 1;
+                            continue;
+                        };
+                        let titel = n["titel"].as_str().filter(|t| !t.trim().is_empty()).map(str::to_string)
+                            .unwrap_or_else(|| ziel.rsplit('/').next().unwrap_or("").trim_end_matches(".md").to_string());
+                        if einlesen::ablegen(con, &ziel, &titel, inhalt, &herkunft)? { neu += 1 } else { gleich += 1 }
+                    }
+                    Ok((neu, gleich, aus))
+                })?;
+                Ok(json!({"neu": neu, "gleich": gleich, "ausgelassen": aus}))
+            }
+            // this device's notes go to the user's server (only from here, never over the network)
+            "/hochladen" => {
+                let g = self.geteilt().ok_or_else(|| anyhow!("Es ist kein Server eingerichtet."))?.clone();
+                if !g.schreiben {
+                    return Err(anyhow!("Schreiben auf dem Server ist ausgeschaltet. Bitte erst „Dort schreiben“ einschalten."));
+                }
+                let zeilen: Vec<(String, String, String)> = {
+                    let con = self.lesen.lock().unwrap();
+                    let mut st = con.prepare("SELECT pfad, titel, inhalt FROM quellen WHERE art='wissen' AND inhalt IS NOT NULL ORDER BY pfad")?;
+                    st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.filter_map(|r| r.ok()).collect()
+                };
+                let (mut neu, mut gleich, mut aus) = (0i64, 0i64, 0i64);
+                let mut stapel: Vec<Value> = Vec::new();
+                let mut gewicht = 0usize;
+                let mut senden = |stapel: &mut Vec<Value>| -> Result<()> {
+                    if stapel.is_empty() {
+                        return Ok(());
+                    }
+                    let r = crate::server::fragen(&g, "/ablegen", &json!({"notizen": std::mem::take(stapel)}), Duration::from_secs(600))?;
+                    neu += r["neu"].as_i64().unwrap_or(0);
+                    gleich += r["gleich"].as_i64().unwrap_or(0);
+                    aus += r["ausgelassen"].as_i64().unwrap_or(0);
+                    Ok(())
+                };
+                let mut zu_gross = 0i64;
+                for (pfad, titel, inhalt) in &zeilen {
+                    // the server reads at most 8 MB per request
+                    if inhalt.len() > 6_000_000 {
+                        zu_gross += 1;
+                        continue;
+                    }
+                    if gewicht + inhalt.len() > 1_500_000 || stapel.len() >= 40 {
+                        senden(&mut stapel)?;
+                        gewicht = 0;
+                    }
+                    gewicht += inhalt.len();
+                    stapel.push(json!({"pfad": pfad, "titel": titel, "inhalt": inhalt}));
+                }
+                senden(&mut stapel)?;
+                Ok(json!({"gesamt": zeilen.len(), "neu": neu, "gleich": gleich, "ausgelassen": aus + zu_gross}))
             }
             "/zuruecknehmen" => {
                 let id = d["id"].as_i64().ok_or_else(|| anyhow!("id fehlt"))?;
                 self.schreiben(|con| einlesen::zuruecknehmen(con, id))?;
                 Ok(json!({"ok": true}))
+            }
+            "/verlauf" => {
+                // what went to the assistant and what the memory took in, per day
+                let con = self.lesen.lock().unwrap();
+                let ab = (chrono::Local::now() - chrono::Duration::days(d["tage"].as_i64().unwrap_or(400).clamp(1, 3660))).format("%Y-%m-%d").to_string();
+                let mut st = con.prepare("SELECT tag, art, anfragen, treffer, zeichen, ganz FROM verbrauch WHERE tag >= ?1 ORDER BY tag")?;
+                let verbrauch: Vec<Value> = st
+                    .query_map([&ab], |r| Ok(json!({"tag": r.get::<_, String>(0)?, "art": r.get::<_, String>(1)?, "anfragen": r.get::<_, i64>(2)?, "treffer": r.get::<_, i64>(3)?, "zeichen": r.get::<_, i64>(4)?, "ganz": r.get::<_, i64>(5)?})))?
+                    .collect::<rusqlite::Result<_>>()?;
+                let mut st = con.prepare("SELECT substr(zeit, 1, 10) t, count(*) FROM gelernt WHERE zurueck=0 AND art IN ('neu','geaendert') AND zeit >= ?1 GROUP BY t ORDER BY t")?;
+                let gelernt: Vec<Value> = st.query_map([&ab], |r| Ok(json!({"tag": r.get::<_, String>(0)?, "zahl": r.get::<_, i64>(1)?})))?.collect::<rusqlite::Result<_>>()?;
+                let mut st = con.prepare(
+                    "SELECT substr(coalesce(geaendert, importiert), 1, 10) t, sum(art='wissen'), sum(art<>'wissen') FROM quellen
+                     WHERE coalesce(geaendert, importiert) >= ?1 GROUP BY t ORDER BY t",
+                )?;
+                let quellen: Vec<Value> = st.query_map([&ab], |r| Ok(json!({"tag": r.get::<_, String>(0)?, "notizen": r.get::<_, i64>(1)?, "chats": r.get::<_, i64>(2)?})))?.collect::<rusqlite::Result<_>>()?;
+                Ok(json!({"verbrauch": verbrauch, "gelernt": gelernt, "quellen": quellen}))
+            }
+            "/merksatz" => {
+                // the window: pin into the core (1), keep out of it (-1), or let kind and weight decide (0)
+                let con = crate::db::oeffnen(&self.db)?;
+                let n = con.execute(
+                    "UPDATE merksaetze SET kern=?1, gewicht=coalesce(?2, gewicht), sorte=coalesce(?3, sorte) WHERE pfad=?4",
+                    rusqlite::params![d["kern"].as_i64().unwrap_or(0).clamp(-1, 1), d["gewicht"].as_i64().map(|g| g.clamp(1, 3)), d["sorte"].as_str().filter(|x| crate::merk::SORTEN.contains(x)), s("pfad")],
+                )?;
+                Ok(json!({"ok": n > 0}))
             }
             "/helfer" => {
                 let w = self.clone();
@@ -574,6 +757,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
         loop {
             if let Err(f) = w.abgleichen(false) {
                 pfade::melden(&format!("Abgleich fehlgeschlagen: {f}"));
+                w.modelle_neu(&f);
             }
             std::thread::sleep(ABGLEICH);
         }

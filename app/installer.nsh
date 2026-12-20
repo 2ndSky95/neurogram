@@ -2,7 +2,7 @@
 !macro NSIS_HOOK_POSTINSTALL
   Delete "$SMPROGRAMS\Neurogram Einstellungen.lnk"
   Rename "$SMPROGRAMS\Neurogram.lnk" "$SMPROGRAMS\Neurogram Einstellungen.lnk"
-  CreateShortcut "$SMPROGRAMS\Neurogram Reader.lnk" "$INSTDIR\neurogram.exe" "--reader" "$INSTDIR\neurogram.exe" 0
+  CreateShortcut "$SMPROGRAMS\Neurogram Reader.lnk" "$INSTDIR\neurogram.exe" "--reader" "$INSTDIR\reader.ico" 0
   CreateShortcut "$SMPROGRAMS\Neurogram Grafik.lnk" "$INSTDIR\neurogram.exe" "--grafik" "$INSTDIR\neurogram.exe" 0
 !macroend
 

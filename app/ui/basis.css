@@ -179,11 +179,6 @@ h3 { font-size:12px; font-weight:600; margin:0 0 8px; color:var(--dim); display:
 .suchfeld input { flex:1; background:none; border:0; color:var(--tx); font:inherit; outline:none; }
 .suchfeld.gross { padding:6px 6px 6px 14px; font-size:15px; }
 
-.lesen { flex-direction:row; padding:0; gap:0; }
-.baum { width:180px; border-right:1px solid var(--bd); padding:12px 8px; display:flex; flex-direction:column; gap:1px; overflow:auto; }
-.ordner { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.05em; padding:10px 8px 4px; }
-.baum a { padding:5px 8px 5px 14px; border-radius:var(--r); color:var(--dim); cursor:pointer; }
-.baum a.an { background:var(--card2); color:var(--tx); }
 .dok { flex:1; padding:18px 28px; overflow:auto; font-size:14px; line-height:1.6; }
 .dok h1 { font-size:24px; margin:4px 0 10px; }
 .dok h2 { font-size:16px; margin:18px 0 6px; }

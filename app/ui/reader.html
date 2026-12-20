@@ -5,30 +5,83 @@
 <title>Neurogram Reader</title>
 <link rel="stylesheet" href="basis.css">
 <style>
-  .seitenleiste { width:250px; background:var(--panel); border-right:1px solid var(--bd); display:flex; flex-direction:column; min-height:0; }
-  .seitenleiste .suchfeld { margin:0 10px 8px; padding:6px 10px; }
-  .seitenleiste .umschalter { margin:0 10px 6px; }
-  .seitenleiste .umschalter button { flex:1; }
-  .baum2 { flex:1; overflow:auto; padding:0 6px 10px; }
-  .gruppe > button { display:flex; gap:7px; align-items:center; width:100%; background:none; border:0; color:var(--dim); font:inherit; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:8px 8px 4px; cursor:pointer; }
-  .gruppe > button i { width:7px; height:7px; border-radius:50%; flex:none; }
-  .gruppe > button span { margin-left:auto; color:var(--faint); text-transform:none; letter-spacing:0; }
-  .gruppe.zu .eintraege { display:none; }
-  .eintraege a { display:flex; gap:6px; align-items:center; padding:4px 8px 4px 22px; border-radius:var(--r); color:var(--dim); cursor:pointer; }
-  .eintraege a.an { background:var(--card2); color:var(--tx); }
-  .eintraege a .ico { width:13px; height:13px; color:var(--faint); flex:none; }
-  .eintraege a em { margin-left:auto; font-style:normal; font-size:11px; color:var(--faint); white-space:nowrap; padding-left:6px; }
-  .eintraege.flach a { padding-left:8px; }
-  @media (hover:hover) { .eintraege a:hover { color:var(--tx); background:var(--card); } .gruppe > button:hover { color:var(--tx); } }
-  .mitte { flex:1; display:flex; flex-direction:column; min-width:0; }
-  .oben { display:flex; gap:10px; align-items:center; padding:8px 14px; border-bottom:1px solid var(--bd); min-height:45px; }
-  .oben .pfadzeile { flex:1; min-width:0; }
-  .ansicht { flex:1; min-height:0; display:none; }
-  .ansicht.an { display:flex; }
-  .dok { max-width:860px; margin:0 auto; width:100%; }
-  #v-suche { flex-direction:column; gap:8px; padding:14px 20px; overflow:auto; }
+  .app { flex:1; display:flex; min-width:0; --links:270px; --rechts:260px; --lesebreite:780px; }
+  /* ribbon: what the window shows */
+  .band { width:42px; flex:none; background:#0b0d0f; border-right:1px solid var(--bd); display:flex; flex-direction:column; align-items:center; padding:8px 0; gap:3px; }
+  .band .logo { width:22px; height:22px; color:var(--acc); margin-bottom:8px; }
+  .band button, .kb { width:30px; height:30px; display:grid; place-items:center; background:none; border:1px solid transparent; border-radius:var(--r); color:var(--dim); cursor:pointer; transition:background .15s, border-color .15s, color .15s, transform .1s; flex:none; }
+  .band button .ico, .kb .ico { width:17px; height:17px; }
+  .band button.an, .kb.an { color:var(--tx); background:var(--card2); border-color:var(--bd); }
+  .band button:active, .kb:active { transform:scale(.94); }
+  .band .luft { flex:1; }
+  @media (hover:hover) { .band button:hover, .kb:hover { color:var(--tx); border-color:var(--bd2); } }
+
+  /* side panels, each with a handle to drag its width */
+  .links, .rechts { flex:none; background:var(--panel); display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .links { width:var(--links); }
+  .rechts { width:var(--rechts); }
+  .app.ohne-links .links, .app.ohne-links .griff[data-g="links"], .app.ohne-rechts .rechts, .app.ohne-rechts .griff[data-g="rechts"] { display:none; }
+  .griff { width:7px; margin:0 -3px; cursor:col-resize; z-index:3; flex:none; position:relative; }
+  .griff::after { content:""; position:absolute; top:0; bottom:0; left:3px; width:1px; background:var(--bd); transition:background .15s, box-shadow .15s; }
+  .griff.zieht::after { background:var(--acc); box-shadow:0 0 0 1px var(--acc); }
+  @media (hover:hover) { .griff:hover::after { background:var(--acc); box-shadow:0 0 0 1px var(--acc-50); } }
+  body.zieht { cursor:col-resize; }
+  body.zieht iframe { pointer-events:none; }
+  .lkopf { display:flex; align-items:center; gap:2px; padding:7px 8px 5px 12px; min-height:38px; }
+  .lkopf b { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--dim); font-weight:600; margin-right:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .kb.k { width:26px; height:26px; }
+  .kb.k .ico { width:15px; height:15px; }
+  .links .suchfeld { margin:0 8px 6px; padding:5px 9px; gap:7px; }
+  .links .suchfeld .ico { width:14px; height:14px; }
+
+  /* file tree: folders inside folders, like in a notes app */
+  .baum { flex:1; overflow:auto; padding:0 6px 14px; }
+  .kn { display:flex; align-items:center; gap:5px; padding:3px 7px 3px 5px; border-radius:5px; color:var(--dim); cursor:pointer; white-space:nowrap; min-width:0; transition:background .12s, color .12s; }
+  .kn > span { overflow:hidden; text-overflow:ellipsis; }
+  .kn .chev { width:12px; height:12px; flex:none; color:var(--faint); transition:transform .12s; }
+  .kn .art { width:13px; height:13px; flex:none; color:var(--faint); }
+  .kn em { margin-left:auto; font-style:normal; font-size:11px; color:var(--faint); padding-left:8px; flex:none; }
+  .ordner > .kn { color:var(--tx); }
+  .ordner.auf > .kn .chev { transform:rotate(90deg); }
+  .kinder { display:none; margin-left:10px; padding-left:5px; border-left:1px solid var(--bd); }
+  .ordner.auf > .kinder { display:block; }
+  .kn.datei { padding-left:22px; }
+  .kn.datei.chat { padding-left:5px; }
+  .kn.an { background:var(--acc-10); color:var(--tx); box-shadow:inset 0 0 0 1px var(--acc-30); }
+  .kn.mehr { color:var(--acc); font-size:12px; padding-left:22px; }
+  @media (hover:hover) { .kn:hover { background:var(--card2); color:var(--tx); } }
+  .leer-hinweis { padding:10px 12px; color:var(--faint); font-size:12px; }
+
+  /* middle: tabs, tool row, the view, status line */
+  main { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--bg); }
+  .tabs { display:flex; align-items:flex-end; gap:2px; padding:6px 8px 0; background:var(--panel); border-bottom:1px solid var(--bd); min-height:37px; overflow:hidden; }
+  .reiter { display:flex; gap:6px; align-items:center; min-width:46px; max-width:210px; flex:0 1 auto; padding:6px 6px 6px 10px; border:1px solid transparent; border-bottom:0; border-radius:6px 6px 0 0; color:var(--dim); font-size:12px; cursor:pointer; transition:background .12s, color .12s; }
+  .reiter > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .reiter.an { background:var(--bg); color:var(--tx); border-color:var(--bd); margin-bottom:-1px; padding-bottom:7px; }
+  .reiter .x { width:16px; height:16px; display:grid; place-items:center; border-radius:4px; flex:none; opacity:0; background:none; border:0; color:inherit; cursor:pointer; padding:0; }
+  .reiter .x .ico { width:11px; height:11px; }
+  .reiter.an .x { opacity:.6; }
+  .tabplus { width:26px; height:26px; margin-bottom:3px; }
+  @media (hover:hover) { .reiter:hover { color:var(--tx); background:var(--card); } .reiter.an:hover { background:var(--bg); } .reiter:hover .x { opacity:.7; } .reiter .x:hover { opacity:1; background:var(--card2); } }
+  .werkzeile { display:flex; gap:3px; align-items:center; padding:4px 8px; min-height:38px; border-bottom:1px solid var(--bd); }
+  .werkzeile .pfadzeile { flex:1; min-width:0; padding:0 8px; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .werkzeile .pfadzeile b { color:var(--tx); font-weight:500; }
+  .kb:disabled { opacity:.3; cursor:default; }
+  .flaeche { flex:1; min-height:0; position:relative; }
+  .ansicht { position:absolute; inset:0; display:none; }
+  .ansicht.an { display:block; }
+  /* the whole view scrolls, the text sits in the middle of it: the scroll bar is at the edge */
+  #v-lesen { overflow:auto; }
+  #v-lesen .dok { max-width:var(--lesebreite); margin:0 auto; padding:22px 40px 90px; overflow:visible; flex:none; }
+  .app.voll #v-lesen .dok { max-width:none; }
+  .fusszeile { display:flex; gap:14px; align-items:center; justify-content:flex-end; padding:3px 12px; min-height:24px; border-top:1px solid var(--bd); font-size:11px; color:var(--faint); background:var(--panel); white-space:nowrap; overflow:hidden; }
+  .fusszeile span:first-child { margin-right:auto; overflow:hidden; text-overflow:ellipsis; }
+
+  /* search view */
+  #v-suche { overflow:auto; padding:0 20px 30px; }
+  #v-suche.an { display:flex; flex-direction:column; gap:8px; }
   #v-suche > * { max-width:900px; width:100%; margin:0 auto; flex:none; }
-  .suchkopf { display:flex; flex-direction:column; gap:8px; position:sticky; top:-14px; z-index:2; background:var(--bg); padding:14px 0 6px; margin-top:-14px !important; }
+  .suchkopf { display:flex; flex-direction:column; gap:8px; position:sticky; top:0; z-index:2; background:var(--bg); padding:14px 0 6px; }
   .suchfeld.gross .btn { flex:none; }
   .filterzeile { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
   .fg { display:flex; gap:6px; align-items:center; }
@@ -49,58 +102,108 @@
   .proz .sicher { margin:0; width:44px; }
   #mehr { align-self:center; width:auto !important; }
   @media (hover:hover) { .tr:hover { border-color:var(--acc-50); } }
-  .dok mark, .tr mark { background:var(--acc-15, rgba(90,169,255,.18)); color:inherit; border-radius:3px; padding:0 1px; }
+  .dok mark, .tr mark { background:var(--acc-20); color:inherit; border-radius:3px; padding:0 1px; }
   .dok .ziel { animation:ziel 2.6s ease-out; border-radius:4px; }
   @keyframes ziel { 0%, 35% { background:var(--acc-10); box-shadow:0 0 0 6px var(--acc-10); } 100% { background:transparent; box-shadow:0 0 0 6px transparent; } }
-  .gliederung { display:flex; flex-direction:column; gap:1px; max-height:34vh; overflow:auto; margin-bottom:4px; }
-  .gliederung a { color:var(--dim); cursor:pointer; padding:2px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; }
-  .gliederung a.tief { padding-left:16px; font-size:11px; }
-  @media (hover:hover) { .gliederung a:hover { color:var(--tx); background:var(--card); } }
-  #v-grafik { position:relative; }
-  #netz { width:100%; height:100%; display:block; }
+
+  /* graph view: the real graph window, shown inside */
+  #grafikrahmen { width:100%; height:100%; border:0; display:block; background:#05070a; }
   .netzhinweis { position:absolute; left:12px; bottom:10px; font-size:11px; color:var(--faint); pointer-events:none; }
-  .info { width:240px; }
-  .info a.link { display:block; padding:2px 0; }
-  .leer-gross { margin:auto; text-align:center; color:var(--faint); display:flex; flex-direction:column; gap:8px; align-items:center; }
+
+  /* right panel */
+  .rinhalt { flex:1; overflow:auto; padding:2px 12px 16px; font-size:12px; display:flex; flex-direction:column; gap:3px; }
+  .rinhalt h4 { margin:12px 0 4px; font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.05em; font-weight:600; display:flex; gap:6px; align-items:center; }
+  .rinhalt h4 span { margin-left:auto; text-transform:none; letter-spacing:0; }
+  .rinhalt h4:first-child { margin-top:2px; }
+  #nahnetz { width:100%; height:170px; display:block; border:1px solid var(--bd); border-radius:var(--r); background:var(--sunk); }
+  .gliederung { display:flex; flex-direction:column; gap:1px; }
+  .gliederung a, .rinhalt a.link { color:var(--dim); cursor:pointer; padding:2px 6px; border-radius:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:none; display:block; transition:background .12s, color .12s; }
+  .gliederung a.t3 { padding-left:16px; }
+  .gliederung a.t4 { padding-left:26px; font-size:11px; }
+  .rinhalt a.tot { color:var(--faint); cursor:default; }
+  @media (hover:hover) { .gliederung a:hover, .rinhalt a.link:not(.tot):hover { color:var(--tx); background:var(--card2); } }
+  .rinhalt dl { display:grid; grid-template-columns:auto 1fr; gap:3px 10px; margin:0; }
+  .rinhalt dt { color:var(--dim); }
+  .rinhalt dd { margin:0; overflow:hidden; text-overflow:ellipsis; }
+  .leer-gross { height:100%; display:flex; flex-direction:column; gap:8px; align-items:center; justify-content:center; color:var(--faint); text-align:center; }
   .leer-gross .ico { width:40px; height:40px; color:var(--bd2); }
+  .leer-gross kbd, .wahl kbd { font:11px var(--mono); border:1px solid var(--bd2); border-radius:4px; padding:0 5px; color:var(--dim); }
+
+  /* quick switcher */
+  .schleier { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:20; display:flex; justify-content:center; align-items:flex-start; padding-top:12vh; }
+  .wahl { width:min(620px, 90vw); background:#14171a; border:1px solid var(--bd2); border-radius:8px; box-shadow:0 20px 60px rgba(0,0,0,.6); overflow:hidden; display:flex; flex-direction:column; max-height:62vh; }
+  .wahl input { background:none; border:0; border-bottom:1px solid var(--bd); color:var(--tx); font:15px var(--ui); padding:12px 14px; outline:none; }
+  .wahl .liste { overflow:auto; padding:5px; }
+  .wahl .z { display:flex; gap:8px; align-items:center; padding:6px 9px; border-radius:5px; color:var(--dim); cursor:pointer; white-space:nowrap; }
+  .wahl .z b { color:var(--tx); font-weight:500; overflow:hidden; text-overflow:ellipsis; }
+  .wahl .z span { margin-left:auto; font-size:11px; color:var(--faint); overflow:hidden; text-overflow:ellipsis; padding-left:12px; }
+  .wahl .z.an { background:var(--acc-10); box-shadow:inset 0 0 0 1px var(--acc-30); }
+  .wahl .fuss { display:flex; gap:14px; padding:6px 12px; border-top:1px solid var(--bd); font-size:11px; color:var(--faint); }
+  /* small menu (sort order, reading width) */
+  .kmenue { position:fixed; z-index:15; min-width:190px; padding:4px; display:flex; flex-direction:column; gap:1px; background:#14171a; border:1px solid var(--bd2); border-radius:6px; box-shadow:0 14px 40px rgba(0,0,0,.55); }
+  .kmenue button { display:flex; gap:8px; align-items:center; background:none; border:0; color:var(--dim); font:inherit; padding:5px 9px; border-radius:4px; cursor:pointer; text-align:left; }
+  .kmenue button i { width:6px; height:6px; border-radius:50%; flex:none; }
+  .kmenue button.an { color:var(--tx); }
+  .kmenue button.an i { background:var(--acc); box-shadow:0 0 6px var(--acc); }
+  @media (hover:hover) { .kmenue button:hover { background:var(--card2); color:var(--tx); } }
 </style>
 </head>
 <body>
-<div class="fenster">
-  <aside class="seitenleiste">
-    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram <span class="leise" style="font-weight:400">Reader</span></div>
-    <label class="suchfeld"><svg class="ico"><use href="#i-search"/></svg><input id="suche" placeholder="Suchen oder Frage stellen"></label>
-    <div class="zeile" style="margin:0 10px 6px">
-      <div class="umschalter wachs" id="art" style="margin:0"><button data-a="0" class="an">Notizen</button><button data-a="1">mit Chats</button></div>
-      <div class="umschalter" id="sort" style="margin:0" title="Nach Ordnern oder die zuletzt geänderten zuerst"><button data-s="az">A–Z</button><button data-s="neu">Neu</button></div>
+<div class="app" id="app">
+  <nav class="band">
+    <svg class="ico logo"><use href="#i-logo"/></svg>
+    <button id="b-dateien" title="Dateien (Seitenleiste ein und aus)"><svg class="ico"><use href="#i-folder"/></svg></button>
+    <button id="b-suche" title="Suche wie Claude sie macht (Strg+K)"><svg class="ico"><use href="#i-search"/></svg></button>
+    <button id="b-grafik" title="Grafik (Strg+G)"><svg class="ico"><use href="#i-graph"/></svg></button>
+    <button id="b-wahl" title="Schnell öffnen (Strg+O)"><svg class="ico"><use href="#i-file"/></svg></button>
+    <span class="luft"></span>
+    <button id="b-haupt" title="Neurogram-Einstellungen öffnen"><svg class="ico"><use href="#i-gear"/></svg></button>
+  </nav>
+  <aside class="links">
+    <div class="lkopf">
+      <b id="lkopf-text">Dateien</b>
+      <button class="kb k" id="k-chats" title="Chats im Baum zeigen"><svg class="ico"><use href="#i-chat"/></svg></button>
+      <button class="kb k" id="k-sort" title="Reihenfolge"><svg class="ico"><use href="#i-sort"/></svg></button>
+      <button class="kb k" id="k-zu" title="Alle Ordner zuklappen"><svg class="ico"><use href="#i-zu"/></svg></button>
     </div>
-    <div class="baum2" id="baum"></div>
+    <label class="suchfeld"><svg class="ico"><use href="#i-search"/></svg><input id="filter" placeholder="Titel filtern" spellcheck="false"></label>
+    <div class="baum" id="baum"></div>
   </aside>
-  <main class="mitte">
-    <div class="oben">
-      <button class="icoknopf" id="zurueck" title="Zurück"><svg class="ico" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
-      <div class="pfadzeile leise ellipse" id="pfad"></div>
-      <button class="icoknopf" id="schrift" title="Schriftgröße wechseln"><svg class="ico"><use href="#i-text"/></svg></button>
-      <div class="umschalter" id="modus"><button data-m="lesen" class="an">Lesen</button><button data-m="suche">Suche</button><button data-m="grafik">Grafik</button></div>
+  <div class="griff" data-g="links" title="Ziehen ändert die Breite, Doppelklick setzt sie zurück"></div>
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div class="werkzeile">
+      <button class="kb" id="zurueck" title="Zurück (Alt+Links)"><svg class="ico" style="transform:scaleX(-1)"><use href="#i-arrow"/></svg></button>
+      <button class="kb" id="vor" title="Vor (Alt+Rechts)"><svg class="ico"><use href="#i-arrow"/></svg></button>
+      <div class="pfadzeile leise" id="pfad"></div>
+      <button class="kb" id="breite" title="Lesebreite"><svg class="ico"><use href="#i-breite"/></svg></button>
+      <button class="kb" id="schrift" title="Schriftgröße wechseln"><svg class="ico"><use href="#i-text"/></svg></button>
+      <button class="kb" id="b-rechts" title="Rechte Leiste ein und aus"><svg class="ico"><use href="#i-rechts"/></svg></button>
     </div>
-    <section class="ansicht an" id="v-lesen">
-      <div class="dok" id="dok"><div class="leer-gross"><svg class="ico"><use href="#i-book"/></svg>Links ein Dokument wählen</div></div>
-    </section>
-    <section class="ansicht" id="v-suche">
-      <div class="suchkopf">
-        <label class="suchfeld gross"><svg class="ico"><use href="#i-search"/></svg><input id="frage" placeholder="Frage stellen, so wie Claude sie stellen würde"><button class="btn pri klein" id="los">Suchen</button></label>
-        <div class="filterzeile" id="filter"></div>
-      </div>
-      <div class="suchinfo"><span id="suchtext">Die Suche findet nach Bedeutung, nicht nur nach Wörtern. Strg+K springt hierher.</span><span id="suchzeit"></span></div>
-      <div class="treffer" id="treffer"></div>
-      <button class="btn klein" id="mehr" hidden>Weitere Treffer</button>
-    </section>
-    <section class="ansicht" id="v-grafik">
-      <canvas id="netz"></canvas>
-      <div class="netzhinweis">Mausrad: zoomen · Ziehen: verschieben · Klick: öffnen</div>
-    </section>
+    <div class="flaeche">
+      <section class="ansicht an" id="v-lesen">
+        <div class="dok" id="dok"></div>
+      </section>
+      <section class="ansicht" id="v-suche">
+        <div class="suchkopf">
+          <label class="suchfeld gross"><svg class="ico"><use href="#i-search"/></svg><input id="frage" placeholder="Frage stellen, so wie Claude sie stellen würde"><button class="btn pri klein" id="los">Suchen</button></label>
+          <div class="filterzeile" id="filterzeile"></div>
+        </div>
+        <div class="suchinfo"><span id="suchtext">Die Suche findet nach Bedeutung, nicht nur nach Wörtern.</span><span id="suchzeit"></span></div>
+        <div class="treffer" id="treffer"></div>
+        <button class="btn klein" id="mehr" hidden>Weitere Treffer</button>
+      </section>
+      <section class="ansicht" id="v-grafik">
+        <div class="netzhinweis">Mausrad: zoomen · Ziehen: verschieben · Doppelklick: öffnen</div>
+      </section>
+    </div>
+    <div class="fusszeile"><span id="f-links"></span><span id="f-woerter"></span><span id="f-token"></span><span id="f-claude"></span></div>
   </main>
-  <aside class="info" id="info" hidden></aside>
+  <div class="griff" data-g="rechts" title="Ziehen ändert die Breite, Doppelklick setzt sie zurück"></div>
+  <aside class="rechts">
+    <div class="lkopf"><b>Diese Notiz</b></div>
+    <div class="rinhalt" id="info"></div>
+  </aside>
 </div>
 <script src="symbole.js"></script>
 <script src="gemeinsam.js"></script>

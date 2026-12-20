@@ -1,11 +1,12 @@
-# Builds the Linux service (also the team server) for x86_64 and ARM (Raspberry Pi 5),
-# tests it end to end and checks the Docker image. A version tag adds the files to its release.
+# Builds the service (also the server) for Linux x86_64 and ARM (Raspberry Pi 5) and for macOS,
+# tests it end to end, checks the Docker image, and builds the program with its windows for
+# Linux and macOS. A version tag adds the files to its release.
 name: Bau
 on:
   push:
     branches: [main]
     tags: ['v*']
-    paths: ['kern/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/server-test.sh', '.github/workflows/bau.yml']
+    paths: ['kern/**', 'app/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
   workflow_dispatch:
 
 permissions:
@@ -13,13 +14,14 @@ permissions:
 
 jobs:
   linux:
-    name: Linux ${{ matrix.name }}
+    name: Dienst ${{ matrix.name }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { lauf: ubuntu-24.04, name: x86_64 }
-          - { lauf: ubuntu-24.04-arm, name: aarch64 }
+          - { lauf: ubuntu-24.04, name: linux-x86_64 }
+          - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
+          - { lauf: macos-latest, name: macos-arm64 }
     runs-on: ${{ matrix.lauf }}
     steps:
       - uses: actions/checkout@v4
@@ -32,11 +34,57 @@ jobs:
       - name: Server von Anfang bis Ende
         run: bash werkzeug/server-test.sh target/release/ngr
       - name: Packen
-        run: tar czf ngr-linux-${{ matrix.name }}.tar.gz -C target/release ngr
+        run: tar czf ngr-${{ matrix.name }}.tar.gz -C target/release ngr
       - uses: actions/upload-artifact@v4
         with:
-          name: ngr-linux-${{ matrix.name }}
-          path: ngr-linux-${{ matrix.name }}.tar.gz
+          name: ngr-${{ matrix.name }}
+          path: ngr-${{ matrix.name }}.tar.gz
+
+  programm:
+    name: Programm ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lauf: ubuntu-24.04, name: linux-x86_64 }
+          - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
+          - { lauf: macos-latest, name: macos-arm64 }
+    runs-on: ${{ matrix.lauf }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Was Linux für die Fenster braucht
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf rpm xvfb
+      - name: Dienst bauen
+        run: sh werkzeug/ngr-bauen.sh
+      - name: Programm bauen
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Startet es?
+        if: runner.os == 'Linux'
+        run: |
+          export NEUROGRAM_DATEN="$RUNNER_TEMP/daten"
+          xvfb-run -a target/release/neurogram --hintergrund > "$RUNNER_TEMP/programm.log" 2>&1 &
+          sleep 20
+          cat "$RUNNER_TEMP/programm.log"
+          pgrep -x neurogram > /dev/null
+          pkill -x neurogram || true
+          pkill -x ngr || true
+      - name: Packen
+        run: |
+          mkdir aus
+          find target/release/bundle -type f \( -name '*.deb' -o -name '*.rpm' -o -name '*.dmg' \) | while read -r d; do
+            e="${d##*.}"
+            cp "$d" "aus/Neurogram-${{ matrix.name }}.$e"
+          done
+          ls -l aus
+          [ -n "$(ls aus)" ]
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programm-${{ matrix.name }}
+          path: aus/*
 
   docker:
     name: Docker-Abbild
@@ -66,7 +114,7 @@ jobs:
   freigabe:
     name: Dateien an die Version hängen
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, docker]
+    needs: [linux, docker, programm]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -76,4 +124,4 @@ jobs:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" ngr-linux-*.tar.gz --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$GITHUB_REF_NAME" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"

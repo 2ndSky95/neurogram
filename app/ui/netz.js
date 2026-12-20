@@ -17,6 +17,10 @@ function netzZeichnen(cv, daten, opt = {}) {
   radien();
   let alpha = 1, skala = 1, tx = 0, ty = 0, ueber = null, gewaehlt = opt.gewaehlt ?? null, gezogen = null, aus = new Set(), bis = null;
   let breite = 0, hoehe = 0;
+  // Draws only while something moves or the mouse is at work; stops for good once the canvas is gone.
+  let tot = false, wach = 40;
+  const ab = new AbortController();
+  const hoer = (n, f) => addEventListener(n, f, { signal: ab.signal });
   const sichtbar = k => !aus.has(k.bereich) && (!bis || !k.datum || k.datum <= bis);
 
   function groesseAnpassen() {
@@ -81,7 +85,8 @@ function netzZeichnen(cv, daten, opt = {}) {
     ctx.textAlign = "center";
     for (const k of knoten) {
       if (!sichtbar(k)) continue;
-      const zeigen = (nah && nah.has(k)) || (!nah && (k.r * skala > 7 || skala > 1.6));
+      // the small neighbourhood view: with many neighbours only the note itself and the one under the mouse
+      const zeigen = opt.klein && knoten.length > 9 ? (k === ueber || k.id === gewaehlt) : (nah && nah.has(k)) || (!nah && (k.r * skala > 7 || skala > 1.6));
       if (!zeigen) continue;
       ctx.globalAlpha = nah && !nah.has(k) ? 0.2 : 0.9;
       ctx.fillStyle = k === fokus ? "#fff" : "#aab3bc";
@@ -91,8 +96,9 @@ function netzZeichnen(cv, daten, opt = {}) {
     ctx.restore();
   }
   function lauf() {
-    if (alpha > 0.01 || gezogen) schritt();
-    zeichnen();
+    if (tot || !cv.isConnected) { tot = true; ab.abort(); return; }
+    if (alpha > 0.01 || gezogen) { schritt(); wach = 20; }
+    if (wach > 0) { wach--; zeichnen(); }
     requestAnimationFrame(lauf);
   }
   function treffer(e) {
@@ -112,8 +118,9 @@ function netzZeichnen(cv, daten, opt = {}) {
     druck = { x: e.clientX, y: e.clientY, tx, ty, k, bewegt: false };
     if (k) { gezogen = k; alpha = Math.max(alpha, 0.3); }
   };
-  addEventListener("mousemove", e => {
+  hoer("mousemove", e => {
     if (druck) {
+      wach = 20;
       const dx = e.clientX - druck.x, dy = e.clientY - druck.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) druck.bewegt = true;
       if (gezogen) {
@@ -123,22 +130,25 @@ function netzZeichnen(cv, daten, opt = {}) {
       return;
     }
     if (e.target !== cv) return;
+    wach = 20;
     ueber = treffer(e);
     cv.style.cursor = ueber ? "pointer" : "grab";
     if (opt.beiUeber) opt.beiUeber(ueber);
   });
-  addEventListener("mouseup", () => {
+  hoer("mouseup", () => {
+    wach = 20;
     if (druck && !druck.bewegt && druck.k && opt.beiKlick) { gewaehlt = druck.k.id; opt.beiKlick(druck.k); }
     druck = null; gezogen = null;
   });
-  cv.onmouseleave = () => { ueber = null; if (opt.beiUeber) opt.beiUeber(null); };
+  cv.onmouseleave = () => { wach = 20; ueber = null; if (opt.beiUeber) opt.beiUeber(null); };
   cv.onwheel = e => {
     e.preventDefault();
+    wach = 20;
     const r = cv.getBoundingClientRect(), mx = e.clientX - r.left - breite / 2, my = e.clientY - r.top - hoehe / 2;
     const f = Math.exp(-e.deltaY * 0.0015), neu = Math.min(6, Math.max(0.15, skala * f));
     tx = mx - (mx - tx) * neu / skala; ty = my - (my - ty) * neu / skala; skala = neu;
   };
-  new ResizeObserver(groesseAnpassen).observe(cv);
+  new ResizeObserver(() => { wach = 20; groesseAnpassen(); }).observe(cv);
   groesseAnpassen();
   for (let t = 0; t < 120; t++) schritt();
   // Fit the first layout into view.
@@ -150,13 +160,14 @@ function netzZeichnen(cv, daten, opt = {}) {
   }
   lauf();
   return {
-    waehlen(id) { gewaehlt = id; const k = nachId.get(id); if (k) { tx = -k.x * skala; ty = -k.y * skala; } },
-    filter(menge) { aus = menge; alpha = Math.max(alpha, 0.4); },
+    ende() { tot = true; ab.abort(); },
+    waehlen(id) { wach = 20; gewaehlt = id; const k = nachId.get(id); if (k) { tx = -k.x * skala; ty = -k.y * skala; } },
+    filter(menge) { wach = 20; aus = menge; alpha = Math.max(alpha, 0.4); },
     bis(d) { bis = d; alpha = Math.max(alpha, 0.25); },
     zahl() { return knoten.filter(sichtbar).length; },
     kantenZahl() { return kanten.filter(([p, q]) => sichtbar(p) && sichtbar(q)).length; },
-    mitte() { tx = ty = 0; },
-    nutzung(an) { nachNutzung = an; radien(); },
+    mitte() { wach = 20; tx = ty = 0; },
+    nutzung(an) { wach = 20; nachNutzung = an; radien(); },
   };
 }
 

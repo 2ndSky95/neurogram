@@ -8,6 +8,7 @@
   const cv = $("#netz"), ctx0 = cv.getContext("2d");
   let ctx = ctx0;
   if (WAND) document.body.classList.add("wand");
+  if (DRIN) $("#zieh")?.remove();
   // Display options, shared by the window and the wallpaper (same storage, live through its event).
   const OPT = { deck: 100, punkt: 100, magnet: true };
   const optLesen = roh => { try { Object.assign(OPT, JSON.parse(roh || "{}")); } catch { /* keep defaults */ } };
@@ -896,7 +897,9 @@
     ctx.globalAlpha = 1;
   }
 
+  let ruht = false;   // inside the reader, while another view is in front
   function lauf(t) {
+    if (ruht) return;
     // wallpaper: 30 frames are plenty; at rest only a few checks per second, without waking the GPU
     if (WAND && ruhe && standbild) setTimeout(() => lauf(performance.now()), 200);
     else {
@@ -1009,7 +1012,7 @@
     }
   }
   async function holen() {
-    try { aufnehmen(await invoke("grafik_daten")); } catch { /* service busy: next round */ }
+    try { aufnehmen(await invoke("grafik_daten", { datei: DATEI })); } catch { /* service busy: next round */ }
   }
 
   // ---------- input (window only) ----------
@@ -1068,6 +1071,8 @@
     cv.ondblclick = async e => {
       const n = treffer(e);
       if (!n) return einpassen();
+      // shown inside the reader: that window opens the note
+      if (DRIN) return window.parent.postMessage({ neurogram: "oeffnen", id: n.quelle }, location.origin);
       localStorage.reader_oeffnen = n.quelle;
       await invoke("fenster_oeffnen", { wer: "reader" });
       if (TAURI && TAURI.event.emitTo) TAURI.event.emitTo("reader", "oeffnen", n.quelle).then(() => localStorage.removeItem("reader_oeffnen"));
@@ -1083,7 +1088,7 @@
       if ($(".menue")) return menueZu();
       if ($(".feld.auf")) return feldZeigen(false);
       if (gewaehlt) gewaehlt = null;
-      else if (TAURI) TAURI.window.getCurrentWindow().close();
+      else if (TAURI && !DRIN) TAURI.window.getCurrentWindow().close();
     });
 
     // ---------- right-click menu ----------
@@ -1103,7 +1108,7 @@
       m.append(punktM("Einstellungen", false, () => { menueZu(); feldZeigen(true); }));
       m.append(el("hr"));
       m.append(punktM("Netz neu einpassen", false, () => { menueZu(); einpassen(); }));
-      if (TAURI) m.append(punktM("Schließen", false, () => TAURI.window.getCurrentWindow().close(), "Esc"));
+      if (TAURI && !DRIN) m.append(punktM("Schließen", false, () => TAURI.window.getCurrentWindow().close(), "Esc"));
       document.body.append(m);
       const r = m.getBoundingClientRect();
       m.style.left = Math.min(e.clientX, innerWidth - r.width - 6) + "px";
@@ -1114,7 +1119,12 @@
     // ---------- settings panel: live wallpaper and display ----------
     const feld = el("aside.feld", { "aria-label": "Grafik-Einstellungen" });
     const zahnrad = el("button", { id: "zahnrad", title: "Einstellungen" }, ico("gear"));
-    document.body.append(zahnrad, feld);
+    // the window has no frame of its own: its title shows when the mouse is at the top, and it closes here
+    const fzu = el("button", { id: "fzu", title: "Fenster schließen (Esc)" }, ico("x"));
+    fzu.onclick = () => { if (TAURI && !DRIN) TAURI.window.getCurrentWindow().close(); };
+    if (DRIN) document.body.classList.add("drin");
+    $("#zieh")?.append(ico("graph"), el("span", { text: "Neurogram Grafik" }));   // not there inside the reader
+    document.body.append(zahnrad, fzu, feld);
     let wandStand = { an: false, ziel: "haupt" }, schirme = [];
     const gruppe = (titel, ...kinder) => el("section.fg", {}, el("h4", { text: titel }), ...kinder);
     const zeile = (titel, text, steuer) => el("div.fz", {}, el("div", {}, el("b", { text: titel }), text ? el("span", { text }) : null), steuer);
@@ -1169,6 +1179,7 @@
     function feldZeigen(an) {
       feld.classList.toggle("auf", an);
       zahnrad.classList.toggle("weg", an);
+      fzu.classList.toggle("weg", an);
       if (an) standHolen().then(feldBauen);
     }
     zahnrad.onclick = () => feldZeigen(true);
@@ -1210,7 +1221,14 @@
   if (WAND) streck = klemm(B / Math.max(1, H), 1, 6);
   await holen();
   requestAnimationFrame(lauf);
-  setInterval(holen, 3000);
+  // Inside the reader the graph rests while another view is in front: no drawing, no asking.
+  if (DRIN) addEventListener("message", e => {
+    if (e.origin !== location.origin || !e.data || e.data.neurogram !== "ruhe") return;
+    const vorher = ruht;
+    ruht = !!e.data.an;
+    if (vorher && !ruht) { holen(); requestAnimationFrame(lauf); }
+  });
+  setInterval(() => { if (!ruht) holen(); }, 3000);
   // For tests in a plain browser: let neurons fire by hand.
   if (!TAURI) window.netzProbe = {
     feuern: id => knoten.get(id) && feuern(knoten.get(id)), holen, knoten,

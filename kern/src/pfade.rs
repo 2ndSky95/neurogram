@@ -72,6 +72,26 @@ pub struct Feinsuche {
     pub neues: f64,
     /// Sparing injection: text only from this confidence on, below it a title line.
     pub stark: f64,
+    /// Notes found through their index card (what a note is about as a whole), 0 = off.
+    pub karten: u32,
+    /// Linked notes of the best hits that come along as candidates, 0 = off.
+    pub nachbarn: u32,
+    /// Weight of notes whose index entry shares words with the question, 0 = bonus only.
+    pub stichwort: f64,
+    /// Hits this much alike count as the same and come only once, 0 = off.
+    pub doppelt: f64,
+    /// Further good hits listed as a title line below the hits with text, 0 = none.
+    pub titel_mehr: u32,
+    /// Known values of a thing the question names (address, number) as one line on top.
+    pub fakten: bool,
+    /// What the note as a whole adds to the reranker's verdict on one of its sections, in
+    /// proportion to that verdict: with 1 the section of the best fitting note counts double,
+    /// the twelfth note adds nothing. 0 = off.
+    pub karten_bonus: f64,
+    /// Hits that fit by meaning while the search is not sure, in the automatic injection:
+    /// "aus" (left out), "titel" (named as a title line), "erster" (the best one with a short
+    /// text when nothing sure was found, the others as title lines) or "text" (with a short text).
+    pub vermutet: String,
 }
 
 /// The team's server with shared knowledge, as this user reaches it.
@@ -87,11 +107,16 @@ pub struct Geteilt {
     pub suchen: bool,
     /// Claude may write there (merken with geteilt, aendern on shared notes).
     pub schreiben: bool,
+    /// "team": shared knowledge next to the own. "eigen": the user's own server, one memory
+    /// for all their devices (what is remembered goes there, its hits count like own ones).
+    pub art: String,
+    /// How many hits the server may add to a search.
+    pub anzahl: usize,
 }
 
 impl Default for Geteilt {
     fn default() -> Self {
-        Self { name: String::new(), adresse: String::new(), schluessel: String::new(), suchen: true, schreiben: false }
+        Self { name: String::new(), adresse: String::new(), schluessel: String::new(), suchen: true, schreiben: false, art: "team".into(), anzahl: 3 }
     }
 }
 
@@ -127,6 +152,8 @@ pub struct Feinlernen {
     pub bis_uhr: u32,
     /// Local language model: 0 = always the same wording, 1 = free.
     pub temperatur: f64,
+    /// Remembered sentences: how many days back conversations are looked through.
+    pub rueckblick_tage: u32,
 }
 
 impl Default for Feinlernen {
@@ -148,13 +175,14 @@ impl Default for Feinlernen {
             von_uhr: 0,
             bis_uhr: 0,
             temperatur: 0.2,
+            rueckblick_tage: 30,
         }
     }
 }
 
 impl Default for Feinsuche {
     fn default() -> Self {
-        Self { bedeutung: 1.0, breite: 60, kandidaten: 24, je_notiz: 2, chats: 0.8, neues: 0.0, stark: 0.6 }
+        Self { bedeutung: 1.0, breite: 60, kandidaten: 24, je_notiz: 2, chats: 0.8, neues: 0.0, stark: 0.6, karten: 5, nachbarn: 3, stichwort: 0.0, doppelt: 0.92, titel_mehr: 3, fakten: true, karten_bonus: 1.0, vermutet: "erster".into() }
     }
 }
 
@@ -322,11 +350,31 @@ pub struct Einstellungen {
     /// Saving mode: weak hits as a title line only, nothing twice per session.
     #[serde(default = "ja")]
     pub einblenden_sparsam: bool,
+    /// Messages with fewer words get no automatic memories ("yes, go on").
+    #[serde(default = "drei")]
+    pub einblenden_min_woerter: u32,
+    /// The search tool: hits and characters per hit when the assistant names no number.
+    #[serde(default = "drei")]
+    pub werkzeug_anzahl: u32,
+    #[serde(default = "sechshundert")]
+    pub werkzeug_zeichen: u32,
     /// Core facts at session start, with a token budget.
     #[serde(default = "ja")]
     pub kern_an: bool,
     #[serde(default = "kern_token_standard")]
     pub kern_token: u32,
+    /// What the core holds besides the user's own lines: what the user said should last,
+    /// a map of the memory, what changed lately.
+    #[serde(default = "ja")]
+    pub kern_gelernt: bool,
+    #[serde(default = "ja")]
+    pub kern_karte: bool,
+    #[serde(default = "ja")]
+    pub kern_neu: bool,
+    /// Keep lasting wishes and corrections the user states in a conversation, word for word.
+    /// Needs no model and no account.
+    #[serde(default = "ja")]
+    pub merksaetze: bool,
     /// Often-used documents rank a little higher.
     #[serde(default = "ja")]
     pub rang_nutzung: bool,
@@ -343,6 +391,9 @@ pub struct Einstellungen {
     pub lokal_adresse: String,
     #[serde(default)]
     pub lokal_modell: String,
+    /// Access key for that address when it is a paid service (protected like a provider key).
+    #[serde(default)]
+    pub lokal_schluessel: String,
     /// Minutes without Claude requests before the helper may work.
     #[serde(default = "zehn")]
     pub ruhe_min: u32,

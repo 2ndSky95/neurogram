@@ -1,0 +1,650 @@
+//! Other coding assistants (Codex, Gemini CLI, Cursor …): registers the memory tools (MCP) in
+//! each assistant's own user-level config and, where the assistant has hooks, the automatic
+//! memories. A file is only touched at our own entry; one we cannot parse is left alone.
+use std::path::{Path, PathBuf};
+
+use anyhow::{Result, anyhow, bail};
+use serde_json::{Value, json};
+
+const NAME: &str = "neurogram";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Wurzel {
+    /// the user's home folder
+    Heim,
+    /// the per-user config folder (%APPDATA%, ~/Library/Application Support, ~/.config)
+    Konfig,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Form {
+    /// JSON, servers under this key as {"command", "args"}
+    Json(&'static str),
+    /// VS Code, the profile's own file: {"servers": {name: {"type": "stdio", …}}}
+    Vscode,
+    /// GitHub Copilot (command line and the agents in VS Code):
+    /// {"mcpServers": {name: {"type": "stdio", "command", "args", "tools": ["*"]}}}
+    Copilot,
+    /// OpenCode: {"mcp": {"servers": {name: {"type": "local", "command": […]}}}}; files of the
+    /// older format keep the names directly under "mcp"
+    Opencode,
+    /// TOML with a [mcp_servers.name] table (Codex, Grok Build)
+    Toml,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum Hooks {
+    Keine,
+    /// hooks.json next to the config, same shape as Claude Code's; plain text on stdout
+    Codex,
+    /// inside settings.json; the answer must be JSON, timeouts are milliseconds
+    Gemini,
+}
+
+pub struct Werkzeug {
+    pub id: &'static str,
+    pub name: &'static str,
+    wurzel: Wurzel,
+    /// folders of which one exists when the assistant is installed
+    erkennen: &'static [&'static str],
+    /// possible config files; the first that exists is used, else the first whose folder exists
+    dateien: &'static [&'static str],
+    form: Form,
+    hooks: Hooks,
+    /// the assistant's own instruction file
+    regeln: Option<&'static str>,
+}
+
+const fn w(id: &'static str, name: &'static str, wurzel: Wurzel, erkennen: &'static [&'static str], dateien: &'static [&'static str], form: Form) -> Werkzeug {
+    Werkzeug { id, name, wurzel, erkennen, dateien, form, hooks: Hooks::Keine, regeln: None }
+}
+
+pub const LISTE: &[Werkzeug] = &[
+    Werkzeug { hooks: Hooks::Codex, regeln: Some(".codex/AGENTS.md"), ..w("codex", "OpenAI Codex", Wurzel::Heim, &[".codex"], &[".codex/config.toml"], Form::Toml) },
+    Werkzeug { hooks: Hooks::Gemini, regeln: Some(".gemini/GEMINI.md"), ..w("gemini", "Gemini CLI", Wurzel::Heim, &[".gemini"], &[".gemini/settings.json"], Form::Json("mcpServers")) },
+    w("antigravity", "Google Antigravity", Wurzel::Heim, &[".gemini/config", ".gemini/antigravity", ".antigravity"], &[".gemini/config/mcp_config.json", ".gemini/antigravity/mcp_config.json"], Form::Json("mcpServers")),
+    w("cursor", "Cursor", Wurzel::Heim, &[".cursor"], &[".cursor/mcp.json"], Form::Json("mcpServers")),
+    w("grok", "Grok Build", Wurzel::Heim, &[".grok"], &[".grok/config.toml"], Form::Toml),
+    w("copilot", "GitHub Copilot", Wurzel::Heim, &[".copilot"], &[".copilot/mcp-config.json"], Form::Copilot),
+    w("vscode", "VS Code", Wurzel::Konfig, &["Code/User"], &["Code/User/mcp.json"], Form::Vscode),
+    w("windsurf", "Windsurf / Devin", Wurzel::Heim, &[".codeium/windsurf", ".config/devin"], &[".codeium/windsurf/mcp_config.json", ".config/devin/mcp_config.json"], Form::Json("mcpServers")),
+    w("opencode", "OpenCode", Wurzel::Heim, &[".config/opencode"], &[".config/opencode/opencode.json"], Form::Opencode),
+    w("kiro", "Kiro", Wurzel::Heim, &[".kiro"], &[".kiro/settings/mcp.json"], Form::Json("mcpServers")),
+    w("qwen", "Qwen Code", Wurzel::Heim, &[".qwen"], &[".qwen/settings.json"], Form::Json("mcpServers")),
+    w("claude-desktop", "Claude Desktop", Wurzel::Konfig, &["Claude"], &["Claude/claude_desktop_config.json"], Form::Json("mcpServers")),
+];
+
+/// Where the assistants keep their files; tests point both somewhere else.
+pub struct Orte {
+    pub heim: PathBuf,
+    pub konfig: PathBuf,
+    /// Windows: where Claude Desktop from the Microsoft Store keeps what others have in the
+    /// config folder (inside its package).
+    pub paket: Option<PathBuf>,
+}
+
+impl Orte {
+    pub fn echt() -> Self {
+        let paket = if cfg!(windows) { dirs::data_local_dir().map(|d| d.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming")) } else { None };
+        Orte { heim: dirs::home_dir().unwrap_or_default(), konfig: dirs::config_dir().unwrap_or_default(), paket }
+    }
+    fn basis(&self, w: &Werkzeug) -> &Path {
+        if w.wurzel == Wurzel::Heim {
+            return &self.heim;
+        }
+        // the Store version of Claude Desktop reads only the folder inside its package
+        match &self.paket {
+            Some(p) if w.id == "claude-desktop" && p.join("Claude").is_dir() => p,
+            _ => &self.konfig,
+        }
+    }
+    fn datei(&self, w: &Werkzeug) -> PathBuf {
+        let alle: Vec<PathBuf> = w.dateien.iter().map(|d| self.basis(w).join(d)).collect();
+        alle.iter().find(|p| p.is_file()).or_else(|| alle.iter().find(|p| p.parent().is_some_and(Path::is_dir))).unwrap_or(&alle[0]).clone()
+    }
+    fn da(&self, w: &Werkzeug) -> bool {
+        w.erkennen.iter().any(|d| self.basis(w).join(d).is_dir())
+    }
+    /// Codex keeps its hooks in a file of their own, Gemini CLI inside its settings.
+    fn hook_datei(&self, w: &Werkzeug) -> PathBuf {
+        if w.hooks == Hooks::Codex { self.heim.join(".codex/hooks.json") } else { self.datei(w) }
+    }
+}
+
+// --- files ----------------------------------------------------------------------------
+
+/// The text of a file without a byte order mark; a missing file is an empty one.
+fn lesen(p: &Path) -> Result<String> {
+    match std::fs::read_to_string(p) {
+        Ok(t) => Ok(t.trim_start_matches('\u{feff}').to_string()),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(e) => Err(anyhow!("{}: {e}", p.display())),
+    }
+}
+
+/// A JSON object from a file. Anything else (comments, a typo) is an error, so that we never
+/// write back less than the user had.
+pub(crate) fn json_lesen(p: &Path) -> Result<Value> {
+    let t = lesen(p)?;
+    if t.trim().is_empty() {
+        return Ok(json!({}));
+    }
+    match serde_json::from_str::<Value>(&t) {
+        Ok(v) if v.is_object() => Ok(v),
+        _ => bail!("{} lässt sich nicht als JSON lesen (Kommentare oder ein Tippfehler?). Neurogram ändert die Datei deshalb nicht.", p.display()),
+    }
+}
+
+/// Writes next to the file and swaps it in, so a crash never leaves half a config.
+pub(crate) fn schreiben(p: &Path, text: &str) -> Result<()> {
+    if let Some(o) = p.parent() {
+        std::fs::create_dir_all(o)?;
+    }
+    // a linked file (dotfiles kept elsewhere) stays a link: written in place
+    if p.is_symlink() {
+        return std::fs::write(p, text).map_err(|e| anyhow!("{}: {e}", p.display()));
+    }
+    let neu = p.with_extension("neurogram-neu");
+    std::fs::write(&neu, text)?;
+    // such files can hold keys: the new one is as private as the old one was
+    if let Ok(m) = std::fs::metadata(p) {
+        let _ = std::fs::set_permissions(&neu, m.permissions());
+    }
+    if let Err(e) = std::fs::rename(&neu, p) {
+        let _ = std::fs::remove_file(&neu);
+        return Err(anyhow!("{}: {e}", p.display()));
+    }
+    Ok(())
+}
+
+fn json_schreiben(p: &Path, v: &Value) -> Result<()> {
+    schreiben(p, &(serde_json::to_string_pretty(v)? + "\n"))
+}
+
+// --- the tools (MCP) -------------------------------------------------------------------
+
+fn eintrag(form: Form) -> Value {
+    let exe = crate::claude::exe();
+    match form {
+        Form::Vscode => json!({"type": "stdio", "command": exe, "args": ["werkzeuge"]}),
+        Form::Copilot => json!({"type": "stdio", "command": exe, "args": ["werkzeuge"], "tools": ["*"]}),
+        Form::Opencode => json!({"type": "local", "command": [exe, "werkzeuge"]}),
+        _ => json!({"command": exe, "args": ["werkzeuge"]}),
+    }
+}
+
+/// Where the servers stand in a JSON file, as the keys from the top. OpenCode moved them from
+/// "mcp" to "mcp.servers"; a file that still names servers directly under "mcp" stays that way.
+fn ort(form: Form, v: &Value) -> Vec<&'static str> {
+    match form {
+        Form::Json(k) => vec![k],
+        Form::Copilot => vec!["mcpServers"],
+        Form::Vscode => vec!["servers"],
+        Form::Opencode => {
+            let alt = v["mcp"].as_object().is_some_and(|m| !m.contains_key("servers") && m.iter().any(|(k, x)| k != NAME && x.get("type").is_some()));
+            if alt { vec!["mcp"] } else { vec!["mcp", "servers"] }
+        }
+        Form::Toml => vec![],
+    }
+}
+
+/// Every place our entry may stand in (OpenCode: both formats).
+fn orte_alle(form: Form, v: &Value) -> Vec<Vec<&'static str>> {
+    if form == Form::Opencode { vec![vec!["mcp"], vec!["mcp", "servers"]] } else { vec![ort(form, v)] }
+}
+
+fn unter<'a>(v: &'a Value, weg: &[&str]) -> &'a Value {
+    weg.iter().fold(v, |x, k| &x[*k])
+}
+
+fn unser_kopf(zeile: &str) -> bool {
+    let t = zeile.trim();
+    t.starts_with("[mcp_servers.neurogram]") || t.starts_with("[mcp_servers.neurogram.")
+}
+
+/// The TOML text without our table (and its sub-tables); everything else stays as it is.
+fn toml_ohne(text: &str) -> String {
+    let ende = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let (mut aus, mut drin) = (Vec::new(), false);
+    for z in text.lines() {
+        if z.trim().starts_with('[') {
+            drin = unser_kopf(z);
+        }
+        if !drin {
+            aus.push(z);
+        }
+    }
+    while aus.last().is_some_and(|z| z.trim().is_empty()) {
+        aus.pop();
+    }
+    let mut s = aus.join(ende);
+    if !s.is_empty() {
+        s.push_str(ende);
+    }
+    s
+}
+
+fn toml_mit(text: &str) -> String {
+    let ende = if text.contains("\r\n") { "\r\n" } else { "\n" };
+    let mut s = toml_ohne(text);
+    if !s.is_empty() {
+        s.push_str(ende);
+    }
+    let exe = crate::claude::exe().replace('\\', "\\\\").replace('"', "\\\"");
+    s + &format!("[mcp_servers.{NAME}]{ende}command = \"{exe}\"{ende}args = [\"werkzeuge\"]{ende}")
+}
+
+fn mcp_hat(o: &Orte, w: &Werkzeug) -> bool {
+    let p = o.datei(w);
+    if w.form == Form::Toml {
+        return lesen(&p).is_ok_and(|t| t.lines().any(unser_kopf));
+    }
+    json_lesen(&p).is_ok_and(|v| orte_alle(w.form, &v).iter().any(|weg| unter(&v, weg)[NAME].get("command").is_some()))
+}
+
+fn mcp_setzen(o: &Orte, w: &Werkzeug, an: bool) -> Result<()> {
+    let p = o.datei(w);
+    if !an && !p.is_file() {
+        return Ok(());
+    }
+    if w.form == Form::Toml {
+        let alt = lesen(&p)?;
+        // written as one value, a second table of the same name would break the file
+        if an && alt.lines().any(|z| z.trim_start().strip_prefix("mcp_servers").is_some_and(|r| r.trim_start().starts_with('='))) {
+            bail!("{}: „mcp_servers“ steht dort als ein einziger Wert. Neurogram ändert die Datei deshalb nicht; bitte den Eintrag von Hand ergänzen.", p.display());
+        }
+        let neu = if an { toml_mit(&alt) } else { toml_ohne(&alt) };
+        return if neu == alt { Ok(()) } else { schreiben(&p, &neu) };
+    }
+    let alt = json_lesen(&p)?;
+    let mut v = alt.clone();
+    // gone from every place it may stand in, so a change of format leaves no second entry
+    for weg in orte_alle(w.form, &alt) {
+        let mut x = &mut v;
+        for k in &weg {
+            if !x[*k].is_object() {
+                break;
+            }
+            x = &mut x[*k];
+        }
+        if unter(&alt, &weg)[NAME].get("command").is_some() {
+            if let Some(m) = x.as_object_mut() {
+                m.remove(NAME);
+            }
+        }
+    }
+    if an {
+        let weg = ort(w.form, &alt);
+        let mut x = &mut v;
+        for k in &weg {
+            if x.get(*k).is_some_and(|y| !y.is_object()) {
+                bail!("{}: „{k}“ hat eine unerwartete Form. Neurogram ändert die Datei deshalb nicht.", p.display());
+            }
+            x = &mut x[*k];
+        }
+        x[NAME] = eintrag(w.form);
+    }
+    if v == alt { Ok(()) } else { json_schreiben(&p, &v) }
+}
+
+// --- hooks -----------------------------------------------------------------------------
+
+/// One of our hook commands: `"…/ngr" <wort>`.
+pub(crate) fn ist_unser(befehl: &str, wort: &str) -> bool {
+    befehl.contains(&format!("ngr.exe\" {wort}")) || befehl.contains(&format!("ngr\" {wort}"))
+}
+
+/// Adds or refreshes our entries in a hooks map of the shape Claude Code, Codex and Gemini CLI
+/// share: event → [{hooks: [{type, command, timeout}]}]. `liste`: (event, command word,
+/// further arguments, timeout).
+pub(crate) fn hooks_ein(d: &mut Value, liste: &[(&str, &str, &str, u32)], mit_name: bool) {
+    if !d["hooks"].is_object() {
+        d["hooks"] = json!({});
+    }
+    for &(ereignis, wort, mehr, zeit) in liste {
+        let befehl = format!("\"{}\" {wort}{mehr}", crate::claude::exe());
+        if !d["hooks"][ereignis].is_array() {
+            d["hooks"][ereignis] = json!([]);
+        }
+        let gruppen = d["hooks"][ereignis].as_array_mut().unwrap();
+        let mut gefunden = false;
+        for g in gruppen.iter_mut() {
+            for h in g["hooks"].as_array_mut().into_iter().flatten() {
+                if ist_unser(h["command"].as_str().unwrap_or(""), wort) {
+                    h["command"] = befehl.clone().into();
+                    gefunden = true;
+                }
+            }
+        }
+        if !gefunden {
+            let mut h = json!({"type": "command", "command": befehl, "timeout": zeit});
+            if mit_name {
+                h["name"] = NAME.into();
+            }
+            gruppen.push(json!({"hooks": [h]}));
+        }
+    }
+}
+
+/// Takes our entries out again and leaves no empty shells behind.
+pub(crate) fn hooks_aus(d: &mut Value, liste: &[(&str, &str, &str, u32)]) {
+    for &(ereignis, wort, ..) in liste {
+        if let Some(gruppen) = d["hooks"][ereignis].as_array_mut() {
+            for g in gruppen.iter_mut() {
+                if let Some(hs) = g["hooks"].as_array_mut() {
+                    hs.retain(|h| !ist_unser(h["command"].as_str().unwrap_or(""), wort));
+                }
+            }
+            gruppen.retain(|g| g["hooks"].as_array().is_none_or(|h| !h.is_empty()));
+            if gruppen.is_empty() {
+                d["hooks"].as_object_mut().unwrap().remove(ereignis);
+            }
+        }
+    }
+    if d["hooks"].as_object().is_some_and(|h| h.is_empty()) {
+        d.as_object_mut().unwrap().remove("hooks");
+    }
+}
+
+fn hook_liste(h: Hooks) -> &'static [(&'static str, &'static str, &'static str, u32)] {
+    match h {
+        Hooks::Codex => &[("UserPromptSubmit", "einblenden", "", 10), ("SessionStart", "kern", "", 8)],
+        Hooks::Gemini => &[("BeforeAgent", "einblenden", " gemini", 10_000), ("SessionStart", "kern", " gemini", 8_000)],
+        Hooks::Keine => &[],
+    }
+}
+
+fn hooks_hat(o: &Orte, w: &Werkzeug) -> bool {
+    w.hooks != Hooks::Keine && lesen(&o.hook_datei(w)).is_ok_and(|t| ist_unser(&t.replace("\\\"", "\""), "einblenden"))
+}
+
+fn hooks_setzen(o: &Orte, w: &Werkzeug, an: bool) -> Result<()> {
+    let p = o.hook_datei(w);
+    if w.hooks == Hooks::Keine || (!an && !p.is_file()) {
+        return Ok(());
+    }
+    let alt = json_lesen(&p)?;
+    let mut v = alt.clone();
+    if an {
+        hooks_ein(&mut v, hook_liste(w.hooks), w.hooks == Hooks::Gemini);
+    } else {
+        hooks_aus(&mut v, hook_liste(w.hooks));
+    }
+    if v == alt {
+        Ok(())
+    } else if v.as_object().is_some_and(|m| m.is_empty()) && w.hooks == Hooks::Codex {
+        Ok(std::fs::remove_file(&p)?) // the file only held our hooks
+    } else {
+        json_schreiben(&p, &v)
+    }
+}
+
+// --- a note in the assistant's own instruction file -------------------------------------
+
+const R_ANFANG: &str = "<!-- neurogram:anfang -->";
+const R_ENDE: &str = "<!-- neurogram:ende -->";
+/// What an assistant without hooks needs to be told once.
+const REGELN: &str = "<!-- neurogram:anfang -->
+## Memory: Neurogram
+
+The user's long-term memory is the local Neurogram database, reached through the tools of the MCP server `neurogram`.
+
+- Before a task that may depend on earlier decisions, the user's preferences or their setup, look it up with `erinnern` (a plain question). Fetch more text with `lesen` and the #number of a hit.
+- Save new lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user) with `merken`: one or two self-contained sentences with absolute dates.
+- Correct an existing note with `aendern` instead of saving a second one.
+<!-- neurogram:ende -->";
+
+fn regeln_ohne(text: &str) -> String {
+    match (text.find(R_ANFANG), text.find(R_ENDE)) {
+        (Some(a), Some(e)) if a < e => {
+            let (davor, danach) = (text[..a].trim_end(), text[e + R_ENDE.len()..].trim_start());
+            match (davor.is_empty(), danach.is_empty()) {
+                (true, true) => String::new(),
+                (false, true) => format!("{davor}\n"),
+                (true, false) => danach.to_string(),
+                (false, false) => format!("{davor}\n\n{danach}"),
+            }
+        }
+        _ => text.to_string(),
+    }
+}
+
+fn regeln_setzen(p: &Path, an: bool) -> Result<()> {
+    if !an && !p.is_file() {
+        return Ok(());
+    }
+    let alt = lesen(p)?;
+    let ohne = regeln_ohne(&alt);
+    let neu = if !an {
+        ohne
+    } else if ohne.trim().is_empty() {
+        format!("{REGELN}\n")
+    } else {
+        format!("{}\n\n{REGELN}\n", ohne.trim_end())
+    };
+    if neu == alt {
+        Ok(())
+    } else if neu.trim().is_empty() {
+        Ok(std::fs::remove_file(p)?) // the file only held our note
+    } else {
+        schreiben(p, &neu)
+    }
+}
+
+// --- what the window and the command line use -------------------------------------------
+
+/// Every known assistant: is it installed, are we connected, and what else it can take.
+pub fn stand(o: &Orte) -> Value {
+    Value::Array(
+        LISTE
+            .iter()
+            .map(|w| {
+                let regeln = w.regeln.map(|r| o.heim.join(r));
+                json!({
+                    "id": w.id,
+                    "name": w.name,
+                    "da": o.da(w),
+                    "verbunden": mcp_hat(o, w),
+                    // shown to the user: one kind of slash, the system's own
+                    "datei": o.datei(w).components().collect::<PathBuf>(),
+                    "hooks": w.hooks != Hooks::Keine,
+                    "hooks_an": hooks_hat(o, w),
+                    "regeln": w.regeln.map(|r| r.rsplit('/').next().unwrap_or(r)),
+                    "regeln_an": regeln.is_some_and(|p| lesen(&p).is_ok_and(|t| t.contains(R_ANFANG))),
+                })
+            })
+            .collect(),
+    )
+}
+
+/// Connects one assistant (tools, and on request hooks and the note in its instruction file)
+/// or takes everything of ours out of its files again.
+pub fn setzen(o: &Orte, id: &str, an: bool, hooks: bool, regeln: bool) -> Result<()> {
+    let w = LISTE.iter().find(|w| w.id == id).ok_or_else(|| anyhow!("Dieses Werkzeug kennt Neurogram nicht: {id}"))?;
+    mcp_setzen(o, w, an)?;
+    hooks_setzen(o, w, an && hooks)?;
+    if let Some(r) = w.regeln {
+        regeln_setzen(&o.heim.join(r), an && regeln)?;
+    }
+    Ok(())
+}
+
+/// Before uninstalling: nothing of ours stays in any assistant's files.
+pub fn alle_trennen(o: &Orte) {
+    for w in LISTE {
+        if mcp_hat(o, w) || hooks_hat(o, w) {
+            let _ = setzen(o, w.id, false, false, false);
+        }
+    }
+}
+
+/// For an assistant that is not in the list: what to paste into its MCP settings.
+pub fn schnipsel() -> String {
+    serde_json::to_string_pretty(&json!({"mcpServers": {NAME: eintrag(Form::Json("mcpServers"))}})).unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn orte(name: &str) -> Orte {
+        let o = std::env::temp_dir().join(format!("ng-anbinden-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&o);
+        std::fs::create_dir_all(o.join("heim")).unwrap();
+        std::fs::create_dir_all(o.join("konfig")).unwrap();
+        Orte { heim: o.join("heim"), konfig: o.join("konfig"), paket: None }
+    }
+    fn von<'a>(s: &'a Value, id: &str) -> &'a Value {
+        s.as_array().unwrap().iter().find(|x| x["id"] == id).unwrap()
+    }
+
+    #[test]
+    fn json_werkzeuge_behalten_fremde_eintraege() {
+        let o = orte("json");
+        let p = o.heim.join(".cursor/mcp.json");
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, "\u{feff}{\"mcpServers\": {\"anderer\": {\"command\": \"x\"}}, \"sonst\": 1}").unwrap();
+        assert_eq!(von(&stand(&o), "cursor")["da"], true);
+        assert_eq!(von(&stand(&o), "cursor")["verbunden"], false);
+        assert_eq!(von(&stand(&o), "kiro")["da"], false);
+
+        setzen(&o, "cursor", true, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert_eq!(v["mcpServers"]["anderer"]["command"], "x");
+        assert_eq!(v["sonst"], 1);
+        assert_eq!(v["mcpServers"]["neurogram"]["args"], json!(["werkzeuge"]));
+        assert_eq!(von(&stand(&o), "cursor")["verbunden"], true);
+
+        setzen(&o, "cursor", false, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert_eq!(v, json!({"mcpServers": {"anderer": {"command": "x"}}, "sonst": 1}));
+
+        // each assistant gets its own shape
+        setzen(&o, "vscode", true, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(o.konfig.join("Code/User/mcp.json")).unwrap()).unwrap();
+        assert_eq!(v["servers"]["neurogram"]["type"], "stdio");
+        setzen(&o, "opencode", true, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(o.heim.join(".config/opencode/opencode.json")).unwrap()).unwrap();
+        assert_eq!(v["mcp"]["servers"]["neurogram"]["command"][1], "werkzeuge");
+        assert!(v["mcp"]["servers"]["neurogram"].get("enabled").is_none());
+        assert!(!o.heim.join(".config/opencode/opencode.neurogram-neu").exists());
+        assert_eq!(von(&stand(&o), "opencode")["verbunden"], true);
+        setzen(&o, "opencode", false, false, false).unwrap();
+        assert_eq!(von(&stand(&o), "opencode")["verbunden"], false);
+
+        // a file in OpenCode's older format keeps the names directly under "mcp"
+        let p = o.heim.join(".config/opencode/opencode.json");
+        std::fs::write(&p, r#"{"mcp": {"anderer": {"type": "local", "command": ["x"]}}}"#).unwrap();
+        setzen(&o, "opencode", true, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert_eq!(v["mcp"]["neurogram"]["type"], "local");
+        assert!(v["mcp"].get("servers").is_none());
+        assert_eq!(von(&stand(&o), "opencode")["verbunden"], true);
+        setzen(&o, "opencode", false, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert_eq!(v, json!({"mcp": {"anderer": {"type": "local", "command": ["x"]}}}));
+
+        // Claude Desktop from the Microsoft Store: its own folder wins over the usual one
+        let mut o = o;
+        o.paket = Some(o.heim.join("paket"));
+        std::fs::create_dir_all(o.heim.join("paket/Claude")).unwrap();
+        setzen(&o, "claude-desktop", true, false, false).unwrap();
+        assert!(o.heim.join("paket/Claude/claude_desktop_config.json").is_file());
+        assert!(!o.konfig.join("Claude/claude_desktop_config.json").exists());
+
+        std::fs::create_dir_all(o.heim.join(".copilot")).unwrap();
+        setzen(&o, "copilot", true, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(o.heim.join(".copilot/mcp-config.json")).unwrap()).unwrap();
+        assert_eq!(v["mcpServers"]["neurogram"]["tools"], json!(["*"]));
+        assert_eq!(v["mcpServers"]["neurogram"]["type"], "stdio");
+    }
+
+    #[test]
+    fn unlesbare_datei_bleibt_unberuehrt() {
+        let o = orte("kaputt");
+        let p = o.heim.join(".cursor/mcp.json");
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        let eigen = "{\n  // my servers\n  \"mcpServers\": {}\n}";
+        std::fs::write(&p, eigen).unwrap();
+        assert!(setzen(&o, "cursor", true, false, false).is_err());
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), eigen);
+        assert!(setzen(&o, "gibtesnicht", true, false, false).is_err());
+    }
+
+    #[test]
+    fn toml_tabelle_kommt_und_geht() {
+        let o = orte("toml");
+        let p = o.heim.join(".codex/config.toml");
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        let eigen = "model = \"x\"\r\n\r\n[mcp_servers.anderer]\r\ncommand = \"npx\"\r\nargs = [\"-y\", \"etwas\"]\r\n\r\n[profile.a]\r\nb = 1\r\n";
+        std::fs::write(&p, eigen).unwrap();
+
+        setzen(&o, "codex", true, false, false).unwrap();
+        let t = std::fs::read_to_string(&p).unwrap();
+        assert!(t.starts_with(eigen), "{t}");
+        assert!(t.contains("[mcp_servers.neurogram]\r\ncommand = \""));
+        assert!(!t.replace("\r\n", "").contains('\n'), "line endings stay as they were");
+        setzen(&o, "codex", true, false, false).unwrap(); // a second time adds nothing
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), t);
+        assert_eq!(von(&stand(&o), "codex")["verbunden"], true);
+
+        setzen(&o, "codex", false, false, false).unwrap();
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), eigen);
+
+        // our table in the middle, with a sub-table
+        let mitte = "[mcp_servers.neurogram]\ncommand = \"alt\"\n\n[mcp_servers.neurogram.env]\nA = \"1\"\n\n[profile.a]\nb = 1\n";
+        assert_eq!(toml_ohne(mitte), "[profile.a]\nb = 1\n");
+        // one inline value instead of tables: a second definition would break the file
+        let einzeilig = "mcp_servers = { anderer = { command = \"npx\" } }\n";
+        std::fs::write(&p, einzeilig).unwrap();
+        assert!(setzen(&o, "codex", true, false, false).is_err());
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), einzeilig);
+        // Grok Build keeps the same kind of file
+        setzen(&o, "grok", true, false, false).unwrap();
+        assert!(std::fs::read_to_string(o.heim.join(".grok/config.toml")).unwrap().starts_with("[mcp_servers.neurogram]\n"));
+    }
+
+    #[test]
+    fn hooks_und_hinweis() {
+        let o = orte("hooks");
+        std::fs::create_dir_all(o.heim.join(".codex")).unwrap();
+        std::fs::write(o.heim.join(".codex/AGENTS.md"), "# Meine Regeln\n\n- kurz antworten\n").unwrap();
+        setzen(&o, "codex", true, true, true).unwrap();
+        let h: Value = serde_json::from_str(&std::fs::read_to_string(o.heim.join(".codex/hooks.json")).unwrap()).unwrap();
+        assert!(h["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"].as_str().unwrap().ends_with("\" einblenden"));
+        assert_eq!(h["hooks"]["SessionStart"][0]["hooks"][0]["timeout"], 8);
+        let s = stand(&o);
+        assert_eq!(von(&s, "codex")["hooks_an"], true);
+        assert_eq!(von(&s, "codex")["regeln_an"], true);
+        assert_eq!(von(&s, "codex")["regeln"], "AGENTS.md");
+        let r = std::fs::read_to_string(o.heim.join(".codex/AGENTS.md")).unwrap();
+        assert!(r.starts_with("# Meine Regeln\n\n- kurz antworten\n\n<!-- neurogram:anfang -->"));
+        setzen(&o, "codex", true, true, true).unwrap(); // twice: still one block
+        assert_eq!(std::fs::read_to_string(o.heim.join(".codex/AGENTS.md")).unwrap(), r);
+
+        // hooks off, tools stay
+        setzen(&o, "codex", true, false, true).unwrap();
+        assert!(!o.heim.join(".codex/hooks.json").exists());
+        assert_eq!(von(&stand(&o), "codex")["verbunden"], true);
+
+        alle_trennen(&o);
+        assert_eq!(std::fs::read_to_string(o.heim.join(".codex/AGENTS.md")).unwrap(), "# Meine Regeln\n\n- kurz antworten\n");
+        assert_eq!(von(&stand(&o), "codex")["verbunden"], false);
+
+        // Gemini CLI: hooks live in the settings, next to the user's own
+        let p = o.heim.join(".gemini/settings.json");
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, r#"{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes.sh"}]}]}, "theme": "dunkel"}"#).unwrap();
+        setzen(&o, "gemini", true, true, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert_eq!(v["hooks"]["SessionStart"].as_array().unwrap().len(), 2);
+        assert!(v["hooks"]["BeforeAgent"][0]["hooks"][0]["command"].as_str().unwrap().ends_with("\" einblenden gemini"));
+        assert_eq!(v["hooks"]["BeforeAgent"][0]["hooks"][0]["timeout"], 10_000);
+        assert_eq!(v["mcpServers"]["neurogram"]["args"][0], "werkzeuge");
+        assert!(!o.heim.join(".gemini/GEMINI.md").exists());
+        setzen(&o, "gemini", false, false, false).unwrap();
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
+        assert_eq!(v["hooks"], json!({"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes.sh"}]}]}));
+        assert_eq!(v["theme"], "dunkel");
+    }
+}

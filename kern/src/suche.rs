@@ -34,6 +34,21 @@ pub struct Treffer {
     /// Name of the team's server when the hit comes from the shared knowledge (its number is negative then).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub geteilt: Option<String>,
+    /// A further good hit that goes out as a title line only (its text is empty).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub nur_titel: bool,
+    /// Characters of the whole note this hit comes from (what reading the file would have cost).
+    #[serde(default)]
+    pub notiz_zeichen: usize,
+    /// How close the section is to the question in meaning (cosine, 0 without a search model).
+    #[serde(default)]
+    pub naehe: f32,
+    /// How close the note as a whole (its index card) is to the question.
+    #[serde(default)]
+    pub karte: f32,
+    /// Fits by meaning, but the search is not sure (below the threshold of the injection).
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub vermutet: bool,
 }
 
 struct Info {
@@ -48,37 +63,130 @@ struct Info {
 }
 
 /// All vectors in memory: one query is one pass over the matrix.
+#[derive(Default)]
 pub struct Index {
     ids: Vec<i64>,
     ist_chat: Vec<bool>,
+    /// Source (note or chat) of every section.
+    quelle: Vec<i64>,
     matrix: Vec<f32>,
     dim: usize,
+    pos: HashMap<i64, usize>,
+    je_quelle: HashMap<i64, Vec<u32>>,
+    /// Index cards: one vector per note (title, headings, first lines).
+    k_ids: Vec<i64>,
+    k_matrix: Vec<f32>,
 }
 
 impl Index {
     /// `modell`: vector key of the search model in use; None (keywords only) gives an empty index.
     pub fn laden(con: &Connection, modell: Option<&str>) -> Result<Self> {
         let mut vek: HashMap<String, Vec<u8>> = HashMap::new();
-        let Some(modell) = modell else { return Ok(Self { ids: vec![], ist_chat: vec![], matrix: vec![], dim: 0 }) };
+        let Some(modell) = modell else { return Ok(Self::default()) };
         let mut st = con.prepare("SELECT hash, vek FROM vektoren WHERE modell=?1")?;
         for r in st.query_map([modell], |r| Ok((r.get::<_, String>(0)?, r.get::<_, Vec<u8>>(1)?)))? {
             let (h, b) = r?;
             vek.insert(h, b);
         }
-        let mut st = con.prepare("SELECT a.id, a.hash, q.art FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id")?;
         let dim = vek.values().next().map(|b| b.len() / 2).unwrap_or(0);
-        let (mut ids, mut ist_chat, mut matrix) = (Vec::new(), Vec::new(), Vec::new());
-        for r in st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))? {
-            let (id, h, art) = r?;
-            let Some(b) = vek.get(&h) else { continue };
-            if b.len() != dim * 2 {
+        let zahlen = |b: &[u8]| b.chunks_exact(2).map(|p| half::f16::from_le_bytes([p[0], p[1]]).to_f32()).collect::<Vec<f32>>();
+        let mut i = Self { dim, ..Self::default() };
+        let mut st = con.prepare("SELECT a.id, a.hash, q.art, a.quelle_id FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id")?;
+        for r in st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?)))? {
+            let (id, h, art, qid) = r?;
+            let Some(b) = vek.get(&h).filter(|b| b.len() == dim * 2) else { continue };
+            i.pos.insert(id, i.ids.len());
+            i.je_quelle.entry(qid).or_default().push(i.ids.len() as u32);
+            i.ids.push(id);
+            i.ist_chat.push(art != "wissen");
+            i.quelle.push(qid);
+            i.matrix.extend(zahlen(b));
+        }
+        let mut st = con.prepare("SELECT id, karte FROM quellen WHERE art='wissen' AND karte IS NOT NULL")?;
+        for r in st.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))? {
+            let (qid, h) = r?;
+            let Some(b) = vek.get(&h).filter(|b| b.len() == dim * 2) else { continue };
+            i.k_ids.push(qid);
+            i.k_matrix.extend(zahlen(b));
+        }
+        Ok(i)
+    }
+
+    fn zeile(&self, i: usize) -> &[f32] {
+        &self.matrix[i * self.dim..(i + 1) * self.dim]
+    }
+
+    /// Source of a section, if it has a vector.
+    fn quelle_von(&self, id: i64) -> Option<(i64, bool)> {
+        self.pos.get(&id).map(|&i| (self.quelle[i], self.ist_chat[i]))
+    }
+
+    /// Notes whose index card fits the question best (source ids with their score).
+    fn karten(&self, q: &[f32], k: usize, nur: Option<&[i64]>) -> Vec<(i64, f32)> {
+        if self.dim == 0 {
+            return vec![];
+        }
+        let mut sc: Vec<(i64, f32)> = self
+            .k_matrix
+            .chunks_exact(self.dim)
+            .zip(&self.k_ids)
+            .filter(|(_, id)| nur.is_none_or(|n| n.contains(id)))
+            .map(|(v, &id)| (id, v.iter().zip(q).map(|(a, b)| a * b).sum()))
+            .filter(|(_, s)| *s > 0.0)
+            .collect();
+        sc.sort_by(|a, b| b.1.total_cmp(&a.1));
+        sc.truncate(k);
+        sc
+    }
+
+    /// The sections of one note that fit the question best.
+    fn beste_in(&self, qid: i64, q: &[f32], k: usize) -> Vec<i64> {
+        let Some(zeilen) = self.je_quelle.get(&qid) else { return vec![] };
+        let mut sc: Vec<(usize, f32)> = zeilen.iter().map(|&i| (i as usize, self.zeile(i as usize).iter().zip(q).map(|(a, b)| a * b).sum())).collect();
+        sc.sort_by(|a, b| b.1.total_cmp(&a.1));
+        sc.into_iter().take(k).map(|(i, _)| self.ids[i]).collect()
+    }
+
+    /// What closeness to this question is ordinary: mean and spread over the notes' sections
+    /// (every fourth is enough). A hit far above that is about the question; the best of many
+    /// thousand sections is always a little above.
+    fn ueblich(&self, q: &[f32]) -> (f32, f32) {
+        let (mut n, mut summe, mut quadrat) = (0f64, 0f64, 0f64);
+        for (i, v) in self.matrix.chunks_exact(self.dim.max(1)).enumerate().step_by(4) {
+            if self.ist_chat[i] {
                 continue;
             }
-            ids.push(id);
-            ist_chat.push(art != "wissen");
-            matrix.extend(b.chunks_exact(2).map(|p| half::f16::from_le_bytes([p[0], p[1]]).to_f32()));
+            let s: f32 = v.iter().zip(q).map(|(a, b)| a * b).sum();
+            n += 1.0;
+            summe += s as f64;
+            quadrat += (s * s) as f64;
         }
-        Ok(Self { ids, ist_chat, matrix, dim })
+        if n < 20.0 {
+            return (0.0, 0.0);
+        }
+        let m = summe / n;
+        (m as f32, (quadrat / n - m * m).max(0.0).sqrt() as f32)
+    }
+
+    /// How close a section is to the question (0 without a vector).
+    fn naehe(&self, id: i64, q: &[f32]) -> f32 {
+        self.pos.get(&id).map(|&i| self.zeile(i).iter().zip(q).map(|(a, b)| a * b).sum()).unwrap_or(0.0)
+    }
+
+    /// How close a note's index card is to the question (0 without a card).
+    fn karte_naehe(&self, qid: i64, q: &[f32]) -> f32 {
+        if self.dim == 0 {
+            return 0.0;
+        }
+        self.k_ids.iter().position(|&k| k == qid).map(|i| self.k_matrix[i * self.dim..(i + 1) * self.dim].iter().zip(q).map(|(a, b)| a * b).sum()).unwrap_or(0.0)
+    }
+
+    /// How alike two sections are (0 when one of them has no vector).
+    fn aehnlich(&self, a: i64, b: i64) -> f32 {
+        match (self.pos.get(&a), self.pos.get(&b)) {
+            (Some(&x), Some(&y)) => self.zeile(x).iter().zip(self.zeile(y)).map(|(p, q)| p * q).sum(),
+            _ => 0.0,
+        }
     }
 
     pub fn anzahl(&self) -> usize {
@@ -123,6 +231,30 @@ fn woerter(con: &Connection, frage: &str, mit_chats: bool, k: usize) -> Vec<i64>
 }
 
 /// Notes whose index entry (Stichwortverzeichnis) shares words with the question.
+/// Notes linked with the given ones (in either direction), as source ids.
+fn verbundene(con: &Connection, von: &[i64]) -> Vec<i64> {
+    let mut aus: Vec<i64> = Vec::new();
+    let Ok(mut st) = con.prepare_cached(
+        "SELECT d2.quelle_id FROM dinge d1 JOIN verbindungen v ON v.von=d1.id JOIN dinge d2 ON d2.id=v.nach
+         WHERE d1.quelle_id=?1 AND d2.quelle_id IS NOT NULL AND v.gueltig_bis IS NULL
+         UNION
+         SELECT d1.quelle_id FROM dinge d1 JOIN verbindungen v ON v.von=d1.id JOIN dinge d2 ON d2.id=v.nach
+         WHERE d2.quelle_id=?1 AND d1.quelle_id IS NOT NULL AND v.gueltig_bis IS NULL",
+    ) else {
+        return aus;
+    };
+    for &q in von {
+        if let Ok(z) = st.query_map([q], |r| r.get::<_, i64>(0)) {
+            for n in z.flatten() {
+                if n != q && !von.contains(&n) && !aus.contains(&n) {
+                    aus.push(n);
+                }
+            }
+        }
+    }
+    aus
+}
+
 fn aliase(con: &Connection, frage: &str) -> HashMap<i64, usize> {
     let mut wo: Vec<String> = WORT3.find_iter(frage).map(|m| m.as_str().to_lowercase()).collect();
     wo.sort();
@@ -165,6 +297,8 @@ pub struct Anfrage<'a> {
     pub seit: Option<&'a str>,
     /// Skip the reranker for this request (faster, coarser).
     pub ohne_sortierer: bool,
+    /// Up to this many further good hits as a title line only.
+    pub titel_mehr: usize,
 }
 
 /// Days since a document date like 2026-12-19 (also with a time behind it).
@@ -173,10 +307,53 @@ fn alter_tage(stand: &str) -> Option<f64> {
     Some((chrono::Local::now().date_naive() - d).num_days().max(0) as f64)
 }
 
+// Measured with BGE-M3 on 103 questions with known answers and 20 messages that have nothing
+// to do with the memory (20.12.2026). The values are spreads above the ordinary closeness, so
+// they carry over to other search models better than plain cosine values would.
+/// From here a hit counts as "probably about the question" when the reranker is not sure.
+const VERMUTET_AB: f64 = 3.0;
+/// The same without a reranker, where nothing else weeds out chance hits.
+const VERMUTET_OHNE: f64 = 3.5;
+/// Without a reranker: from here a hit is handed over with its text (at the default threshold).
+const OHNE_SORTIERER_AB: f64 = 4.0;
+
+/// Words that do not say what a question is about. Only the keyword search without any model
+/// needs them: there the words of the question are all it has to judge a hit by.
+const FUELLWORT: [&str; 72] = [
+    "welche", "welcher", "welches", "welchen", "welchem", "wieso", "warum", "weshalb", "wann", "woher", "wohin", "wofür", "womit", "wieviel", "viel", "viele",
+    "habe", "hast", "haben", "hatte", "wird", "werden", "wurde", "kann", "kannst", "können", "muss", "musst", "soll", "sollte", "gibt", "geht", "macht", "mache",
+    "eine", "einen", "einem", "einer", "eines", "mein", "meine", "meinen", "meinem", "meiner", "dein", "deine", "diese", "dieser", "dieses", "diesem",
+    "nicht", "noch", "auch", "oder", "aber", "denn", "dass", "über", "unter", "beim", "sich", "mich", "what", "which", "when", "where", "does", "have", "with", "about",
+    "your", "there",
+];
+
+/// What a question names, in lower case: its words without the ones every question has.
+fn inhaltswoerter(frage: &str) -> Vec<String> {
+    let mut w: Vec<String> = WORT3
+        .find_iter(&frage.to_lowercase())
+        .map(|m| m.as_str().trim_matches(|c| c == '.' || c == '-').to_string())
+        .filter(|w| w.chars().count() >= 4 && !FUELLWORT.contains(&w.as_str()))
+        .collect();
+    w.sort();
+    w.dedup();
+    w
+}
+
+/// Share of those words a text holds (as a word or the start of one: "backup" finds "Backups").
+fn deckung(woerter: &[String], text: &str) -> f64 {
+    if woerter.is_empty() {
+        return 0.0;
+    }
+    let t = text.to_lowercase();
+    woerter.iter().filter(|w| t.contains(w.as_str())).count() as f64 / woerter.len() as f64
+}
+
 /// Hits plus how many more good ones were left out.
 pub struct Fund {
     pub treffer: Vec<Treffer>,
     pub weitere: usize,
+    /// Ordinary closeness to this question (mean, spread); (0, 0) without a search model.
+    pub ueblich: (f32, f32),
 }
 
 pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Option<&Netz>, a: &Anfrage) -> Result<Fund> {
@@ -188,16 +365,39 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
     let breite = (fein.breite.clamp(10, 400) as usize) * if a.ordner.is_some() || a.seit.is_some() { 4 } else { 1 };
     // meaning against words: 1 = equal, 2 = meaning only, 0 = words only
     let gb = fein.bedeutung.clamp(0.0, 2.0);
-    let vl = match einb {
-        // a list with weight 0 is not asked at all: "words only" really means only those
-        Some(e) if idx.anzahl() > 0 && gb > 0.0 => {
-            let q = e.frage(a.frage)?;
-            if q.len() == idx.dim { idx.vektor(&q, a.mit_chats, breite) } else { vec![] }
-        }
-        _ => vec![],
+    // a list with weight 0 is not asked at all: "words only" really means only those
+    let qv: Option<Vec<f32>> = match einb {
+        Some(e) if idx.anzahl() > 0 && gb > 0.0 => Some(e.frage(a.frage)?).filter(|q| q.len() == idx.dim),
+        _ => None,
     };
+    let vl = qv.as_ref().map(|q| idx.vektor(q, a.mit_chats, breite)).unwrap_or_default();
     let wl = if gb < 2.0 || vl.is_empty() { woerter(con, a.frage, a.mit_chats, breite) } else { vec![] };
-    for (liste, gewicht) in [(vl, gb), (wl, 2.0 - gb)] {
+    let alias = aliase(con, a.frage);
+    // how well each note fits the question as a whole: 1 for the best index card, falling to 0
+    let mut als_ganzes: HashMap<i64, f64> = HashMap::new();
+    if let (Some(q), true) = (&qv, fein.karten_bonus > 0.0) {
+        for (j, (n, _)) in idx.karten(q, 12, None).into_iter().enumerate() {
+            als_ganzes.insert(n, 1.0 - j as f64 / 12.0);
+        }
+    }
+    let mut listen = vec![(vl, gb), (wl, 2.0 - gb)];
+    if let Some(q) = &qv {
+        // index cards: the notes the question is about as a whole, each with its best sections.
+        // First the best section of every note, then the second best.
+        if fein.karten > 0 {
+            let je: Vec<Vec<i64>> = idx.karten(q, fein.karten.min(20) as usize, None).iter().map(|(n, _)| idx.beste_in(*n, q, 2)).collect();
+            let kl: Vec<i64> = (0..2).flat_map(|r| je.iter().filter_map(move |j| j.get(r).copied())).collect();
+            listen.push((kl, 1.0));
+        }
+        // notes whose index entry shares words with the question bring their best section along
+        if fein.stichwort > 0.0 {
+            let mut al: Vec<(&i64, &usize)> = alias.iter().collect();
+            al.sort_by(|x, y| y.1.cmp(x.1).then(x.0.cmp(y.0)));
+            let sl: Vec<i64> = al.into_iter().take(6).flat_map(|(n, _)| idx.beste_in(*n, q, 1)).collect();
+            listen.push((sl, fein.stichwort.clamp(0.0, 2.0)));
+        }
+    }
+    for (liste, gewicht) in listen {
         for (rang, id) in liste.into_iter().enumerate() {
             let e = rrf.entry(id).or_insert_with(|| {
                 reihe.push(id);
@@ -207,9 +407,35 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
         }
     }
     if rrf.is_empty() {
-        return Ok(Fund { treffer: vec![], weitere: 0 });
+        return Ok(Fund { treffer: vec![], weitere: 0, ueblich: (0.0, 0.0) });
     }
-    let alias = aliase(con, a.frage);
+    // Linked notes of the best hits come along as candidates: what belongs together is found
+    // together. Which of a hub's many links, the index cards decide; whether a candidate stays,
+    // the reranker.
+    if let (Some(q), true) = (&qv, fein.nachbarn > 0) {
+        reihe.sort_by(|x, y| rrf[y].total_cmp(&rrf[x]));
+        let mut oben: Vec<i64> = Vec::new();
+        for id in reihe.iter().take(10) {
+            if let Some((qid, false)) = idx.quelle_von(*id) {
+                if !oben.contains(&qid) {
+                    oben.push(qid);
+                }
+            }
+            if oben.len() >= 3 {
+                break;
+            }
+        }
+        let nah = verbundene(con, &oben);
+        for (j, (n, _)) in idx.karten(q, fein.nachbarn.min(12) as usize, Some(&nah)).into_iter().enumerate() {
+            for id in idx.beste_in(n, q, 1) {
+                let e = rrf.entry(id).or_insert_with(|| {
+                    reihe.push(id);
+                    0.0
+                });
+                *e += 0.6 / (66.0 + j as f64);
+            }
+        }
+    }
     let sql = format!(
         "SELECT a.id, a.text, a.ueberschrift, q.titel, q.pfad, q.art, q.geaendert, q.id, coalesce(n.zaehler, 0) FROM abschnitte a
          JOIN quellen q ON q.id=a.quelle_id LEFT JOIN nutzung n ON n.pfad=q.pfad WHERE a.id IN ({})",
@@ -304,6 +530,9 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
         for &id in &kand {
             let i = &info[&id];
             let mut s = sicher.get(&id).copied().unwrap_or(0.0) + if alias.contains_key(&i.qid) { 0.05 } else { 0.0 };
+            let ganz = als_ganzes.get(&i.qid).copied().unwrap_or(0.0);
+            // the note as a whole fits too: counts in proportion to the verdict on the section
+            s += fein.karten_bonus.clamp(0.0, 2.0) * ganz * sicher.get(&id).copied().unwrap_or(0.0).clamp(0.0, 1.0);
             if a.rang {
                 s += (0.02 * (1.0 + i.genutzt as f64).ln()).min(0.08); // often handed to Claude: rises a little
             }
@@ -318,49 +547,134 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
     }
 
     let mut erg = Vec::new();
-    let (mut uebersprungen, mut weitere) = (0usize, 0usize);
+    let mut quellen: Vec<i64> = Vec::new();
+    let (mut uebersprungen, mut weitere, mut voll, mut vermutete) = (0usize, 0usize, 0usize, 0usize);
     let mut je_quelle: HashMap<i64, usize> = HashMap::new();
-    for id in reihe {
-        let i = &info[&id];
-        let s = sicher.get(&id).copied().unwrap_or(0.0);
-        if a.min_punkte.is_some_and(|m| s < m) {
-            continue; // not sure enough for automatic injection
+    let mut gewaehlt: Vec<i64> = Vec::new();
+    let doppelt = fein.doppelt.clamp(0.0, 1.0) as f32;
+    // How far above the ordinary a hit is in meaning, in spreads of this question's own
+    // closeness to all notes. That tells "about the question" from "the best of many".
+    let (mitte, streuung) = qv.as_ref().map(|q| idx.ueblich(q)).unwrap_or((0.0, 0.0));
+    let abstand = |id: i64, qid: i64| -> f64 {
+        match &qv {
+            Some(q) if streuung > 0.0 => ((idx.naehe(id, q).max(idx.karte_naehe(qid, q)) - mitte) / streuung) as f64,
+            _ => 0.0,
         }
-        let z = je_quelle.entry(i.qid).or_insert(0);
-        if *z >= fein.je_notiz.clamp(1, 10) as usize {
-            continue; // few chunks per note so results stay varied
+    };
+    // no model at all: only the words of the question can say whether a hit is about it
+    let nur_worte = if qv.is_none() && sort.is_none() { inhaltswoerter(a.frage) } else { vec![] };
+    // Round 0: what the search is sure about. Round 1 (automatic injection only): what fits by
+    // meaning though the reranker did not say so; a question put in other words often ends there.
+    for runde in 0..2 {
+        if runde == 1 && (a.min_punkte.is_none() || a.ab > 0 || fein.vermutet == "aus") {
+            break;
         }
-        *z += 1;
-        if uebersprungen < a.ab {
-            uebersprungen += 1;
-            continue;
-        }
-        if erg.len() >= a.n {
-            // left out, but worth asking for: the reranker (if any) found it at least plausible
-            if sort.is_none() && weitere < 20 || s >= 0.2 {
-                weitere += 1;
+        for &id in &reihe {
+            let i = &info[&id];
+            let s = sicher.get(&id).copied().unwrap_or(0.0);
+            // without a reranker the meaning alone has to carry it, so it has to be clearer
+            let sicher_genug = a.min_punkte.is_none_or(|m| {
+                if sort.is_some() {
+                    s >= m
+                } else if qv.is_some() {
+                    abstand(id, i.qid) >= OHNE_SORTIERER_AB + (m - 0.3) * 4.0
+                } else {
+                    // at least two of its words, and the more of them the higher the threshold is set
+                    let d = deckung(&nur_worte, &format!("{} {} {}", i.titel, i.ueberschrift.as_deref().unwrap_or(""), i.text));
+                    nur_worte.len() >= 2 && d * nur_worte.len() as f64 >= 1.9 && d >= (0.6 + (m - 0.3)).clamp(0.34, 1.0)
+                }
+            });
+            if (runde == 0) != sicher_genug {
+                continue;
             }
-            continue;
+            if runde == 1 && (vermutete >= 3 || (sort.is_some() && s < 0.01) || abstand(id, i.qid) < if sort.is_some() { VERMUTET_AB } else { VERMUTET_OHNE }) {
+                continue;
+            }
+            let z = je_quelle.entry(i.qid).or_insert(0);
+            if *z >= fein.je_notiz.clamp(1, 10) as usize {
+                continue; // few chunks per note so results stay varied
+            }
+            // the same thing twice costs tokens and tells nothing new (chats repeat a lot)
+            if doppelt > 0.0 && gewaehlt.iter().any(|&g| info[&g].text == i.text || idx.aehnlich(g, id) >= doppelt) {
+                continue;
+            }
+            *z += 1;
+            gewaehlt.push(id);
+            if uebersprungen < a.ab {
+                uebersprungen += 1;
+                continue;
+            }
+            let vermutet = runde == 1;
+            let nur_titel = if vermutet {
+                vermutete += 1;
+                match fein.vermutet.as_str() {
+                    // with a short text while there is room among the full hits
+                    "text" => voll >= a.n,
+                    // nothing sure at all: the best guess brings a short text, so there is
+                    // something to go on without asking again
+                    "erster" => voll > 0,
+                    _ => true,
+                }
+            } else {
+                voll >= a.n
+            };
+            if vermutet {
+                if !nur_titel {
+                    voll += 1;
+                }
+            } else if nur_titel {
+                // left out, but worth asking for: the reranker (if any) found it at least plausible
+                if !(sort.is_none() && weitere < 20 || s >= 0.2) {
+                    continue;
+                }
+                weitere += 1;
+                if erg.iter().filter(|t: &&Treffer| t.nur_titel).count() >= a.titel_mehr {
+                    continue;
+                }
+            } else {
+                voll += 1;
+            }
+            let laenge = if vermutet { (a.max_zeichen / 2).max(160) } else { a.max_zeichen };
+            let t = match bestes.get(&id) {
+                _ if nur_titel => String::new(),
+                Some(&j) => text::um_stueck(&stuecke[&id], j, laenge),
+                None => text::ausschnitt(&i.text, a.frage, laenge),
+            };
+            quellen.push(i.qid);
+            erg.push(Treffer {
+                id,
+                ganz: text::laenge(&i.text),
+                titel: i.titel.clone(),
+                ueberschrift: i.ueberschrift.clone(),
+                pfad: i.pfad.clone(),
+                art: i.art.clone(),
+                stand: i.geaendert.clone(),
+                text: t,
+                punkte: (punkte[&id] * 1e4).round() / 1e4,
+                sicher: (s * 1e3).round() / 1e3,
+                geteilt: None,
+                nur_titel,
+                notiz_zeichen: 0,
+                naehe: qv.as_ref().map(|q| idx.naehe(id, q)).unwrap_or(0.0),
+                karte: qv.as_ref().map(|q| idx.karte_naehe(i.qid, q)).unwrap_or(0.0),
+                vermutet,
+            });
         }
-        let t = match bestes.get(&id) {
-            Some(&j) => text::um_stueck(&stuecke[&id], j, a.max_zeichen),
-            None => text::ausschnitt(&i.text, a.frage, a.max_zeichen),
-        };
-        erg.push(Treffer {
-            id,
-            ganz: text::laenge(&i.text),
-            titel: i.titel.clone(),
-            ueberschrift: i.ueberschrift.clone(),
-            pfad: i.pfad.clone(),
-            art: i.art.clone(),
-            stand: i.geaendert.clone(),
-            text: t,
-            punkte: (punkte[&id] * 1e4).round() / 1e4,
-            sicher: (s * 1e3).round() / 1e3,
-            geteilt: None,
-        });
     }
-    Ok(Fund { treffer: erg, weitere })
+    // what the whole notes would have cost: only for the few that go out
+    if !erg.is_empty() {
+        let mut st = con.prepare_cached("SELECT length(coalesce(inhalt, '')) FROM quellen WHERE id=?1")?;
+        let mut laengen: HashMap<i64, usize> = HashMap::new();
+        for (t, q) in erg.iter_mut().zip(&quellen) {
+            let l = match laengen.get(q) {
+                Some(l) => *l,
+                None => st.query_row([q], |r| r.get::<_, i64>(0)).unwrap_or(0) as usize,
+            };
+            laengen.insert(*q, l);
+            t.notiz_zeichen = l.max(t.ganz);
+        }
+    }
+    Ok(Fund { treffer: erg, weitere, ueblich: (mitte, streuung) })
 }
 
 /// How the hits are written out for Claude.
@@ -390,7 +704,8 @@ fn kopf(t: &Treffer) -> String {
     if let Some(s) = t.stand.as_deref().filter(|s| !s.is_empty()) {
         klammer.push(s.chars().take(10).collect());
     }
-    if t.sicher > 0.0 {
+    // an uncertain hit stands under its own heading; "2 %" next to it would only mislead
+    if t.sicher > 0.0 && !t.vermutet {
         klammer.push(format!("{} %", (t.sicher * 100.0).round()));
     }
     if klammer.is_empty() { k } else { format!("{k} ({})", klammer.join(", ")) }
@@ -409,8 +724,20 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
     // without a reranker there is no score to tell strong from weak: every hit keeps its text
     let bewertet = tr.iter().any(|t| t.sicher > 0.0);
     let (mut voll, mut kurz): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
+    let (mut vag, mut vag_kurz): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
     for t in tr {
-        if f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
+        if t.vermutet {
+            if t.nur_titel || f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
+                vag_kurz.push(kopf(t));
+            } else {
+                let l = text::laenge(&t.text);
+                let rest = if t.ganz > l + 40 { format!(" [{l} von {} Zeichen]", t.ganz) } else { String::new() };
+                vag.push(format!("{}{rest}\n{}", kopf(t), text::sauber(&t.text)));
+                mit_text.push(t.id);
+            }
+        } else if t.nur_titel {
+            kurz.push(kopf(t));
+        } else if f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
             kurz.push(format!("{} · schon gezeigt", kopf(t)));
         } else if bewertet && t.sicher < f.stark && !voll.is_empty() {
             kurz.push(kopf(t));
@@ -430,12 +757,23 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
         aus.push_str("Auch passend (nur Titel):\n");
         aus.push_str(&kurz.join("\n"));
     }
+    if !vag.is_empty() || !vag_kurz.is_empty() {
+        if !aus.is_empty() {
+            aus.push_str("\n\n");
+        }
+        aus.push_str(if vag.is_empty() { "Vielleicht passend (nicht sicher, nur Titel):\n" } else { "Vielleicht passend (nicht sicher):\n" });
+        aus.push_str(&vag.join("\n\n"));
+        if !vag.is_empty() && !vag_kurz.is_empty() {
+            aus.push_str("\n");
+        }
+        aus.push_str(&vag_kurz.join("\n"));
+    }
     if f.hinweis && !tr.is_empty() {
         aus.push_str("\n\n");
         if f.weitere > 0 {
-            aus.push_str(&format!("{} weitere Treffer: erinnern mit ab={}. ", f.weitere, tr.len()));
+            aus.push_str(&format!("{} weitere Treffer: erinnern mit ab={}. ", f.weitere, tr.iter().filter(|t| !t.nur_titel).count()));
         }
-        aus.push_str("Mehr Text: lesen(nr) = ganzer Abschnitt, umfang \"umfeld\" oder \"notiz\".");
+        aus.push_str("Mehr Text: lesen(nr) = ganzer Abschnitt, umfang \"umfeld\", \"notiz\" oder \"gliederung\" (Überschriften einer langen Notiz mit ihren Nummern).");
     }
     (aus, mit_text)
 }
@@ -465,6 +803,26 @@ pub fn lesen(con: &Connection, nr: i64, umfang: &str, max_zeichen: usize) -> Res
     else {
         return Ok(None);
     };
+    if umfang == "gliederung" {
+        // the headings of the note with the number of their first section: the assistant reads
+        // the one part it needs instead of the whole note
+        let mut st = con.prepare("SELECT id, coalesce(ueberschrift, ''), length(text) FROM abschnitte WHERE quelle_id=?1 ORDER BY nr")?;
+        let mut zeilen: Vec<(i64, String, i64)> = Vec::new();
+        for z in st.query_map([qid], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?)))? {
+            let (id, u, l) = z?;
+            match zeilen.last_mut() {
+                Some(letzte) if letzte.1 == u => letzte.2 += l,
+                _ => zeilen.push((id, u, l)),
+            }
+        }
+        let gesamt: i64 = zeilen.iter().map(|z| z.2).sum();
+        let mut t = format!("{titel} ({pfad}, {gesamt} Zeichen) – Gliederung:\n");
+        for (id, u, l) in zeilen.iter().take(120) {
+            t.push_str(&format!("#{id} {} ({l} Zeichen)\n", if u.is_empty() { "(Anfang)" } else { u }));
+        }
+        t.push_str("Einen Teil holen: lesen(nr) mit der #Nummer.");
+        return Ok(Some((pfad, t)));
+    }
     let mut kopf = titel.clone();
     let koerper = match umfang {
         "notiz" => inhalt.unwrap_or(txt),
@@ -502,6 +860,34 @@ pub fn lesen(con: &Connection, nr: i64, umfang: &str, max_zeichen: usize) -> Res
 }
 
 static LXC_VORN: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)^(lxc|vm|ct)\s?").unwrap());
+static FAKT_FRAGE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\b(ip|ips|adresse|address|lxc|vm|ct|container|nummer|number|id)\b").unwrap());
+
+/// Known values of the things a question names, one line each. Only when the question asks
+/// for such a value (address, number): a line that answers nothing would only cost tokens.
+pub fn fakten(con: &Connection, frage: &str) -> Vec<String> {
+    if !FAKT_FRAGE.is_match(frage) {
+        return vec![];
+    }
+    let klein = format!(" {} ", WORT2.find_iter(&frage.to_lowercase()).map(|m| m.as_str().to_string()).collect::<Vec<_>>().join(" "));
+    let Ok(mut st) = con.prepare_cached(
+        "SELECT d.id, d.name, group_concat(DISTINCT b.eigenschaft || ' ' || b.wert) FROM dinge d JOIN bauteile b ON b.ding_id=d.id
+         WHERE b.gueltig_bis IS NULL GROUP BY d.id HAVING count(DISTINCT b.eigenschaft || b.wert) <= 6",
+    ) else {
+        return vec![];
+    };
+    let Ok(zeilen) = st.query_map([], |r| Ok((r.get::<_, String>(1)?, r.get::<_, String>(2)?))) else { return vec![] };
+    let mut aus: Vec<String> = Vec::new();
+    for (name, werte) in zeilen.flatten() {
+        let n = name.to_lowercase();
+        if n.chars().count() >= 3 && klein.contains(&format!(" {n} ")) {
+            aus.push(format!("{name}: {}", werte.replace(',', ", ")));
+        }
+        if aus.len() >= 3 {
+            break;
+        }
+    }
+    aus
+}
 
 /// Structured facts for a thing, or which things carry a value (IP, LXC number).
 pub fn bauteil(con: &Connection, name: &str) -> Result<serde_json::Value> {
@@ -554,4 +940,76 @@ pub fn verbindungen(con: &Connection, name: &str) -> Result<serde_json::Value> {
         "zeigt_auf": liste("SELECT DISTINCT d.name, v.art FROM verbindungen v JOIN dinge d ON d.id=v.nach WHERE v.von=?1 AND v.gueltig_bis IS NULL")?,
         "wird_verlinkt_von": liste("SELECT DISTINCT d.name, v.art FROM verbindungen v JOIN dinge d ON d.id=v.von WHERE v.nach=?1 AND v.gueltig_bis IS NULL")?,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn treffer(id: i64, titel: &str, text: &str, sicher: f64) -> Treffer {
+        Treffer {
+            id,
+            ganz: text.chars().count(),
+            titel: titel.into(),
+            ueberschrift: None,
+            pfad: format!("{titel}.md"),
+            art: "wissen".into(),
+            stand: None,
+            text: text.into(),
+            punkte: sicher,
+            sicher,
+            geteilt: None,
+            nur_titel: text.is_empty(),
+            notiz_zeichen: 0,
+            naehe: 0.0,
+            karte: 0.0,
+            vermutet: false,
+        }
+    }
+
+    #[test]
+    fn vermutetes_steht_getrennt() {
+        let form = Form { stark: 0.0, gezeigt: None, weitere: 0, hinweis: false };
+        let sicher = treffer(1, "Heizung", "Die Therme wird im Oktober gewartet.", 0.8);
+        let vag_titel = Treffer { vermutet: true, ..treffer(2, "Keller", "", 0.02) };
+        let vag_text = Treffer { vermutet: true, ..treffer(3, "Dach", "Die Rinne wird im Herbst gereinigt.", 0.03) };
+
+        let (t, mit) = als_text_mit(&[sicher.clone(), vag_titel.clone()], &form);
+        assert!(t.starts_with("#1 Heizung (80 %)\nDie Therme"), "{t}");
+        assert!(t.ends_with("Vielleicht passend (nicht sicher, nur Titel):\n#2 Keller"), "{t}");
+        assert_eq!(mit, vec![1]);
+
+        // nothing sure at all: the uncertain ones still come, clearly marked
+        let (t, mit) = als_text_mit(&[vag_text, vag_titel], &form);
+        assert_eq!(t, "Vielleicht passend (nicht sicher):\n#3 Dach\nDie Rinne wird im Herbst gereinigt.\n#2 Keller");
+        assert_eq!(mit, vec![3]);
+    }
+
+    #[test]
+    fn worte_der_frage() {
+        let w = inhaltswoerter("Wie richte ich das Backup für meine Notizen ein?");
+        assert_eq!(w, vec!["backup", "notizen", "richte"]);
+        assert!((deckung(&w, "Die Backups der Notizen laufen nachts.") - 2.0 / 3.0).abs() < 1e-9);
+        assert_eq!(deckung(&w, "Der Drucker steht im Flur."), 0.0);
+        assert_eq!(deckung(&[], "egal"), 0.0);
+        assert!(inhaltswoerter("Was ist das?").is_empty());
+    }
+
+    #[test]
+    fn uebliche_naehe() {
+        // 40 sections pointing the same way and one that points elsewhere
+        let mut i = Index { dim: 2, ..Index::default() };
+        for n in 0..80 {
+            i.ids.push(n);
+            i.ist_chat.push(false);
+            i.quelle.push(n);
+            i.pos.insert(n, n as usize);
+            i.matrix.extend(if n == 4 { [0.0, 1.0] } else { [1.0, 0.0] });
+        }
+        let (m, s) = i.ueblich(&[1.0, 0.0]);
+        assert!(m > 0.9 && s > 0.0 && s < 0.3, "{m} {s}");
+        assert_eq!(Index::default().ueblich(&[]), (0.0, 0.0));
+        assert_eq!(i.naehe(4, &[0.0, 1.0]), 1.0);
+        assert_eq!(i.naehe(999, &[0.0, 1.0]), 0.0);
+    }
 }

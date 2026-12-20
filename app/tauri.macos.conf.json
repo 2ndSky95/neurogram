@@ -1,0 +1,31 @@
+{
+  "build": {
+    "beforeBuildCommand": ""
+  },
+  "bundle": {
+    "targets": [
+      "dmg"
+    ],
+    "resources": null,
+    "externalBin": [
+      "../target/release/ngr"
+    ],
+    "icon": [
+      "icons/icon.icns"
+    ],
+    "category": "Productivity",
+    "fileAssociations": [
+      {
+        "ext": [
+          "ng"
+        ],
+        "name": "Neurogram-Wissensdatei",
+        "role": "Viewer"
+      }
+    ],
+    "macOS": {
+      "signingIdentity": "-",
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

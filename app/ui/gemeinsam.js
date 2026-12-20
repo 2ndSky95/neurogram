@@ -1,8 +1,13 @@
 // Shared helpers for all Neurogram windows.
 const $ = (s, w = document) => w.querySelector(s);
 const $$ = (s, w = document) => [...w.querySelectorAll(s)];
-const TAURI = window.__TAURI__;
-const invoke = TAURI ? TAURI.core.invoke : (c, a) => window.probe(c, a);
+// A page shown inside another window of ours (the graph inside the reader) uses that window's bridge.
+const DRIN = window.parent !== window;
+// Inside another window's frame the program answers only the outer page: a call from the frame
+// itself never comes back (seen in the reader's graph tab, which stayed black). So ask through it.
+const AUSSEN = (() => { try { return DRIN && window.parent !== window ? window.parent.__TAURI__ : undefined; } catch { return undefined; } })();
+const TAURI = AUSSEN || window.__TAURI__;
+const invoke = TAURI ? TAURI.core.invoke : (c, a) => (DRIN && window.parent.probe ? window.parent.probe(c, a) : window.probe(c, a));
 const hoeren = TAURI ? (n, f) => TAURI.event.listen(n, e => f(e.payload)) : () => {};
 /** Reader opened by a double click on a .ng file: that file instead of the own memory. */
 const DATEI = new URLSearchParams(location.search).get("datei") || null;

@@ -88,7 +88,7 @@ fn braucht(pfad: &str, d: &Value) -> Option<u8> {
     match pfad {
         "/status" | "/suche" | "/lesen" | "/bauteil" | "/verbindungen" | "/kern" => Some(1),
         "/merken" if d["kern"].as_bool() == Some(true) => Some(3),
-        "/merken" | "/aendern" | "/loeschen" => Some(2),
+        "/merken" | "/aendern" | "/loeschen" | "/ablegen" => Some(2),
         "/import" | "/zuruecknehmen" => Some(3),
         _ => None,
     }
@@ -134,7 +134,8 @@ pub fn lauschen(d: Arc<Dienst>, o: &Offen) -> Result<()> {
                     continue;
                 };
                 let mut koerper = String::new();
-                let _ = anf.as_reader().take(1 << 20).read_to_string(&mut koerper);
+                // whole notes from a device may be larger than a question
+                let _ = anf.as_reader().take(if pfad == "/ablegen" { 8 << 20 } else { 1 << 20 }).read_to_string(&mut koerper);
                 let mut daten: Value = serde_json::from_str(&koerper).unwrap_or(json!({}));
                 let (code, antwort) = match braucht(&pfad, &daten) {
                     None => (404, json!({"fehler": "Das geht nur am Server selbst."})),
@@ -235,6 +236,8 @@ mod tests {
         assert_eq!(braucht("/merken", &json!({})), Some(2));
         assert_eq!(braucht("/merken", &json!({"kern": true})), Some(3));
         assert_eq!(braucht("/import", &json!({})), Some(3));
+        assert_eq!(braucht("/ablegen", &json!({})), Some(2));
+        assert_eq!(braucht("/hochladen", &json!({})), None);
         // never over the network
         for p in ["/beenden", "/ausgeben", "/anbieter_pruefen", "/fein", "/helfer", "/umstieg", "/server_pruefen", "/sitzung"] {
             assert_eq!(braucht(p, &json!({})), None, "{p}");

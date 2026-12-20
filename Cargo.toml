@@ -8,5 +8,13 @@ lto = "thin"
 codegen-units = 4
 strip = true
 
+# Fast builds while developing: optimized, but without the slow link step of a release.
+[profile.schnell]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+strip = false
+
 [profile.dev.package."*"]
 opt-level = 3
