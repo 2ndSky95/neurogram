@@ -18,8 +18,13 @@
 
   /* side panels, each with a handle to drag its width */
   .links, .rechts { flex:none; background:var(--panel); display:flex; flex-direction:column; min-width:0; min-height:0; }
-  .links { width:var(--links); }
+  /* the note keeps a readable column of at least 400 px: the tree gives way first, and in a narrow
+     window the right panel opens over the note instead of squeezing it */
+  .links { width:clamp(170px, var(--links), calc(100vw - 442px)); }
   .rechts { width:var(--rechts); }
+  .app { position:relative; }
+  .app.eng .rechts { position:absolute; top:0; bottom:0; inset-inline-end:0; z-index:20; max-width:calc(100vw - 60px); border-inline-start:1px solid var(--bd); box-shadow:0 10px 40px rgba(0,0,0,.5); }
+  .app.eng .griff[data-g="rechts"] { display:none; }
   .app.ohne-links .links, .app.ohne-links .griff[data-g="links"], .app.ohne-rechts .rechts, .app.ohne-rechts .griff[data-g="rechts"] { display:none; }
   .griff { width:7px; margin:0 -3px; cursor:col-resize; z-index:3; flex:none; position:relative; }
   .griff::after { content:""; position:absolute; top:0; bottom:0; left:3px; width:1px; background:var(--bd); transition:background .15s, box-shadow .15s; }

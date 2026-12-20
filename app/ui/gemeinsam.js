@@ -7,7 +7,24 @@ const DRIN = window.parent !== window;
 // itself never comes back (seen in the reader's graph tab, which stayed black). So ask through it.
 const AUSSEN = (() => { try { return DRIN && window.parent !== window ? window.parent.__TAURI__ : undefined; } catch { return undefined; } })();
 const TAURI = AUSSEN || window.__TAURI__;
-const invoke = TAURI ? TAURI.core.invoke : (c, a) => (DRIN && window.parent.probe ? window.parent.probe(c, a) : window.probe(c, a));
+// preview only: a framed page shares its host's sample data, unless ?eigen asks for its own (the layout check)
+const invoke = TAURI ? TAURI.core.invoke : (c, a) => (DRIN && window.parent.probe && !location.search.includes("eigen") ? window.parent.probe(c, a) : window.probe(c, a));
+
+// Option tiles (.kompakt) flow in columns: as many as fit at 410 px, but never more than there are visible
+// cards, so two cards still share the width. Each card stays as tall as its content.
+if (window.ResizeObserver) {
+  const spalten = k => {
+    const n = [...k.children].filter(c => !c.hidden && getComputedStyle(c).display !== "none").length;
+    const s = Math.max(1, Math.min(n, Math.floor((k.clientWidth + 8) / 418)));
+    if (+k.style.columnCount !== s) k.style.columnCount = s;
+  };
+  const beob = new ResizeObserver(e => e.forEach(x => spalten(x.target)));
+  const neue = () => document.querySelectorAll(".kompakt:not([data-spalten])").forEach(k => { k.dataset.spalten = ""; beob.observe(k); spalten(k); });
+  new MutationObserver(neue).observe(document.documentElement, { childList: true, subtree: true });
+  // a card shown or hidden changes the count without changing the width
+  new MutationObserver(m => m.forEach(x => x.target.parentElement && x.target.parentElement.matches(".kompakt") && spalten(x.target.parentElement)))
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+}
 const hoeren = TAURI ? (n, f) => TAURI.event.listen(n, e => f(e.payload)) : () => {};
 
 // ---------- look ----------

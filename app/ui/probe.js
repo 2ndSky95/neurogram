@@ -14,7 +14,11 @@ if (!window.__TAURI__) {
     ["neurogram/Übersicht/Infrastruktur.md", "Übersicht: Infrastruktur", "# Übersicht: Infrastruktur\n\nServer, Netz und Sicherung zu Hause.\n\n- [[Server 230]] trägt alle Dienste\n- [[Backup]] täglich 3:00 nach [[NAS]]\n\n*Stand 2026-12-16*"],
   ].map(([pfad, titel, inhalt], i) => ({ id: i + 1, pfad, titel, inhalt, art: "wissen", geaendert: `2026-${String(6 + (i % 6)).padStart(2, "0")}-${String(3 + i).padStart(2, "0")}`, genutzt: (i * 7) % 13 }));
   const links = [[1, 2], [1, 3], [2, 1], [2, 4], [3, 1], [4, 2], [4, 3], [5, 8], [6, 7], [7, 6], [8, 5], [8, 9], [9, 2], [11, 2], [11, 1], [11, 3]];
+  // ?voll: every row in its fullest state (update found, backup on, long status texts),
+  // the state anzeige-pruefen.js measures
+  const VOLL = location.search.includes("voll");
   const einst = { updates: true, notizen: "C:\\Users\\Anna\\Dokumente\\Notizen", verlaeufe: true, claude: true, autostart: true, grafikkarte: true, suchmodell: "bge-m3", nachsortieren: true, modell_laden: "werkzeug", halten_werkzeug: true, frei_vollbild: true, frei_programme: "", sortierer: "bge-reranker-v2-m3", such_anbieter: null, server: location.search.includes("team") ? { name: "Werkstatt", adresse: "https://wissen.werkstatt.example", schluessel: "dpapi:00", suchen: true, schreiben: false } : null, suche: { bedeutung: 1, breite: 60, kandidaten: 24, je_notiz: 2, chats: 0.8, neues: 0, stark: 0.6, karten: 5, nachbarn: 3, stichwort: 0, doppelt: 0.92, titel_mehr: 3, fakten: true, karten_bonus: 1, vermutet: "erster" }, einblenden_min_woerter: 3, werkzeug_anzahl: 3, werkzeug_zeichen: 600, kern_gelernt: true, kern_karte: true, kern_neu: true, merksaetze: true, lokal_schluessel: "", einblenden_ab: 0.3, wissen_ort: location.search.includes("indb") ? "datenbank" : "notizen", schreiber: { fakten: 5, strenge: "normal", arten: ["entscheidung", "einstellung", "pfad", "vorliebe", "korrektur"], lesen_zeichen: 40000, min_zeichen: 0, je_tag: 0, sprache: "", hinweis: "", stempel: false, karte_woerter: 180, karte_punkte: 8, karte_ab: 3, karte_hinweis: "", von_uhr: 0, bis_uhr: 0, temperatur: 0.2, rueckblick_tage: 30 }, modell_halten_min: 0, einblenden_anzahl: 3, einblenden_zeichen: 600, einblenden_sparsam: true, kern_an: true, kern_token: 1500, rang_nutzung: true, lernen: "aus", verdichten: "aus", helfer_claude: "haiku", lokal_adresse: "http://127.0.0.1:11434/v1", lokal_modell: "", ruhe_min: 10, eingerichtet: location.hash !== "#neu" };
+  if (VOLL) einst.sicherung_ordner = "D:\\Sicherungen\\Neurogram";
   const probeWz = [
     { id: "codex", name: "OpenAI Codex", da: true, verbunden: true, datei: "C:\\Users\\Anna\\.codex\\config.toml", hooks: true, hooks_an: true, regeln: "AGENTS.md", regeln_an: false },
     { id: "gemini", name: "Gemini CLI", da: true, verbunden: false, datei: "C:\\Users\\Anna\\.gemini\\settings.json", hooks: true, hooks_an: false, regeln: "GEMINI.md", regeln_an: false },
@@ -163,9 +167,9 @@ if (!window.__TAURI__) {
       case "werkzeuge_stand": return { liste: probeWz, schnipsel: JSON.stringify({ mcpServers: { neurogram: { command: "C:/Program Files/Neurogram/ngr.exe", args: ["werkzeuge"] } } }, null, 2) };
       case "werkzeug_setzen": { const w = probeWz.find(x => x.id === a.id); w.verbunden = a.an; w.hooks_an = a.an && a.hooks && w.hooks; w.regeln_an = a.an && a.hinweis && !!w.regeln; return probeWz; }
       case "schluessel_schuetzen": return "dpapi:" + Math.random().toString(16).slice(2); // differs on every call, like the real protection
-      case "sicherung_stand": return { ordner: einst.sicherung_ordner, da: true, anzahl: 2, letzte: window.probeGesichert ? { name: "neurogram-2026-12-20.ng", tag: "2026-12-20", mb: 746.5 } : null };
+      case "sicherung_stand": return { ordner: einst.sicherung_ordner, da: true, anzahl: 2, letzte: window.probeGesichert || VOLL ? { name: "neurogram-2026-12-20.ng", tag: "2026-12-20", mb: 746.5 } : null };
       case "sicherung_jetzt": await new Promise(r => setTimeout(r, 800)); window.probeGesichert = true; return {};
-      case "update_stand": return { stand: null, kann: true };
+      case "update_stand": return { stand: VOLL ? { hier: "0.6.0", dort: "0.6.1", neu: true, datei: { name: "Neurogram-Installer-0.6.1.exe", groesse: 24000000 }, zeit: "2026-12-20 18:00" } : null, kann: true };
       case "update_suchen": return { hier: "0.6.0", dort: "0.6.1", neu: true, datei: { name: "Neurogram-Installer-0.6.1.exe", groesse: 24000000 }, zeit: "2026-12-20 18:00" };
       case "update_installieren": await new Promise(r => setTimeout(r, 1500)); return null;
       case "update_seite": return null;

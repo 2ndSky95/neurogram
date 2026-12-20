@@ -2,6 +2,27 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.4](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.4) – 2026-12-20
+
+### Fixed
+
+**Nothing is squeezed or cut off in a small window any more**
+- *Sources*: the two tiles "Notes folder" and "Database" stand below each other in a narrow window instead of pressing their text into a few words per line.
+- *AI tools*: in the box "Any tool with MCP" the snippet moves below the text; before, the text could shrink to a column of single words.
+- *Learned*: in a narrow window each entry takes two lines (title and source on top; tags, core choice, day and button below) instead of six squeezed columns; the last button no longer reaches past the edge.
+- *Overview*: the number tiles keep equal widths in every language; in Greek, Spanish and Russian the last tile was pushed out of the window.
+- *Learning* and every other page head: the controls on the right move below the description before they squeeze it.
+- *Search model*: a long filter bar breaks into a second line.
+- First setup: the source rows and the overview table stay readable at the smallest window size.
+- *General*: the button "Start" beside the background service only shows while the service is off. The row "Backup" puts its buttons below the text in a two-column layout.
+- Every page with option cards (*General*, *Search model*, *Find*, *Learning*, *Core*, *AI tools*, first setup): the cards flow in columns and each is only as tall as its content. Before, a card in a grid row was stretched to its tallest neighbour and stood there half empty, like "Version" next to "Backup".
+- *Reader*: the note keeps a readable column of at least 400 px. In a narrow window the file tree gives way first, and the right panel opens over the note instead of squeezing it to a few words per line; a click on the note or Esc closes it again.
+- Welcome page of the first setup: the three stations (your knowledge, Neurogram, your AI tools) lie in rows in a small window, so a long word never breaks into pieces, and the language choice no longer covers the heading.
+
+### For developers
+
+- `app/ui/anzeige-pruefen.js` is a layout check for the preview. `await anzeigeMatrix()` walks the settings, the first-setup assistant and the reader in all 27 languages and eight window sizes, each row in its fullest state (`?voll`), and lists every text that is squeezed, broken into one word per line, cut off or outside its page, and every card left half empty by a taller neighbour.
+
 ## [0.6.3](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.3) – 2026-12-20
 
 ### New

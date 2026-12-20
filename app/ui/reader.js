@@ -23,7 +23,7 @@ $$(".griff").forEach(g => {
       app.style.setProperty("--" + k, b + "px");
       merk("b_" + k, b);
     };
-    g.onpointerup = () => { g.onpointermove = g.onpointerup = null; g.classList.remove("zieht"); document.body.classList.remove("zieht"); };
+    g.onpointerup = () => { g.onpointermove = g.onpointerup = null; g.classList.remove("zieht"); document.body.classList.remove("zieht"); eng(); };
   };
   g.ondblclick = () => { app.style.setProperty("--" + k, std + "px"); merk("b_" + k, std); };
 });
@@ -32,9 +32,29 @@ function leiste(seite, an) {
   app.classList.toggle("ohne-" + seite, !an);
   merk("zeige_" + seite, an ? "1" : "0");
   $(seite === "links" ? "#b-dateien" : "#b-rechts").classList.toggle("an", an);
+  if (seite === "links") eng();
+}
+/** A narrow window: the right panel no longer takes its width from the note. It closes, and when
+ *  opened it lies over the note. Wide again: it comes back as the user left it. */
+function eng(neu) {
+  const links = app.classList.contains("ohne-links") ? 0 : document.querySelector(".links").getBoundingClientRect().width;
+  const jetzt = innerWidth - 42 - links - parseFloat(getComputedStyle(app).getPropertyValue("--rechts")) < 400;
+  if (!neu && jetzt === app.classList.contains("eng")) return;
+  app.classList.toggle("eng", jetzt);
+  if (jetzt) { app.classList.add("ohne-rechts"); $("#b-rechts").classList.remove("an"); }
+  else leiste("rechts", merk("zeige_rechts") !== "0");
 }
 leiste("links", merk("zeige_links") !== "0");
 leiste("rechts", merk("zeige_rechts") !== "0");
+addEventListener("resize", () => eng());
+eng(true);
+// lying over the note it closes with a click on the note or Esc, without changing what the wide window shows
+const engZu = e => {
+  if (!app.classList.contains("eng") || app.classList.contains("ohne-rechts") || (e && e.target.closest && e.target.closest("#b-rechts"))) return false;
+  app.classList.add("ohne-rechts"); $("#b-rechts").classList.remove("an"); return true;
+};
+document.querySelector("main").addEventListener("pointerdown", engZu);
+addEventListener("keydown", e => { if (e.key === "Escape" && engZu()) e.stopPropagation(); }, true);
 
 // --- file tree ----------------------------------------------------------------------------------
 const CC = "Claude-Code-Verlauf/";

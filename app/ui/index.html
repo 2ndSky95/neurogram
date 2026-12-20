@@ -67,6 +67,8 @@
   /* where the knowledge lives */
   .ort { display:flex; flex-direction:column; gap:10px; padding:12px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
   .ortwahl { display:flex; gap:10px; align-items:stretch; }
+  /* narrow window: the two places stand below each other, the arrow points down */
+  @media (max-width:880px) { .ortwahl { flex-direction:column; } .ortwahl > .pfeil { transform:rotate(90deg); } [dir=rtl] .ortwahl > .pfeil { transform:rotate(90deg); } }
   .ortwahl > .pfeil { align-self:center; color:var(--faint); flex:none; }
   .ortseite { flex:1 1 0; min-width:0; display:flex; gap:12px; align-items:center; padding:10px 12px; border:1px solid var(--bd); border-radius:var(--r); background:var(--sunk); opacity:.62; }
   .ortseite.an { opacity:1; border-color:var(--acc-50); background:var(--acc-10); }
@@ -110,7 +112,7 @@
   .fernform { padding:12px; background:var(--sunk); border:1px solid var(--bd); border-radius:var(--r); display:flex; flex-direction:column; gap:8px; }
   .fernform[hidden] { display:none; }
   .fernfelder { display:grid; grid-template-columns:150px minmax(220px, 1.3fr) minmax(240px, 1fr); gap:8px 10px; }
-  .fernfelder.zwei { grid-template-columns:1fr 1fr; }
+  .fernfelder.zwei { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
   .ff2 { display:flex; flex-direction:column; gap:3px; min-width:0; }
   .ff2 > span { font-size:11px; color:var(--faint); }
   .ff2 .eingabe { flex:1; width:100%; }
@@ -119,9 +121,11 @@
   .zustand.rot { color:var(--red); white-space:normal; }
   .fernform .zustand { font-size:12px; color:var(--dim); }
   .fernform .zustand.da { color:var(--ok); }
-  @media (max-width:900px) { .fernfelder { grid-template-columns:1fr 1fr; } }
-  /* option tiles: as many columns as fit, no empty space */
-  .kompakt { display:grid; grid-template-columns:repeat(auto-fit, minmax(410px, 1fr)); gap:8px; }
+  @media (max-width:900px) { .fernfelder { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); } }
+  /* option tiles: as many columns as fit (set by gemeinsam.js, never more than there are cards), each card
+     only as tall as its content; a grid row would stretch a short card to its tallest neighbour */
+  .kompakt { columns:1; column-gap:8px; }
+  .kompakt > * { break-inside:avoid; margin:0 0 8px; }
   .kompakt .opt { padding:10px 12px; gap:12px; }
   /* side bar: groups fold, one at a time when the window is low; a narrow rail when it is slim */
   .leiste { flex:none; min-height:0; transition:width .15s; }
@@ -183,7 +187,7 @@
   .tab td.r { text-align:right; }
   .meldung { position:fixed; right:16px; bottom:14px; background:var(--card2); border:1px solid var(--bd2); border-radius:var(--r); padding:8px 14px; font-size:12px; opacity:0; transition:opacity .2s; pointer-events:none; backdrop-filter:blur(8px); }
   .meldung.an { opacity:1; }
-  .grosse-oeffner { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .grosse-oeffner { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:10px; }
   .grosse-oeffner button { display:flex; gap:12px; align-items:center; text-align:left; padding:14px; background:var(--card); border:1px solid var(--bd); border-radius:8px; color:var(--tx); font:inherit; cursor:pointer; }
   .grosse-oeffner button .ico { width:26px; height:26px; color:var(--acc); flex:none; }
   .grosse-oeffner button span { display:flex; flex-direction:column; }
@@ -199,7 +203,7 @@
   .wachstum { flex:1; min-height:150px; display:flex; flex-direction:column; }
   .wachstum h3 .legende { margin-left:auto; white-space:nowrap; display:flex; gap:6px; align-items:center; font-size:11px; color:var(--dim); text-transform:none; letter-spacing:0; font-weight:400; }
   .wachstum .legende i { width:9px; height:9px; border-radius:2px; margin-left:6px; }
-  .saeulen { flex:1; display:grid; grid-template-columns:repeat(12, 1fr); gap:8px; min-height:0; }
+  .saeulen { flex:1; display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:8px; min-height:0; }
   .saeule { display:flex; flex-direction:column; gap:4px; min-height:0; }
   .saeule span { font-size:11px; color:var(--faint); text-align:center; }
   .stapel { flex:1; display:flex; flex-direction:column-reverse; background:var(--sunk); border-radius:4px; overflow:hidden; min-height:40px; }
@@ -213,12 +217,12 @@
   .verlaufkarte { display:flex; flex-direction:column; gap:10px; }
   .verlaufkarte h3 { margin:0; }
   .verlaufkarte h3 .segment { text-transform:none; letter-spacing:0; font-weight:400; }
-  .zahlen { display:grid; grid-template-columns:repeat(6, 1fr); gap:8px; }
+  .zahlen { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px; }
   .zf { display:flex; flex-direction:column; min-width:0; padding:8px 10px; background:var(--sunk); border-radius:var(--r); }
   .zf span { font-size:11px; color:var(--dim); }
   .zf b { font-size:17px; font-weight:600; white-space:nowrap; }
   .zf em { font-style:normal; font-size:11px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .bilder { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .bilder { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:14px; }
   .bild { display:flex; flex-direction:column; gap:6px; min-width:0; }
   .bild .saeulen { height:110px; flex:none; }
   .bildkopf { display:flex; align-items:center; gap:8px; font-size:12px; }
@@ -245,7 +249,7 @@
   #b-uebersicht .zwei .karte { display:flex; flex-direction:column; min-height:0; min-width:0; overflow:hidden; }
   #b-uebersicht .zwei .liste { flex:1; min-height:0; display:flex; flex-direction:column; flex-wrap:wrap; align-content:flex-start; overflow:hidden; }
   #b-uebersicht .zwei .liste li { width:100%; flex:none; min-width:0; }
-  @media (min-width:1500px) { #b-uebersicht .kacheln { grid-template-columns:repeat(8, 1fr); } }
+  @media (min-width:1500px) { #b-uebersicht .kacheln { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
   @media (min-height:1000px) { #b-uebersicht.an { grid-template-rows:auto minmax(206px, 430px) auto minmax(0, 1fr); } }
   @media (max-height:860px) {
     #b-uebersicht.an { grid-template-rows:auto minmax(206px, 1.4fr) minmax(0, 1fr); }
@@ -269,7 +273,7 @@
     #b-uebersicht .zf { flex-direction:row; align-items:baseline; gap:8px; }
     #b-uebersicht .zf b { order:2; margin-inline-start:auto; font-size:14px; }
   }
-  @media (max-width:900px) { .zahlen { grid-template-columns:repeat(3, 1fr); } }
+  @media (max-width:900px) { .zahlen { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
   @media (max-width:740px) { #b-uebersicht .kachel em { display:none; } #b-uebersicht .bildkopf .legende { font-size:0; gap:0; } #b-uebersicht .bildkopf .legende i { margin-inline-start:4px; } }
   @media (max-height:480px) {
     #b-uebersicht.an { grid-template-rows:auto minmax(150px, 1fr); }
@@ -279,7 +283,7 @@
   }
   /* finding: presets and what a question costs */
   .stufen { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px; }
-  .stufen.zwei { grid-template-columns:1fr 1fr; }
+  .stufen.zwei { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
   .stufe { display:flex; flex-direction:column; gap:2px; text-align:left; padding:10px 12px; background:var(--card); border:1px solid var(--bd); border-radius:8px; color:var(--tx); font:inherit; cursor:pointer; transition:border-color .15s, background .15s, transform .1s; min-width:0; }
   .stufe b { display:flex; gap:7px; align-items:center; }
   .stufe b .ico { color:var(--acc); }
@@ -289,7 +293,7 @@
   .stufe.eigen { cursor:default; }
   button.stufe:active { transform:scale(.98); }
   @media (hover:hover) { button.stufe:hover { border-color:var(--acc-50); } }
-  .bilanz { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .bilanz { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
   .bilanz > div { display:flex; flex-direction:column; padding:7px 10px; background:var(--card); border:1px solid var(--bd); border-radius:var(--r); min-width:0; }
   .bilanz span { font-size:11px; color:var(--dim); }
   .bilanz b { font-size:16px; }
@@ -313,10 +317,12 @@
   .wz > .steuer { grid-column:4; }
   .haken { display:flex; gap:5px; align-items:center; font-size:12px; color:var(--dim); white-space:nowrap; cursor:pointer; }
   .haken input { accent-color:var(--acc); }
-  .wzandere { display:grid; grid-template-columns:minmax(0, 1fr) auto auto; gap:14px; align-items:center; }
-  .wzandere > div { display:flex; flex-direction:column; gap:3px; }
+  /* text, snippet and button side by side while there is room, else the snippet moves below the text */
+  .wzandere { display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+  .wzandere > div { display:flex; flex-direction:column; gap:3px; flex:1 1 260px; min-width:0; }
   .wzandere span { font-size:12px; }
-  .wzandere pre { margin:0; padding:8px 10px; background:var(--sunk); border-radius:var(--r); font-size:11.5px; user-select:text; max-width:440px; overflow:auto; }
+  .wzandere pre { margin:0; padding:8px 10px; background:var(--sunk); border-radius:var(--r); font-size:11.5px; user-select:text; max-width:min(440px, 100%); min-width:0; flex:0 1 auto; overflow:auto; }
+  .wzandere > button { flex:none; margin-inline-start:auto; }
   /* core: what the assistant gets */
   .kernvorschau { display:flex; flex-direction:column; gap:8px; }
   .kteil { padding:10px 12px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
@@ -331,6 +337,8 @@
 .sprachecke{position:absolute;top:14px;inset-inline-end:16px;display:flex;align-items:center;gap:6px;color:var(--dim)}
 .sprachecke .ico{width:15px;height:15px}
 .sprachecke select{max-width:190px}
+/* the heading keeps clear of the language corner when the page is fuller than the window */
+.sprachecke ~ h1{margin-top:22px}
 </style>
 </head>
 <body>

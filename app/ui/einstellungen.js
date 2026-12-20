@@ -1075,8 +1075,8 @@ const BAU = {
       opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
       opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf()),
       opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
-      ...sicherungZeilen(),
-      ...updateZeilen()),
+      ...updateZeilen(),
+      ...sicherungZeilen()),
   ],
 };
 /** The daily copy of the knowledge file: folder, how many copies are kept, and "now". */
@@ -1153,7 +1153,8 @@ function dauerText(t) {
   return m[1] === "+" ? "+" + T("{0} s", n) : m[1] === "unter " ? T("unter {0} s", n) : T("ca. {0} s", n);
 }
 function ordnerKnopf(p) { const b = el("button.icoknopf", { title: T("Ordner öffnen") }, ico("folder")); b.onclick = () => invoke("ordner_oeffnen", { pfad: p }); return b; }
-function dienstKnopf() { const b = el("button.btn.klein", { text: T("Starten") }); b.onclick = () => { invoke("dienst_starten"); melde(T("Dienst startet …")); }; return b; }
+// only offered while the service is off: next to "running" it would do nothing
+function dienstKnopf() { const b = el("button.btn.klein", { id: "dienst-knopf", text: T("Starten"), hidden: !!(S && !S.aus) }); b.onclick = () => { invoke("dienst_starten"); melde(T("Dienst startet …")); }; return b; }
 
 async function statusHolen() {
   S = await invoke("status").catch(() => ({ aus: true }));
@@ -1173,6 +1174,8 @@ async function statusHolen() {
   if (!S.aus && uebersichtLuecke && aktiv === "uebersicht") { uebersichtLuecke = false; zeigeBereich("uebersicht"); }
   const dt = $("#dienst-text");
   if (dt) dt.textContent = S.aus ? T("aus") : T("läuft");
+  const dk = $("#dienst-knopf");
+  if (dk) dk.hidden = !S.aus;
 }
 
 // The parts of the program as a small living net beside the state line: one neuron each, sized by its
