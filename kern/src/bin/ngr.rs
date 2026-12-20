@@ -17,6 +17,17 @@ ngr verbinden                      (zeigt, welche KI-Werkzeuge Neurogram kennt u
 ngr verbinden <werkzeug> [--hooks] [--hinweis]   (Codex, Gemini CLI, Cursor, Antigravity, Grok Build …)
 ngr trennen <werkzeug>             (nimmt den Eintrag wieder heraus)\nngr aufraeumen                     (vor dem Deinstallieren)";
 
+/// Remembers whether the user wants Claude Code connected: the service puts a lost wiring
+/// back only while this is on, so disconnecting must turn it off.
+fn wunsch_claude(an: bool) -> Result<()> {
+    let mut e = Einstellungen::laden();
+    if e.claude != an {
+        e.claude = an;
+        e.speichern()?;
+    }
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let befehl = a.first().map(String::as_str).unwrap_or("");
@@ -187,10 +198,12 @@ fn main() -> Result<()> {
             let orte = anbinden::Orte::echt();
             match a.get(1).map(String::as_str) {
                 Some("claude") if befehl == "verbinden" => {
+                    wunsch_claude(true)?;
                     claude::hook_eintragen()?;
                     println!("Claude Code: Hooks eingetragen, Werkzeuge: {}", claude::werkzeuge_eintragen()?);
                 }
                 Some("claude") => {
+                    wunsch_claude(false)?;
                     claude::hook_austragen()?;
                     claude::werkzeuge_austragen();
                 }
@@ -212,9 +225,11 @@ fn main() -> Result<()> {
         }
         "claude" => {
             if a.get(1).map(String::as_str) == Some("aus") {
+                wunsch_claude(false)?;
                 claude::hook_austragen()?;
                 claude::werkzeuge_austragen();
             } else {
+                wunsch_claude(true)?;
                 claude::hook_eintragen()?;
                 println!("Werkzeuge eingetragen: {}", claude::werkzeuge_eintragen()?);
             }

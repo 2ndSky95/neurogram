@@ -1038,3 +1038,5 @@
 1041	Nu este ales niciun dosar pentru copia de siguranță.
 1042	Copie de siguranță scrisă: {0}
 1043	Copia de siguranță a eșuat: {0}
+1044	Conexiunea cu Claude Code a fost refăcută: {0}
+1045	Conexiunea cu Claude Code nu a putut fi refăcută: {0}

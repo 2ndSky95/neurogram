@@ -1040,3 +1040,5 @@
 1041	No folder is chosen for the backup.
 1042	Backup written: {0}
 1043	Backup failed: {0}
+1044	Connection to Claude Code restored: {0}
+1045	Connection to Claude Code could not be restored: {0}

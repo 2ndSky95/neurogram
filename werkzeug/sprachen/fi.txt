@@ -1038,3 +1038,5 @@
 1041	Varmuuskopiolle ei ole valittu kansiota.
 1042	Varmuuskopio kirjoitettu: {0}
 1043	Varmuuskopiointi epäonnistui: {0}
+1044	Yhteys Claude Codeen palautettu: {0}
+1045	Yhteyttä Claude Codeen ei voitu palauttaa: {0}

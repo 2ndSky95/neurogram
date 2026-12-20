@@ -1038,3 +1038,5 @@
 1041	Pro zálohu není vybrána žádná složka.
 1042	Záloha zapsána: {0}
 1043	Záloha selhala: {0}
+1044	Propojení s Claude Code obnoveno: {0}
+1045	Propojení s Claude Code se nepodařilo obnovit: {0}

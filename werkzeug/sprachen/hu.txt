@@ -1038,3 +1038,5 @@
 1041	Nincs mappa kiválasztva a biztonsági mentéshez.
 1042	Biztonsági mentés elkészült: {0}
 1043	A biztonsági mentés nem sikerült: {0}
+1044	A Claude Code kapcsolata helyreállítva: {0}
+1045	A Claude Code kapcsolatát nem sikerült helyreállítani: {0}

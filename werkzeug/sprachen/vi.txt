@@ -1038,3 +1038,5 @@
 1041	Chưa chọn thư mục để sao lưu.
 1042	Đã ghi bản sao lưu: {0}
 1043	Sao lưu thất bại: {0}
+1044	Đã khôi phục kết nối với Claude Code: {0}
+1045	Không thể khôi phục kết nối với Claude Code: {0}

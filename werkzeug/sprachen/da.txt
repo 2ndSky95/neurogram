@@ -1038,3 +1038,5 @@
 1041	Der er ikke valgt nogen mappe til sikkerhedskopien.
 1042	Sikkerhedskopi skrevet: {0}
 1043	Sikkerhedskopiering mislykkedes: {0}
+1044	Forbindelsen til Claude Code er genoprettet: {0}
+1045	Forbindelsen til Claude Code kunne ikke genoprettes: {0}

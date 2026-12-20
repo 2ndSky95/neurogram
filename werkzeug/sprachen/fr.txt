@@ -1040,3 +1040,5 @@
 1041	Aucun dossier n’est choisi pour la sauvegarde.
 1042	Sauvegarde écrite : {0}
 1043	Échec de la sauvegarde : {0}
+1044	Connexion à Claude Code rétablie : {0}
+1045	Impossible de rétablir la connexion à Claude Code : {0}

@@ -1038,3 +1038,5 @@
 1041	Yedek için klasör seçilmedi.
 1042	Yedek yazıldı: {0}
 1043	Yedekleme başarısız: {0}
+1044	Claude Code bağlantısı geri yüklendi: {0}
+1045	Claude Code bağlantısı geri yüklenemedi: {0}

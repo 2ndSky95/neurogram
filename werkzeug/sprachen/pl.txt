@@ -1038,3 +1038,5 @@
 1041	Nie wybrano folderu na kopię zapasową.
 1042	Kopia zapasowa zapisana: {0}
 1043	Kopia zapasowa nie powiodła się: {0}
+1044	Przywrócono połączenie z Claude Code: {0}
+1045	Nie udało się przywrócić połączenia z Claude Code: {0}

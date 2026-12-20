@@ -1038,3 +1038,5 @@
 1041	Ingen mapp är vald för säkerhetskopian.
 1042	Säkerhetskopia skriven: {0}
 1043	Säkerhetskopieringen misslyckades: {0}
+1044	Anslutningen till Claude Code återställd: {0}
+1045	Anslutningen till Claude Code kunde inte återställas: {0}

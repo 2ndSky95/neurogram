@@ -1038,3 +1038,5 @@
 1041	Belum ada folder yang dipilih untuk cadangan.
 1042	Cadangan ditulis: {0}
 1043	Pencadangan gagal: {0}
+1044	Koneksi ke Claude Code dipulihkan: {0}
+1045	Koneksi ke Claude Code tidak dapat dipulihkan: {0}

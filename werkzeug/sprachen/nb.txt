@@ -1038,3 +1038,5 @@
 1041	Ingen mappe er valgt for sikkerhetskopien.
 1042	Sikkerhetskopi skrevet: {0}
 1043	Sikkerhetskopieringen mislyktes: {0}
+1044	Tilkoblingen til Claude Code er gjenopprettet: {0}
+1045	Tilkoblingen til Claude Code kunne ikke gjenopprettes: {0}

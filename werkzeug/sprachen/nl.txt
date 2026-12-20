@@ -1038,3 +1038,5 @@
 1041	Er is geen map voor de back-up gekozen.
 1042	Back-up geschreven: {0}
 1043	Back-up mislukt: {0}
+1044	Verbinding met Claude Code hersteld: {0}
+1045	Verbinding met Claude Code kon niet worden hersteld: {0}

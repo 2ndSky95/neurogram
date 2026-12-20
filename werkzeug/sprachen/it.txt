@@ -1038,3 +1038,5 @@
 1041	Nessuna cartella scelta per il backup.
 1042	Backup scritto: {0}
 1043	Backup non riuscito: {0}
+1044	Collegamento a Claude Code ripristinato: {0}
+1045	Impossibile ripristinare il collegamento a Claude Code: {0}

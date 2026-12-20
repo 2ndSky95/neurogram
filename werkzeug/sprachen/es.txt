@@ -1040,3 +1040,5 @@
 1041	No hay ninguna carpeta elegida para la copia de seguridad.
 1042	Copia de seguridad escrita: {0}
 1043	Falló la copia de seguridad: {0}
+1044	Conexión con Claude Code restablecida: {0}
+1045	No se pudo restablecer la conexión con Claude Code: {0}

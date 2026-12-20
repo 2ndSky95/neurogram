@@ -427,6 +427,10 @@ pub fn claude_cli() -> Option<PathBuf> {
 
 /// Registers the MCP tools for this user (`claude mcp add -s user neurogram`).
 pub fn werkzeuge_eintragen() -> Result<bool> {
+    // Claude's command line always writes the real file: a test with its own folder leaves it alone
+    if std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() {
+        return Ok(false);
+    }
     let Some(cli) = claude_cli() else { return Ok(false) };
     let _ = std::process::Command::new(&cli).args(["mcp", "remove", "-s", "user", "neurogram"]).output();
     let r = std::process::Command::new(&cli)
@@ -435,7 +439,37 @@ pub fn werkzeuge_eintragen() -> Result<bool> {
     Ok(r.status.success())
 }
 
+/// Are our MCP tools registered for this user (in ~/.claude.json, which Claude Code keeps)?
+fn werkzeuge_da() -> bool {
+    let datei = dirs::home_dir().unwrap_or_default().join(".claude.json");
+    crate::anbinden::json_lesen(&datei).is_ok_and(|d| d["mcpServers"]["neurogram"]["command"].is_string())
+}
+
+/// Puts the wiring to Claude Code back where it got lost: another program can write an older
+/// copy of Claude's settings over ours, and an update of Claude Code can drop the tool entry.
+/// Only called while the user wants Claude Code connected. Returns what was put back.
+pub fn verbindung_pruefen() -> Result<Vec<&'static str>> {
+    let mut neu = Vec::new();
+    // no Claude Code on this machine: nothing is created
+    if !claude_ordner().is_dir() {
+        return Ok(neu);
+    }
+    if !verbunden() {
+        hook_eintragen()?;
+        neu.push("Hooks");
+    }
+    // the tool entry goes through Claude's own command line, which always writes the real file:
+    // tests with their own folder leave it alone
+    if std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_none() && !werkzeuge_da() && werkzeuge_eintragen()? {
+        neu.push("Werkzeuge");
+    }
+    Ok(neu)
+}
+
 pub fn werkzeuge_austragen() {
+    if std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() {
+        return;
+    }
     if let Some(cli) = claude_cli() {
         let _ = std::process::Command::new(&cli).args(["mcp", "remove", "-s", "user", "neurogram"]).output();
     }
@@ -482,7 +516,15 @@ mod tests {
         hook_austragen().unwrap();
         let d: Value = serde_json::from_str(&std::fs::read_to_string(o.join("settings.json")).unwrap()).unwrap();
         assert_eq!(d, json!({"model": "x", "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes"}]}]}}));
+        // the wiring got lost (another program wrote an older settings file): it is put back, once
+        assert!(!verbunden());
+        assert_eq!(verbindung_pruefen().unwrap(), vec!["Hooks"]);
+        assert!(verbunden());
+        assert!(verbindung_pruefen().unwrap().is_empty());
+        let d: Value = serde_json::from_str(&std::fs::read_to_string(o.join("settings.json")).unwrap()).unwrap();
+        assert_eq!(d["model"], "x");
         std::fs::write(o.join("settings.json"), "{ kaputt").unwrap();
+        assert!(verbindung_pruefen().is_err());
         assert!(hook_eintragen().is_err());
         assert_eq!(std::fs::read_to_string(o.join("settings.json")).unwrap(), "{ kaputt");
         assert_eq!(assistent("codex-mcp-client"), "Codex");

@@ -906,6 +906,38 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             werkzeug_vorher = werkzeug;
         }
     });
+    // Wiring: once set up and while the user wants Claude Code connected, look every two minutes whether our
+    // hooks and tools are still entered there, and put them back if not. (A running Claude
+    // app can write an older copy of its settings over them.) Never from a test folder,
+    // unless the test also points Claude's folder somewhere else.
+    if std::env::var_os("NEUROGRAM_DATEN").is_none() || std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() {
+        std::thread::spawn(move || {
+            let mut letzter_fehler = String::new();
+            std::thread::sleep(Duration::from_secs(45));
+            loop {
+                let e = Einstellungen::laden();
+                // never before the first setup: until then nobody was asked
+                if e.eingerichtet && e.claude {
+                    match crate::claude::verbindung_pruefen() {
+                        Ok(neu) if !neu.is_empty() => {
+                            letzter_fehler.clear();
+                            pfade::melden(&format!("Verbindung zu Claude Code wiederhergestellt: {}", neu.join(", ")));
+                        }
+                        Ok(_) => letzter_fehler.clear(),
+                        Err(f) => {
+                            // the same trouble is written down once, not every two minutes
+                            let f = f.to_string();
+                            if f != letzter_fehler {
+                                pfade::melden(&format!("Verbindung zu Claude Code nicht wiederherstellbar: {f}"));
+                                letzter_fehler = f;
+                            }
+                        }
+                    }
+                }
+                std::thread::sleep(Duration::from_secs(120));
+            }
+        });
+    }
     // Backup: one copy of the knowledge file per day, a few minutes after the start and then
     // whenever a new day has begun. The settings are read each time, so a new folder needs no restart.
     let w = d.clone();

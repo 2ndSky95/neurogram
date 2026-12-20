@@ -1040,3 +1040,5 @@
 1041	Nenhuma pasta foi escolhida para o backup.
 1042	Backup gravado: {0}
 1043	Falha no backup: {0}
+1044	Conexão com o Claude Code restaurada: {0}
+1045	Não foi possível restaurar a conexão com o Claude Code: {0}

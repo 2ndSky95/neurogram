@@ -2,6 +2,15 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.3](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.3) – 2026-12-20
+
+### New
+
+**The connection to Claude Code repairs itself**
+- While *Connect with Claude Code* is switched on, the service looks every two minutes whether its hooks and tools are still entered in Claude Code's settings, and puts them back if they got lost. A running Claude app can write an older copy of its settings over them; before, Neurogram then stayed silent in Claude Code until you connected it again by hand.
+- Each repair is noted in the log. Other settings in the file are left alone, and a settings file that cannot be read is not written over.
+- Disconnecting (`ngr trennen claude`, `ngr claude aus` or the switch in the window) also turns the repair off; `ngr verbinden claude` turns it on.
+
 ## [0.6.2](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.2) – 2026-12-20
 
 ### Fixed

@@ -1028,5 +1028,7 @@
 "1040":"Die Kopie ist beschädigt und wurde verworfen: {0}",
 "1041":"Es ist kein Ordner für die Sicherung gewählt.",
 "1042":"Sicherung geschrieben: {0}",
-"1043":"Sicherung fehlgeschlagen: {0}"
+"1043":"Sicherung fehlgeschlagen: {0}",
+"1044":"Verbindung zu Claude Code wiederhergestellt: {0}",
+"1045":"Verbindung zu Claude Code nicht wiederherstellbar: {0}"
 }
