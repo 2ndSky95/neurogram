@@ -150,7 +150,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 - **Keeps running:** If the graphics card loses the models (driver update, sleep), the service reloads them itself, on the processor if necessary.
 - **Known values first:** If the message asks for the address, number or version of a known thing, the value is the first line.
 - **Selectable search models:** A catalogue with models from several vendors for weak and strong machines, plus any OpenAI-compatible interface (Ollama, LM Studio, NVIDIA, Mistral, OpenAI and others). See [Search models](#search-models).
-- **MCP tools:** `erinnern` (recall), `lesen` (read, also just the outline of a long note), `merken` (remember), `aendern` (change), `loeschen` (delete), `bauteil` (component), `verbindungen` (connections), `neu_einlesen` (re-index).
+- **MCP tools:** `erinnern` (recall), `lesen` (read a hit or a whole note by its name, also just the outline of a long note), `merken` (remember), `aendern` (change), `loeschen` (delete), `bauteil` (component), `verbindungen` (connections), `neu_einlesen` (re-index).
 
 **Knowledge**
 
@@ -181,6 +181,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 - **27 languages:** The windows follow the system language, English otherwise, and can be switched. The translations are machine-made; corrections are welcome (`werkzeug/sprachen/`).
 - **Light or dark:** Dark mode, light mode or follow the system.
+- **Backup:** choose a folder under *General* and Neurogram writes a complete, checked copy of the knowledge file into it once a day, while it keeps running. The newest 1 to 7 copies are kept. Put the folder where your own backup picks it up.
 - **Updates:** Neurogram asks GitHub once a day for a new version and shows it under *General*. On Windows one click downloads the installer, checks it against the checksum of the release and installs it. Can be switched off.
 - **Makes room:** While a game or a full-screen program is running and the AI is not asking anything, Neurogram frees RAM and video memory. The search model loads at start, together with the coding tool or with the first question, as you choose.
 

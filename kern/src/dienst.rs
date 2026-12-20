@@ -476,12 +476,23 @@ impl Dienst {
             }
             "/lesen" => {
                 *self.claude_zuletzt.lock().unwrap() = Instant::now();
-                let nr = d["nr"].as_i64().ok_or_else(|| anyhow!("nr fehlt"))?;
+                // a note by its name ("Start.md") instead of a hit number: the whole note by default
+                let name = d["pfad"].as_str().map(str::trim).filter(|p| !p.is_empty());
+                let nr = match (d["nr"].as_i64(), name) {
+                    (Some(nr), _) => nr,
+                    (None, Some(name)) => match suche::nummer_zu(&self.lesen.lock().unwrap(), name)? {
+                        Ok(Some(nr)) => nr,
+                        Ok(None) => return Ok(json!({"text": format!("Keine Notiz heißt so: {name}. Bitte mit erinnern suchen.")})),
+                        Err(viele) => return Ok(json!({"text": format!("Mehrere Notizen heißen so, bitte den ganzen Pfad nennen:\n{}", viele.join("\n"))})),
+                    },
+                    (None, None) => return Err(anyhow!("nr fehlt")),
+                };
                 if nr < 0 {
                     return self.weiter("/lesen", d, false);
                 }
-                let umfang = d["umfang"].as_str().filter(|u| !u.is_empty()).unwrap_or("abschnitt");
-                let max = d["max_zeichen"].as_u64().unwrap_or(if umfang == "notiz" { 8000 } else { 4000 }) as usize;
+                let umfang = d["umfang"].as_str().filter(|u| !u.is_empty()).unwrap_or(if d["nr"].is_null() { "notiz" } else { "abschnitt" });
+                // a note asked for by its name is wanted whole: more room than for a hit that is read on
+                let max = d["max_zeichen"].as_u64().unwrap_or(if d["nr"].is_null() { 24_000 } else if umfang == "notiz" { 8000 } else { 4000 }) as usize;
                 let con = self.lesen.lock().unwrap();
                 match suche::lesen(&con, nr, umfang, max)? {
                     Some((pfad, text)) => {
@@ -741,6 +752,14 @@ impl Dienst {
                 let (erg, meldungen) = self.abgleichen(d["neu"].as_bool().unwrap_or(false))?;
                 Ok(json!({"ergebnis": erg, "meldungen": meldungen}))
             }
+            "/sichern" => {
+                // a complete copy of the knowledge file into the folder the user chose
+                let e = Einstellungen::laden();
+                let ordner = e.sicherung_ordner.ok_or_else(|| anyhow!("Es ist kein Ordner für die Sicherung gewählt."))?;
+                let datei = crate::sichern::sichern(&self.db, &ordner, e.sicherung_behalten as usize)?;
+                pfade::melden(&format!("Sicherung geschrieben: {}", datei.display()));
+                Ok(crate::sichern::stand(Some(&ordner)))
+            }
             "/freigeben" => Ok(json!({"frei": self.entladen(Ruht::Hand)})),
             "/beenden" => {
                 self.beenden.store(true, Ordering::SeqCst);
@@ -885,6 +904,22 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                 }
             }
             werkzeug_vorher = werkzeug;
+        }
+    });
+    // Backup: one copy of the knowledge file per day, a few minutes after the start and then
+    // whenever a new day has begun. The settings are read each time, so a new folder needs no restart.
+    let w = d.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_secs(300));
+        loop {
+            let e = Einstellungen::laden();
+            if let Some(ordner) = e.sicherung_ordner.filter(|o| o.is_dir() && !crate::sichern::heute_da(o)) {
+                match crate::sichern::sichern(&w.db, &ordner, e.sicherung_behalten as usize) {
+                    Ok(datei) => pfade::melden(&format!("Sicherung geschrieben: {}", datei.display())),
+                    Err(f) => pfade::melden(&format!("Sicherung fehlgeschlagen: {f}")),
+                }
+            }
+            std::thread::sleep(Duration::from_secs(900));
         }
     });
     // Helper: learning from finished chats and overview cards, only while Claude is quiet.

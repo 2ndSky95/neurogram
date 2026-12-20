@@ -163,6 +163,8 @@ if (!window.__TAURI__) {
       case "werkzeuge_stand": return { liste: probeWz, schnipsel: JSON.stringify({ mcpServers: { neurogram: { command: "C:/Program Files/Neurogram/ngr.exe", args: ["werkzeuge"] } } }, null, 2) };
       case "werkzeug_setzen": { const w = probeWz.find(x => x.id === a.id); w.verbunden = a.an; w.hooks_an = a.an && a.hooks && w.hooks; w.regeln_an = a.an && a.hinweis && !!w.regeln; return probeWz; }
       case "schluessel_schuetzen": return "dpapi:" + Math.random().toString(16).slice(2); // differs on every call, like the real protection
+      case "sicherung_stand": return { ordner: einst.sicherung_ordner, da: true, anzahl: 2, letzte: window.probeGesichert ? { name: "neurogram-2026-12-20.ng", tag: "2026-12-20", mb: 746.5 } : null };
+      case "sicherung_jetzt": await new Promise(r => setTimeout(r, 800)); window.probeGesichert = true; return {};
       case "update_stand": return { stand: null, kann: true };
       case "update_suchen": return { hier: "0.6.0", dort: "0.6.1", neu: true, datei: { name: "Neurogram-Installer-0.6.1.exe", groesse: 24000000 }, zeit: "2026-12-20 18:00" };
       case "update_installieren": await new Promise(r => setTimeout(r, 1500)); return null;

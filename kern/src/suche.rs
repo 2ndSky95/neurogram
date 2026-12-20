@@ -778,6 +778,43 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
     (aus, mit_text)
 }
 
+/// Which of the note paths a name means: the whole path or the file name, with or without
+/// ".md", upper and lower case alike. Err lists the paths if several fit.
+pub fn notiz_zu<'a>(pfade: &'a [String], name: &str) -> std::result::Result<Option<&'a str>, Vec<&'a str>> {
+    let glatt = |s: &str| {
+        let s = s.trim().replace('\\', "/").to_lowercase();
+        let s = s.trim_matches('/').to_string();
+        s.strip_suffix(".md").map(str::to_string).unwrap_or(s)
+    };
+    let n = glatt(name);
+    if n.is_empty() {
+        return Ok(None);
+    }
+    if let Some(p) = pfade.iter().find(|p| glatt(p) == n) {
+        return Ok(Some(p));
+    }
+    let ende = format!("/{n}");
+    let passend: Vec<&str> = pfade.iter().filter(|p| glatt(p).ends_with(&ende)).map(String::as_str).collect();
+    match passend.len() {
+        0 => Ok(None),
+        1 => Ok(Some(passend[0])),
+        _ => Err(passend),
+    }
+}
+
+/// The number of the first section of the note a name means (see `notiz_zu`).
+pub fn nummer_zu(con: &Connection, name: &str) -> Result<std::result::Result<Option<i64>, Vec<String>>> {
+    let pfade: Vec<String> = con.prepare("SELECT pfad FROM quellen WHERE art='wissen' ORDER BY pfad")?.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
+    Ok(match notiz_zu(&pfade, name) {
+        Ok(Some(p)) => {
+            use rusqlite::OptionalExtension;
+            Ok(con.query_row("SELECT a.id FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id WHERE q.pfad=?1 ORDER BY a.nr LIMIT 1", [p], |r| r.get(0)).optional()?)
+        }
+        Ok(None) => Ok(None),
+        Err(viele) => Err(viele.into_iter().map(str::to_string).collect()),
+    })
+}
+
 /// The whole section, the section with its neighbours, or the whole note, by section number.
 pub fn lesen(con: &Connection, nr: i64, umfang: &str, max_zeichen: usize) -> Result<Option<(String, String)>> {
     use rusqlite::OptionalExtension;
@@ -854,7 +891,7 @@ pub fn lesen(con: &Connection, nr: i64, umfang: &str, max_zeichen: usize) -> Res
     let ganz = text::laenge(&koerper);
     let mut t = text::sauber(&koerper);
     if ganz > max_zeichen {
-        t = format!("{} …\n[gekürzt: {max_zeichen} von {ganz} Zeichen]", text::anfang(&t, max_zeichen));
+        t = format!("{} …\n[gekürzt: {max_zeichen} von {ganz} Zeichen. Mit umfang=gliederung die Teile ansehen und einzeln lesen.]", text::anfang(&t, max_zeichen));
     }
     Ok(Some((pfad.clone(), format!("{kopf} ({}{})\n{t}", pfad, stand.map(|s| format!(", {}", s.chars().take(10).collect::<String>())).unwrap_or_default()))))
 }
@@ -944,6 +981,19 @@ pub fn verbindungen(con: &Connection, name: &str) -> Result<serde_json::Value> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn notiz_ueber_ihren_namen() {
+        use super::notiz_zu;
+        let pfade: Vec<String> = ["Start.md", "Regeln/Ablauf.md", "Haus/Plan.md", "Garten/Plan.md", "Ich/Vorlieben.md"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(notiz_zu(&pfade, "Start.md"), Ok(Some("Start.md")));
+        assert_eq!(notiz_zu(&pfade, "start"), Ok(Some("Start.md")));
+        assert_eq!(notiz_zu(&pfade, "Regeln\\Ablauf.md"), Ok(Some("Regeln/Ablauf.md")));
+        assert_eq!(notiz_zu(&pfade, "vorlieben"), Ok(Some("Ich/Vorlieben.md")), "the file name alone is enough when only one note has it");
+        assert_eq!(notiz_zu(&pfade, "Plan.md"), Err(vec!["Haus/Plan.md", "Garten/Plan.md"]));
+        assert_eq!(notiz_zu(&pfade, "Fehlt.md"), Ok(None));
+        assert_eq!(notiz_zu(&pfade, "art.md"), Ok(None), "only whole names count, not the end of one");
+    }
+
     use super::*;
 
     fn treffer(id: i64, titel: &str, text: &str, sicher: f64) -> Treffer {

@@ -1019,3 +1019,22 @@
 1022	Đã có một tệp {0}. Hãy xem và dọn nó đi trước: {1}
 1023	Bạn tải phiên bản mới từ trang GitHub.
 1024	{0} chưa kết nối với Neurogram. Quy tắc được tiếp nhận, tệp vẫn giữ nguyên.
+1025	Sau đó, tri thức mới chỉ nằm trong tệp tri thức. Hãy thiết lập sao lưu trong “Chung” trước.
+1026	Sao lưu ngay
+1027	Tắt
+1028	Số bản sao giữ lại
+1029	Giữ lại từng ấy ngày. Các bản sao cũ hơn Neurogram tự xóa.
+1030	Không truy cập được thư mục
+1031	gần nhất {0} · {1}
+1032	chưa có bản sao
+1033	Thư mục sao lưu
+1034	Đang sao lưu …
+1035	Đã ghi bản sao lưu
+1036	Sao lưu
+1037	Mỗi ngày một lần ghi một bản sao đầy đủ của tệp tri thức vào một thư mục. Đặt nó ở nơi bản sao lưu riêng của bạn lấy theo.
+1038	Thư mục sao lưu không tồn tại: {0}
+1039	Tệp tri thức bận quá lâu.
+1040	Bản sao bị hỏng và đã bị bỏ: {0}
+1041	Chưa chọn thư mục để sao lưu.
+1042	Đã ghi bản sao lưu: {0}
+1043	Sao lưu thất bại: {0}

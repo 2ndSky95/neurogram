@@ -1019,3 +1019,22 @@
 1022	Det finns redan en {0}. Titta på den och flytta undan den först: {1}
 1023	Nya versioner laddar du ner från GitHub-sidan.
 1024	{0} är inte ansluten till Neurogram. Reglerna tas över, filen lämnas som den är.
+1025	Därefter finns ny kunskap bara i kunskapsfilen. Ställ först in säkerhetskopian under ”Allmänt”.
+1026	Säkerhetskopiera nu
+1027	Stäng av
+1028	Kopior att behålla
+1029	Så många dagar sparas. Äldre kopior tar Neurogram bort själv.
+1030	Mappen kan inte nås
+1031	senast {0} · {1}
+1032	ingen kopia ännu
+1033	Mapp för säkerhetskopian
+1034	Säkerhetskopierar …
+1035	Säkerhetskopia skriven
+1036	Säkerhetskopia
+1037	Skriver en gång om dagen en fullständig kopia av kunskapsfilen till en mapp. Lägg den där din egen säkerhetskopiering tar med den.
+1038	Mappen för säkerhetskopian finns inte: {0}
+1039	Kunskapsfilen var upptagen för länge.
+1040	Kopian är skadad och har kastats: {0}
+1041	Ingen mapp är vald för säkerhetskopian.
+1042	Säkerhetskopia skriven: {0}
+1043	Säkerhetskopieringen misslyckades: {0}

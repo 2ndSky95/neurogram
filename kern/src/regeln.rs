@@ -236,6 +236,9 @@ fn norm(t: &str) -> String {
 
 /// The longest line the core takes over as it is.
 const KERN_ZEICHEN: usize = 280;
+/// A line that says "always" or "never" may be longer and may name a path: it is still a rule.
+const DAUER_ZEICHEN: usize = 900;
+const NEIN_ZEICHEN: usize = 500;
 
 /// All pieces of the given files in reading order, the same line from two files only once,
 /// each with a suggestion. `platz` is how many characters of the core may be filled.
@@ -252,20 +255,72 @@ pub fn sichten(quellen: &[(&str, String)], im_kern: &[String], mut platz: usize)
                 }
                 continue;
             }
-            let zeichen = t.chars().count();
-            let art = if schon.contains(&n) {
-                "da"
-            } else if !speziell(&t) && zeichen <= KERN_ZEICHEN && zeichen <= platz {
-                platz -= zeichen;
-                "kern"
-            } else {
-                "notiz"
-            };
+            let art = if schon.contains(&n) { "da" } else { "notiz" };
             ort.insert(n, aus.len());
             aus.push(Stueck { text: t, ueberschrift: kopf, art: art.into(), quellen: vec![id.to_string()] });
         }
     }
+    // The core has limited room, so it is filled in order of how sure a piece is a standing
+    // rule: first what says "always / never / every", then prohibitions, then short general lines.
+    for stufe in [2u8, 1, 0] {
+        for s in aus.iter_mut().filter(|s| s.art == "notiz") {
+            let zeichen = s.text.chars().count();
+            if rang(&s.text) == Some(stufe) && zeichen <= platz {
+                platz -= zeichen;
+                s.art = "kern".into();
+            }
+        }
+    }
     aus
+}
+
+/// Words that say a line holds always ("always", "never", "every"), in the languages of the windows.
+const DAUER: &[&str] = &[
+    "immer", "nie", "niemals", "stets", "grundsätzlich", "ausnahmslos", "künftig", "ab jetzt",
+    "always", "never", "from now on", "must",
+    "toujours", "jamais", "siempre", "nunca", "jamás", "sempre", "altijd", "nooit",
+    "zawsze", "nigdy", "vždy", "vždycky", "nikdy", "alltid", "aldrig", "altid", "aldri", "aina", "ei koskaan", "her zaman", "asla", "daima",
+    "всегда", "никогда", "завжди", "ніколи", "πάντα", "ποτέ", "mindig", "soha", "mereu", "întotdeauna", "niciodată",
+    "selalu", "tidak pernah", "jangan", "luôn", "không bao giờ", "हमेशा", "सदैव", "دائما", "دائمًا", "أبدا", "أبدًا",
+];
+/// The same for writing without spaces between words.
+const DAUER_TEIL: &[&str] = &["必ず", "常に", "絶対", "決して", "항상", "절대", "언제나", "总是", "始终", "务必", "永远", "绝不", "總是", "始終", "務必", "永遠", "絕不", "一律"];
+/// "Every": a rule ("before every commit") or a plain fact ("every night at three"). It
+/// counts only where the line names no address or path.
+const JEDE: &[&str] = &[
+    "jede", "jeder", "jedes", "jedem", "jeden", "every", "each time", "chaque", "cada", "ogni", "elke", "iedere", "każdy", "każda", "każde",
+    "každý", "každá", "každé", "varje", "hver", "hvert", "jokainen", "каждый", "каждая", "каждое", "кожен", "кожна", "кожне", "κάθε",
+    "minden", "fiecare", "setiap", "mỗi", "mọi", "हर",
+];
+const JEDE_TEIL: &[&str] = &["毎回", "매번", "每次"];
+/// Prohibitions: a weaker sign of a standing rule.
+const NEIN: &[&str] = &[
+    "nicht", "kein", "keine", "keinen", "keinem", "keiner", "keinerlei", "not", "no", "don t", "avoid", "pas", "aucun", "aucune", "ningún", "ninguna", "evita",
+    "non", "nessun", "nessuna", "não", "nenhum", "nenhuma", "niet", "geen", "žádný", "žádná", "žádné", "inte", "ingen", "inga", "ikke", "älä",
+    "değil", "нельзя", "нет", "не", "ні", "μην", "μη", "όχι", "nem", "nu", "tidak", "bukan", "không", "đừng", "नहीं", "मत", "لا", "ليس",
+];
+const NEIN_TEIL: &[&str] = &["ない", "禁止", "不要", "不能", "不可", "请勿", "請勿", "마세요", "금지"];
+
+/// How sure a piece is a standing rule that belongs into the core: 2 it says so itself,
+/// 1 it forbids something, 0 it is short and general. None: reference knowledge, better a note.
+fn rang(t: &str) -> Option<u8> {
+    // tables, code and whole blocks are looked up, not followed
+    if t.contains("```") || t.contains('\n') || t.starts_with('|') {
+        return None;
+    }
+    let klein = t.to_lowercase();
+    let worte: String = format!(" {} ", klein.chars().map(|c| if c.is_alphanumeric() { c } else { ' ' }).collect::<String>().split_whitespace().collect::<Vec<_>>().join(" "));
+    let hat = |liste: &[&str], teile: &[&str]| liste.iter().any(|w| worte.contains(&format!(" {w} "))) || teile.iter().any(|w| klein.contains(w));
+    let zeichen = t.chars().count();
+    if (hat(DAUER, DAUER_TEIL) || (!speziell(t) && hat(JEDE, JEDE_TEIL))) && zeichen <= DAUER_ZEICHEN {
+        Some(2)
+    } else if hat(NEIN, NEIN_TEIL) && zeichen <= NEIN_ZEICHEN {
+        Some(1)
+    } else if !speziell(t) && zeichen <= KERN_ZEICHEN {
+        Some(0)
+    } else {
+        None
+    }
 }
 
 /// Is the assistant this file belongs to connected to Neurogram? Only then does a short note
@@ -407,6 +462,23 @@ mod tests {
         assert_eq!(von("Nur in der zweiten").quellen, vec!["codex"]);
         // no room in the core: everything becomes a note instead of being cut off
         assert!(sichten(&[("claude", BEISPIEL.to_string())], &[], 30).iter().filter(|x| x.art == "kern").count() <= 1);
+    }
+
+    #[test]
+    fn dauer_regeln_bleiben_im_kern() {
+        let lang = format!("Sprache: alles für die Nutzerin bleibt Deutsch, {} Das gilt immer, auch in `C:\\\\Ordner\\\\Datei.md`.", "auch Knöpfe und Zwischenmeldungen. ".repeat(9));
+        assert!(lang.chars().count() > 300);
+        let text = format!("- {lang}\n- Neues Wissen in die Datenbank schreiben, nicht in `C:\\\\Alt\\\\memory`.\n- Der Server steht unter 192.0.2.10.\n- Kurz antworten.\n- Every button label must be English.\n- ボタンは必ず日本語にする。\n");
+        let s = sichten(&[("claude", text.clone())], &[], 10_000);
+        let von = |t: &str| s.iter().find(|x| x.text.starts_with(t)).unwrap();
+        assert_eq!(von("Sprache:").art, "kern", "a long line that says 'always' is still a rule");
+        assert_eq!(von("Neues Wissen").art, "kern", "a prohibition with a path is still a rule");
+        assert_eq!(von("Der Server").art, "notiz");
+        assert_eq!(von("Every button").art, "kern");
+        assert_eq!(von("ボタン").art, "kern");
+        // little room: the lines that say they always hold come first
+        let eng = sichten(&[("claude", "- Kurz antworten.\n- Ruhig bleiben.\n- Immer auf Deutsch antworten.\n".to_string())], &[], 32);
+        assert_eq!(eng.iter().filter(|x| x.art == "kern").map(|x| x.text.as_str()).collect::<Vec<_>>(), vec!["Immer auf Deutsch antworten."]);
     }
 
     #[test]

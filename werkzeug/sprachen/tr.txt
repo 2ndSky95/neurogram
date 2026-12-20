@@ -1019,3 +1019,22 @@
 1022	Zaten bir {0} var. Lütfen önce ona bak ve kaldır: {1}
 1023	Yeni sürümleri GitHub sayfasından indirirsin.
 1024	{0} Neurogram'a bağlı değil. Kurallar devralınır, dosya olduğu gibi kalır.
+1025	Bundan sonra yeni bilgiler yalnızca bilgi dosyasında durur. Önce “Genel” altında yedeklemeyi kur.
+1026	Şimdi yedekle
+1027	Kapat
+1028	Saklanacak kopya
+1029	Bu kadar gün saklanır. Daha eski kopyaları Neurogram kendisi siler.
+1030	Klasöre ulaşılamıyor
+1031	son {0} · {1}
+1032	henüz kopya yok
+1033	Yedek klasörü
+1034	Yedekleniyor …
+1035	Yedek yazıldı
+1036	Yedekleme
+1037	Günde bir kez bilgi dosyasının tam bir kopyasını bir klasöre yazar. Onu kendi yedeklemenin aldığı bir yere koy.
+1038	Yedek klasörü yok: {0}
+1039	Bilgi dosyası çok uzun süre meşguldü.
+1040	Kopya bozuk ve atıldı: {0}
+1041	Yedek için klasör seçilmedi.
+1042	Yedek yazıldı: {0}
+1043	Yedekleme başarısız: {0}

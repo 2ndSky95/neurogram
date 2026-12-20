@@ -1019,3 +1019,22 @@
 1022	Soubor {0} už existuje. Nejdřív si ho prohlédni a ukliď: {1}
 1023	Nové verze si stáhneš ze stránky GitHub.
 1024	{0} není připojen k Neurogramu. Pravidla se převezmou, soubor zůstane, jak je.
+1025	Potom jsou nové znalosti už jen v souboru znalostí. Nejdřív nastav zálohu v části „Obecné“.
+1026	Zálohovat teď
+1027	Vypnout
+1028	Počet kopií
+1029	Tolik dní zůstane zachováno. Starší kopie maže Neurogram sám.
+1030	Složka není dostupná
+1031	naposledy {0} · {1}
+1032	zatím žádná kopie
+1033	Složka pro zálohu
+1034	Zálohuje se …
+1035	Záloha zapsána
+1036	Záloha
+1037	Jednou denně zapíše úplnou kopii souboru znalostí do složky. Dej ji tam, odkud ji vezme tvoje vlastní zálohování.
+1038	Složka pro zálohu neexistuje: {0}
+1039	Soubor znalostí byl příliš dlouho zaneprázdněný.
+1040	Kopie je poškozená a byla zahozena: {0}
+1041	Pro zálohu není vybrána žádná složka.
+1042	Záloha zapsána: {0}
+1043	Záloha selhala: {0}

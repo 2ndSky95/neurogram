@@ -281,6 +281,9 @@ pub fn protokoll() -> PathBuf {
     daten().join("protokoll.log")
 }
 
+fn zwei() -> u32 {
+    2
+}
 fn ja() -> bool {
     true
 }
@@ -298,6 +301,12 @@ pub struct Einstellungen {
     pub claude: bool,
     #[serde(default = "ja")]
     pub autostart: bool,
+    /// Folder for the daily copy of the knowledge file. None = no backup.
+    #[serde(default)]
+    pub sicherung_ordner: Option<PathBuf>,
+    /// How many daily copies are kept.
+    #[serde(default = "zwei")]
+    pub sicherung_behalten: u32,
     /// Ask GitHub once a day whether there is a newer version. Nothing is installed without a click.
     #[serde(default = "ja")]
     pub updates: bool,

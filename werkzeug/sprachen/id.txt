@@ -1019,3 +1019,22 @@
 1022	Sudah ada {0}. Lihat dan singkirkan dulu: {1}
 1023	Versi baru kamu unduh dari halaman GitHub.
 1024	{0} tidak terhubung ke Neurogram. Aturannya diambil alih, berkasnya tetap seperti adanya.
+1025	Setelah itu, pengetahuan baru hanya ada di berkas pengetahuan. Atur dulu cadangan di “Umum”.
+1026	Cadangkan sekarang
+1027	Matikan
+1028	Salinan yang disimpan
+1029	Sebanyak ini hari disimpan. Salinan yang lebih lama dihapus Neurogram sendiri.
+1030	Folder tidak terjangkau
+1031	terakhir {0} · {1}
+1032	belum ada salinan
+1033	Folder untuk cadangan
+1034	Mencadangkan …
+1035	Cadangan ditulis
+1036	Cadangan
+1037	Menulis salinan lengkap berkas pengetahuan ke sebuah folder sekali sehari. Taruh di tempat yang ikut diambil oleh pencadanganmu sendiri.
+1038	Folder untuk cadangan tidak ada: {0}
+1039	Berkas pengetahuan terlalu lama sibuk.
+1040	Salinan rusak dan dibuang: {0}
+1041	Belum ada folder yang dipilih untuk cadangan.
+1042	Cadangan ditulis: {0}
+1043	Pencadangan gagal: {0}

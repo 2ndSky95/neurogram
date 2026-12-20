@@ -128,6 +128,7 @@ async function umstiegDialog() {
     schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen merken, aendern und loeschen. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
     schritt("undo", T("4. Alles bleibt rücknehmbar"), T("Jede Änderung steht unter „Gelernt“ und lässt sich einzeln zurücknehmen. „Als Markdown ausgeben“ macht jederzeit wieder Dateien daraus, und der Weg zurück zum Ordner bleibt offen.")),
     st.ohne_text ? hinweis("info", T("{0} ältere Notizen haben noch keinen Volltext. Der letzte Abgleich holt ihn nach.", zahl(st.ohne_text))) : null,
+    E.sicherung_ordner ? null : hinweis("info", T("Neues Wissen liegt danach nur noch in der Wissensdatei. Richte vorher unter „Allgemein“ die Sicherung ein.")),
     hinweis("info", T("Danach bietet Neurogram an, deine Regeldateien (CLAUDE.md und andere) zu übernehmen.")),
   ], [ab, los]);
   ab.onclick = zu;
@@ -1074,9 +1075,45 @@ const BAU = {
       opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
       opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf()),
       opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
+      ...sicherungZeilen(),
       ...updateZeilen()),
   ],
 };
+/** The daily copy of the knowledge file: folder, how many copies are kept, and "now". */
+function sicherungZeilen() {
+  const text = el("span.leise");
+  const waehlen = el("button.btn.klein", {}, ico("folder"), T("Ordner wählen"));
+  const jetzt = el("button.btn.klein", { text: T("Jetzt sichern") });
+  const aus = el("button.btn.klein", { text: T("Abschalten") });
+  const behalten = opt(T("Kopien behalten"), T("So viele Tage bleiben erhalten. Ältere Kopien löscht Neurogram selbst."),
+    segment([[1, "1"], [2, "2"], [3, "3"], [7, "7"]], E.sicherung_behalten || 2, v => speichern({ sicherung_behalten: v })));
+  const zeigen = async () => {
+    const an = !!E.sicherung_ordner;
+    jetzt.hidden = aus.hidden = behalten.hidden = !an;
+    if (!an) { text.textContent = T("aus"); text.title = ""; return; }
+    let st = null;
+    try { st = await invoke("sicherung_stand"); } catch { /* shown as no copy yet */ }
+    text.title = E.sicherung_ordner;
+    text.textContent = st && st.da === false ? T("Ordner nicht erreichbar") : st && st.letzte ? T("zuletzt {0} · {1}", new Date(st.letzte.tag + "T12:00:00").toLocaleDateString(SPRACHE), groesse(st.letzte.mb)) : T("noch keine Kopie");
+  };
+  waehlen.onclick = async () => {
+    if (!TAURI) return;
+    const p = await TAURI.dialog.open({ directory: true, title: T("Ordner für die Sicherung"), defaultPath: E.sicherung_ordner || undefined });
+    if (!p) return;
+    speichern({ sicherung_ordner: p }); zeigen();
+  };
+  aus.onclick = () => { speichern({ sicherung_ordner: null }); zeigen(); };
+  jetzt.onclick = async () => {
+    jetzt.disabled = true; text.textContent = T("Sichert …");
+    try { await invoke("sicherung_jetzt"); melde(T("Sicherung geschrieben")); } catch (e) { melde(TF(String(e)), true); }
+    jetzt.disabled = false; zeigen();
+  };
+  zeigen();
+  return [
+    opt(T("Sicherung"), T("Schreibt einmal am Tag eine vollständige Kopie der Wissensdatei in einen Ordner. Lege ihn dorthin, wo deine eigene Datensicherung ihn mitnimmt."), text, aus, jetzt, waehlen),
+    behalten,
+  ];
+}
 /** Updates from GitHub: the daily check as a switch, and what the last look found. */
 function updateZeilen() {
   const text = el("span.leise");

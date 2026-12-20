@@ -109,11 +109,12 @@ fn werkzeug_liste() -> Value {
         },
         {
             "name": "lesen",
-            "description": "More text for a hit, by its #number: the whole section (default), the section with its neighbours (umfeld), the whole note (notiz), or only the headings of the note with their #numbers (gliederung) to pick one part of a long note.",
+            "description": "More text for a hit, by its #number: the whole section (default), the section with its neighbours (umfeld), the whole note (notiz), or only the headings of the note with their #numbers (gliederung) to pick one part of a long note. Or a note by its name instead of a number: pfad, e.g. 'Start.md' or 'Regeln/Ablauf.md' (the whole note by default; gliederung for a long one).",
             "inputSchema": {"type": "object", "properties": {
                 "nr": {"type": "integer"},
+                "pfad": {"type": "string", "description": "Path or file name of a note, instead of nr"},
                 "umfang": {"type": "string", "enum": ["abschnitt", "umfeld", "notiz", "gliederung"], "default": "abschnitt"}
-            }, "required": ["nr"]}
+            }}
         },
         {
             "name": "bauteil",
@@ -179,7 +180,7 @@ fn werkzeug_rufen(name: &str, a: &Value, wer: &str) -> Result<String> {
             r["text"].as_str().filter(|t| !t.is_empty()).unwrap_or("Nichts gefunden.").to_string()
         }
         "lesen" => {
-            let r = dienst::anfrage("/lesen", &json!({"nr": a["nr"], "umfang": s("umfang")}), Duration::from_secs(30))?;
+            let r = dienst::anfrage("/lesen", &json!({"nr": a["nr"], "pfad": s("pfad"), "umfang": s("umfang")}), Duration::from_secs(30))?;
             r["text"].as_str().unwrap_or("").to_string()
         }
         "merken" => {

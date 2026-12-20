@@ -1019,3 +1019,22 @@
 1022	Plik {0} już istnieje. Najpierw go obejrzyj i usuń z drogi: {1}
 1023	Nowe wersje pobierasz ze strony GitHub.
 1024	{0} nie jest połączony z Neurogramem. Reguły zostaną przejęte, plik zostaje bez zmian.
+1025	Potem nowa wiedza jest już tylko w pliku wiedzy. Najpierw ustaw kopię zapasową w sekcji „Ogólne”.
+1026	Utwórz kopię teraz
+1027	Wyłącz
+1028	Liczba kopii
+1029	Tyle dni zostaje zachowanych. Starsze kopie Neurogram usuwa sam.
+1030	Folder niedostępny
+1031	ostatnia {0} · {1}
+1032	brak kopii
+1033	Folder na kopię zapasową
+1034	Tworzenie kopii …
+1035	Kopia zapasowa zapisana
+1036	Kopia zapasowa
+1037	Raz dziennie zapisuje pełną kopię pliku wiedzy w folderze. Umieść go tam, skąd zabiera go twoja własna kopia zapasowa.
+1038	Folder na kopię zapasową nie istnieje: {0}
+1039	Plik wiedzy był zbyt długo zajęty.
+1040	Kopia jest uszkodzona i została odrzucona: {0}
+1041	Nie wybrano folderu na kopię zapasową.
+1042	Kopia zapasowa zapisana: {0}
+1043	Kopia zapasowa nie powiodła się: {0}

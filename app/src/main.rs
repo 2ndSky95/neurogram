@@ -634,6 +634,18 @@ fn regeln_zurueck(id: String) -> Result<Value, String> {
     regeln_stand()
 }
 
+/// The daily copy of the knowledge file: the folder, the newest copy and how many there are.
+#[tauri::command]
+fn sicherung_stand() -> Value {
+    kern::sichern::stand(Einstellungen::laden().sicherung_ordner.as_deref())
+}
+
+/// Writes today's copy now.
+#[tauri::command(async)]
+fn sicherung_jetzt() -> Result<Value, String> {
+    client::anfrage("/sichern", &json!({}), Duration::from_secs(1800)).map_err(f)
+}
+
 /// What the last look at GitHub found, and whether this system can install an update itself.
 #[tauri::command]
 fn update_stand() -> Value {
@@ -1268,7 +1280,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
         ])
         .setup(move |app| {
             sprache::laden(app.handle());

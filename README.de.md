@@ -147,7 +147,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 - **Läuft durch:** Verliert die Grafikkarte die Modelle (Treiber-Update, Ruhezustand), lädt der Dienst sie selbst neu, notfalls auf dem Prozessor.
 - **Bekannte Werte zuerst:** Fragt die Nachricht nach Adresse, Nummer oder Version eines bekannten Dings, steht der Wert als eine Zeile ganz oben.
 - **Wählbare Suchmodelle:** Katalog mit Modellen mehrerer Hersteller für schwache und starke Rechner, dazu jede OpenAI-kompatible Schnittstelle (Ollama, LM Studio, NVIDIA, Mistral, OpenAI und andere). Siehe [Suchmodelle](#suchmodelle).
-- **MCP-Werkzeuge:** `erinnern`, `lesen` (auch nur die Gliederung einer langen Notiz), `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`.
+- **MCP-Werkzeuge:** `erinnern`, `lesen` (ein Treffer oder eine ganze Notiz über ihren Namen, auch nur die Gliederung einer langen Notiz), `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`.
 
 **Wissen**
 
@@ -178,6 +178,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 - **27 Sprachen:** Die Fenster folgen der Sprache des Systems, sonst Englisch, und lassen sich umstellen. Die Übersetzungen sind maschinell erstellt; Korrekturen sind willkommen (`werkzeug/sprachen/`).
 - **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
+- **Sicherung:** Unter *Allgemein* wählst du einen Ordner, und Neurogram schreibt einmal am Tag eine vollständige, geprüfte Kopie der Wissensdatei hinein, während es weiterläuft. Die neuesten 1 bis 7 Kopien bleiben. Lege den Ordner dorthin, wo deine eigene Datensicherung ihn mitnimmt.
 - **Updates:** Neurogram fragt einmal am Tag bei GitHub nach einer neuen Version und zeigt sie unter *Allgemein*. Unter Windows lädt ein Klick den Installer, prüft ihn gegen die Prüfsumme der Version und installiert ihn. Abschaltbar.
 - **Macht Platz:** Läuft ein Spiel oder ein Vollbild-Programm und die KI fragt nichts, gibt Neurogram Arbeitsspeicher und Grafikspeicher frei. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.
 

@@ -2,6 +2,26 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.1](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.1) – 2026-12-20
+
+Neurogram 0.6.1 backs up the knowledge file by itself and keeps long standing rules in the core.
+
+### New
+
+**Backup**
+- Under *General* you choose a folder. Once a day Neurogram writes a complete, checked copy of the knowledge file into it (`neurogram-YYYY-MM-DD.ng`) while the service keeps running, and keeps the newest 1, 2, 3 or 7 copies. *Back up now* writes one at once.
+- Put the folder where your own backup picks it up. Parts of the file that did not change stay the same from day to day, so a backup program that stores only differences adds little.
+- Before switching to database mode, the window reminds you to set up the backup.
+
+**Read a note by its name**
+- The tool `lesen` now also takes the path or file name of a note (`Start.md`, `Rules/Workflow.md`) instead of a hit number. Rules that point to a note ("the workflow is in …") work in database mode without a search first.
+
+### Changed
+
+**Import rules**
+- A line that says it always holds ("always", "never", "every …", in all 27 languages) is suggested for the core even when it is long or names a path. Before, such a rule became a note because of its length and reached the assistant only when the topic came up.
+- The core is filled in order of certainty: rules that say "always" first, then prohibitions, then short general lines. Addresses, tables and code still become notes.
+
 ## [0.6.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.0) – 2026-12-20
 
 Neurogram 0.6.0 imports your rule files for every AI tool without losing a line, and updates itself from GitHub.

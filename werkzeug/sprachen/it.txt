@@ -1019,3 +1019,22 @@
 1022	Esiste già un {0}. Guardalo e spostalo prima: {1}
 1023	Le nuove versioni si scaricano dalla pagina GitHub.
 1024	{0} non è collegato a Neurogram. Le regole vengono acquisite, il file resta com’è.
+1025	Dopo, le nuove conoscenze si trovano solo nel file della conoscenza. Imposta prima il backup in «Generale».
+1026	Esegui backup ora
+1027	Disattiva
+1028	Copie da conservare
+1029	Vengono conservati questi giorni. Neurogram elimina da solo le copie più vecchie.
+1030	Cartella non raggiungibile
+1031	ultimo {0} · {1}
+1032	ancora nessuna copia
+1033	Cartella per il backup
+1034	Backup in corso …
+1035	Backup scritto
+1036	Backup
+1037	Scrive una volta al giorno una copia completa del file della conoscenza in una cartella. Mettila dove il tuo backup la include.
+1038	La cartella per il backup non esiste: {0}
+1039	Il file della conoscenza è rimasto occupato troppo a lungo.
+1040	La copia è danneggiata ed è stata scartata: {0}
+1041	Nessuna cartella scelta per il backup.
+1042	Backup scritto: {0}
+1043	Backup non riuscito: {0}

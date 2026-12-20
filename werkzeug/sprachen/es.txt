@@ -1021,3 +1021,22 @@
 1022	Ya existe un {0}. Revísalo y apártalo primero: {1}
 1023	Las versiones nuevas se descargan desde la página de GitHub.
 1024	{0} no está conectado a Neurogram. Las reglas se incorporan, el archivo queda como está.
+1025	Después, el conocimiento nuevo solo estará en el archivo de conocimiento. Configura antes la copia de seguridad en «General».
+1026	Copiar ahora
+1027	Desactivar
+1028	Copias que conservar
+1029	Se conservan tantos días. Neurogram borra por sí mismo las copias más antiguas.
+1030	Carpeta no accesible
+1031	última {0} · {1}
+1032	aún sin copia
+1033	Carpeta para la copia de seguridad
+1034	Copiando …
+1035	Copia de seguridad escrita
+1036	Copia de seguridad
+1037	Escribe una vez al día una copia completa del archivo de conocimiento en una carpeta. Ponla donde tu propia copia de seguridad la recoja.
+1038	La carpeta para la copia de seguridad no existe: {0}
+1039	El archivo de conocimiento estuvo ocupado demasiado tiempo.
+1040	La copia está dañada y se ha descartado: {0}
+1041	No hay ninguna carpeta elegida para la copia de seguridad.
+1042	Copia de seguridad escrita: {0}
+1043	Falló la copia de seguridad: {0}

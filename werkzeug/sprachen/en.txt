@@ -1021,3 +1021,22 @@
 1022	There is already a {0}. Please look at it and move it away first: {1}
 1023	You download new versions from the GitHub page.
 1024	{0} is not connected to Neurogram. The rules are imported, the file stays as it is.
+1025	After that, new knowledge lives only in the knowledge file. Set up the backup under “General” first.
+1026	Back up now
+1027	Turn off
+1028	Copies to keep
+1029	This many days are kept. Neurogram deletes older copies itself.
+1030	Folder not reachable
+1031	last {0} · {1}
+1032	no copy yet
+1033	Folder for the backup
+1034	Backing up …
+1035	Backup written
+1036	Backup
+1037	Writes a complete copy of the knowledge file into a folder once a day. Put it where your own backup picks it up.
+1038	The folder for the backup does not exist: {0}
+1039	The knowledge file was busy for too long.
+1040	The copy is damaged and was discarded: {0}
+1041	No folder is chosen for the backup.
+1042	Backup written: {0}
+1043	Backup failed: {0}

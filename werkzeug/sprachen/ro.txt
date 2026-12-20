@@ -1019,3 +1019,22 @@
 1022	Există deja un {0}. Uită-te la el și dă-l mai întâi la o parte: {1}
 1023	Versiunile noi le descarci de pe pagina GitHub.
 1024	{0} nu este conectat la Neurogram. Regulile sunt preluate, fișierul rămâne așa cum este.
+1025	După aceea, cunoștințele noi se află doar în fișierul de cunoștințe. Configurează mai întâi copia de siguranță la „General”.
+1026	Fă copia acum
+1027	Dezactivează
+1028	Copii păstrate
+1029	Atâtea zile se păstrează. Copiile mai vechi le șterge Neurogram singur.
+1030	Dosar inaccesibil
+1031	ultima {0} · {1}
+1032	încă nicio copie
+1033	Dosar pentru copia de siguranță
+1034	Se copiază …
+1035	Copie de siguranță scrisă
+1036	Copie de siguranță
+1037	Scrie o dată pe zi o copie completă a fișierului de cunoștințe într-un dosar. Pune-l acolo unde îl preia propria ta copie de siguranță.
+1038	Dosarul pentru copia de siguranță nu există: {0}
+1039	Fișierul de cunoștințe a fost ocupat prea mult timp.
+1040	Copia este deteriorată și a fost aruncată: {0}
+1041	Nu este ales niciun dosar pentru copia de siguranță.
+1042	Copie de siguranță scrisă: {0}
+1043	Copia de siguranță a eșuat: {0}

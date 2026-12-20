@@ -231,7 +231,7 @@ function schluesselAusRust(rs, datei) {
   for (const m of rs.matchAll(/\b(?:melden|bail!|anyhow!|Err|context|with_context|fehler)\(\s*(?:\|\|\s*)?(?:&?format!\(\s*)?"((?:[^"\\]|\\.)*)"/g)) nimm(m[1]);
   return aus;
 }
-const RUST = ["app/src/main.rs", "app/src/aktuell.rs", ...["regeln", "katalog", "dienst", "einlesen", "modell", "fern", "helfer", "client", "anbinden", "pfade", "server", "claude"].map(n => `kern/src/${n}.rs`)];
+const RUST = ["app/src/main.rs", "app/src/aktuell.rs", ...["regeln", "sichern", "katalog", "dienst", "einlesen", "modell", "fern", "helfer", "client", "anbinden", "pfade", "server", "claude"].map(n => `kern/src/${n}.rs`)];
 const entwerten = t => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&nbsp;/g, "\u00a0");
 const platzhalter = t => (t.match(/\{\d+\}/g) || []).sort().join("");
 

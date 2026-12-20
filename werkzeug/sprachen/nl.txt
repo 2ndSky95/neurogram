@@ -1019,3 +1019,22 @@
 1022	Er bestaat al een {0}. Bekijk die en ruim die eerst op: {1}
 1023	Nieuwe versies download je van de GitHub-pagina.
 1024	{0} is niet met Neurogram verbonden. De regels worden overgenomen, het bestand blijft zoals het is.
+1025	Daarna staat nieuwe kennis alleen nog in het kennisbestand. Stel eerst onder ‘Algemeen’ de back-up in.
+1026	Nu back-uppen
+1027	Uitschakelen
+1028	Kopieën bewaren
+1029	Zoveel dagen blijven bewaard. Oudere kopieën verwijdert Neurogram zelf.
+1030	Map niet bereikbaar
+1031	laatst {0} · {1}
+1032	nog geen kopie
+1033	Map voor de back-up
+1034	Back-up bezig …
+1035	Back-up geschreven
+1036	Back-up
+1037	Schrijft één keer per dag een volledige kopie van het kennisbestand naar een map. Zet die op een plek die je eigen back-up meeneemt.
+1038	De map voor de back-up bestaat niet: {0}
+1039	Het kennisbestand was te lang bezet.
+1040	De kopie is beschadigd en is weggegooid: {0}
+1041	Er is geen map voor de back-up gekozen.
+1042	Back-up geschreven: {0}
+1043	Back-up mislukt: {0}

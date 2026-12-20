@@ -1019,3 +1019,22 @@
 1022	Már létezik egy {0}. Előbb nézd meg, és tedd el az útból: {1}
 1023	Az új verziókat a GitHub-oldalról töltheted le.
 1024	A(z) {0} nincs összekötve a Neurogrammal. A szabályok átvételre kerülnek, a fájl változatlan marad.
+1025	Ezután az új tudás már csak a tudásfájlban van. Előbb állítsd be a biztonsági mentést az „Általános” alatt.
+1026	Mentés most
+1027	Kikapcsolás
+1028	Megtartott másolatok
+1029	Ennyi nap marad meg. A régebbi másolatokat a Neurogram maga törli.
+1030	A mappa nem érhető el
+1031	legutóbb {0} · {1}
+1032	még nincs másolat
+1033	Mappa a biztonsági mentéshez
+1034	Mentés …
+1035	Biztonsági mentés elkészült
+1036	Biztonsági mentés
+1037	Naponta egyszer teljes másolatot ír a tudásfájlról egy mappába. Tedd oda, ahonnan a saját biztonsági mentésed magával viszi.
+1038	A biztonsági mentés mappája nem létezik: {0}
+1039	A tudásfájl túl sokáig volt foglalt.
+1040	A másolat sérült, ezért el lett dobva: {0}
+1041	Nincs mappa kiválasztva a biztonsági mentéshez.
+1042	Biztonsági mentés elkészült: {0}
+1043	A biztonsági mentés nem sikerült: {0}

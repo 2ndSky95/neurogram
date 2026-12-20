@@ -1021,3 +1021,22 @@
 1022	Un fichier {0} existe déjà. Regarde-le et déplace-le d’abord : {1}
 1023	Les nouvelles versions se téléchargent depuis la page GitHub.
 1024	{0} n’est pas connecté à Neurogram. Les règles sont reprises, le fichier reste tel quel.
+1025	Ensuite, les nouvelles connaissances ne se trouvent plus que dans le fichier de connaissances. Configure d’abord la sauvegarde sous « Général ».
+1026	Sauvegarder maintenant
+1027	Désactiver
+1028	Copies à conserver
+1029	Autant de jours sont conservés. Neurogram supprime lui-même les copies plus anciennes.
+1030	Dossier inaccessible
+1031	dernière {0} · {1}
+1032	pas encore de copie
+1033	Dossier de sauvegarde
+1034	Sauvegarde …
+1035	Sauvegarde écrite
+1036	Sauvegarde
+1037	Écrit une fois par jour une copie complète du fichier de connaissances dans un dossier. Place-le là où ta propre sauvegarde le prend en charge.
+1038	Le dossier de sauvegarde n’existe pas : {0}
+1039	Le fichier de connaissances est resté occupé trop longtemps.
+1040	La copie est endommagée et a été rejetée : {0}
+1041	Aucun dossier n’est choisi pour la sauvegarde.
+1042	Sauvegarde écrite : {0}
+1043	Échec de la sauvegarde : {0}

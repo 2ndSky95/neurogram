@@ -1021,3 +1021,22 @@
 1022	Já existe um {0}. Veja e tire-o do caminho primeiro: {1}
 1023	As novas versões você baixa na página do GitHub.
 1024	{0} não está conectado ao Neurogram. As regras são importadas, o arquivo fica como está.
+1025	Depois disso, o conhecimento novo fica só no arquivo de conhecimento. Configure antes o backup em “Geral”.
+1026	Fazer backup agora
+1027	Desligar
+1028	Cópias a manter
+1029	Essa quantidade de dias é mantida. O Neurogram apaga sozinho as cópias mais antigas.
+1030	Pasta inacessível
+1031	último {0} · {1}
+1032	nenhuma cópia ainda
+1033	Pasta para o backup
+1034	Fazendo backup …
+1035	Backup gravado
+1036	Backup
+1037	Grava uma vez por dia uma cópia completa do arquivo de conhecimento em uma pasta. Coloque-a onde o seu próprio backup a inclua.
+1038	A pasta para o backup não existe: {0}
+1039	O arquivo de conhecimento ficou ocupado por tempo demais.
+1040	A cópia está danificada e foi descartada: {0}
+1041	Nenhuma pasta foi escolhida para o backup.
+1042	Backup gravado: {0}
+1043	Falha no backup: {0}

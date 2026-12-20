@@ -1019,3 +1019,22 @@
 1022	Tiedosto {0} on jo olemassa. Katso se ja siirrä se ensin pois: {1}
 1023	Uudet versiot lataat GitHub-sivulta.
 1024	{0} ei ole yhdistetty Neurogramiin. Säännöt tuodaan, tiedosto jää ennalleen.
+1025	Sen jälkeen uusi tieto on vain tietotiedostossa. Ota ensin varmuuskopio käyttöön kohdassa ”Yleiset”.
+1026	Varmuuskopioi nyt
+1027	Poista käytöstä
+1028	Säilytettävät kopiot
+1029	Näin monta päivää säilytetään. Vanhemmat kopiot Neurogram poistaa itse.
+1030	Kansio ei ole tavoitettavissa
+1031	viimeksi {0} · {1}
+1032	ei vielä kopiota
+1033	Varmuuskopion kansio
+1034	Varmuuskopioidaan …
+1035	Varmuuskopio kirjoitettu
+1036	Varmuuskopio
+1037	Kirjoittaa kerran päivässä täydellisen kopion tietotiedostosta kansioon. Sijoita se paikkaan, jonka oma varmuuskopiointisi ottaa mukaan.
+1038	Varmuuskopion kansiota ei ole: {0}
+1039	Tietotiedosto oli varattuna liian kauan.
+1040	Kopio on vioittunut ja se hylättiin: {0}
+1041	Varmuuskopiolle ei ole valittu kansiota.
+1042	Varmuuskopio kirjoitettu: {0}
+1043	Varmuuskopiointi epäonnistui: {0}
