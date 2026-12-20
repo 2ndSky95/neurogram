@@ -96,6 +96,13 @@
   .regeln label { display:flex; gap:8px; align-items:flex-start; padding:4px 6px; border-radius:4px; font-size:12px; color:var(--dim); cursor:pointer; }
   .regeln label:has(input:checked) { color:var(--tx); background:var(--acc-10); }
   @media (hover:hover) { .regeln label:hover { background:var(--card); } }
+  .dhaken.fest { cursor:default; align-items:center; } .dhaken.fest > .ico { color:var(--ok, #2ee6a4); flex:none; } .dhaken.fest > div { flex:1; }
+  .regeln.wahl { max-height:min(300px, 38vh); align-items:stretch; justify-content:flex-start; }
+  .regelgruppe { padding:6px 6px 2px; font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--faint, var(--dim)); }
+  .regel { display:flex; gap:10px; align-items:center; padding:4px 6px; border-radius:4px; font-size:12px; }
+  .regel > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; white-space:pre-wrap; }
+  .regel .segment { flex:none; } .regel .segment button { padding:2px 8px; font-size:11px; }
+  .regel.fest { color:var(--dim); }
   /* a model behind an address */
   .fernbox { display:flex; flex-direction:column; gap:6px; }
   .mz.fern { border-style:dashed; }

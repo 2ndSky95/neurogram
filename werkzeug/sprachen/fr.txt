@@ -978,3 +978,46 @@
 978	un jeu tourne en plein écran
 979	un programme tourne en plein écran
 980	« {0} » est en cours
+981	Ensuite, Neurogram te propose de reprendre tes fichiers de règles (CLAUDE.md et autres).
+982	Reprendre les règles
+983	Depuis CLAUDE.md, AGENTS.md et GEMINI.md. Les règles courtes vont dans le noyau, tout le reste devient une note. Rien n’est perdu.
+984	Restaurer
+985	Restauré
+986	Déjà converti.
+987	Un fichier {0} existe déjà. Déplace-le d’abord.
+988	Devient {0}. Une courte consigne expliquant à l’IA comment utiliser Neurogram prend sa place.
+989	{0} dans le noyau · {1} en notes · {2} par session
+990	déjà dans le noyau
+991	Note
+992	Ignorer
+993	Reprendre
+994	Neurogram lit tes fichiers de règles et transmet leur contenu à tous les outils IA connectés. Les originaux sont conservés en fichiers .old.
+995	Aucun fichier de règles trouvé. Neurogram connaît CLAUDE.md, AGENTS.md et GEMINI.md.
+996	Ce qui va où
+997	Les règles courtes et générales vont dans le noyau et valent à chaque session. Tout le reste devient une note et apparaît quand le sujet se présente. Tu peux changer chaque ligne.
+998	Reprise …
+999	Repris : {0} lignes dans le noyau, {1} notes
+1000	Vérifier maintenant
+1001	Installer maintenant
+1002	Quoi de neuf ?
+1003	La version {0} est disponible
+1004	Neurogram est à jour
+1005	GitHub est injoignable.
+1006	Téléchargement …
+1007	Neurogram va redémarrer …
+1009	Téléchargement … {0} %
+1010	Rechercher les mises à jour
+1011	Demande une fois par jour à GitHub s’il existe une nouvelle version. Seul le numéro de version est transmis. Rien n’est installé sans ton clic.
+1012	Nouvelle version
+1013	Neurogram télécharge l’installateur depuis GitHub, le vérifie puis redémarre.
+1014	{0} s
+1015	moins de {0} s
+1016	env. {0} s
+1017	GitHub est injoignable : {0}
+1018	La somme de contrôle ne correspond pas. La mise à jour n’a pas été installée.
+1019	Recherche d’abord les mises à jour.
+1020	Aucune mise à jour à installer pour ce système.
+1021	Neurogram ne connaît pas ce fichier : {0}
+1022	Un fichier {0} existe déjà. Regarde-le et déplace-le d’abord : {1}
+1023	Les nouvelles versions se téléchargent depuis la page GitHub.
+1024	{0} n’est pas connecté à Neurogram. Les règles sont reprises, le fichier reste tel quel.

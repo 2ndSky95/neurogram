@@ -976,3 +976,46 @@
 978	một trò chơi đang chạy toàn màn hình
 979	một chương trình đang chạy toàn màn hình
 980	“{0}” đang chạy
+981	Sau đó Neurogram đề nghị tiếp nhận các tệp quy tắc của bạn (CLAUDE.md và các tệp khác).
+982	Tiếp nhận quy tắc
+983	Từ CLAUDE.md, AGENTS.md và GEMINI.md. Quy tắc ngắn vào lõi, mọi thứ còn lại thành ghi chú. Không mất gì cả.
+984	Lấy lại
+985	Đã lấy lại
+986	Đã chuyển rồi.
+987	Đã có một tệp {0}. Hãy dọn nó đi trước.
+988	Sẽ thành {0}. Thay vào đó là một chỉ dẫn ngắn về cách AI dùng Neurogram.
+989	{0} vào lõi · {1} thành ghi chú · {2} mỗi phiên
+990	đã có trong lõi
+991	Ghi chú
+992	Bỏ qua
+993	Tiếp nhận
+994	Neurogram đọc các tệp quy tắc của bạn và chuyển nội dung cho mọi công cụ AI đã kết nối. Bản gốc được giữ lại dưới dạng tệp .old.
+995	Không tìm thấy tệp quy tắc. Neurogram biết CLAUDE.md, AGENTS.md và GEMINI.md.
+996	Cái gì vào đâu
+997	Quy tắc ngắn, chung vào lõi và áp dụng trong mọi phiên. Mọi thứ còn lại thành ghi chú và hiện ra khi nhắc đến chủ đề. Bạn có thể đổi từng dòng.
+998	Đang tiếp nhận …
+999	Đã tiếp nhận: {0} dòng trong lõi, {1} ghi chú
+1000	Kiểm tra ngay
+1001	Cài đặt ngay
+1002	Có gì mới?
+1003	Đã có phiên bản {0}
+1004	Neurogram đã là bản mới nhất
+1005	Không kết nối được GitHub.
+1006	Đang tải xuống …
+1007	Neurogram sắp khởi động lại …
+1009	Đang tải xuống … {0} %
+1010	Kiểm tra bản cập nhật
+1011	Mỗi ngày hỏi GitHub một lần xem có phiên bản mới không. Chỉ gửi số phiên bản. Không cài gì cho đến khi bạn bấm.
+1012	Phiên bản mới
+1013	Neurogram tải trình cài đặt từ GitHub, kiểm tra rồi khởi động lại.
+1014	{0} giây
+1015	dưới {0} giây
+1016	khoảng {0} giây
+1017	Không kết nối được GitHub: {0}
+1018	Mã kiểm tra không khớp. Bản cập nhật chưa được cài.
+1019	Hãy kiểm tra bản cập nhật trước.
+1020	Không có bản cập nhật nào để cài cho hệ thống này.
+1021	Neurogram không biết tệp này: {0}
+1022	Đã có một tệp {0}. Hãy xem và dọn nó đi trước: {1}
+1023	Bạn tải phiên bản mới từ trang GitHub.
+1024	{0} chưa kết nối với Neurogram. Quy tắc được tiếp nhận, tệp vẫn giữ nguyên.

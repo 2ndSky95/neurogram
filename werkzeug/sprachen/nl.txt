@@ -976,3 +976,46 @@
 978	er draait een game op volledig scherm
 979	er draait een programma op volledig scherm
 980	‘{0}’ draait
+981	Daarna biedt Neurogram aan je regelbestanden (CLAUDE.md en andere) over te nemen.
+982	Regels overnemen
+983	Uit CLAUDE.md, AGENTS.md en GEMINI.md. Korte regels gaan naar de kern, al het andere wordt een notitie. Er gaat niets verloren.
+984	Terughalen
+985	Teruggehaald
+986	Al omgezet.
+987	Er bestaat al een {0}. Ruim die eerst op.
+988	Wordt {0}. Op die plek komt een korte instructie over hoe de AI Neurogram gebruikt.
+989	{0} naar de kern · {1} als notitie · {2} per sessie
+990	al in de kern
+991	Notitie
+992	Weglaten
+993	Overnemen
+994	Neurogram leest je regelbestanden en geeft de inhoud door aan alle verbonden AI-tools. De originelen blijven bewaard als .old-bestand.
+995	Geen regelbestand gevonden. Neurogram kent CLAUDE.md, AGENTS.md en GEMINI.md.
+996	Wat komt waar
+997	Korte, algemene regels gaan naar de kern en gelden in elke sessie. Al het andere wordt een notitie en duikt op als het onderwerp ter sprake komt. Je kunt elke regel omzetten.
+998	Neemt over …
+999	Overgenomen: {0} regels in de kern, {1} notities
+1000	Nu zoeken
+1001	Nu installeren
+1002	Wat is er nieuw?
+1003	Versie {0} is beschikbaar
+1004	Neurogram is up-to-date
+1005	GitHub is niet bereikbaar.
+1006	Downloadt …
+1007	Neurogram start zo opnieuw …
+1009	Downloadt … {0} %
+1010	Naar updates zoeken
+1011	Vraagt GitHub één keer per dag naar een nieuwe versie. Alleen het versienummer wordt verstuurd. Er wordt pas geïnstalleerd als je klikt.
+1012	Nieuwe versie
+1013	Neurogram downloadt het installatieprogramma van GitHub, controleert het en start daarna opnieuw.
+1014	{0} s
+1015	minder dan {0} s
+1016	ca. {0} s
+1017	GitHub is niet bereikbaar: {0}
+1018	De controlesom klopt niet. De update is niet geïnstalleerd.
+1019	Zoek eerst naar updates.
+1020	Voor dit systeem is er geen update om te installeren.
+1021	Neurogram kent dit bestand niet: {0}
+1022	Er bestaat al een {0}. Bekijk die en ruim die eerst op: {1}
+1023	Nieuwe versies download je van de GitHub-pagina.
+1024	{0} is niet met Neurogram verbonden. De regels worden overgenomen, het bestand blijft zoals het is.

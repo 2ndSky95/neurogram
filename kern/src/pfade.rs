@@ -298,6 +298,9 @@ pub struct Einstellungen {
     pub claude: bool,
     #[serde(default = "ja")]
     pub autostart: bool,
+    /// Ask GitHub once a day whether there is a newer version. Nothing is installed without a click.
+    #[serde(default = "ja")]
+    pub updates: bool,
     /// Language of the windows: "auto" follows the system, otherwise a code such as "de", "en" or "pt-BR".
     #[serde(default = "auto")]
     pub sprache: String,

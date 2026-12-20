@@ -976,3 +976,46 @@
 978	peli on koko näytön tilassa
 979	ohjelma on koko näytön tilassa
 980	”{0}” on käynnissä
+981	Sen jälkeen Neurogram tarjoaa sääntötiedostojesi (CLAUDE.md ja muut) tuomista.
+982	Tuo säännöt
+983	Tiedostoista CLAUDE.md, AGENTS.md ja GEMINI.md. Lyhyet säännöt menevät ytimeen, kaikesta muusta tulee muistiinpano. Mitään ei katoa.
+984	Palauta
+985	Palautettu
+986	Jo vaihdettu.
+987	Tiedosto {0} on jo olemassa. Siirrä se ensin pois.
+988	Muuttuu tiedostoksi {0}. Tilalle tulee lyhyt ohje siitä, miten tekoäly käyttää Neurogramia.
+989	{0} ytimeen · {1} muistiinpanoksi · {2} istuntoa kohti
+990	jo ytimessä
+991	Muistiinpano
+992	Ohita
+993	Tuo
+994	Neurogram lukee sääntötiedostosi ja välittää niiden sisällön kaikille yhdistetyille tekoälytyökaluille. Alkuperäiset säilyvät .old-tiedostoina.
+995	Sääntötiedostoa ei löytynyt. Neurogram tuntee tiedostot CLAUDE.md, AGENTS.md ja GEMINI.md.
+996	Mikä menee minne
+997	Lyhyet, yleiset säännöt menevät ytimeen ja pätevät joka istunnossa. Kaikesta muusta tulee muistiinpano, joka nousee esiin, kun aihe tulee puheeksi. Voit vaihtaa jokaisen rivin.
+998	Tuodaan …
+999	Tuotu: {0} riviä ytimessä, {1} muistiinpanoa
+1000	Etsi nyt
+1001	Asenna nyt
+1002	Mitä uutta?
+1003	Versio {0} on saatavilla
+1004	Neurogram on ajan tasalla
+1005	GitHubiin ei saada yhteyttä.
+1006	Ladataan …
+1007	Neurogram käynnistyy pian uudelleen …
+1009	Ladataan … {0} %
+1010	Etsi päivityksiä
+1011	Kysyy GitHubista kerran päivässä uutta versiota. Vain versionumero lähetetään. Mitään ei asenneta ennen kuin napsautat.
+1012	Uusi versio
+1013	Neurogram lataa asennusohjelman GitHubista, tarkistaa sen ja käynnistyy sitten uudelleen.
+1014	{0} s
+1015	alle {0} s
+1016	n. {0} s
+1017	GitHubiin ei saada yhteyttä: {0}
+1018	Tarkistussumma ei täsmää. Päivitystä ei asennettu.
+1019	Etsi ensin päivityksiä.
+1020	Tälle järjestelmälle ei ole asennettavaa päivitystä.
+1021	Neurogram ei tunne tätä tiedostoa: {0}
+1022	Tiedosto {0} on jo olemassa. Katso se ja siirrä se ensin pois: {1}
+1023	Uudet versiot lataat GitHub-sivulta.
+1024	{0} ei ole yhdistetty Neurogramiin. Säännöt tuodaan, tiedosto jää ennalleen.

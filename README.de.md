@@ -160,6 +160,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 - **Verlauf:** Die Übersicht zeigt pro Tag oder pro Monat, wie oft gesucht wurde, wie viele Token geliefert und gegenüber ganzen Notizen gespart wurden und was neu ins Gedächtnis kam.
 - **Schutz sensibler Daten:** Passwörter, Schlüssel und Token werden beim Einlesen entfernt.
 - **Alles rücknehmbar:** Was die KI oder Neurogram eingetragen, geändert oder gelöscht hat, steht unter „Gelernt" und lässt sich zurücknehmen.
+- **Ein Regelwerk für alle Werkzeuge:** Deine Regeldateien werden einmal übernommen, ohne KI in Kern und Notizen sortiert und erreichen jedes verbundene Werkzeug. Werkzeuge mit Sitzungs-Hook bekommen den Kern über den Hook, alle anderen mit der Begrüßung des MCP-Servers (soweit das Werkzeug diese Begrüßung an sein Modell weitergibt).
 
 **Server**
 
@@ -177,6 +178,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 - **27 Sprachen:** Die Fenster folgen der Sprache des Systems, sonst Englisch, und lassen sich umstellen. Die Übersetzungen sind maschinell erstellt; Korrekturen sind willkommen (`werkzeug/sprachen/`).
 - **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
+- **Updates:** Neurogram fragt einmal am Tag bei GitHub nach einer neuen Version und zeigt sie unter *Allgemein*. Unter Windows lädt ein Klick den Installer, prüft ihn gegen die Prüfsumme der Version und installiert ihn. Abschaltbar.
 - **Macht Platz:** Läuft ein Spiel oder ein Vollbild-Programm und die KI fragt nichts, gibt Neurogram Arbeitsspeicher und Grafikspeicher frei. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.
 
 ## Suchmodelle
@@ -394,7 +396,9 @@ Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Ein
 
 - **Zurück geht jederzeit:** Beim Zurückstellen schreibt Neurogram auf Wunsch alle geänderten Notizen in den Ordner zurück.
 - **Als Markdown ausgeben:** Der ganze Bestand lässt sich jederzeit in einen Ordner schreiben, etwa als Sicherung oder für Obsidian.
-- **CLAUDE.md:** Auf Wunsch ersetzt Neurogram die eigene `CLAUDE.md` durch eine kurze Anweisung, wie Claude das Gedächtnis benutzt. Die alte Datei bleibt als `CLAUDE.md.old` erhalten, ausgewählte Regeln wandern in den Kern.
+- **Regeldateien (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`):** *Regeln übernehmen* (unter *Kern* und *KI-Werkzeuge*) liest deine Anweisungsdateien vollständig: Listen mit Unterpunkten, Absätze, Tabellen und Code-Blöcke. Kurze, allgemeine Regeln werden für den Kern vorgeschlagen, alles andere wird zur Notiz und taucht auf, wenn das Thema kommt; Regeln, die in mehreren Dateien stehen, werden zusammengelegt. Jede Zeile lässt sich vor dem Übernehmen umstellen. Danach steht in jeder Datei nur noch eine kurze Anweisung, wie die KI das Gedächtnis benutzt; das Original bleibt daneben als `.old` erhalten. *Zurückholen* stellt es wieder her. Die Datei eines Werkzeugs, das nicht mit Neurogram verbunden ist, bleibt, wie sie ist.
+
+<p align="center"><img src="docs/bilder/regeln.png" width="820" alt="Regeln übernehmen"></p>
 
 ## Befehlszeile
 
@@ -473,6 +477,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 - **KI-Werkzeuge:** Neurogram trägt in deren Einstellungen nur den eigenen Eintrag ein und lässt eine Datei unberührt, die es nicht sicher lesen kann.
 - **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude-Konto des Benutzers oder ein eigenes Modell.
 - Zugangsschlüssel werden unter Windows mit dem Windows-Konto verschlüsselt gespeichert, auf Linux und macOS in der eigenen Einstellungsdatei.
+- **Updates** (abschaltbar unter *Allgemein*): Einmal am Tag fragt Neurogram bei `api.github.com` nach der neuesten Version. Übertragen werden nur Name und Version des Programms; GitHub sieht dabei wie bei jedem Download deine IP-Adresse. Installiert wird nichts ohne Klick.
 - Der Desktop-Hintergrund zeigt keine Notiznamen oder Inhalte.
 
 ## Lizenz

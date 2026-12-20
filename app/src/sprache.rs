@@ -64,10 +64,6 @@ pub fn laden(app: &AppHandle) {
     *TAFEL.write().unwrap() = Some(tafel);
 }
 
-pub fn code() -> String {
-    TAFEL.read().unwrap().as_ref().map(|t| t.code.clone()).unwrap_or_else(|| "de".into())
-}
-
 /// The German text in the user's language; the German text itself where there is no translation.
 pub fn t(deutsch: &str) -> String {
     let wache = TAFEL.read().unwrap();

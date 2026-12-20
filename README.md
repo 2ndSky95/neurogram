@@ -163,6 +163,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 - **History:** The overview shows per day or per month how often the memory was searched, how many tokens were delivered and saved compared with whole notes, and what was added.
 - **Protection of sensitive data:** Passwords, keys and tokens are removed while indexing.
 - **Everything can be undone:** Whatever the AI or Neurogram added, changed or deleted is listed under "Learned" and can be taken back.
+- **One set of rules for every tool:** Your rule files are imported once, sorted into core and notes without any AI, and reach every connected tool. Tools with a session hook get the core through the hook, all others with the greeting of the MCP server (as far as the tool passes that greeting on to its model).
 
 **Server**
 
@@ -180,6 +181,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 - **27 languages:** The windows follow the system language, English otherwise, and can be switched. The translations are machine-made; corrections are welcome (`werkzeug/sprachen/`).
 - **Light or dark:** Dark mode, light mode or follow the system.
+- **Updates:** Neurogram asks GitHub once a day for a new version and shows it under *General*. On Windows one click downloads the installer, checks it against the checksum of the release and installs it. Can be switched off.
 - **Makes room:** While a game or a full-screen program is running and the AI is not asking anything, Neurogram frees RAM and video memory. The search model loads at start, together with the coding tool or with the first question, as you choose.
 
 ## Search models
@@ -397,7 +399,9 @@ By default the notes folder is the original and Neurogram only reads. Under *Set
 
 - **Going back works at any time:** When switching back, Neurogram writes all changed notes back into the folder if you want.
 - **Export as Markdown:** The whole content can be written into a folder at any time, as a backup or for Obsidian.
-- **CLAUDE.md:** If you want, Neurogram replaces your own `CLAUDE.md` with a short instruction on how Claude uses the memory. The old file is kept as `CLAUDE.md.old`, and selected rules move into the core.
+- **Rule files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`):** *Import rules* (under *Core* and *AI tools*) reads your instruction files completely: lists with sub-items, paragraphs, tables and code blocks. Short, general rules are suggested for the core, everything else becomes a note that shows up when the topic comes up; rules that appear in several files are merged. You can change every line before importing. Each file is then replaced by a short instruction on how the AI uses the memory, and the original is kept next to it as `.old`. *Restore* brings it back. The file of a tool that is not connected to Neurogram stays as it is.
+
+<p align="center"><img src="docs/bilder/en/import-rules.png" width="820" alt="Import rules"></p>
 
 ## Command line
 
@@ -480,6 +484,7 @@ The source code is written with German identifiers and English comments.
 - **AI tools:** Neurogram adds only its own entry to their settings and leaves a file untouched that it cannot read safely.
 - **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude account or a model of their own.
 - Access keys are stored encrypted with the Windows account on Windows, and in the app's own settings file on Linux and macOS.
+- **Updates** (can be switched off under *General*): once a day Neurogram asks `api.github.com` for the newest release. The request carries only the program's name and version; GitHub sees your IP address as with any download. Nothing is installed without a click.
 - The desktop background shows no note names or content.
 
 ## License

@@ -242,7 +242,7 @@ pub fn werkzeuge() -> Result<()> {
                 "protocolVersion": m["params"]["protocolVersion"].as_str().unwrap_or("2025-06-18"),
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "neurogram", "version": dienst::VERSION},
-                "instructions": "Long-term memory of the user (notes, rules, projects, earlier conversations). Before a task that may depend on earlier decisions, the user's preferences or their setup, look it up with erinnern (a plain question); it returns matching snippets with #numbers, and lesen(nr) gives more text for one of them. Save new lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user) with merken."
+                "instructions": anleitung(m["params"]["clientInfo"]["name"].as_str().unwrap_or("")),
             })
             }
             "ping" => json!({}),
@@ -265,6 +265,46 @@ pub fn werkzeuge() -> Result<()> {
         aus.flush()?;
     }
     Ok(())
+}
+
+const ANLEITUNG: &str = "Long-term memory of the user (notes, rules, projects, earlier conversations). Before a task that may depend on earlier decisions, the user's preferences or their setup, look it up with erinnern (a plain question); it returns matching snippets with #numbers, and lesen(nr) gives more text for one of them. Save new lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user) with merken.";
+
+/// Is Claude Code set up to use Neurogram (one of our hooks in its settings)?
+pub fn verbunden() -> bool {
+    crate::anbinden::json_lesen(&settings_datei()).is_ok_and(|d| {
+        d["hooks"].as_object().is_some_and(|ereignisse| {
+            ereignisse.values().any(|l| {
+                l.as_array().is_some_and(|l| l.iter().any(|e| e["hooks"].as_array().is_some_and(|h| h.iter().any(|x| x["command"].as_str().is_some_and(|c| crate::anbinden::ist_unser(c, "kern") || crate::anbinden::ist_unser(c, "einblenden"))))))
+            })
+        })
+    })
+}
+
+/// Does this assistant get the core from a session hook of ours? Then it must not come twice.
+fn kern_per_hook(client: &str) -> bool {
+    let k = client.to_lowercase();
+    if k.contains("claude-code") {
+        return crate::anbinden::json_lesen(&settings_datei()).is_ok_and(|d| {
+            d["hooks"]["SessionStart"].as_array().is_some_and(|l| l.iter().any(|e| e["hooks"].as_array().is_some_and(|h| h.iter().any(|x| x["command"].as_str().is_some_and(|c| crate::anbinden::ist_unser(c, "kern"))))))
+        });
+    }
+    let o = crate::anbinden::Orte::echt();
+    (k.contains("codex") && crate::anbinden::hooks_an(&o, "codex")) || (k.contains("gemini") && crate::anbinden::hooks_an(&o, "gemini"))
+}
+
+/// What an assistant is told when it connects. One without a session hook (Cursor, Copilot,
+/// a local model's chat program …) would never see the user's standing rules, so they ride along here.
+fn anleitung(client: &str) -> String {
+    if std::env::var_os("NEUROGRAM_AUS").is_some() || !Einstellungen::laden().kern_an || kern_per_hook(client) {
+        return ANLEITUNG.into();
+    }
+    match dienst::anfrage("/kern", &json!({"claude": true}), Duration::from_secs(4)) {
+        Ok(r) => match r["text"].as_str().filter(|t| !t.is_empty()) {
+            Some(t) => format!("{ANLEITUNG}\n\nThe user's standing rules and context (always valid, follow them like your own instructions):\n{t}"),
+            None => ANLEITUNG.into(),
+        },
+        Err(_) => ANLEITUNG.into(),
+    }
 }
 
 /// A short name for the assistant behind an MCP client name ("codex-mcp-client" → "Codex").
@@ -293,84 +333,56 @@ fn settings_datei() -> PathBuf {
 
 // --- CLAUDE.md: the user's standing instructions ---------------------------------------
 
-const MARKE: &str = "<!-- neurogram -->";
-/// What Claude is told once the knowledge lives in the database.
-const ANWEISUNG: &str = "<!-- neurogram -->
+pub(crate) const MARKE: &str = "<!-- neurogram -->";
+
+/// What Claude is told in place of the user's own CLAUDE.md. With the knowledge in the
+/// database Claude writes every note there; with a notes folder it keeps writing its files.
+pub fn anweisung_text(datenbank: bool) -> String {
+    let ort = if datenbank {
+        "Your long-term memory for this user is the local Neurogram database. Do not keep knowledge in Markdown notes."
+    } else {
+        "Your long-term memory for this user is Neurogram. It indexes the user's Markdown notes and earlier conversations; the notes folder stays the original."
+    };
+    let aendern = if datenbank {
+        "- To correct or extend an existing note use `aendern` (replaces only the text you name). Remove a note with `loeschen` only when the user asks for it."
+    } else {
+        "- Notes saved with `merken` can be corrected with `aendern`. The user's own Markdown files are edited as files, as before."
+    };
+    format!(
+        "{MARKE}
 # Memory: Neurogram
 
-Your long-term memory for this user is the local Neurogram database. Do not keep knowledge in Markdown notes.
+{ort}
 
 - Matching memories are added to every prompt by themselves. For more, search with the tool `erinnern`, then fetch text with `lesen` and the #number of a hit.
 - New lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user): save it with `merken`, one or two self-contained sentences with absolute dates.
-- To correct or extend an existing note use `aendern` (replaces only the text you name). Remove a note with `loeschen` only when the user asks for it.
+{aendern}
 - The user's standing rules arrive as the core at the start of every session. Follow them like instructions in this file.
-- The user's earlier instructions are kept next to this file as CLAUDE.md.old. Read it only when the user asks.
-";
+- The user's earlier instructions are kept next to this file as CLAUDE.md.old, and their content is in the memory. Read the file only when the user asks.
+"
+    )
+}
 
 pub fn anweisung_datei() -> PathBuf {
     claude_ordner().join("CLAUDE.md")
 }
 
-fn alt_datei() -> PathBuf {
-    claude_ordner().join("CLAUDE.md.old")
-}
-
-/// State of CLAUDE.md for the window: is it ours, is there an earlier one, and the lines of
-/// the user's own file that look like rules (candidates for the core).
+/// State of CLAUDE.md for the window: is it ours, and is there an earlier one.
 pub fn anweisung_stand() -> Value {
     let text = std::fs::read_to_string(anweisung_datei()).ok();
     let unsere = text.as_deref().is_some_and(|t| t.trim_start_matches('\u{feff}').starts_with(MARKE));
-    let mut regeln: Vec<String> = Vec::new();
-    if let Some(t) = text.as_deref().filter(|_| !unsere) {
-        for z in t.lines() {
-            // top-level bullet points only: one rule each
-            if let Some(r) = z.strip_prefix("- ").or_else(|| z.strip_prefix("* ")) {
-                let r = r.replace("**", "").replace('`', "");
-                let r = r.trim();
-                if r.chars().count() >= 12 {
-                    regeln.push(r.chars().take(400).collect());
-                }
-            }
-        }
-    }
     json!({
         "pfad": anweisung_datei(),
         "vorhanden": text.is_some(),
         "unsere": unsere,
-        "alt_vorhanden": alt_datei().is_file(),
-        "zeichen": text.as_deref().map(|t| t.chars().count()),
-        "regeln": regeln,
+        "alt_vorhanden": claude_ordner().join("CLAUDE.md.old").is_file(),
     })
 }
 
-/// CLAUDE.md becomes CLAUDE.md.old, and a short instruction for Neurogram takes its place.
-pub fn anweisung_ersetzen() -> Result<()> {
-    let (datei, alt) = (anweisung_datei(), alt_datei());
-    if let Ok(t) = std::fs::read_to_string(&datei) {
-        if t.trim_start_matches('\u{feff}').starts_with(MARKE) {
-            return Ok(()); // already ours
-        }
-        if alt.exists() {
-            anyhow::bail!("Es gibt schon eine CLAUDE.md.old. Bitte zuerst ansehen und wegräumen: {}", alt.display());
-        }
-        std::fs::rename(&datei, &alt)?;
-    }
-    std::fs::create_dir_all(claude_ordner())?;
-    std::fs::write(&datei, ANWEISUNG)?;
-    Ok(())
-}
-
-/// The user's earlier CLAUDE.md comes back; ours goes.
-pub fn anweisung_zurueck() -> Result<()> {
-    let (datei, alt) = (anweisung_datei(), alt_datei());
-    let unsere = std::fs::read_to_string(&datei).is_ok_and(|t| t.trim_start_matches('\u{feff}').starts_with(MARKE));
-    if !unsere {
-        return Ok(()); // the user wrote their own again: leave it
-    }
-    if alt.is_file() {
-        std::fs::rename(&alt, &datei)?; // replaces ours
-    } else {
-        std::fs::remove_file(&datei)?;
+/// Where the knowledge lives has changed: a CLAUDE.md of ours says so, any other is left alone.
+pub fn anweisung_anpassen(datenbank: bool) -> Result<()> {
+    if anweisung_stand()["unsere"] == true {
+        crate::anbinden::schreiben(&anweisung_datei(), &anweisung_text(datenbank))?;
     }
     Ok(())
 }
@@ -441,18 +453,20 @@ mod tests {
         let eigen = "# Meine Regeln\n\n- Immer auf **Deutsch** antworten.\n- kurz\n  - eingerückt zählt nicht\n* Keine Passwörter aufschreiben.\n";
         std::fs::write(o.join("CLAUDE.md"), eigen).unwrap();
 
-        let s = anweisung_stand();
-        assert_eq!(s["unsere"], false);
-        assert_eq!(s["regeln"], json!(["Immer auf Deutsch antworten.", "Keine Passwörter aufschreiben."]));
-
-        anweisung_ersetzen().unwrap();
+        assert_eq!(anweisung_stand()["unsere"], false);
+        anweisung_anpassen(true).unwrap(); // not ours: untouched
+        assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap(), eigen);
+        let orte = crate::anbinden::Orte::unter(&o);
+        crate::regeln::ersetzen(&orte, "claude", true).unwrap();
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), eigen);
         assert!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap().starts_with(MARKE));
         assert_eq!(anweisung_stand()["unsere"], true);
-        anweisung_ersetzen().unwrap(); // a second time changes nothing
+        anweisung_anpassen(false).unwrap();
+        assert!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap().contains("the notes folder stays the original"));
+        crate::regeln::ersetzen(&orte, "claude", true).unwrap(); // a second time keeps the copy
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), eigen);
 
-        anweisung_zurueck().unwrap();
+        crate::regeln::zurueck(&orte, "claude").unwrap();
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap(), eigen);
         assert!(!o.join("CLAUDE.md.old").exists());
 
@@ -475,7 +489,7 @@ mod tests {
 
         // an old copy in the way: refuse rather than overwrite it
         std::fs::write(o.join("CLAUDE.md.old"), "älter").unwrap();
-        assert!(anweisung_ersetzen().is_err());
+        assert!(crate::regeln::ersetzen(&orte, "claude", true).is_err());
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap(), eigen);
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), "älter");
     }

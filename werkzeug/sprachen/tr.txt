@@ -976,3 +976,46 @@
 978	bir oyun tam ekran çalışıyor
 979	bir program tam ekran çalışıyor
 980	“{0}” çalışıyor
+981	Ardından Neurogram kural dosyalarını (CLAUDE.md ve diğerleri) devralmayı önerir.
+982	Kuralları devral
+983	CLAUDE.md, AGENTS.md ve GEMINI.md dosyalarından. Kısa kurallar çekirdeğe girer, geri kalan her şey not olur. Hiçbir şey kaybolmaz.
+984	Geri al
+985	Geri alındı
+986	Zaten dönüştürüldü.
+987	Zaten bir {0} var. Lütfen önce onu kaldır.
+988	{0} olur. Yerine, yapay zekanın Neurogram'ı nasıl kullanacağını anlatan kısa bir yönerge gelir.
+989	{0} çekirdeğe · {1} not olarak · oturum başına {2}
+990	zaten çekirdekte
+991	Not
+992	Atla
+993	Devral
+994	Neurogram kural dosyalarını okur ve içeriklerini bağlı tüm yapay zeka araçlarına iletir. Asılları .old dosyası olarak kalır.
+995	Kural dosyası bulunamadı. Neurogram CLAUDE.md, AGENTS.md ve GEMINI.md dosyalarını tanır.
+996	Ne nereye gider
+997	Kısa, genel kurallar çekirdeğe girer ve her oturumda geçerlidir. Geri kalan her şey not olur ve konu açılınca ortaya çıkar. Her satırı değiştirebilirsin.
+998	Devralınıyor …
+999	Devralındı: çekirdekte {0} satır, {1} not
+1000	Şimdi ara
+1001	Şimdi kur
+1002	Yenilikler neler?
+1003	{0} sürümü hazır
+1004	Neurogram güncel
+1005	GitHub'a ulaşılamıyor.
+1006	İndiriliyor …
+1007	Neurogram birazdan yeniden başlayacak …
+1009	İndiriliyor … % {0}
+1010	Güncellemeleri ara
+1011	Günde bir kez GitHub'a yeni sürüm olup olmadığını sorar. Yalnızca sürüm numarası gönderilir. Sen tıklamadan hiçbir şey kurulmaz.
+1012	Yeni sürüm
+1013	Neurogram kurulum dosyasını GitHub'dan indirir, doğrular ve ardından yeniden başlar.
+1014	{0} sn
+1015	{0} sn'den az
+1016	yakl. {0} sn
+1017	GitHub'a ulaşılamıyor: {0}
+1018	Sağlama toplamı uyuşmuyor. Güncelleme kurulmadı.
+1019	Önce güncellemeleri ara.
+1020	Bu sistem için kurulacak bir güncelleme yok.
+1021	Neurogram bu dosyayı tanımıyor: {0}
+1022	Zaten bir {0} var. Lütfen önce ona bak ve kaldır: {1}
+1023	Yeni sürümleri GitHub sayfasından indirirsin.
+1024	{0} Neurogram'a bağlı değil. Kurallar devralınır, dosya olduğu gibi kalır.

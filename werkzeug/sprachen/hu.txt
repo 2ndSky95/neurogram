@@ -976,3 +976,46 @@
 978	egy játék fut teljes képernyőn
 979	egy program fut teljes képernyőn
 980	„{0}” fut
+981	Ezután a Neurogram felajánlja, hogy átveszi a szabályfájljaidat (CLAUDE.md és mások).
+982	Szabályok átvétele
+983	A CLAUDE.md, AGENTS.md és GEMINI.md fájlokból. A rövid szabályok a magba kerülnek, minden más jegyzet lesz. Semmi sem vész el.
+984	Visszaállítás
+985	Visszaállítva
+986	Már átállítva.
+987	Már létezik egy {0}. Előbb tedd el az útból.
+988	{0} lesz belőle. A helyére egy rövid utasítás kerül arról, hogyan használja az MI a Neurogramot.
+989	{0} a magba · {1} jegyzetként · {2} munkamenetenként
+990	már a magban
+991	Jegyzet
+992	Kihagyás
+993	Átvétel
+994	A Neurogram beolvassa a szabályfájljaidat, és a tartalmukat átadja minden csatlakoztatott MI-eszköznek. Az eredetik .old fájlként megmaradnak.
+995	Nem található szabályfájl. A Neurogram a CLAUDE.md, AGENTS.md és GEMINI.md fájlokat ismeri.
+996	Mi hová kerül
+997	A rövid, általános szabályok a magba kerülnek, és minden munkamenetben érvényesek. Minden más jegyzet lesz, és akkor bukkan fel, amikor a téma előkerül. Minden sort átállíthatsz.
+998	Átvétel …
+999	Átvéve: {0} sor a magban, {1} jegyzet
+1000	Keresés most
+1001	Telepítés most
+1002	Mi az újdonság?
+1003	Megjelent a(z) {0} verzió
+1004	A Neurogram naprakész
+1005	A GitHub nem érhető el.
+1006	Letöltés …
+1007	A Neurogram mindjárt újraindul …
+1009	Letöltés … {0} %
+1010	Frissítések keresése
+1011	Naponta egyszer megkérdezi a GitHubot, van-e új verzió. Csak a verziószám kerül átvitelre. Semmi sem települ a kattintásod nélkül.
+1012	Új verzió
+1013	A Neurogram letölti a telepítőt a GitHubról, ellenőrzi, majd újraindul.
+1014	{0} mp
+1015	{0} mp alatt
+1016	kb. {0} mp
+1017	A GitHub nem érhető el: {0}
+1018	Az ellenőrzőösszeg nem egyezik. A frissítés nem települt.
+1019	Előbb keress frissítéseket.
+1020	Ehhez a rendszerhez nincs telepíthető frissítés.
+1021	A Neurogram nem ismeri ezt a fájlt: {0}
+1022	Már létezik egy {0}. Előbb nézd meg, és tedd el az útból: {1}
+1023	Az új verziókat a GitHub-oldalról töltheted le.
+1024	A(z) {0} nincs összekötve a Neurogrammal. A szabályok átvételre kerülnek, a fájl változatlan marad.

@@ -1,6 +1,6 @@
 [package]
 name = "neurogram-app"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 
 [[bin]]
@@ -21,6 +21,7 @@ anyhow = "1"
 dirs = "6"
 walkdir = "2"
 ureq = "3"
+sha2 = "0.10"
 rusqlite = { version = "0.44", features = ["bundled"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 

@@ -976,3 +976,46 @@
 978	ett spel körs i helskärm
 979	ett program körs i helskärm
 980	”{0}” körs
+981	Därefter erbjuder Neurogram att ta över dina regelfiler (CLAUDE.md och andra).
+982	Ta över regler
+983	Från CLAUDE.md, AGENTS.md och GEMINI.md. Korta regler hamnar i kärnan, allt annat blir en anteckning. Inget går förlorat.
+984	Hämta tillbaka
+985	Återställd
+986	Redan omställd.
+987	Det finns redan en {0}. Flytta undan den först.
+988	Blir {0}. I dess ställe kommer en kort instruktion om hur AI:n använder Neurogram.
+989	{0} till kärnan · {1} som anteckning · {2} per session
+990	redan i kärnan
+991	Anteckning
+992	Hoppa över
+993	Ta över
+994	Neurogram läser dina regelfiler och ger innehållet vidare till alla anslutna AI-verktyg. Originalen finns kvar som .old-filer.
+995	Ingen regelfil hittades. Neurogram känner till CLAUDE.md, AGENTS.md och GEMINI.md.
+996	Vad hamnar var
+997	Korta, allmänna regler hamnar i kärnan och gäller i varje session. Allt annat blir en anteckning och dyker upp när ämnet kommer. Du kan ändra varje rad.
+998	Tar över …
+999	Övertaget: {0} rader i kärnan, {1} anteckningar
+1000	Sök nu
+1001	Installera nu
+1002	Vad är nytt?
+1003	Version {0} finns
+1004	Neurogram är aktuellt
+1005	GitHub går inte att nå.
+1006	Laddar ner …
+1007	Neurogram startar strax om …
+1009	Laddar ner … {0} %
+1010	Sök efter uppdateringar
+1011	Frågar GitHub en gång om dagen efter en ny version. Bara versionsnumret skickas. Inget installeras förrän du klickar.
+1012	Ny version
+1013	Neurogram laddar ner installationsprogrammet från GitHub, kontrollerar det och startar sedan om.
+1014	{0} s
+1015	under {0} s
+1016	ca {0} s
+1017	GitHub går inte att nå: {0}
+1018	Kontrollsumman stämmer inte. Uppdateringen installerades inte.
+1019	Sök efter uppdateringar först.
+1020	Det finns ingen uppdatering att installera för det här systemet.
+1021	Neurogram känner inte till den här filen: {0}
+1022	Det finns redan en {0}. Titta på den och flytta undan den först: {1}
+1023	Nya versioner laddar du ner från GitHub-sidan.
+1024	{0} är inte ansluten till Neurogram. Reglerna tas över, filen lämnas som den är.

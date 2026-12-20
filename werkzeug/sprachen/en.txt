@@ -978,3 +978,46 @@
 978	a game is running in full screen
 979	a program is running in full screen
 980	“{0}” is running
+981	Afterwards Neurogram offers to import your rule files (CLAUDE.md and others).
+982	Import rules
+983	From CLAUDE.md, AGENTS.md and GEMINI.md. Short rules go into the core, everything else becomes a note. Nothing is lost.
+984	Restore
+985	Restored
+986	Already switched.
+987	There is already a {0}. Please move it away first.
+988	Becomes {0}. A short instruction on how the AI uses Neurogram takes its place.
+989	{0} into the core · {1} as notes · {2} per session
+990	already in the core
+991	Note
+992	Skip
+993	Import
+994	Neurogram reads your rule files and passes their content on to all connected AI tools. The originals are kept as .old files.
+995	No rule file found. Neurogram knows CLAUDE.md, AGENTS.md and GEMINI.md.
+996	What goes where
+997	Short, general rules go into the core and apply in every session. Everything else becomes a note and shows up when the topic comes up. You can change every line.
+998	Importing …
+999	Imported: {0} lines in the core, {1} notes
+1000	Check now
+1001	Install now
+1002	What's new?
+1003	Version {0} is available
+1004	Neurogram is up to date
+1005	GitHub cannot be reached.
+1006	Downloading …
+1007	Neurogram will restart in a moment …
+1009	Downloading … {0} %
+1010	Check for updates
+1011	Asks GitHub once a day for a new version. Only the version number is sent. Nothing is installed until you click.
+1012	New version
+1013	Neurogram downloads the installer from GitHub, verifies it and then restarts.
+1014	{0} s
+1015	under {0} s
+1016	approx. {0} s
+1017	GitHub cannot be reached: {0}
+1018	The checksum does not match. The update was not installed.
+1019	Check for updates first.
+1020	There is no update to install for this system.
+1021	Neurogram does not know this file: {0}
+1022	There is already a {0}. Please look at it and move it away first: {1}
+1023	You download new versions from the GitHub page.
+1024	{0} is not connected to Neurogram. The rules are imported, the file stays as it is.

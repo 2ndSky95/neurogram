@@ -978,3 +978,46 @@
 978	hay un juego a pantalla completa
 979	hay un programa a pantalla completa
 980	«{0}» está en ejecución
+981	Después, Neurogram te ofrece incorporar tus archivos de reglas (CLAUDE.md y otros).
+982	Incorporar reglas
+983	De CLAUDE.md, AGENTS.md y GEMINI.md. Las reglas cortas van al núcleo, todo lo demás se convierte en nota. No se pierde nada.
+984	Recuperar
+985	Recuperado
+986	Ya está cambiado.
+987	Ya existe un {0}. Apártalo primero.
+988	Pasa a ser {0}. En su lugar queda una instrucción breve sobre cómo la IA usa Neurogram.
+989	{0} al núcleo · {1} como notas · {2} por sesión
+990	ya en el núcleo
+991	Nota
+992	Omitir
+993	Incorporar
+994	Neurogram lee tus archivos de reglas y pasa su contenido a todas las herramientas de IA conectadas. Los originales se conservan como archivos .old.
+995	No se encontró ningún archivo de reglas. Neurogram conoce CLAUDE.md, AGENTS.md y GEMINI.md.
+996	Qué va a dónde
+997	Las reglas cortas y generales van al núcleo y valen en cada sesión. Todo lo demás se convierte en nota y aparece cuando surge el tema. Puedes cambiar cada línea.
+998	Incorporando …
+999	Incorporado: {0} líneas en el núcleo, {1} notas
+1000	Buscar ahora
+1001	Instalar ahora
+1002	¿Qué hay de nuevo?
+1003	La versión {0} está disponible
+1004	Neurogram está actualizado
+1005	No se puede acceder a GitHub.
+1006	Descargando …
+1007	Neurogram se reiniciará enseguida …
+1009	Descargando … {0} %
+1010	Buscar actualizaciones
+1011	Pregunta a GitHub una vez al día si hay una versión nueva. Solo se envía el número de versión. No se instala nada hasta que hagas clic.
+1012	Versión nueva
+1013	Neurogram descarga el instalador de GitHub, lo comprueba y luego se reinicia.
+1014	{0} s
+1015	menos de {0} s
+1016	aprox. {0} s
+1017	No se puede acceder a GitHub: {0}
+1018	La suma de comprobación no coincide. La actualización no se instaló.
+1019	Busca actualizaciones primero.
+1020	No hay ninguna actualización que instalar para este sistema.
+1021	Neurogram no conoce este archivo: {0}
+1022	Ya existe un {0}. Revísalo y apártalo primero: {1}
+1023	Las versiones nuevas se descargan desde la página de GitHub.
+1024	{0} no está conectado a Neurogram. Las reglas se incorporan, el archivo queda como está.

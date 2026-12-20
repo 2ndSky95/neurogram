@@ -976,3 +976,46 @@
 978	et spil kører i fuld skærm
 979	et program kører i fuld skærm
 980	„{0}“ kører
+981	Bagefter tilbyder Neurogram at overtage dine regelfiler (CLAUDE.md og andre).
+982	Overtag regler
+983	Fra CLAUDE.md, AGENTS.md og GEMINI.md. Korte regler kommer i kernen, alt andet bliver til en note. Intet går tabt.
+984	Hent tilbage
+985	Hentet tilbage
+986	Allerede omstillet.
+987	Der findes allerede en {0}. Ryd den væk først.
+988	Bliver til {0}. I stedet kommer en kort anvisning om, hvordan AI’en bruger Neurogram.
+989	{0} i kernen · {1} som note · {2} pr. session
+990	allerede i kernen
+991	Note
+992	Udelad
+993	Overtag
+994	Neurogram læser dine regelfiler og giver indholdet videre til alle forbundne AI-værktøjer. Originalerne bevares som .old-filer.
+995	Ingen regelfil fundet. Neurogram kender CLAUDE.md, AGENTS.md og GEMINI.md.
+996	Hvad kommer hvor
+997	Korte, generelle regler kommer i kernen og gælder i hver session. Alt andet bliver til en note og dukker op, når emnet kommer. Du kan ændre hver linje.
+998	Overtager …
+999	Overtaget: {0} linjer i kernen, {1} noter
+1000	Søg nu
+1001	Installer nu
+1002	Hvad er nyt?
+1003	Version {0} er klar
+1004	Neurogram er opdateret
+1005	GitHub kan ikke nås.
+1006	Henter …
+1007	Neurogram genstarter om lidt …
+1009	Henter … {0} %
+1010	Søg efter opdateringer
+1011	Spørger GitHub én gang om dagen efter en ny version. Kun versionsnummeret sendes. Intet installeres, før du klikker.
+1012	Ny version
+1013	Neurogram henter installationsprogrammet fra GitHub, kontrollerer det og genstarter derefter.
+1014	{0} s
+1015	under {0} s
+1016	ca. {0} s
+1017	GitHub kan ikke nås: {0}
+1018	Kontrolsummen passer ikke. Opdateringen blev ikke installeret.
+1019	Søg efter opdateringer først.
+1020	Der er ingen opdatering at installere til dette system.
+1021	Neurogram kender ikke denne fil: {0}
+1022	Der findes allerede en {0}. Se på den og ryd den væk først: {1}
+1023	Nye versioner henter du fra GitHub-siden.
+1024	{0} er ikke forbundet med Neurogram. Reglerne overtages, filen bliver, som den er.

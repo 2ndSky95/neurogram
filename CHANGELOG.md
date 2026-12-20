@@ -2,6 +2,32 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.0) – 2026-12-20
+
+Neurogram 0.6.0 imports your rule files for every AI tool without losing a line, and updates itself from GitHub.
+
+### New
+
+**Import rules**
+- One window for `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`, under *Core* and *AI tools*.
+- The files are read completely: lists with sub-items, numbered lists, paragraphs, tables and code blocks. Before, only top-level list items were recognised and the rest stayed in the `.old` file.
+- Every piece gets a suggestion without any AI: short, general rules go into the core, everything specific (addresses, paths, tables, code) becomes a note that shows up when the topic comes up. Each line can be switched to *Core*, *Note* or *Skip*; a counter shows what the core will cost per session.
+- Rules that appear in several files are merged, and rules that are already in the core are marked.
+- Each file is replaced by a short instruction; the original stays next to it as `.old`. *Restore* brings it back. A missing file is never created, and the file of a tool that is not connected to Neurogram stays as it is (its rules are imported all the same).
+
+**The core for every tool**
+- Tools without a session hook now receive the core with the greeting of the MCP server, so the standing rules also reach tools that cannot run hooks. Whether a tool passes that greeting on to its model is up to the tool.
+
+**Updates from GitHub**
+- Neurogram asks GitHub once a day for a new version and shows it under *General* and in the tray tooltip.
+- Windows: one click downloads the installer, checks it against the SHA-256 checksum of the release, installs it and starts Neurogram again. Linux and macOS: a link to the release page.
+- The check can be switched off. It sends only the program's name and version.
+
+### Changed
+
+- Switching the knowledge to the database no longer touches `CLAUDE.md` itself; it offers the new import window afterwards. A `CLAUDE.md` written by Neurogram follows the place where the knowledge lives.
+- Answer times of the search models and "from 60 %" on the retrieval page are now translated and use the number format of the language.
+
 ## [0.5.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.5.0) – 2026-12-20
 
 Neurogram 0.5.0 speaks 27 languages, gets a light mode, frees RAM and video memory for games and shows the memory in new shapes.

@@ -119,26 +119,6 @@ function ortKarte() {
 async function umstiegDialog() {
   let st;
   try { st = await invoke("umstieg_stand"); } catch (e) { return melde(T("Der Dienst antwortet nicht:") + " " + e, true); }
-  const md = st.claude_md, fremd = md.vorhanden && !md.unsere;
-  const mdHaken = el("input", { type: "checkbox", checked: fremd && !md.alt_vorhanden, disabled: !fremd || md.alt_vorhanden });
-  const regeln = el("div.regeln");
-  const gewaehlt = new Set();
-  const zaehler = el("span.leise.klein");
-  const zaehlen = () => zaehler.textContent = gewaehlt.size ? T("{0} gewählt · {1} zu jedem Sitzungsbeginn", gewaehlt.size, token([...gewaehlt].join(" ").length / 4)) : T("nichts gewählt");
-  for (const r of md.regeln || []) {
-    const h = el("input", { type: "checkbox" });
-    h.onchange = () => { h.checked ? gewaehlt.add(r) : gewaehlt.delete(r); zaehlen(); };
-    regeln.append(el("label", {}, h, el("span", { text: r })));
-  }
-  zaehlen();
-  const mdBox = el("div.dblock" + (fremd ? "" : ".aus"), {},
-    el("label.dhaken", {}, mdHaken, el("div", {}, el("b", { text: T("CLAUDE.md ersetzen") }),
-      el("span", { text: !md.vorhanden ? T("Du hast keine CLAUDE.md. Es wird nichts angelegt.") : md.unsere ? T("Ist schon die kurze Anweisung von Neurogram.")
-        : md.alt_vorhanden ? T("Es gibt schon eine CLAUDE.md.old. Bitte zuerst wegräumen, dann geht dieser Schritt.")
-        : T("Deine bisherige Anweisung wird zu CLAUDE.md.old umbenannt. An ihre Stelle kommt eine kurze englische, die Claude nur noch sagt, wie es Neurogram benutzt.") }))),
-    fremd && (md.regeln || []).length ? el("div.regelkopf", {}, el("b", { text: T("Was soll Claude weiterhin immer wissen?") }), zaehler) : null,
-    fremd && (md.regeln || []).length ? el("span.leise.klein", { text: T("Das stand bisher in deiner CLAUDE.md. Angehakte Zeilen kommen in den Kern und gelten weiter in jeder Sitzung. Regeln über den Notizen-Ordner brauchst du nicht mehr.") }) : null,
-    fremd && (md.regeln || []).length ? regeln : null);
   const los = el("button.btn.pri", { text: T("Jetzt umstellen") });
   const ab = el("button.btn", { text: T("Abbrechen") });
   const zu = fensterchen(T("Auf Datenbank umstellen"), [
@@ -148,14 +128,15 @@ async function umstiegDialog() {
     schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen merken, aendern und loeschen. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
     schritt("undo", T("4. Alles bleibt rücknehmbar"), T("Jede Änderung steht unter „Gelernt“ und lässt sich einzeln zurücknehmen. „Als Markdown ausgeben“ macht jederzeit wieder Dateien daraus, und der Weg zurück zum Ordner bleibt offen.")),
     st.ohne_text ? hinweis("info", T("{0} ältere Notizen haben noch keinen Volltext. Der letzte Abgleich holt ihn nach.", zahl(st.ohne_text))) : null,
-    mdBox,
+    hinweis("info", T("Danach bietet Neurogram an, deine Regeldateien (CLAUDE.md und andere) zu übernehmen.")),
   ], [ab, los]);
   ab.onclick = zu;
   los.onclick = async () => {
     los.disabled = ab.disabled = true; los.textContent = T("Stellt um …");
     try {
-      await invoke("umstieg", { wahl: { ziel: "datenbank", claude_md: mdHaken.checked, kern: [...gewaehlt] } });
+      await invoke("umstieg", { wahl: { ziel: "datenbank", claude_md: false } });
       E.wissen_ort = "datenbank"; zu(); melde(T("Umgestellt · Dienst startet neu")); zeigeBereich("quellen");
+      regelnDialog(true);
     } catch (e) { los.disabled = ab.disabled = false; los.textContent = T("Jetzt umstellen"); melde(TF(String(e)), true); }
   };
 }
@@ -182,6 +163,78 @@ async function zurueckDialog() {
       const r = await invoke("umstieg", { wahl: { ziel: "notizen", claude_md: md.checked, zurueckschreiben: schreiben.checked } });
       E.wissen_ort = "notizen"; zu(); melde(r.geschrieben ? T("Zurückgestellt · {0} Dateien geschrieben", zahl(r.geschrieben)) : T("Zurückgestellt")); zeigeBereich("quellen");
     } catch (e) { los.disabled = ab.disabled = false; los.textContent = T("Zurückstellen"); melde(TF(String(e)), true); }
+  };
+}
+
+// --- the user's instruction files (CLAUDE.md, AGENTS.md, GEMINI.md) -------------------------
+/** A row with a button that opens the take-over window; used on the pages "Kern" and "KI-Werkzeuge". */
+function regelnZeile() {
+  const b = el("button.btn.klein", {}, ico("down"), T("Regeln übernehmen"));
+  b.onclick = () => regelnDialog();
+  return opt(T("Regeln übernehmen"), T("Aus CLAUDE.md, AGENTS.md und GEMINI.md. Kurze Regeln kommen in den Kern, alles andere wird zur Notiz. Nichts geht verloren."), b);
+}
+/** Shows every piece of the instruction files with a suggestion and takes them over in one go.
+ *  `leise`: opened by the program itself; says nothing when there is nothing to take over. */
+async function regelnDialog(leise) {
+  let st = null;
+  // right after a switch the service is still restarting
+  for (let i = 0; i < (leise ? 12 : 1) && !st; i++) {
+    try { st = await invoke("regeln_stand"); } catch (e) { if (!leise) return melde(T("Der Dienst antwortet nicht:") + " " + e, true); await new Promise(r => setTimeout(r, 1500)); }
+  }
+  if (!st) return;
+  const da = st.dateien.filter(d => d.vorhanden);
+  const offen = da.filter(d => !d.unsere);
+  if (leise && !offen.length) return;
+  let zu = () => {};
+  const ersetzen = new Set(offen.filter(d => !d.alt_vorhanden && d.verbunden).map(d => d.id));
+  const dateien = el("div.dblock");
+  for (const d of da) {
+    const alt = d.datei + ".old";
+    if (d.unsere) {
+      const b = el("button.btn.klein", { text: T("Zurückholen"), disabled: !d.alt_vorhanden && d.id !== "claude" });
+      b.onclick = async () => { b.disabled = true; try { await invoke("regeln_zurueck", { id: d.id }); zu(); melde(T("Zurückgeholt")); regelnDialog(); } catch (e) { b.disabled = false; melde(TF(String(e)), true); } };
+      dateien.append(el("div.dhaken.fest", {}, ico("check"), el("div", {}, el("b", { text: d.datei + " · " + d.name }), el("span", { text: T("Schon umgestellt.") })), b));
+      continue;
+    }
+    const h = el("input", { type: "checkbox", checked: ersetzen.has(d.id), disabled: d.alt_vorhanden || !d.verbunden });
+    h.onchange = () => h.checked ? ersetzen.add(d.id) : ersetzen.delete(d.id);
+    dateien.append(el("label.dhaken", {}, h, el("div", {}, el("b", { text: d.datei + " · " + d.name }),
+      el("span", { text: !d.verbunden ? T("{0} ist nicht mit Neurogram verbunden. Die Regeln werden übernommen, die Datei bleibt, wie sie ist.", d.name) : d.alt_vorhanden ? T("Es gibt schon eine {0}. Bitte zuerst wegräumen.", alt) : T("Wird zu {0}. An ihre Stelle kommt eine kurze Anweisung, wie die KI Neurogram benutzt.", alt) }))));
+  }
+  const stuecke = st.stuecke.map(x => ({ ...x }));
+  const zaehler = el("span.leise.klein");
+  const zaehlen = () => {
+    const k = stuecke.filter(x => x.art === "kern");
+    zaehler.textContent = T("{0} in den Kern · {1} als Notiz · {2} je Sitzung", k.length, stuecke.filter(x => x.art === "notiz").length, token(k.reduce((n, x) => n + x.text.length, 0) / 4));
+  };
+  const liste = el("div.regeln.wahl");
+  let kopf = null;
+  for (const x of stuecke) {
+    if (x.ueberschrift !== kopf && x.ueberschrift) liste.append(el("div.regelgruppe", { text: x.ueberschrift }));
+    kopf = x.ueberschrift;
+    const text = el("span", { text: x.text.length > 220 ? x.text.slice(0, 220).trimEnd() + " …" : x.text, title: x.text.length > 220 ? x.text : "" });
+    liste.append(el("div.regel" + (x.art === "da" ? ".fest" : ""), {}, text,
+      x.art === "da" ? el("span.marke-klein", { text: T("schon im Kern") })
+        : segment([["kern", T("Kern")], ["notiz", T("Notiz")], ["weg", T("Weg")]], x.art, w => { x.art = w; zaehlen(); })));
+  }
+  zaehlen();
+  const los = el("button.btn.pri", { text: T("Übernehmen"), disabled: !offen.length });
+  const ab = el("button.btn", { text: offen.length ? T("Abbrechen") : T("Schließen") });
+  zu = fensterchen(T("Regeln übernehmen"), [
+    el("p.dtext", { text: T("Neurogram liest deine Regeldateien und gibt ihren Inhalt an alle verbundenen KI-Werkzeuge weiter. Die Originale bleiben als .old-Datei erhalten.") }),
+    da.length ? dateien : hinweis("info", T("Keine Regeldatei gefunden. Neurogram kennt CLAUDE.md, AGENTS.md und GEMINI.md.")),
+    stuecke.length ? el("div.regelkopf", {}, el("b", { text: T("Was wohin kommt") }), zaehler) : null,
+    stuecke.length ? el("span.leise.klein", { text: T("Kurze, allgemeine Regeln kommen in den Kern und gelten in jeder Sitzung. Alles andere wird zur Notiz und taucht auf, wenn das Thema kommt. Du kannst jede Zeile umstellen.") }) : null,
+    stuecke.length ? liste : null,
+  ], offen.length ? [ab, los] : [ab]);
+  ab.onclick = zu;
+  los.onclick = async () => {
+    los.disabled = ab.disabled = true; los.textContent = T("Übernimmt …");
+    try {
+      const r = await invoke("regeln_uebernehmen", { wahl: { stuecke, ersetzen: [...ersetzen] } });
+      zu(); melde(T("Übernommen: {0} Zeilen im Kern, {1} Notizen", r.kern, r.notizen));
+      const offenB = $("#nav button.an"); if (offenB) zeigeBereich(offenB.dataset.b);
+    } catch (e) { los.disabled = ab.disabled = false; los.textContent = T("Übernehmen"); melde(TF(String(e)), true); }
   };
 }
 
@@ -239,7 +292,7 @@ function modellZeile(m, gruppe, gewaehlt, beiWahl) {
     const laden = karte ? m.laden_mb : m.laden_cpu_mb;
     werte = [
       wert(T("Trefferqualität"), el("span.staerke", {}, el("i.balken5", { style: `--n:${m.findet}` }), STAERKE[m.findet]), T("{0} von 5, nach den öffentlichen Ranglisten für viele Sprachen", m.findet)),
-      wert(gruppe === "sortierer" ? T("Kostet") : T("Antwort"), TF(m.antwort)),
+      wert(gruppe === "sortierer" ? T("Kostet") : T("Antwort"), dauerText(m.antwort)),
       wert(T("Download"), laden ? groesse(laden) : "–", laden ? (karte ? T("Ausgabe für die Grafikkarte") : T("kleinere Ausgabe für den Prozessor")) : null),
       wert(T("Im Betrieb"), m.speicher_mb ? groesse(m.speicher_mb) : "–", m.speicher_mb ? (karte ? T("Grafikspeicher, solange das Modell geladen ist") : T("Arbeitsspeicher, solange das Modell geladen ist")) : null),
     ];
@@ -1020,9 +1073,48 @@ const BAU = {
       opt(T("Aussehen"), T("Dunkel, hell oder wie dein System. Gilt für alle Fenster."), segment([["dunkel", T("Dunkel")], ["hell", T("Hell")], ["auto", T("System")]], THEMAWAHL, w => { E.thema = w; themaSetzen(w); })),
       opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
       opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf()),
-      opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm))),
+      opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
+      ...updateZeilen()),
   ],
 };
+/** Updates from GitHub: the daily check as a switch, and what the last look found. */
+function updateZeilen() {
+  const text = el("span.leise");
+  const such = el("button.btn.klein", { text: T("Jetzt suchen") });
+  const inst = el("button.btn.klein.pri", { text: T("Jetzt installieren"), hidden: true });
+  const neues = el("button.btn.klein", { text: T("Was ist neu?"), hidden: true });
+  let kann = true;
+  const zeigen = st => {
+    if (!st) return;
+    text.textContent = st.neu ? T("Version {0} ist da", st.dort) : T("Neurogram ist aktuell");
+    neues.hidden = !st.neu;
+    inst.hidden = !(st.neu && st.datei && kann);
+  };
+  such.onclick = async () => {
+    such.disabled = true; text.textContent = T("Sucht …");
+    try { zeigen(await invoke("update_suchen")); } catch { text.textContent = T("GitHub ist nicht erreichbar."); }
+    such.disabled = false;
+  };
+  inst.onclick = async () => {
+    inst.disabled = such.disabled = true; text.textContent = T("Lädt herunter …");
+    try { await invoke("update_installieren"); text.textContent = T("Neurogram startet gleich neu …"); }
+    catch (e) { inst.disabled = such.disabled = false; text.textContent = TF(String(e)); }
+  };
+  neues.onclick = () => invoke("update_seite");
+  if (TAURI) TAURI.event.listen("update", e => { if (e.payload.gesamt) text.textContent = T("Lädt herunter … {0} %", Math.round(e.payload.da / e.payload.gesamt * 100)); });
+  invoke("update_stand").then(r => { kann = r.kann; zeigen(r.stand); }).catch(() => {});
+  return [
+    opt(T("Nach Updates suchen"), T("Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick."), feldSchalter("updates")),
+    opt(T("Neue Version"), L.system && L.system !== "windows" ? T("Neue Versionen lädst du von der GitHub-Seite.") : T("Neurogram lädt den Installer von GitHub, prüft ihn und startet danach neu."), text, neues, inst, such),
+  ];
+}
+/** "ca. 0,5 s" from the catalogue in the user's language and number format. */
+function dauerText(t) {
+  const m = /^(ca\. |unter |\+)(\d+(?:,\d+)?) s$/.exec(t || "");
+  if (!m) return TF(t);
+  const n = zahl(m[2].replace(",", "."));
+  return m[1] === "+" ? "+" + T("{0} s", n) : m[1] === "unter " ? T("unter {0} s", n) : T("ca. {0} s", n);
+}
 function ordnerKnopf(p) { const b = el("button.icoknopf", { title: T("Ordner öffnen") }, ico("folder")); b.onclick = () => invoke("ordner_oeffnen", { pfad: p }); return b; }
 function dienstKnopf() { const b = el("button.btn.klein", { text: T("Starten") }); b.onclick = () => { invoke("dienst_starten"); melde(T("Dienst startet …")); }; return b; }
 

@@ -976,3 +976,46 @@
 978	sebuah gim berjalan layar penuh
 979	sebuah program berjalan layar penuh
 980	“{0}” sedang berjalan
+981	Setelah itu Neurogram menawarkan untuk mengambil alih berkas aturanmu (CLAUDE.md dan lainnya).
+982	Ambil alih aturan
+983	Dari CLAUDE.md, AGENTS.md, dan GEMINI.md. Aturan pendek masuk ke inti, sisanya menjadi catatan. Tidak ada yang hilang.
+984	Kembalikan
+985	Dikembalikan
+986	Sudah dialihkan.
+987	Sudah ada {0}. Singkirkan dulu.
+988	Menjadi {0}. Sebagai gantinya ada petunjuk singkat tentang cara AI memakai Neurogram.
+989	{0} ke inti · {1} sebagai catatan · {2} per sesi
+990	sudah di inti
+991	Catatan
+992	Lewati
+993	Ambil alih
+994	Neurogram membaca berkas aturanmu dan meneruskan isinya ke semua alat AI yang terhubung. Aslinya tetap ada sebagai berkas .old.
+995	Berkas aturan tidak ditemukan. Neurogram mengenal CLAUDE.md, AGENTS.md, dan GEMINI.md.
+996	Apa masuk ke mana
+997	Aturan pendek dan umum masuk ke inti dan berlaku di setiap sesi. Sisanya menjadi catatan dan muncul saat topiknya dibahas. Kamu bisa mengubah setiap baris.
+998	Mengambil alih …
+999	Diambil alih: {0} baris di inti, {1} catatan
+1000	Cari sekarang
+1001	Pasang sekarang
+1002	Apa yang baru?
+1003	Versi {0} tersedia
+1004	Neurogram sudah terbaru
+1005	GitHub tidak dapat dijangkau.
+1006	Mengunduh …
+1007	Neurogram akan segera dimulai ulang …
+1009	Mengunduh … {0} %
+1010	Cari pembaruan
+1011	Bertanya ke GitHub sekali sehari apakah ada versi baru. Hanya nomor versi yang dikirim. Tidak ada yang dipasang sebelum kamu mengeklik.
+1012	Versi baru
+1013	Neurogram mengunduh pemasang dari GitHub, memeriksanya, lalu mulai ulang.
+1014	{0} dtk
+1015	di bawah {0} dtk
+1016	sekitar {0} dtk
+1017	GitHub tidak dapat dijangkau: {0}
+1018	Checksum tidak cocok. Pembaruan tidak dipasang.
+1019	Cari pembaruan dulu.
+1020	Tidak ada pembaruan yang bisa dipasang untuk sistem ini.
+1021	Neurogram tidak mengenal berkas ini: {0}
+1022	Sudah ada {0}. Lihat dan singkirkan dulu: {1}
+1023	Versi baru kamu unduh dari halaman GitHub.
+1024	{0} tidak terhubung ke Neurogram. Aturannya diambil alih, berkasnya tetap seperti adanya.

@@ -195,7 +195,7 @@ function findenSeite() {
       opt(T("Vermutlich Passendes"), T("Passt eine Stelle dem Sinn nach, ist sich die Suche aber nicht sicher: weglassen, als Titelzeile nennen oder mit kurzem Text mitgeben. Standard: Text nur für die beste, und nur wenn sonst nichts sicher ist."),
         fs("vermutet", [["aus", T("weglassen")], ["titel", T("nur Titel")], ["erster", T("beste mit Text")], ["text", T("alle mit Text")]])),
       opt(T("Sparsam einblenden"), T("Nur sichere Treffer kommen als Text, schwächere als Titelzeile. In einer Sitzung kommt nichts doppelt."), feldSchalter("einblenden_sparsam", () => zeigeBereich("finden"))),
-      opt(T("Voller Text ab Sicherheit"), T("Gilt bei „Sparsam einblenden“: darunter kommt nur die Titelzeile."), feinRegler("stark", 0.3, 0.95, 0.05, v => "ab " + proz(v))),
+      opt(T("Voller Text ab Sicherheit"), T("Gilt bei „Sparsam einblenden“: darunter kommt nur die Titelzeile."), feinRegler("stark", 0.3, 0.95, 0.05, v => T("ab {0}", proz(v)))),
       opt(T("Weitere Treffer als Titel"), T("Zusätzliche gute Treffer als je eine Zeile. Kostet fast nichts, und die KI weiß, was es noch gibt."), feinRegler("titel_mehr", 0, 10, 1, v => v === 0 ? T("keine") : T("bis {0} Zeilen", v))),
       opt(T("Bekannte Werte zuerst"), T("Fragt die Nachricht nach Adresse, Nummer oder Version eines bekannten Dings, steht der Wert als eine Zeile ganz oben."), schalter(E.suche.fakten !== false, v => feinSpeichern({ fakten: v }))),
       opt(T("Kurze Nachrichten auslassen"), T("„Ja, mach weiter“ braucht keine Erinnerungen. Erst ab so vielen Wörtern wird gesucht."), er("einblenden_min_woerter", 1, 8, 1, v => v <= 1 ? T("immer suchen") : T("ab {0} Wörtern", v)))),
@@ -281,6 +281,7 @@ async function kernSeite() {
       opt(T("Platz"), T("Mehr Platz fasst mehr, kostet aber in jeder Sitzung Token."), segment([[500, "500"], [1500, "1.500"], [3000, "3.000"], [6000, "6.000"]], E.kern_token, v => { speichern({ kern_token: v }); setTimeout(zeigen, 500); }), el("span.leise.klein", { text: T("Token") }))),
     zwischen(T("Deine festen Zeilen (stehen immer ganz oben)")),
     box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
+    el("div.kompakt", {}, regelnZeile()),
     zwischen(T("Das bekommt die KI gerade")),
     vorschau,
   ];
@@ -387,6 +388,7 @@ async function werkzeugeSeite() {
     zwischen(T("Was die Werkzeuge bekommen")),
     el("div.kompakt", {},
       opt(T("Kern zu Sitzungsbeginn"), T("Das Wichtigste über dich, einmal je Sitzung. Inhalt und Platz unter „Kern“."), feldSchalter("kern_an")),
+      regelnZeile(),
       opt(T("Erinnerungen zu jeder Nachricht"), T("Wie viele Stellen, wie lang und ab welcher Sicherheit: unter „Finden“."),
         (() => { const b = el("button.btn.klein", {}, ico("search"), T("Finden öffnen")); b.onclick = () => zeigeBereich("finden"); return b; })())),
   ];

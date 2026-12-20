@@ -7,6 +7,7 @@
 //! The reader and the graph only read the database; they never change it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod aktuell;
 mod sprache;
 #[cfg(windows)]
 mod wand;
@@ -537,9 +538,6 @@ struct Umstieg {
     ziel: String,
     /// Exchange (or bring back) CLAUDE.md.
     claude_md: bool,
-    /// Rules from the old CLAUDE.md that go into the core.
-    #[serde(default)]
-    kern: Vec<String>,
     /// Going back: write notes changed in the knowledge file into the notes folder.
     #[serde(default)]
     zurueckschreiben: bool,
@@ -553,12 +551,8 @@ fn umstieg(wahl: Umstieg) -> Result<Value, String> {
     if wahl.ziel == "datenbank" {
         // read the folder once more, so the file holds the latest state of every note
         client::anfrage("/import", &json!({}), Duration::from_secs(7200)).map_err(f)?;
-        if wahl.claude_md {
-            kern::claude::anweisung_ersetzen().map_err(f)?;
-        }
-        for t in wahl.kern.iter().map(|t| t.trim()).filter(|t| !t.is_empty()) {
-            client::anfrage("/merken", &json!({"text": t, "kern": true}), Duration::from_secs(30)).map_err(f)?;
-        }
+        // a CLAUDE.md of ours now tells Claude that the database is the original
+        kern::claude::anweisung_anpassen(true).map_err(f)?;
     } else if wahl.ziel == "notizen" {
         if wahl.zurueckschreiben {
             let n = e.notizen.as_ref().filter(|n| n.is_dir()).ok_or("Der Notizen-Ordner ist nicht erreichbar.")?;
@@ -566,7 +560,9 @@ fn umstieg(wahl: Umstieg) -> Result<Value, String> {
             geschrieben = r["geschrieben"].as_u64().unwrap_or(0);
         }
         if wahl.claude_md {
-            kern::claude::anweisung_zurueck().map_err(f)?;
+            kern::regeln::zurueck(&kern::anbinden::Orte::echt(), "claude").map_err(f)?;
+        } else {
+            kern::claude::anweisung_anpassen(false).map_err(f)?;
         }
     } else {
         return Err("unbekanntes Ziel".into());
@@ -575,6 +571,112 @@ fn umstieg(wahl: Umstieg) -> Result<Value, String> {
         std::thread::spawn(dienst_neu);
     }
     Ok(json!({"geschrieben": geschrieben}))
+}
+
+/// The user's instruction files (CLAUDE.md, AGENTS.md, GEMINI.md) taken apart, each piece with
+/// a suggestion where it should go.
+#[tauri::command(async)]
+fn regeln_stand() -> Result<Value, String> {
+    let e = Einstellungen::laden();
+    let k = client::anfrage("/kern", &json!({}), Duration::from_secs(20)).map_err(f)?;
+    let eigen: Vec<String> = k["teile"]
+        .as_array()
+        .and_then(|t| t.iter().find(|t| t["name"] == "eigen"))
+        .and_then(|t| t["zeilen"].as_array())
+        .map(|z| z.iter().filter_map(|z| z.as_str().map(String::from)).collect())
+        .unwrap_or_default();
+    let belegt: usize = eigen.iter().map(|z| z.chars().count()).sum();
+    // lines taken over may fill up to 60 % of the core; learned wishes and the map keep the rest
+    let platz = (e.kern_token as usize * 4 * 6 / 10).saturating_sub(belegt);
+    let mut v = kern::regeln::stand(&kern::anbinden::Orte::echt(), &eigen, platz);
+    v["kern_token"] = e.kern_token.into();
+    Ok(v)
+}
+
+#[derive(Deserialize)]
+struct RegelWahl {
+    /// Every piece with the place the user chose for it ("kern", "notiz", "weg", "da").
+    stuecke: Vec<kern::regeln::Stueck>,
+    /// The ids of the files whose text gives way to the short note about Neurogram.
+    #[serde(default)]
+    ersetzen: Vec<String>,
+}
+
+/// Saves the pieces (core lines, notes) and only then replaces the files: if saving fails,
+/// the files are still the user's.
+#[tauri::command(async)]
+fn regeln_uebernehmen(wahl: RegelWahl) -> Result<Value, String> {
+    let orte = kern::anbinden::Orte::echt();
+    let mut zeilen = 0;
+    for s in wahl.stuecke.iter().filter(|s| s.art == "kern" && !s.text.trim().is_empty()) {
+        client::anfrage("/merken", &json!({"text": s.text.trim(), "kern": true}), Duration::from_secs(30)).map_err(f)?;
+        zeilen += 1;
+    }
+    let notizen = kern::regeln::notizen(&orte, &wahl.stuecke);
+    for (titel, text, datei) in &notizen {
+        client::anfrage("/merken", &json!({"titel": titel, "text": text, "bereich": "Regeln", "herkunft": datei}), Duration::from_secs(60)).map_err(f)?;
+    }
+    let datenbank = Einstellungen::laden().in_datenbank();
+    for id in &wahl.ersetzen {
+        // an assistant that is not connected keeps its file: our note would point at tools it does not have
+        if !kern::regeln::verbunden(&orte, id) {
+            continue;
+        }
+        kern::regeln::ersetzen(&orte, id, datenbank).map_err(f)?;
+    }
+    Ok(json!({"kern": zeilen, "notizen": notizen.len(), "ersetzt": wahl.ersetzen.len()}))
+}
+
+/// One earlier instruction file comes back.
+#[tauri::command(async)]
+fn regeln_zurueck(id: String) -> Result<Value, String> {
+    kern::regeln::zurueck(&kern::anbinden::Orte::echt(), &id).map_err(f)?;
+    regeln_stand()
+}
+
+/// What the last look at GitHub found, and whether this system can install an update itself.
+#[tauri::command]
+fn update_stand() -> Value {
+    json!({"stand": aktuell::stand(), "kann": cfg!(windows)})
+}
+
+#[tauri::command(async)]
+fn update_suchen(app: AppHandle) -> Result<Value, String> {
+    let s = aktuell::suchen(client::VERSION).map_err(f)?;
+    update_zeigen(&app, &s);
+    Ok(s)
+}
+
+/// A newer version shows in the tray icon's tooltip, so it is seen without opening a window.
+fn update_zeigen(app: &AppHandle, stand: &Value) {
+    if let Some(t) = app.tray_by_id("neurogram") {
+        let text = match stand["dort"].as_str().filter(|_| stand["neu"] == true) {
+            Some(v) => format!("Neurogram · {}", sprache::t("Version {0} ist da").replace("{0}", v)),
+            None => "Neurogram".to_string(),
+        };
+        let _ = t.set_tooltip(Some(text));
+    }
+}
+
+/// Fetches the installer, checks it and hands over to it. The program ends a moment later.
+#[tauri::command(async)]
+fn update_installieren(app: AppHandle) -> Result<(), String> {
+    let datei = aktuell::laden(&|da, gesamt| {
+        let _ = app.emit("update", json!({"da": da, "gesamt": gesamt}));
+    })
+    .map_err(f)?;
+    aktuell::installieren(&datei).map_err(f)?;
+    // make room for the installer: the script stops the service, the windows close here
+    std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(1500));
+        app.exit(0);
+    });
+    Ok(())
+}
+
+#[tauri::command]
+fn update_seite() {
+    aktuell::seite_oeffnen();
 }
 
 /// The whole knowledge as Markdown files into a folder the user chose.
@@ -1166,7 +1268,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, umstieg_stand, umstieg, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
         ])
         .setup(move |app| {
             sprache::laden(app.handle());
@@ -1186,6 +1288,19 @@ fn main() {
                 vec![("Einstellungen", einst.clone()), ("Reader", reader.clone()), ("Grafik", grafik.clone()), ("Jetzt einlesen", lesen.clone()), ("Speicher freigeben", frei.clone()), ("Beenden", ende.clone())];
             *app.state::<sprache::Menue>().haken.lock().unwrap() = vec![("Live-Hintergrund", wand_an.clone())];
             sprache::anwenden(app.handle());
+            // once shortly after the start and then daily, as long as the user leaves it on
+            let griff = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(90));
+                loop {
+                    if Einstellungen::laden().updates && std::env::var_os("NEUROGRAM_DATEN").is_none() {
+                        if let Ok(s) = aktuell::suchen(client::VERSION) {
+                            update_zeigen(&griff, &s);
+                        }
+                    }
+                    std::thread::sleep(Duration::from_secs(24 * 3600));
+                }
+            });
             app.manage(wand::Wand::default());
             *app.state::<wand::Wand>().schalter.lock().unwrap() = Some(wand_an.clone());
             let menue = if cfg!(windows) { Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &frei, &ende])? } else { Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &frei, &ende])? };

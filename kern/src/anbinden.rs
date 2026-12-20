@@ -84,7 +84,14 @@ pub struct Orte {
 }
 
 impl Orte {
+    /// Everything below one folder (tests, and NEUROGRAM_HEIM for trying things out safely).
+    pub fn unter(heim: &Path) -> Self {
+        Orte { heim: heim.to_path_buf(), konfig: heim.join("konfig"), paket: None }
+    }
     pub fn echt() -> Self {
+        if let Some(h) = std::env::var_os("NEUROGRAM_HEIM") {
+            return Orte::unter(Path::new(&h));
+        }
         let paket = if cfg!(windows) { dirs::data_local_dir().map(|d| d.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming")) } else { None };
         Orte { heim: dirs::home_dir().unwrap_or_default(), konfig: dirs::config_dir().unwrap_or_default(), paket }
     }
@@ -384,7 +391,7 @@ fn hooks_setzen(o: &Orte, w: &Werkzeug, an: bool) -> Result<()> {
 const R_ANFANG: &str = "<!-- neurogram:anfang -->";
 const R_ENDE: &str = "<!-- neurogram:ende -->";
 /// What an assistant without hooks needs to be told once.
-const REGELN: &str = "<!-- neurogram:anfang -->
+pub(crate) const REGELN: &str = "<!-- neurogram:anfang -->
 ## Memory: Neurogram
 
 The user's long-term memory is the local Neurogram database, reached through the tools of the MCP server `neurogram`.
@@ -394,7 +401,7 @@ The user's long-term memory is the local Neurogram database, reached through the
 - Correct an existing note with `aendern` instead of saving a second one.
 <!-- neurogram:ende -->";
 
-fn regeln_ohne(text: &str) -> String {
+pub(crate) fn regeln_ohne(text: &str) -> String {
     match (text.find(R_ANFANG), text.find(R_ENDE)) {
         (Some(a), Some(e)) if a < e => {
             let (davor, danach) = (text[..a].trim_end(), text[e + R_ENDE.len()..].trim_start());
@@ -455,6 +462,11 @@ pub fn stand(o: &Orte) -> Value {
             })
             .collect(),
     )
+}
+
+/// Are our hooks in this assistant's files?
+pub fn hooks_an(o: &Orte, id: &str) -> bool {
+    LISTE.iter().find(|w| w.id == id).is_some_and(|w| hooks_hat(o, w))
 }
 
 /// Connects one assistant (tools, and on request hooks and the note in its instruction file)

@@ -976,3 +976,46 @@
 978	et spill kjører i fullskjerm
 979	et program kjører i fullskjerm
 980	«{0}» kjører
+981	Etterpå tilbyr Neurogram å overta regelfilene dine (CLAUDE.md og andre).
+982	Overta regler
+983	Fra CLAUDE.md, AGENTS.md og GEMINI.md. Korte regler havner i kjernen, alt annet blir et notat. Ingenting går tapt.
+984	Hent tilbake
+985	Hentet tilbake
+986	Allerede lagt om.
+987	Det finnes allerede en {0}. Rydd den bort først.
+988	Blir til {0}. I stedet kommer en kort anvisning om hvordan KI-en bruker Neurogram.
+989	{0} til kjernen · {1} som notat · {2} per økt
+990	allerede i kjernen
+991	Notat
+992	Utelat
+993	Overta
+994	Neurogram leser regelfilene dine og gir innholdet videre til alle tilkoblede KI-verktøy. Originalene beholdes som .old-filer.
+995	Ingen regelfil funnet. Neurogram kjenner CLAUDE.md, AGENTS.md og GEMINI.md.
+996	Hva havner hvor
+997	Korte, generelle regler havner i kjernen og gjelder i hver økt. Alt annet blir et notat og dukker opp når temaet kommer. Du kan endre hver linje.
+998	Overtar …
+999	Overtatt: {0} linjer i kjernen, {1} notater
+1000	Søk nå
+1001	Installer nå
+1002	Hva er nytt?
+1003	Versjon {0} er klar
+1004	Neurogram er oppdatert
+1005	GitHub kan ikke nås.
+1006	Laster ned …
+1007	Neurogram starter snart på nytt …
+1009	Laster ned … {0} %
+1010	Søk etter oppdateringer
+1011	Spør GitHub én gang om dagen etter en ny versjon. Bare versjonsnummeret sendes. Ingenting installeres før du klikker.
+1012	Ny versjon
+1013	Neurogram laster ned installasjonsprogrammet fra GitHub, kontrollerer det og starter deretter på nytt.
+1014	{0} s
+1015	under {0} s
+1016	ca. {0} s
+1017	GitHub kan ikke nås: {0}
+1018	Kontrollsummen stemmer ikke. Oppdateringen ble ikke installert.
+1019	Søk etter oppdateringer først.
+1020	Det finnes ingen oppdatering å installere for dette systemet.
+1021	Neurogram kjenner ikke denne filen: {0}
+1022	Det finnes allerede en {0}. Se på den og rydd den bort først: {1}
+1023	Nye versjoner laster du ned fra GitHub-siden.
+1024	{0} er ikke koblet til Neurogram. Reglene overtas, filen blir som den er.

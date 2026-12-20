@@ -976,3 +976,46 @@
 978	gra działa na pełnym ekranie
 979	program działa na pełnym ekranie
 980	działa „{0}”
+981	Potem Neurogram zaproponuje przejęcie twoich plików z regułami (CLAUDE.md i innych).
+982	Przejmij reguły
+983	Z CLAUDE.md, AGENTS.md i GEMINI.md. Krótkie reguły trafiają do rdzenia, cała reszta staje się notatką. Nic nie ginie.
+984	Przywróć
+985	Przywrócono
+986	Już przełączone.
+987	Plik {0} już istnieje. Najpierw go usuń z drogi.
+988	Zmieni się w {0}. W jego miejscu pojawi się krótka instrukcja, jak AI korzysta z Neurogramu.
+989	{0} do rdzenia · {1} jako notatki · {2} na sesję
+990	już w rdzeniu
+991	Notatka
+992	Pomiń
+993	Przejmij
+994	Neurogram czyta twoje pliki z regułami i przekazuje ich treść wszystkim połączonym narzędziom AI. Oryginały zostają jako pliki .old.
+995	Nie znaleziono pliku z regułami. Neurogram zna CLAUDE.md, AGENTS.md i GEMINI.md.
+996	Co trafia gdzie
+997	Krótkie, ogólne reguły trafiają do rdzenia i obowiązują w każdej sesji. Cała reszta staje się notatką i pojawia się, gdy przyjdzie temat. Każdy wiersz możesz zmienić.
+998	Przejmuję …
+999	Przejęto: {0} wierszy w rdzeniu, {1} notatek
+1000	Szukaj teraz
+1001	Zainstaluj teraz
+1002	Co nowego?
+1003	Wersja {0} jest dostępna
+1004	Neurogram jest aktualny
+1005	GitHub jest nieosiągalny.
+1006	Pobieram …
+1007	Neurogram zaraz uruchomi się ponownie …
+1009	Pobieram … {0} %
+1010	Szukaj aktualizacji
+1011	Raz dziennie pyta GitHub o nową wersję. Przesyłany jest tylko numer wersji. Nic się nie instaluje bez twojego kliknięcia.
+1012	Nowa wersja
+1013	Neurogram pobiera instalator z GitHuba, sprawdza go i uruchamia się ponownie.
+1014	{0} s
+1015	poniżej {0} s
+1016	ok. {0} s
+1017	GitHub jest nieosiągalny: {0}
+1018	Suma kontrolna się nie zgadza. Aktualizacja nie została zainstalowana.
+1019	Najpierw poszukaj aktualizacji.
+1020	Dla tego systemu nie ma aktualizacji do zainstalowania.
+1021	Neurogram nie zna tego pliku: {0}
+1022	Plik {0} już istnieje. Najpierw go obejrzyj i usuń z drogi: {1}
+1023	Nowe wersje pobierasz ze strony GitHub.
+1024	{0} nie jest połączony z Neurogramem. Reguły zostaną przejęte, plik zostaje bez zmian.
