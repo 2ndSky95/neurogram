@@ -1,60 +1,99 @@
 <p align="center">
-  <img src="app/icons/quelle/icon-1024.png" width="120" alt="Neurogram Logo">
+  <img src="app/icons/quelle/icon-1024.png" width="96" alt="Neurogram">
 </p>
 
 <h1 align="center">Neurogram</h1>
 
 <p align="center">
-  <b>Langzeitgedächtnis für KI-Werkzeuge zum Programmieren</b><br>
-  Findet in Notizen und alten Gesprächen die passenden Stellen und gibt der KI nur diese mit.<br>
-  Für Claude Code, OpenAI Codex, Gemini CLI, Cursor, Antigravity, Grok Build und jedes Werkzeug mit MCP.<br>
-  Lokal auf dem eigenen Rechner, auf Wunsch mit einem eigenen Server für alle Geräte oder fürs Team.
+  <b>Das Langzeitgedächtnis für KI-Werkzeuge zum Programmieren.</b><br>
+  Findet in Notizen und alten Gesprächen die passenden Stellen und gibt der KI nur diese mit.
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.5.0-6f42c1" alt="Version 0.5.0">
+  <a href="https://github.com/2ndSky95/neurogram/releases/latest"><img src="https://img.shields.io/github/v/release/2ndSky95/neurogram?label=version&color=6f42c1" alt="Aktuelle Version"></a>
+  <a href="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml"><img src="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml/badge.svg" alt="Bau"></a>
   <img src="https://img.shields.io/badge/programm-Windows%20%7C%20Linux%20%7C%20macOS-0078d4" alt="Windows, Linux, macOS">
-  <img src="https://img.shields.io/badge/server-Linux%20%7C%20macOS%20%7C%20Docker%20%7C%20ARM64-e95420" alt="Server">
-  <img src="https://img.shields.io/badge/lizenz-MIT-2ea44f" alt="MIT">
-  <a href="../../actions/workflows/bau.yml"><img src="../../actions/workflows/bau.yml/badge.svg" alt="Bau"></a>
+  <img src="https://img.shields.io/badge/server-Docker%20%7C%20Linux%20%7C%20ARM64-e95420" alt="Server: Docker, Linux, ARM64">
+  <img src="https://img.shields.io/badge/sprachen-27-1f9d8a" alt="27 Sprachen">
+  <img src="https://img.shields.io/badge/lizenz-MIT-2ea44f" alt="Lizenz MIT">
 </p>
 
----
+<p align="center">
+  <a href="#herunterladen"><b>Herunterladen</b></a> ·
+  <a href="#schnellstart-mit-claude">Schnellstart</a> ·
+  <a href="#funktionen">Funktionen</a> ·
+  <a href="#suchmodelle">Suchmodelle</a> ·
+  <a href="#ki-werkzeuge">KI-Werkzeuge</a> ·
+  <a href="#server">Server</a> ·
+  <a href="#leistung">Leistung</a> ·
+  <a href="#datenschutz">Datenschutz</a>
+</p>
 
-## Inhalt
+<p align="center">
+  <img src="docs/bilder/uebersicht.png" width="900" alt="Neurogram: Übersicht mit dem Verlauf der letzten 30 Tage">
+</p>
 
-- [Überblick](#überblick)
-- [Schnellstart mit Claude](#schnellstart-mit-claude)
-- [Funktionen](#funktionen)
-- [Suchmodelle](#suchmodelle)
-- [KI-Werkzeuge](#ki-werkzeuge)
-- [Installation](#installation)
-- [Server](#server)
-- [Wissen in der Datenbank statt in Markdown](#wissen-in-der-datenbank-statt-in-markdown)
-- [Befehlszeile](#befehlszeile)
-- [Leistung](#leistung)
-- [Aus dem Quellcode bauen](#aus-dem-quellcode-bauen)
-- [Datenschutz](#datenschutz)
-- [Lizenz](#lizenz)
+<table>
+  <tr>
+    <td align="center" width="25%"><b>400–750 Token</b><br><sub>pro Anfrage statt 7.000–45.000 beim Lesen ganzer Notizen</sub></td>
+    <td align="center" width="25%"><b>Unter 1 Sekunde</b><br><sub>bis die passenden Stellen bei der KI sind</sub></td>
+    <td align="center" width="25%"><b>Ein Gedächtnis für alle</b><br><sub>Claude Code, Codex, Gemini CLI, Cursor und jedes Werkzeug mit MCP</sub></td>
+    <td align="center" width="25%"><b>Lokal</b><br><sub>Ohne Server und Online-Modell verlässt nichts den Rechner</sub></td>
+  </tr>
+</table>
+
+<sub>Die Messwerte und wie sie entstanden sind, stehen unter <a href="#leistung">Leistung</a>.</sub>
 
 ## Überblick
 
 Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum Beispiel ein Obsidian-Tresor), frühere Gespräche und claude.ai-Exporte. Zu jeder Nachricht legt es die passenden Abschnitte dazu, statt ganze Dateien lesen zu lassen. Das spart Token und Zeit und macht auch alte Gespräche wieder auffindbar. Alle verbundenen Werkzeuge teilen sich dasselbe Gedächtnis.
-
-Das Programm besteht aus zwei Teilen:
 
 | Teil | Läuft auf | Aufgabe |
 |---|---|---|
 | **Neurogram** (Programm) | Windows 10 und 11, Linux, macOS (Apple Silicon) | Eigenes Gedächtnis, Einstellungen, Reader, Grafik, Anbindung an die KI-Werkzeuge |
 | **Server** (optional) | Linux, macOS, Docker, Raspberry Pi 5, Windows | Ein Gedächtnis im Netz: für die eigenen Geräte oder als geteiltes Wissen für ein Team |
 
-Ohne Server und ohne Online-Suchmodell verlässt nichts den Rechner.
+## Einblicke
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/bilder/reader.png" alt="Reader"><br><b>Reader</b><br><sub>Das ganze Wissen zum Lesen: Ordnerbaum, Reiter, Suche, Verlinkungen und das Umfeld jeder Notiz als kleines Netz.</sub></td>
+    <td width="50%" valign="top"><img src="docs/bilder/grafik.png" alt="Grafik"><br><b>Grafik</b><br><sub>Das Gedächtnis als Netz, im Fenster oder als Live-Hintergrund. Form, Kräfte und Farben sind einstellbar.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/bilder/finden.png" alt="Finden"><br><b>Finden</b><br><sub>Vier Stufen von Sparsam bis Maximal, jede mit ihrer Obergrenze an Token. Profi-Werte auf Wunsch.</sub></td>
+    <td valign="top"><img src="docs/bilder/suchmodell.png" alt="Suchmodelle"><br><b>Suchmodelle</b><br><sub>Ein Katalog für schwache und starke Rechner. Neurogram zeigt, was zum eigenen Gerät passt.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/bilder/ki-werkzeuge.png" alt="KI-Werkzeuge"><br><b>KI-Werkzeuge</b><br><sub>Gefundene Werkzeuge mit einem Schalter verbinden. Alle teilen sich dasselbe Wissen.</sub></td>
+    <td valign="top"><img src="docs/bilder/hell.png" alt="Heller Modus"><br><b>Hell oder dunkel</b><br><sub>Dunkler und heller Modus oder wie das System, in allen Fenstern.</sub></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="docs/bilder/japanisch.png" alt="Neurogram auf Japanisch"><br><b>27 Sprachen</b><br><sub>Die Fenster folgen der Sprache des Systems, hier Japanisch.</sub></td>
+    <td valign="top"><img src="docs/bilder/arabisch.png" alt="Neurogram auf Arabisch"><br><b>Von rechts nach links</b><br><sub>Arabisch spiegelt die ganze Oberfläche.</sub></td>
+  </tr>
+</table>
+
+<sub>Alle Bilder zeigen Beispieldaten.</sub>
+
+## Herunterladen
+
+| System | Paket |
+|---|---|
+| **Windows 10 und 11** | [Installer (.exe)](https://github.com/2ndSky95/neurogram/releases/latest) |
+| **Linux x86_64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.rpm) |
+| **Linux ARM64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.rpm) |
+| **macOS (Apple Silicon)** | [.dmg](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-macos-arm64.dmg) |
+| **Server** | [Docker](#mit-docker) oder als Programm für [Linux x86_64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-x86_64.tar.gz), [Linux ARM64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-aarch64.tar.gz) und [macOS](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-macos-arm64.tar.gz) |
+
+Voraussetzungen, Speicherorte und Deinstallation stehen unter [Installation](#installation). Was sich geändert hat, steht bei den [Versionen](https://github.com/2ndSky95/neurogram/releases).
 
 ## Schnellstart mit Claude
 
-Am einfachsten richtet Claude Code alles selbst ein. Den passenden Text kopieren und in Claude Code einfügen.
+Am einfachsten richtet Claude Code alles selbst ein. Den passenden Text aufklappen, kopieren und in Claude Code einfügen.
 
-**Programm auf einem Windows-PC installieren**
+<details>
+<summary><b>Programm auf einem Windows-PC installieren</b></summary>
 
 ```text
 Installiere Neurogram, ein Langzeitgedächtnis für Claude Code, auf diesem Windows-PC.
@@ -69,7 +108,10 @@ Installiere Neurogram, ein Langzeitgedächtnis für Claude Code, auf diesem Wind
 5. Ändere nichts an meinen Notizen und an meiner CLAUDE.md.
 ```
 
-**Server auf einem Linux-Rechner mit Docker einrichten**
+</details>
+
+<details>
+<summary><b>Server auf einem Linux-Rechner mit Docker einrichten</b></summary>
 
 ```text
 Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine Geräte oder mein Team).
@@ -86,6 +128,8 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 6. Nenne mir die Adresse für Einstellungen → Server (http://<IP>:47800) und weise mich
    darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
+
+</details>
 
 ## Funktionen
 
@@ -133,7 +177,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 ## Suchmodelle
 
-Das Suchmodell rechnet Texte in Zahlen um, damit die Suche nach Bedeutung findet und nicht nur nach Wörtern. Neurogram lädt ein Modell erst, wenn man es wählt, und zeigt zu jedem, ob es zum eigenen Rechner passt. Jedes Modell der Liste wird [automatisch geladen und geprüft](../../actions/workflows/modelle.yml).
+Das Suchmodell rechnet Texte in Zahlen um, damit die Suche nach Bedeutung findet und nicht nur nach Wörtern. Neurogram lädt ein Modell erst, wenn man es wählt, und zeigt zu jedem, ob es zum eigenen Rechner passt. Jedes Modell der Liste wird [automatisch geladen und geprüft](https://github.com/2ndSky95/neurogram/actions/workflows/modelle.yml).
 
 <!-- modelle:anfang -->
 | Modell | Hersteller | Größe | Download | Für | Lizenz |
@@ -208,7 +252,7 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 
 **Windows**
 
-1. Den Installer `Neurogram-Installer-x.y.z.exe` unter [Releases](../../releases) herunterladen und ausführen.
+1. Den Installer `Neurogram-Installer-x.y.z.exe` von der [aktuellen Version](https://github.com/2ndSky95/neurogram/releases/latest) herunterladen und ausführen.
 2. Der Assistent zeigt vorab alle Bestandteile mit Ort und Größe und führt durch die Einrichtung.
 
 | Bestandteil | Speicherort |
@@ -223,7 +267,7 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 
 **Linux und macOS**
 
-An jeder [Version](../../releases) hängen Pakete: `.deb` und `.rpm` für Linux (x86_64 und ARM64) und ein `.dmg` für macOS auf Apple Silicon. Sie werden bei jedem Stand automatisch gebaut; unter Linux prüft der Bau zusätzlich, dass das Programm startet. Auf echten Rechnern sind diese Pakete noch wenig erprobt.
+An jeder [Version](https://github.com/2ndSky95/neurogram/releases) hängen Pakete: `.deb` und `.rpm` für Linux (x86_64 und ARM64) und ein `.dmg` für macOS auf Apple Silicon. Sie werden bei jedem Stand automatisch gebaut; unter Linux prüft der Bau zusätzlich, dass das Programm startet. Auf echten Rechnern sind diese Pakete noch wenig erprobt.
 
 ```bash
 sudo apt install ./Neurogram-linux-x86_64.deb     # Fedora: sudo dnf install ./Neurogram-linux-x86_64.rpm
@@ -269,7 +313,7 @@ Alle Daten liegen im Volume `neurogram-daten` (Wissensdatei, Zugänge, Suchmodel
 
 ### Als Programm
 
-Fertige Dateien für Linux (x86_64 und ARM64, zum Beispiel Raspberry Pi 5) und macOS (Apple Silicon) hängen an jeder [Version](../../releases). Die Linux-Dateien brauchen glibc 2.39 oder neuer (Ubuntu 24.04, Debian 13, aktuelles Raspberry Pi OS); auf älteren Systemen Docker nehmen.
+Fertige Dateien für Linux (x86_64 und ARM64, zum Beispiel Raspberry Pi 5) und macOS (Apple Silicon) hängen an jeder [Version](https://github.com/2ndSky95/neurogram/releases). Die Linux-Dateien brauchen glibc 2.39 oder neuer (Ubuntu 24.04, Debian 13, aktuelles Raspberry Pi OS); auf älteren Systemen Docker nehmen.
 
 ```bash
 tar xzf ngr-linux-x86_64.tar.gz
@@ -408,7 +452,7 @@ sh werkzeug/ngr-bauen.sh           # baut den Dienst und legt ihn für das Paket
 cd app && cargo tauri build        # .deb und .rpm, auf macOS .dmg
 ```
 
-Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Linux (x86_64, ARM64) und macOS, das Docker-Abbild und das Programm für Linux und macOS ([Bau](../../actions/workflows/bau.yml)).
+Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Linux (x86_64, ARM64) und macOS, das Docker-Abbild und das Programm für Linux und macOS ([Bau](https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml)).
 
 | Ordner | Inhalt |
 |---|---|
