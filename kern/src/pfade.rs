@@ -298,6 +298,12 @@ pub struct Einstellungen {
     pub claude: bool,
     #[serde(default = "ja")]
     pub autostart: bool,
+    /// Language of the windows: "auto" follows the system, otherwise a code such as "de", "en" or "pt-BR".
+    #[serde(default = "auto")]
+    pub sprache: String,
+    /// Look of the windows: "dunkel", "hell" or "auto" (follows the system).
+    #[serde(default = "dunkel")]
+    pub thema: String,
     /// Use the graphics card if one works.
     #[serde(default = "ja")]
     pub grafikkarte: bool,
@@ -341,6 +347,19 @@ pub struct Einstellungen {
     /// Minutes the models stay loaded without requests; 0 = always.
     #[serde(default)]
     pub modell_halten_min: u32,
+    /// When the models come into memory: "start" (with the service), "werkzeug" (once a coding
+    /// tool is open, else with the first request) or "bedarf" (with the first request).
+    #[serde(default = "beim_start")]
+    pub modell_laden: String,
+    /// The quiet time does not unload while a coding tool is open.
+    #[serde(default = "ja")]
+    pub halten_werkzeug: bool,
+    /// Give memory back while a game or another program runs in full screen and nothing is asked.
+    #[serde(default = "ja")]
+    pub frei_vollbild: bool,
+    /// Program names (comma separated) that get the memory too while they run.
+    #[serde(default)]
+    pub frei_programme: String,
     /// Memories per prompt (automatic injection).
     #[serde(default = "drei")]
     pub einblenden_anzahl: u32,
@@ -399,6 +418,10 @@ pub struct Einstellungen {
     pub ruhe_min: u32,
 }
 
+fn beim_start() -> String {
+    "start".into()
+}
+
 fn ort_standard() -> String {
     "notizen".into()
 }
@@ -419,6 +442,12 @@ fn kern_token_standard() -> u32 {
 }
 fn aus() -> String {
     "aus".into()
+}
+fn auto() -> String {
+    "auto".into()
+}
+fn dunkel() -> String {
+    "dunkel".into()
 }
 fn haiku() -> String {
     "haiku".into()

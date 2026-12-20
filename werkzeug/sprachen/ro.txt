@@ -1,0 +1,978 @@
+# Română
+1	azi
+2	ieri
+3	Ultimele 12 luni
+4	Ultimele 30 de zile
+5	Pe zi
+6	Pe lună
+7	Solicitări
+8	Inserare, consultare, nucleu
+9	Livrat
+10	tokeni către IA ta
+11	Economisit
+12	tokeni · cu {0} % mai puțin decât notițele întregi
+13	tokeni față de notițele întregi
+14	Învățate
+15	înregistrări noi și completate
+16	Notițe
+17	noi sau modificate
+18	Conversații
+19	livrat
+20	economisit
+21	Nou în memorie
+22	învățate
+23	Consumul se contorizează începând cu această versiune. De îndată ce IA ta caută, graficul din stânga se umple.
+24	Preferință
+25	Corectură
+26	Decizie
+27	Fapt
+28	Procedură
+29	Experiență
+30	Sarcină
+31	Învățarea este oprită. Pornește-o la „Învățare”.
+32	Nimic învățat încă. Neurogram îți parcurge conversațiile de îndată ce IA se odihnește.
+33	Fișă
+34	Nou
+35	Completat
+36	Serviciul nu este accesibil.
+37	Așteaptă
+38	Fișe oprite
+39	când IA se odihnește
+40	La zi
+41	Încă nu există zone cu 3 sau mai multe documente.
+42	+ {0} de la Neurogram
+43	din dosarul tău
+44	discuții încărcate
+45	Secțiuni
+46	doar cuvinte-cheie
+47	Legături
+48	{0} lucruri recunoscute
+49	Azi către IA ta
+50	≈ {0} de tokeni livrați
+51	încă nu s-a întrebat nimic
+52	Nucleu
+53	din {0} de tokeni pe sesiune
+54	oprit
+55	Înregistrări de la Neurogram și de la IA ta
+56	Fișier de cunoștințe
+57	un singur fișier, se află doar la tine
+58	Serviciul de fundal nu răspunde. Pornește-l la „General”.
+59	Cititor
+60	Citește cunoștințe, caută, urmează linkuri
+61	Graf
+62	Privește cum îți crește memoria
+63	Învățate recent
+64	Fișe de ansamblu
+65	Econom
+66	Puțini tokeni, doar rezultate sigure.
+67	Echilibrat
+68	Varianta implicită: rezultate bune, puțin balast.
+69	Temeinic
+70	Mai multe pasaje, texte mai lungi.
+71	Maxim
+72	Cât mai multe cunoștințe la fiecare întrebare.
+73	până la {0} pasaje · cel mult ≈ {1} de tokeni pe mesaj
+74	Valori proprii
+75	Ai făcut singur reglajul fin.
+76	Încearcă: pune o întrebare așa cum i-ai pune-o IA-ei tale
+77	Se caută …
+78	poate
+79	Se potrivește ca sens, dar căutarea nu este sigură. IA primește pasajul ca „posibil potrivit”.
+80	doar titlu
+81	IA vede doar această linie și poate aduce pasajul la nevoie.
+82	Conversație
+83	De pe server
+84	fără reordonator
+85	Nimic suficient de sigur. IA nu ar primi nimic pentru această întrebare.
+86	IA primește
+87	≈ {0} de tokeni
+88	{0} {1} cu text
+89	pasaj
+90	pasaje
+91	, {0} ca titlu
+92	Notițele întregi ar însemna
+93	dacă IA ar citi singură fișierele
+94	≈ {0} de tokeni la această întrebare
+95	notițele sunt mai scurte decât extrasul
+96	Serviciul nu răspunde.
+97	oprit
+98	Găsire
+99	Câte cunoștințe ajung la IA ta și cum se caută. Modificările se aplică imediat.
+100	La fiecare mesaj (automat)
+101	Pasaje pe mesaj
+102	Atâtea pasaje potrivite pune Neurogram înaintea fiecărui mesaj al tău. 0 oprește inserarea.
+103	Lungime pe pasaj
+104	Pasajele mai lungi dau mai mult context, dar costă mai mulți tokeni.
+105	scurt
+106	mediu
+107	lung
+108	foarte lung
+109	De la ce siguranță
+110	Rezultatele sub acest prag nu ajung la IA ca rezultate sigure. Mai sus înseamnă mai puține amintiri, dar mai potrivite.
+111	tot
+112	de la {0}
+113	Probabil potrivit
+114	Dacă un pasaj se potrivește ca sens, dar căutarea nu este sigură: omite-l, menționează-l ca linie de titlu sau dă-l cu text scurt. Implicit: text doar pentru cel mai bun și doar dacă nimic altceva nu este sigur.
+115	omite
+116	cel mai bun cu text
+117	toate cu text
+118	Inserare economă
+119	Doar rezultatele sigure vin ca text, cele mai slabe ca linie de titlu. Într-o sesiune nimic nu vine de două ori.
+120	Text complet de la siguranța
+121	Se aplică la „Inserare economă”: sub acest prag vine doar linia de titlu.
+122	Alte rezultate ca titlu
+123	Alte rezultate bune, câte o linie fiecare. Nu costă aproape nimic, iar IA știe ce mai există.
+124	niciunul
+125	până la {0} linii
+126	Valorile cunoscute primele
+127	Dacă mesajul întreabă de adresa, numărul sau versiunea unui lucru cunoscut, valoarea apare ca o linie chiar sus.
+128	Sari peste mesajele scurte
+129	„Da, continuă” nu are nevoie de amintiri. Se caută abia de la atâtea cuvinte.
+130	caută mereu
+131	de la {0} cuvinte
+132	Când IA consultă singură
+133	Rezultate pe căutare
+134	Atâtea pasaje livrează instrumentul „erinnern” când IA nu indică un număr.
+135	Lungime pe rezultat
+136	IA poate aduce orice pasaj în întregime cu „lesen”. Extrasele scurte sunt de obicei suficiente.
+137	Cum se caută
+138	Sens sau formulare
+139	Formularea nimerește termeni exacți, precum nume și numere. Sensul găsește și alte exprimări.
+140	doar formulare
+141	doar sens
+142	mai mult formulare
+143	mai mult sens
+144	echilibrat
+145	Pasaje pe notiță
+146	Cel mult atâtea pasaje din aceeași notiță. Mai puține aduc mai multe notițe diferite.
+147	Conversații față de notițe
+148	Notițele îngrijite câștigă în fața conversațiilor vechi când ambele se potrivesc cam la fel de bine.
+149	la fel
+150	conversațiile contează {0}
+151	Preferă ce e nou
+152	Notițele modificate în ultimele săptămâni urcă puțin.
+153	ușor
+154	vizibil
+155	puternic
+156	Cele folosite des mai sus
+157	Ce primește IA des urcă câteva locuri printre rezultatele aproximativ la fel de bune.
+158	Omite duplicatele
+159	Pasajele aproape identice (de ex. aceeași regulă în două notițe) vin o singură dată.
+160	Valori implicite
+161	Valori pentru profesioniști
+162	Candidați pe listă
+163	Atâtea pasaje livrează fiecare, căutarea după cuvinte și cea după sens, înainte de amestecare. Implicit 60.
+164	{0} pasaje
+165	Reordonatorul citește
+166	Atâția dintre candidații amestecați citește reordonatorul cu atenție. La fiecare 8 pasaje, circa 0,1 s pe placa video. Implicit 24.
+167	Notițele ca întreg
+168	Fiecare notiță are o fișă (titlu, dosar, subtitluri, început). Atâtea dintre cele mai potrivite notițe își aduc cele mai bune pasaje. Implicit 5.
+169	{0} notițe
+170	Ponderea notiței întregi
+171	Dacă o notiță se potrivește ca întreg cu întrebarea, pasajele ei contează mai mult. La 100 %, pasajul din cea mai potrivită notiță contează dublu. Implicit 100 %.
+172	Ia și notițele legate
+173	Notițele la care trimit cele mai bune rezultate intră drept candidați. Implicit 3.
+174	până la {0}
+175	Resetează
+176	Toate valorile de pe această pagină revin la starea inițială.
+177	Salvează
+178	Serviciul de fundal nu răspunde.
+179	din {0} de tokeni
+180	{0} {1} · ≈ {2} de tokeni
+181	linie
+182	linii
+183	Încă gol. De îndată ce Neurogram ți-a parcurs conversațiile sau adaugi o linie mai jos, aici apare ce primește IA.
+184	de ex. Răspunde în română și pe scurt.
+185	Elimină linia
+186	Nucleu salvat
+187	Cel mai important despre tine. IA ta îl primește la începutul fiecărei sesiuni, fără să-l caute.
+188	Nucleul este oprit. Pornește-l la „Instrumente IA”.
+189	Se completează singur
+190	Ce ai spus
+191	Dorințele și corecturile tale de durată din conversații, cuvânt cu cuvânt. Înregistrările individuale le gestionezi la „Învățate”.
+192	Harta memoriei
+193	Ce zone există și ce se află în ele. Astfel IA știe despre ce poate întreba.
+194	Modificate recent
+195	Notițele din ultimele două săptămâni, într-o linie.
+196	Spațiu
+197	Mai mult spațiu cuprinde mai mult, dar costă tokeni în fiecare sesiune.
+198	tokeni
+199	Liniile tale fixe (stau mereu chiar sus)
+200	Asta primește IA chiar acum
+201	Modificat
+202	Șters
+203	Anulat
+204	Anulează
+205	Să stea această înregistrare în nucleul pe care IA îl primește la începutul sesiunii?
+206	Nucleu: automat
+207	Nucleu: mereu
+208	Nucleu: niciodată
+209	Salvat
+210	cuvânt cu cuvânt
+211	dedus
+212	Propoziția ta, preluată neschimbată.
+213	Dedus de un model din discuție.
+214	Nimic în această selecție.
+215	Toate {0}
+216	Preferințe
+217	Corecturi
+218	Decizii
+219	Fapte
+220	Proceduri
+221	Experiențe
+222	Sarcini
+223	Fișe
+224	Altele
+225	Caută în cele învățate
+226	Parcurge conversațiile acum
+227	Caută în ultimele tale conversații dorințe și corecturi de durată. Altfel rulează singur când IA se odihnește.
+228	Se parcurg …
+229	Tot ce a înregistrat Neurogram sau chiar IA ta. Anularea restabilește starea de dinainte.
+230	Încă nimic. Neurogram îți parcurge singur conversațiile de îndată ce IA se odihnește o vreme: dorințele de durată („de acum mereu …”) și corecturile le preia cuvânt cu cuvânt, complet fără IA. Cu „Parcurge conversațiile acum” pornește imediat.
+231	Conectat
+232	Găsit
+233	Negăsit
+234	Amintiri la fiecare mesaj, nucleu la începutul sesiunii, instrumente pentru consultare și memorare.
+235	Alte instrumente ({0}, negăsite aici)
+236	{0} conectat. Repornește-l o dată.
+237	{0} deconectat
+238	Pune singur amintirile potrivite înaintea fiecărui mesaj și nucleul la începutul fiecărei sesiuni. Pentru asta Neurogram adaugă două hookuri.
+239	Inserează automat
+240	Scrie un paragraf scurt, marcat, la sfârșitul fișierului {0}: când trebuie instrumentul să consulte și să memoreze. Textul tău rămâne.
+241	Indicație în {0}
+242	Poți conecta oricum; înregistrarea așteaptă atunci programul.
+243	Copiază
+244	Copiat
+245	Ce programe îți folosesc memoria. Toate împart aceleași cunoștințe.
+246	Alt instrument
+247	Orice instrument cu MCP
+248	Copiază această înregistrare în setările MCP ale instrumentului. Pe Linux și macOS, același lucru îl face „ngr verbinden”.
+249	Ce primesc instrumentele
+250	Nucleu la începutul sesiunii
+251	Cel mai important despre tine, o dată pe sesiune. Conținut și spațiu la „Nucleu”.
+252	Amintiri la fiecare mesaj
+253	Câte pasaje, cât de lungi și de la ce siguranță: la „Găsire”.
+254	Deschide Găsire
+255	Interfață
+256	Fără model
+257	Salvat · serviciul repornește
+258	Nesalvat:
+259	Alege dosarul de notițe
+260	Niciun dosar ales
+261	Schimbă
+262	Alege
+263	Dosar de notițe
+264	Nu mai este sincronizat: originalul este baza de date.
+265	Fișiere Markdown, de ex. un seif Obsidian. Sunt doar citite.
+266	Discuții Claude Code
+267	Doar întrebările tale și răspunsurile lui Claude. Parolele și cheile sunt eliminate înainte.
+268	Preia memoria veche
+269	Scutește o recalculare. Fișierul vechi rămâne neschimbat.
+270	găsit
+271	Închide
+272	Înapoi la dosarul de notițe
+273	Treci la baza de date
+274	Scrie fiecare notiță ca fișier Markdown într-un dosar ales de tine. Fișierul de cunoștințe rămâne cum este.
+275	Exportă ca Markdown
+276	Imposibil în previzualizare
+277	Dosar pentru fișierele Markdown
+278	{0} notițe scrise
+279	Original
+280	Originalul sunt fișierele tale Markdown. Neurogram le citește în fiecare minut și caută în ele.
+281	Bază de date
+282	Originalul este fișierul de cunoștințe. Claude citește, scrie și modifică direct în el, fără fișiere.
+283	Dosarul de notițe nu mai este sincronizat. Rămâne acolo neschimbat.
+284	Trecerea nu costă nimic și se poate anula. Mai întâi se explică ce se întâmplă.
+285	Serviciul nu răspunde:
+286	{0} selectate · {1} la începutul fiecărei sesiuni
+287	nimic selectat
+288	Înlocuiește CLAUDE.md
+289	Nu ai un CLAUDE.md. Nu se creează nimic.
+290	Este deja instrucțiunea scurtă de la Neurogram.
+291	Există deja un CLAUDE.md.old. Dă-l mai întâi la o parte, apoi pasul acesta merge.
+292	Instrucțiunea ta de până acum este redenumită în CLAUDE.md.old. În locul ei vine una scurtă, în engleză, care îi spune lui Claude doar cum folosește Neurogram.
+293	Ce trebuie să știe Claude în continuare mereu?
+294	Asta era până acum în CLAUDE.md al tău. Liniile bifate intră în nucleu și rămân valabile în fiecare sesiune. De regulile despre dosarul de notițe nu mai ai nevoie.
+295	Treci acum
+296	Renunță
+297	Până acum originalul sunt fișierele tale Markdown, iar fișierul de cunoștințe e doar indexul lor de căutare. După trecere este invers.
+298	1. Ultima sincronizare
+299	Dosarul de notițe este citit încă o dată. Apoi toate cele {0} notițe se află cu text complet în fișierul de cunoștințe.
+300	2. Fișierul de cunoștințe devine originalul
+301	De atunci dosarul nu mai este citit. Rămâne neschimbat; ce mai modifici acolo nu mai ajunge aici.
+302	3. Claude lucrează direct în baza de date
+303	Cu instrumentele merken, aendern și loeschen. Asta economisește tokeni: Claude nu mai trebuie să citească și să rescrie fișiere întregi.
+304	4. Totul se poate anula
+305	Fiecare modificare apare la „Învățate” și se poate anula separat. „Exportă ca Markdown” face oricând din nou fișiere, iar drumul înapoi la dosar rămâne deschis.
+306	{0} notițe mai vechi nu au încă text complet. Ultima sincronizare îl aduce.
+307	Se trece …
+308	Trecere făcută · serviciul repornește
+309	Treci înapoi
+310	Dosarul de notițe devine din nou originalul și este citit în fiecare minut. Ce scrie într-un fișier are atunci din nou întâietate față de fișierul de cunoștințe.
+311	Dosarul de notițe nu este accesibil
+312	Scrie în dosar {0} notițe modificate sau noi
+313	Fără dosar nu se poate scrie nimic înapoi.
+314	Aceste notițe au fost modificate sau create în baza de date. Fără bifă, la următoarea citire câștigă fișierul vechi și modificarea se pierde. Cu bifă, fișierele sunt suprascrise.
+315	Baza de date și dosarul sunt identice. Nu e nimic de scris.
+316	Adu înapoi CLAUDE.md de dinainte
+317	CLAUDE.md.old devine din nou CLAUDE.md.
+318	Nu există CLAUDE.md.old. Instrucțiunea scurtă de la Neurogram este eliminată.
+319	CLAUDE.md al tău nu provine de la Neurogram. Rămâne cum este.
+320	Notițele create chiar de Neurogram (Gemerkt, Übersicht) rămân în fișierul de cunoștințe.
+321	Se trece înapoi …
+322	Trecere înapoi făcută · {0} fișiere scrise
+323	Trecere înapoi făcută
+324	Calculatoare mici
+325	Laptop și PC de birou
+326	PC cu placă video
+327	Raspberry Pi 5, laptopuri mai vechi
+328	de la 8 GB de memorie RAM
+329	de la 4 GB de memorie video sau procesor puternic
+330	simplă
+331	solidă
+332	bună
+333	foarte bună
+334	de top
+335	Rulează pe acest PC. Așa merg și modelele mari, de ex. Qwen3 Embedding 4B sau 8B. Încarcă-l mai întâi în Ollama.
+336	Rulează pe acest PC. Încarcă modelul în LM Studio și pornește serverul acolo.
+337	Modelele proprii NVIDIA (build.nvidia.com). Verifică licența fiecărui model: unele sunt doar pentru uz privat.
+338	Furnizor din Franța, servere în Europa.
+339	Furnizor din Berlin.
+340	Adresă proprie
+341	Orice adresă care răspunde ca OpenAI (se termină de obicei în /v1).
+342	· {0} GB memorie video
+343	Nicio placă video detectată
+344	{0} GB memorie RAM
+345	Calculatorul tău
+346	Calitatea rezultatelor
+347	{0} din 5, după clasamentele publice pentru multe limbi
+348	Costă
+349	Răspuns
+350	Descărcare
+351	Ediție pentru placa video
+352	ediție mai mică pentru procesor
+353	În funcțiune
+354	Memorie video cât timp modelul este încărcat
+355	Memorie RAM cât timp modelul este încărcat
+356	Producător
+357	· {0} mil.
+358	{0} milioane de parametri{1}
+359	, {0} numere pe secțiune
+360	Licență: utilizabil liber și în companii
+361	Licență: doar pentru uz privat
+362	Dimensiune
+363	Tip
+364	Tabel de cuvinte
+365	Rețea neuronală
+366	Model propriu
+367	Activ
+368	Recomandat
+369	Cel mai bun echilibru între calitatea rezultatelor, viteză și memorie.
+370	Din dosarul tău de model.
+371	Mereu disponibil
+372	Deja descărcat
+373	Se descarcă la configurare
+374	Se descarcă …
+375	Pe disc ·
+376	Elimină
+377	Șterge doar fișierele modelului, nu cunoștințele tale.
+378	Sigur?
+379	Nedescărcat
+380	Descarcă
+381	Configurează
+382	Printr-o interfață
+383	În uz · {0}
+384	Configurat · {0}
+385	Calculează un alt program de pe acest PC sau un furnizor din rețea. Așa rulează și cele mai mari modele.
+386	Numele modelului
+387	salvat · lasă gol pentru a-l păstra
+388	Cheie de acces
+389	Rămâne pe acest PC: textele și întrebările nu părăsesc calculatorul.
+390	Textele tale părăsesc calculatorul: toate cele {0} secțiuni merg o dată la acest furnizor pentru calcul (circa {1} mil. de tokeni), apoi fiecare întrebare. Parolele și cheile sunt eliminate înainte.
+391	Adu lista
+392	Întreabă adresa ce modele oferă.
+393	{0} modele de ales
+394	Testează conexiunea
+395	Se testează …
+396	Răspunde · {0} numere pe secțiune · {1} ms
+397	Folosește ca model de căutare
+398	Testează mai întâi conexiunea.
+399	Trimiți textele și schimbi?
+400	Furnizor
+401	Adresă
+402	Model
+403	Se păstrează criptat cu contul tău Windows. Programele locale nu au nevoie de cheie.
+404	Anunță separat întrebarea și textul
+405	Unii furnizori (NVIDIA) vor să știe dacă vine o întrebare sau un text stocat.
+406	ng_…  (o arată serverul la crearea accesului)
+407	Această adresă este necriptată și se află în afara rețelei tale: cheia și întrebările pot fi interceptate. Folosește o adresă https.
+408	Serverul tău, cunoștințele tale: întrebările merg acolo, iar ce memorează IA se află acolo pentru toate dispozitivele tale.
+409	La server merge doar întrebarea ta. Cunoștințele tale rămân aici și nu sunt încărcate niciodată.
+410	doar să citești
+411	să citești și să scrii
+412	{0} răspunde · {1} notițe · ai voie {2}
+413	Conectează
+414	Adresa serverului, cu port dacă nu folosește 80 sau 443.
+415	Se păstrează criptat cu contul tău Windows. Fiecare persoană primește una proprie.
+416	Server
+417	O memorie pe un server: pentru toate dispozitivele tale sau drept cunoștințe comune ale unei echipe.
+418	Dispozitivele mele
+419	Aceleași cunoștințe pentru PC, laptop și server. Ce memorează IA este valabil peste tot.
+420	Echipă
+421	Cunoștințe comune pentru mai multe persoane. Fiecare își păstrează memoria proprie și o întreabă și pe cea comună.
+422	Deconectează
+423	Sigur deconectezi?
+424	· inaccesibil momentan
+425	Pauză
+426	conectat
+427	Întreabă la fiecare căutare
+428	Rezultatele de pe server vin în plus, marcate ca atare. Dacă serverul cade, căutarea ta continuă normal.
+429	Rezultate
+430	Memorează acolo
+431	Ce memorează IA ajunge pe server și este valabil pe toate dispozitivele tale. Dacă serverul nu este accesibil, memorează acest dispozitiv.
+432	IA are voie să scrie acolo
+433	Doar dacă o spui explicit („memorează pentru toți”) și accesul tău permite scrierea. Ce e privat rămâne la tine.
+434	Încarcă notițele
+435	Sigur încarci?
+436	Se încarcă … poate dura câteva minute
+437	{0} noi sau modificate · {1} sunt deja acolo
+438	· {0} sărite
+439	Încarcă acest dispozitiv
+440	Copiază notițele tale (fără conversații) pe server, ca celelalte dispozitive ale tale să le găsească. Fișierele tale de aici rămân cum sunt. La repetare se trimit doar modificările.
+441	Schimbă accesul
+442	Configurează un server propriu
+443	Cu Docker
+444	Rulează pe orice calculator cu Docker: NAS, mini-PC, server închiriat, Raspberry Pi 5.
+445	Ca program
+446	Fără Docker: pornește fișierul ngr pe Linux, macOS sau Windows.
+447	Acces pentru un dispozitiv sau o persoană
+448	Arată o cheie nouă exact o dată. Roluri: lesen (citire), schreiben (scriere), verwalten (administrare).
+449	Ghidul complet
+450	Cu șablon pentru Docker, https și copie de siguranță.
+451	Deschide
+452	Reordonare
+453	Un al doilea model citește din nou cele mai bune rezultate împreună cu întrebarea și le aduce în față pe cele cu adevărat potrivite. Stabilește și cât de sigur este un rezultat.
+454	Un al doilea model citește din nou, atent, cele mai bune rezultate. +0,5 s și 1,1 GB.
+455	Placă video
+456	{0} · de circa 10× mai rapid
+457	Nu a fost detectată una potrivită. Calculează procesorul.
+458	indisponibil
+459	Păstrează în memorie
+460	Apoi modelul este descărcat din memorie, iar memoria rămâne liberă pentru alte programe.
+461	Mereu
+462	5 min
+463	15 min
+464	1 oră
+465	Cât timp modelul este încărcat, fiecare răspuns vine imediat. După descărcarea din memorie, următoarea întrebare durează câteva secunde în plus.
+466	Alege dosarul
+467	Alege dosarul modelului
+468	„{0}” preluat
+469	Dosar cu tokenizer.json și o rețea ONNX, chiar și așa cum vine de la Hugging Face.
+470	Dosarul modelului
+471	Arată pe toate paginile valori suplimentare pentru reglaj fin. Valorile implicite se potrivesc celor mai mulți.
+472	Claude Code nu a fost găsit pe acest PC. Setările se aplică de îndată ce este instalat.
+473	Conectează cu Claude Code
+474	Înregistrează Neurogram în setările de utilizator ale Claude Code. La oprire, înregistrarea este eliminată.
+475	Înainte ca IA să-ți citească mesajul, Neurogram caută pasaje potrivite și le adaugă.
+476	Doar rezultatele sigure vin ca text, cele mai slabe ca linie de titlu. Într-o sesiune nimic nu vine de două ori. IA aduce mai mult la nevoie.
+477	Cele mai importante fapte stabile despre tine (pagina „Nucleu”). IA le primește o dată, când începe o sesiune.
+478	Instrumente pentru IA
+479	IA poate consulta singură
+480	, poate aduce mai mult text
+481	și poate memora ceva
+482	mereu inclus
+483	Oprit
+484	IA liniștită de {0} min
+485	Claude Haiku citește conversația
+486	Modelul local citește conversația
+487	Scribul citește conversația
+488	Conversație în Claude Code
+489	până la {0} fapte noi
+490	Dosarul „Neurogram › Gemerkt”
+491	Claude Haiku rezumă
+492	Modelul local rezumă
+493	Scribul rezumă
+494	Zonă modificată
+495	Fișă cu cel mult {0} cuvinte
+496	„Neurogram › Übersicht”
+497	Haiku (econom, recomandat)
+498	Sonnet (mai temeinic)
+499	Model Claude
+500	Rulează prin abonamentul tău Claude, cu Claude Code, fără instrumente și fără acces la fișiere. Consumă puțin din cota ta de utilizare.
+501	de ex. qwen2.5:7b
+502	Cheie salvată
+503	Cheie, dacă e nevoie
+504	Doar pentru adresele care cer o cheie. Se păstrează criptat.
+505	Model de limbaj în spatele unei adrese
+506	Ollama sau LM Studio pe acest PC, ori orice furnizor care răspunde ca OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Lucrează doar când IA se odihnește
+508	Scribul pornește doar dacă IA nu a fost întrebată nimic atât timp și nu se încarcă nimic. Ce rămâne recuperează data viitoare, indiferent când este pornit PC-ul.
+509	10 min
+510	30 min
+511	Setări și versiuni
+512	Căi, adrese, nume
+513	Sarcini deschise
+514	ora {0}
+515	până la
+516	Cât de departe în urmă
+517	Atât de departe în urmă caută Neurogram în conversațiile tale dorințe și corecturi.
+518	zile
+519	Fapte pe conversație
+520	Mai mult de atât scribul nu înregistrează dintr-o discuție.
+521	cel mult {0}
+522	Cât se citește din conversație
+523	Se citește de la sfârșit. Mai mult cuprinde complet discuțiile lungi, dar consumă mai mult din cotă.
+524	Sari peste conversațiile scurte
+525	Discuțiile foarte scurte conțin rar ceva de durată.
+526	sub 1.500
+527	sub 5.000
+528	caractere
+529	Conversații pe zi
+530	Limitează câte discuții se prelucrează pe zi. Restul așteaptă până mâine.
+531	toate
+532	Limba înregistrărilor
+533	În ce limbă se scriu faptele și fișele.
+534	ca sursa
+535	Germană
+536	Engleză
+537	Adaugă data
+538	Fiecare înregistrare primește „(Stand 19.12.2026)”. Astfel IA vede cât de vechi este un fapt. Se aplică și când IA memorează ceva singură.
+539	Program de lucru
+540	Scribul lucrează doar în acest interval. Aceeași oră în ambele câmpuri înseamnă: oricând.
+541	Fișe: lungime
+542	Fișele mai scurte economisesc tokeni, cele mai lungi cuprind mai bine zonele mari.
+543	cuvinte
+544	Fișe: puncte
+545	O fișă de ansamblu are cel mult atâtea puncte.
+546	Fișe: de la câte notițe
+547	Zonele mai mici nu primesc o fișă proprie.
+548	Libertatea modelului local
+549	Scăzută: sobru și la fel de fiecare dată. Ridicată: formulare mai liberă, dar mai puțin de încredere.
+550	sobru ({0})
+551	mediu ({0})
+552	liber ({0})
+553	Asta să memoreze Neurogram
+554	Ce feluri de fapte sunt preluate din conversații.
+555	Indicație proprie pentru învățare
+556	O propoziție care i se dă scribului.
+557	de ex. Menționează mereu numele clienților împreună cu firma
+558	Indicație proprie pentru fișe
+559	de ex. Menționează întâi persoana responsabilă
+560	Memorează dorințe și corecturi
+561	Dacă spui într-o conversație cum trebuie să fie ceva de acum încolo sau corectezi IA, Neurogram îți preia propoziția cuvânt cu cuvânt. Fără IA, fără cont, fără costuri.
+562	Învață din conversații cu IA
+563	Un scrib citește fiecare discuție o dată și înregistrează fapte noi, valabile pe termen lung: decizii, setări, proceduri. Pornește abia după activare; conversațiile mai vechi rămân neatinse.
+564	Cât de strict
+565	Strict: doar ce ai decis sau ai corectat explicit. Generos: și constatări și legături utile.
+566	Strict
+567	Normal
+568	Generos
+569	Scrie fișe de ansamblu
+570	Dacă s-a schimbat ceva într-o zonă (de ex. „Proiecte”), se rescrie o scurtă privire de ansamblu despre ea. Zonele cu mai puțin de {0} documente nu primesc una.
+571	Tot ce s-a învățat se află pe pagina „Învățate” și se poate anula acolo separat. Notițele tale nu sunt modificate niciodată.
+572	Limbă
+573	Ca sistemul ({0})
+574	Bun venit
+575	O memorie pentru instrumentele tale IA
+576	Neurogram îți reține cunoștințele și îi dă IA-ei tale pasajele potrivite la fiecare întrebare.
+577	Cunoștințele tale
+578	Notițe, conversații vechi
+579	ordonează, leagă, găsește
+580	Claude Code, Codex, Gemini …
+581	primesc doar ce se potrivește
+582	Local
+583	Totul rămâne pe acest PC
+584	Citește cunoștințe ca în Obsidian
+585	Privește cum cresc
+586	Cunoștințe
+587	De unde vin cunoștințele?
+588	Neurogram doar citește. Fișierele tale rămân neschimbate.
+589	N-ai ales nimic? Atunci Neurogram pornește gol și se umple prin IA ta.
+590	Model de căutare
+591	Cu ce să se caute?
+592	Modelul de căutare transformă o dată fiecare secțiune în numere. Se poate schimba oricând mai târziu, și cu unul propriu.
+593	Ce primește IA?
+594	Mai multe amintiri dau o imagine mai bună, dar costă tokeni.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build și altele le conectezi apoi la „Instrumente IA”. Toate împart aceeași memorie.
+596	Învățare
+597	Să învețe Neurogram singur?
+598	Pentru asta e nevoie de un scrib care înțelege textul. Fără scrib, totul rămâne așa cum a fost încărcat.
+599	Privire de ansamblu
+600	Asta se întâmplă acum
+601	Cu „Configurează” începe. Apoi fereastra poate fi închisă, totul continuă în fundal.
+602	Se configurează
+603	Poți închide fereastra. Neurogram lucrează mai departe în zona de notificare, dreapta jos.
+604	Model de căutare {0}: {1}
+605	verificare
+606	descărcare
+607	există deja
+608	Reordonator {0}
+609	Creează fișierul de cunoștințe
+610	{0} conversații
+611	încarcă {0}
+612	fișierul vechi rămâne
+613	Setările de utilizator ale Claude Code
+614	Pornește la autentificare
+615	Pornește odată cu Windows
+616	doar pentru contul tău
+617	Din „Aplicații”, în Windows, totul poate fi eliminat. Notițele tale rămân neatinse.
+618	Pregătește modelul de căutare
+619	Ca Neurogram să poată căuta după sens, nu doar după cuvinte.
+620	Conectează Claude Code
+621	De acum Claude primește amintiri potrivite.
+622	Pornește serviciul de fundal
+623	Încarcă modelul de căutare și îl ține pregătit.
+624	Încarcă și înțelege cunoștințele
+625	Notițele și conversațiile sunt împărțite în secțiuni și calculate o dată. Prima dată durează cel mai mult.
+626	Versiune
+627	Să începem
+628	Înainte
+629	Continuă în fundal
+630	fără model
+631	Se așteaptă serviciul de fundal …
+632	Rulează …
+633	Eroare, o nouă încercare peste un minut
+634	Pornește imediat …
+635	{0} secțiuni
+636	Gata
+637	Ansamblu
+638	Surse
+639	Căutare
+640	Program
+641	Fundal animat
+642	General
+643	Transformă o dată fiecare secțiune în numere, pentru ca și căutarea să înțeleagă sensul. Se descarcă doar ce alegi; la schimbare se recalculează o dată.
+644	Rulează acum
+645	Neurogram își completează singur cunoștințele. Doar când PC-ul este pornit și IA se odihnește.
+646	Încarcă acum
+647	Încărcarea a pornit
+648	Deschide în Cititor
+649	Un fișier cu toate cunoștințele. Un dublu clic în Explorer îl deschide în Cititor.
+650	De unde vin cunoștințele și unde locuiesc. Fișierele tale sunt doar citite.
+651	Unde locuiesc cunoștințele tale
+652	Cum rulează Neurogram.
+653	Limba ferestrelor și a meniului. Ce primește IA rămâne în limba notițelor tale.
+654	Pornește nevăzut în zona de notificare.
+655	Serviciu de fundal
+656	Caută, încarcă și ține pregătit modelul de căutare.
+657	rulează
+658	Neurogram {0} · {1}
+659	pentru toți utilizatorii
+660	pentru contul tău
+661	versiune de dezvoltare
+662	Deschide dosarul
+663	Pornește
+664	Serviciul pornește …
+665	Serviciu oprit
+666	IA nu primește nimic
+667	Se încarcă
+668	Pregătit
+669	· descărcat din memorie
+670	{0} din {1}
+671	{0} este încărcat
+672	Eroare
+673	fără dată
+674	arată încă {0}
+675	Fișiere · {0}
+676	Fișiere
+677	Încă nimic încărcat.
+678	Niciun titlu nu se potrivește. Enter caută în conținut.
+679	Încă {0}. Tastează mai mult pentru a restrânge.
+680	Fișierul de cunoștințe nu poate fi citit:
+681	Nume (de la A la Z)
+682	Nume (de la Z la A)
+683	Modificat (cele mai noi întâi)
+684	Modificat (cele mai vechi întâi)
+685	Date des către IA
+686	Ascunde conversațiile din arbore
+687	Arată conversațiile în arbore
+688	Închide fila (Ctrl+W)
+689	Filă nouă (Ctrl+T)
+690	Filă nouă
+691	Alege o notiță din stânga
+692	Ctrl+O
+693	deschide rapid după titlu ·
+694	Ctrl+K
+695	caută în conținut
+696	Serverul nu răspunde:
+697	„{0}” nu există în memorie.
+698	Această notiță nu mai există.
+699	Creat recent
+700	Fișă nouă
+701	Nicio notiță deschisă.
+702	Împrejurimi
+703	{0} vecini
+704	Cuprins
+705	Linkuri către aici
+706	Nicio notiță nu trimite aici.
+707	Trimite către
+708	Această notiță nu există în memorie
+709	Partajat de
+710	Zonă
+711	Stare
+712	Încărcat
+713	Către IA
+714	, ultima dată {0}
+715	încă niciodată
+716	Origine
+717	creat de Neurogram
+718	Proprietăți
+719	Istoric
+720	Fișier de cunoștințe străin, doar citire
+721	De pe serverul „{0}”
+722	Discuție Claude Code
+723	{0} cuvinte · {1} caractere
+724	{0} referințe inverse
+725	Toate zonele
+726	Neurogram (învățate)
+727	Fișier străin: căutare după cuvinte-cheie, fără model.
+728	Caută doar în acest dosar
+729	Unde
+730	Sursă
+731	cu conversații
+732	indiferent
+733	Săptămână
+734	Lună
+735	An
+736	Doar notițe modificate în această perioadă
+737	Rapid
+738	Formulare
+739	Temeinic: cu reordonator, arată siguranța. Rapid: fără reordonator. Formulare: doar cuvintele exacte.
+740	Serviciul de fundal nu răspunde. Pornește-l din setările Neurogram.
+741	Nimic găsit. Încearcă mai puține filtre sau alte cuvinte.
+742	{0} pasaje (căutare după cuvinte-cheie în acest fișier)
+743	· primele 3 o costă pe IA ≈ {0} de tokeni
+744	, notițele întregi ar însemna ≈ {0}
+745	Din cunoștințele de pe server
+746	Atât de sigur este reordonatorul că acest pasaj se potrivește cu întrebarea.
+747	Îngust
+748	Lat
+749	Lățime completă
+750	Deschide notița: tastează titlul
+751	alege
+752	deschide
+753	Ctrl+Enter
+754	în filă nouă
+755	Esc
+756	închide
+757	Încă gol
+758	pornit
+759	Setări
+760	Potrivește din nou rețeaua
+761	Setările grafului
+762	Închide fereastra (Esc)
+763	Neurogram Graf
+764	· ecranul principal
+765	Principal
+766	Toate ecranele
+767	Rețea pe desktop
+768	Imaginea ta de fundal rămâne vizibilă.
+769	Dă clic pe un ecran sau
+771	Opacitate
+772	Mărimea punctelor
+773	Magnetul mouse-ului
+774	Un punct se înclină lin spre mouse.
+776	Neurogram
+777	Înapoi
+778	Deschide Cititorul
+779	Deschide Graful
+780	Se conectează …
+781	Fișiere (arată sau ascunde bara laterală)
+782	Caută așa cum o face Claude (Ctrl+K)
+783	Graf (Ctrl+G)
+784	Deschidere rapidă (Ctrl+O)
+785	Deschide setările Neurogram
+786	Ordine
+787	Restrânge toate dosarele
+788	Filtrează titlurile
+789	Trage pentru a schimba lățimea, dublu clic o resetează
+790	Înapoi (Alt+Stânga)
+791	Înainte (Alt+Dreapta)
+792	Lățimea de citire
+793	Schimbă mărimea fontului
+794	Arată sau ascunde bara din dreapta
+795	Pune o întrebare așa cum ar pune-o Claude
+796	Caută
+797	Căutarea găsește după sens, nu doar după cuvinte.
+798	Mai multe rezultate
+799	Rotița mouse-ului: zoom · Tragere: mutare · Dublu clic: deschide
+800	Această notiță
+801	Ieșire
+802	Neurogram Setări
+803	Neurogram Cititor
+804	{0} – Neurogram Cititor
+805	{0}: model necunoscut
+806	Acest model este în uz chiar acum.
+807	țintă necunoscută
+808	Serviciul nu pornește. Detalii în {0}
+809	nepermis
+810	Nu este un fișier de cunoștințe Neurogram.
+811	Modelul universal verificat: înțelege sensul, „copie de siguranță” găsește și „backup”.
+812	peste 100 de limbi
+813	Reglat pentru regăsirea pasajelor de text, de aceeași mărime ca BGE-M3.
+814	peste 70 de limbi
+815	Construit pentru dispozitive cu puțină memorie și foarte precis pentru mărimea lui.
+817	Pe jumătate cât BGE-M3 și aproape la fel de precis. Bun alături de alte programe.
+818	Gândit pentru companii: antrenat doar cu date a căror utilizare este clarificată.
+819	12 limbi, inclusiv germana
+820	Rețeaua mică pentru calculatoare slabe: înțelege sensul și nu cere aproape deloc memorie.
+821	peste 90 de limbi
+822	Ediția mică pentru companii, rulează sprinten și fără placă video.
+823	Caută cuvinte într-un tabel în loc să calculeze. Foarte rapid, găsește ceva mai puțin.
+824	sub 0,1 s
+825	Antrenat pentru regăsirea pasajelor de text. Mic și rapid.
+826	doar engleză
+827	Cel mai mic model, pentru calculatoare foarte slabe.
+828	Căutare după cuvinte-cheie
+829	Găsește doar pasaje cu aceleași cuvinte. Nimic de descărcat.
+830	orice limbă
+831	Reordonatorul temeinic: citește împreună întrebarea și pasajul găsit.
+832	Pe jumătate ca mărime și de circa două ori mai rapid, ceva mai puțin temeinic.
+833	Se descarcă {0}: {1}
+834	Placa video a pierdut modelele. Sunt încărcate din nou.
+835	Nu este configurat niciun server pentru cunoștințe comune.
+836	Scrierea în cunoștințele comune este oprită în setări.
+837	Dosarul nu există: {0}
+838	Cel mult 200 de notițe deodată.
+839	Nu este configurat niciun server.
+840	Scrierea pe server este oprită. Pornește întâi „IA are voie să scrie acolo”.
+841	Se verifică fișierele: {0} din {1} ({2} noi)
+842	Fișiere: {0} noi sau modificate, {1} neschimbate, {2} eliminate
+843	Gata în {0} s ({1} vectori noi)
+844	Se înțeleg secțiunile: {0} din {1}
+845	Interfața pentru modelul de căutare nu este pregătită.
+846	Se înțeleg secțiunile: grup de până la {0} tokeni ({1} secțiuni)
+847	Această ediție calculează doar pe procesor.
+848	Placa video nu poate fi folosită, se trece pe procesor: {0}
+849	Modelul așteaptă intrarea „{0}”, pe care Neurogram nu o cunoaște.
+850	Modelul nu are nicio ieșire.
+851	Nicio interfață indicată.
+852	Adresa trebuie să înceapă cu http:// sau https://.
+853	Niciun model indicat.
+854	Cheia de acces salvată nu poate fi citită. Introdu-o din nou.
+855	{0} nu este accesibil: {1}
+856	Răspunsul nu este JSON. Este adresa o interfață compatibilă OpenAI (se termină de obicei în /v1)?
+857	niciun răspuns
+858	Răspunsul nu conține vectori.
+859	Interfața a returnat {0} vectori pentru {1} texte.
+860	Interfața a returnat un vector gol.
+861	Întrebarea și textul primesc vectori de lungimi diferite.
+862	Claude Code nu a fost găsit
+863	Claude Code nu a răspuns după 15 minute.
+864	niciun model local indicat
+865	Modelul de limbaj de la {0} nu răspunde: {1}
+866	{0} nu poate fi citit ca JSON (comentarii sau o greșeală de tastare?). De aceea Neurogram nu modifică fișierul.
+867	{0}: „mcp_servers” apare acolo ca o singură valoare. De aceea Neurogram nu modifică fișierul; adaugă înregistrarea de mână.
+868	{0}: „{1}” are o formă neașteptată. De aceea Neurogram nu modifică fișierul.
+869	Neurogram nu cunoaște acest instrument: {0}
+870	Adresa serverului trebuie să înceapă cu http:// sau https://.
+871	Lipsește cheia de acces pentru server. Introdu-o din nou în setări.
+872	Serverul nu este accesibil ({0}).
+873	Serverul răspunde cu eroarea {0}. Este corectă adresa?
+874	Există deja un CLAUDE.md.old. Uită-te întâi la el și dă-l la o parte: {0}
+875	încărcat
+876	Instrumente IA
+877	Procesor
+878	http://192.168.1.20:47800  sau  https://cunostinte.exemplu.ro
+879	Învață din „{0}”
+880	Scrie fișa de ansamblu „{0}”
+881	Eroare: {0} Următoarea încercare la ora {1}.
+882	Așteaptă ca IA să se odihnească
+883	Așteaptă intervalul orar ({0} – {1})
+884	Lucrează
+885	Totul este la zi
+886	Trezire
+887	Când intră modelul de căutare în memorie. Cu instrument de cod: de îndată ce sunt deschise Claude Code, Codex, Cursor și altele asemenea, altfel la prima întrebare.
+888	La pornire
+889	Cu instrument de cod
+890	La prima întrebare
+891	Rămâi treaz cât timp e deschis un instrument de cod
+892	Timpul de repaus nu mai descarcă atunci modelul.
+893	Fă loc jocurilor
+894	Dacă rulează un joc sau un program pe tot ecranul și IA nu întreabă nimic, Neurogram eliberează memoria RAM și memoria video. După aceea este din nou pregătit de la sine.
+895	blender, premiere
+896	Și pentru aceste programe
+897	Numele programelor, separate prin virgulă.
+898	Serviciul nu rulează.
+899	Încărcat ({0}).
+900	Descărcat din memorie: {0}.
+901	Neîncărcat.
+902	Deschise: {0}.
+903	Eliberează acum
+904	Memoria este liberă. Următoarea întrebare încarcă din nou modelul.
+905	Memorie
+906	Extinde bara laterală
+907	Restrânge bara laterală
+908	Aspect
+909	Întunecat, luminos sau ca sistemul tău. Se aplică tuturor ferestrelor.
+910	Întunecat
+911	Luminos
+912	Sistem
+913	{0} zile
+914	{0} h
+915	{0} min
+916	Serviciu
+917	Serviciul de fundal nu rulează.
+918	Încarcă chiar acum.
+919	Rulează de {0} · versiunea {1}
+920	Fără model: doar căutare după cuvinte-cheie.
+921	{0} este încărcat ({1}).
+922	{0} este descărcat din memorie: {1}. Memoria este liberă.
+923	{0} este descărcat din memorie și se încarcă la următoarea întrebare.
+924	Reordonator
+925	Descărcat din memorie, se încarcă la următoarea întrebare.
+926	Învățarea este oprită.
+927	{0} inaccesibil: {1}
+928	{0} este conectat.
+929	Auto
+930	Nor
+931	Cerc
+932	Larg
+933	Creier
+934	Fereastră: nor. Fundal: larg, peste ecrane.
+935	Colorat
+936	Culoare opusă
+937	Proprie
+938	Argintiu
+939	Fiecare zonă are culoarea ei.
+940	Culoarea de accent a sistemului tău. Se potrivește cu imaginea de fundal când sistemul o alege singur.
+941	Opusul culorii de accent: se desprinde de imaginea de fundal.
+942	Toate zonele în nuanțe din jurul culorii tale.
+943	Aproape fără culoare, se potrivește cu orice imagine.
+944	Fundal
+945	Ca fereastra
+946	Fundalul preia totul de aici.
+947	Reglează pentru
+948	Fereastră
+949	Când nu ești la PC
+950	După două minute fără mouse și tastatură.
+951	La fel
+952	Mai luminos
+953	Mai întunecat
+954	Formă
+955	Întindere
+956	Se rotește după modificare
+957	Norul și cercul se mai rotesc încet puțin.
+958	Afișare
+959	Luminozitate
+960	Grosimea liniilor
+961	Nume
+962	Săgeți
+963	Arată încotro duce un link.
+964	Forțe
+965	Spre centru
+966	Respingere
+967	Legătură
+968	Lungimea linkurilor
+969	Culori
+970	Nuanță
+971	aspect necunoscut: {0}
+972	Modelele de căutare au fost descărcate din memorie ({0})
+973	Eliberează memoria
+974	timp de repaus
+975	eliberat de mână
+976	așteaptă prima întrebare
+977	așteaptă un instrument de cod sau prima întrebare
+978	un joc rulează pe tot ecranul
+979	un program rulează pe tot ecranul
+980	„{0}” rulează

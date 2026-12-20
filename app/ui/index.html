@@ -75,7 +75,7 @@
   .ortseite .ico.gross { color:var(--acc); flex:none; }
   .ortseite .marke-klein { flex:none; }
   /* small window over the page */
-  .schleier { position:fixed; inset:0; z-index:50; background:rgba(8,10,12,.72); backdrop-filter:blur(3px); display:grid; place-items:center; padding:20px; animation:ein .15s ease-out; }
+  .schleier { position:fixed; inset:0; z-index:50; background:color-mix(in srgb, var(--bg) 72%, transparent); backdrop-filter:blur(3px); display:grid; place-items:center; padding:20px; animation:ein .15s ease-out; }
   @keyframes ein { from { opacity:0; } }
   .dialog { width:min(680px, 100%); max-height:calc(100vh - 40px); display:flex; flex-direction:column; background:var(--panel, #161a1d); border:1px solid var(--bd2); border-radius:10px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
   .dkopf { display:flex; align-items:center; justify-content:space-between; padding:12px 14px 10px 18px; border-bottom:1px solid var(--bd); }
@@ -116,8 +116,53 @@
   /* option tiles: as many columns as fit, no empty space */
   .kompakt { display:grid; grid-template-columns:repeat(auto-fit, minmax(410px, 1fr)); gap:8px; }
   .kompakt .opt { padding:10px 12px; gap:12px; }
-  .leiste nav .gruppe { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:10px 10px 3px; }
-  .leiste nav button span:first-of-type { flex:1; }
+  /* side bar: groups fold, one at a time when the window is low; a narrow rail when it is slim */
+  .leiste { flex:none; min-height:0; transition:width .15s; }
+  .leiste nav { min-height:0; overflow-y:auto; scrollbar-width:none; }
+  .leiste nav::-webkit-scrollbar { display:none; }
+  .ngr { display:flex; flex-direction:column; gap:2px; }
+  .leiste nav button.gruppe { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:9px 10px 3px; gap:6px; background:none; }
+  .leiste nav button.gruppe .ico { width:11px; height:11px; margin-inline-start:auto; transform:rotate(90deg); transition:transform .15s; opacity:0; }
+  .leiste nav.eng button.gruppe .ico, .ngr.zu button.gruppe .ico { opacity:1; }
+  .ngr.zu button.gruppe .ico { transform:none; }
+  [dir=rtl] .ngr.zu button.gruppe .ico { transform:scaleX(-1); }
+  .ngr.zu > button[data-b]:not(.an) { display:none; }
+  @media (hover:hover) { .leiste nav button.gruppe:hover { background:none; color:var(--dim); } .leiste nav button.gruppe:hover .ico { opacity:1; } }
+  .leiste nav button span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .marke > span { flex:1; }
+  .marke .icoknopf { width:24px; height:24px; border-color:transparent; color:var(--faint); }
+  .marke .icoknopf .ico { width:15px; height:15px; color:inherit; }
+  .oeffner button span { margin:0; font-size:inherit; color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  /* the parts of the program as a small living net: one neuron each */
+  .status { flex-direction:row; align-items:center; gap:6px; padding:6px 10px 6px 6px; }
+  .status .lage { display:flex; flex-direction:column; min-width:0; flex:1; }
+  .status .lage b, .status .lage span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .neuro { width:63px; height:42px; flex:none; overflow:visible; }
+  .neuro line { stroke:var(--bd2); stroke-width:.8; transition:stroke .3s; }
+  .neuro line.an { stroke:color-mix(in srgb, var(--ok) 42%, var(--bd2)); }
+  .neuro .nz { cursor:pointer; outline:none; }
+  .neuro .fl { fill:transparent; }
+  .neuro .k { fill:var(--ok); filter:drop-shadow(0 0 2.5px var(--ok)); transition:fill .3s; }
+  .neuro .nz.arbeitet .k { fill:var(--amb); filter:drop-shadow(0 0 3px var(--amb)); }
+  .neuro .nz.rot .k { fill:var(--red); filter:drop-shadow(0 0 3px var(--red)); }
+  .neuro .nz.aus .k { fill:var(--panel); stroke:var(--faint); stroke-width:1.1; filter:none; }
+  .neuro .nz.ueber .k, .neuro .nz:focus-visible .k { stroke:var(--tx); stroke-width:1; }
+  .leiste.schmal { width:52px; }
+  .leiste.schmal .status { justify-content:center; padding:6px 0; }
+  .leiste.schmal .neuro { width:48px; height:32px; }
+  .leiste.schmal .marke { flex-direction:column; padding:12px 0 6px; gap:6px; }
+  .leiste.schmal .marke > span, .leiste.schmal nav button > span, .leiste.schmal .leise-ico, .leiste.schmal .oeffner button span, .leiste.schmal .status .lage { display:none; }
+  .leiste.schmal nav { padding:4px 8px; }
+  .leiste.schmal nav button, .leiste.schmal .oeffner button { justify-content:center; padding:8px 0; position:relative; }
+  .leiste.schmal nav button.gruppe { padding:5px 0 1px; border-top:1px solid var(--bd); border-radius:0; margin-top:3px; }
+  .leiste.schmal nav button.gruppe .ico { margin:0; opacity:.7; }
+  .leiste.schmal nav button .zahl { position:absolute; top:3px; inset-inline-end:3px; margin:0; padding:0 4px; font-size:10px; line-height:14px; }
+  @media (max-height:600px) {
+    .oeffner { flex-direction:row; }
+    .oeffner button { flex:1; justify-content:center; }
+    .oeffner button span { display:none; }
+    .leiste.schmal .oeffner { flex-direction:column; }
+  }
   .leiste nav .leise-ico { width:13px; height:13px; color:var(--faint); }
   .seite h1 { margin:0; }
   .seite .unter { margin:0; }
@@ -168,7 +213,7 @@
   .bild { display:flex; flex-direction:column; gap:6px; min-width:0; }
   .bild .saeulen { height:110px; flex:none; }
   .bildkopf { display:flex; align-items:center; gap:8px; font-size:12px; }
-  .bildkopf b { font-weight:500; }
+  .bildkopf b { font-weight:500; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .bildkopf .legende { margin-left:auto; display:flex; gap:5px; align-items:center; font-size:11px; color:var(--dim); white-space:nowrap; }
   .bildkopf .legende i { width:9px; height:9px; border-radius:2px; margin-left:6px; }
   .bild .saeule span { display:flex; justify-content:center; white-space:nowrap; height:14px; }
@@ -178,7 +223,51 @@
   .bild i.gespart { background:color-mix(in srgb, var(--ok) 55%, transparent); }
   .bild i.chat { background:color-mix(in srgb, var(--acc) 40%, transparent); }
   .bild i.gelernt { background:var(--vio); }
-  @media (max-width:1000px) { .zahlen { grid-template-columns:repeat(3, 1fr); } .bilder { grid-template-columns:1fr; } }
+  /* the overview fits the window: what is there shrinks or steps back, nothing scrolls */
+  #b-uebersicht.an { display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(206px, 1.4fr) auto minmax(0, 1fr); overflow:hidden; }
+  #b-uebersicht > .hinweis { align-self:start; }
+  #b-uebersicht .verlaufkarte { min-height:0; overflow:hidden; }
+  #b-uebersicht .bilder { flex:1; min-height:0; }
+  #b-uebersicht .bild { min-height:0; }
+  #b-uebersicht .bild .saeulen { flex:1; height:auto; min-height:30px; }
+  #b-uebersicht .stapel { min-height:0; }
+  #b-uebersicht .zwei { min-height:0; }
+  #b-uebersicht .zwei.weg { visibility:hidden; }
+  #b-uebersicht .zwei .karte { display:flex; flex-direction:column; min-height:0; min-width:0; overflow:hidden; }
+  #b-uebersicht .zwei .liste { flex:1; min-height:0; display:flex; flex-direction:column; flex-wrap:wrap; align-content:flex-start; overflow:hidden; }
+  #b-uebersicht .zwei .liste li { width:100%; flex:none; min-width:0; }
+  @media (min-width:1500px) { #b-uebersicht .kacheln { grid-template-columns:repeat(8, 1fr); } }
+  @media (min-height:1000px) { #b-uebersicht.an { grid-template-rows:auto minmax(206px, 430px) auto minmax(0, 1fr); } }
+  @media (max-height:860px) {
+    #b-uebersicht.an { grid-template-rows:auto minmax(206px, 1.4fr) minmax(0, 1fr); }
+    #b-uebersicht .grosse-oeffner { display:none; }
+  }
+  @media (max-height:700px) {
+    .bereich { padding:12px 14px; gap:8px; }
+    #b-uebersicht .kachel { padding:7px 12px; }
+    #b-uebersicht .kachel b { font-size:18px; line-height:1.25; }
+    #b-uebersicht .verlaufkarte { gap:7px; padding:9px 12px; }
+    #b-uebersicht .zf { padding:5px 10px; }
+    #b-uebersicht .zf b { font-size:15px; }
+  }
+  @media (max-height:600px) {
+    #b-uebersicht.an { grid-template-rows:auto minmax(150px, 1.4fr) minmax(0, 1fr); }
+    #b-uebersicht .kachel { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:0 8px; padding:6px 12px; }
+    #b-uebersicht .kachel span { flex:1 1 100%; font-size:11px; }
+    #b-uebersicht .kachel b { font-size:16px; }
+    #b-uebersicht .kachel em { flex:1; min-width:0; }
+    #b-uebersicht .zf em { display:none; }
+    #b-uebersicht .zf { flex-direction:row; align-items:baseline; gap:8px; }
+    #b-uebersicht .zf b { order:2; margin-inline-start:auto; font-size:14px; }
+  }
+  @media (max-width:900px) { .zahlen { grid-template-columns:repeat(3, 1fr); } }
+  @media (max-width:740px) { #b-uebersicht .kachel em { display:none; } #b-uebersicht .bildkopf .legende { font-size:0; gap:0; } #b-uebersicht .bildkopf .legende i { margin-inline-start:4px; } }
+  @media (max-height:480px) {
+    #b-uebersicht.an { grid-template-rows:auto minmax(150px, 1fr); }
+    #b-uebersicht .zwei { display:none; }
+    .leiste nav button { padding-block:5px; }
+    .leiste.schmal nav button, .leiste.schmal .oeffner button { padding-block:6px; }
+  }
   /* finding: presets and what a question costs */
   .stufen { display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:8px; }
   .stufen.zwei { grid-template-columns:1fr 1fr; }
@@ -230,6 +319,9 @@
   .suchfeld.schmal { padding:4px 10px; width:240px; flex:none; }
   select.eingabe.klein { padding:3px 6px; font-size:12px; }
   .gelernt td .tag2 { margin-right:4px; }
+.sprachecke{position:absolute;top:14px;inset-inline-end:16px;display:flex;align-items:center;gap:6px;color:var(--dim)}
+.sprachecke .ico{width:15px;height:15px}
+.sprachecke select{max-width:190px}
 </style>
 </head>
 <body>
@@ -252,19 +344,24 @@
 <!-- Afterwards: settings -->
 <div class="fenster" id="haupt" hidden>
   <aside class="leiste">
-    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg> Neurogram</div>
+    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg><span>Neurogram</span><button class="icoknopf" id="nav-knopf"><svg class="ico"><use href="#i-rechts"/></svg></button></div>
     <nav id="nav"></nav>
     <div class="oeffner">
-      <button id="o-reader"><svg class="ico"><use href="#i-book"/></svg>Reader öffnen</button>
-      <button id="o-grafik"><svg class="ico"><use href="#i-graph"/></svg>Grafik öffnen</button>
+      <button id="o-reader"><svg class="ico"><use href="#i-book"/></svg><span>Reader öffnen</span></button>
+      <button id="o-grafik"><svg class="ico"><use href="#i-graph"/></svg><span>Grafik öffnen</span></button>
     </div>
-    <div class="status" id="status"><i class="punkt aus"></i><div><b>Verbinde …</b><span></span></div></div>
+    <div class="status" id="status">
+      <svg class="neuro" id="teile" viewBox="0 0 60 40"></svg>
+      <div class="lage"><b>Verbinde …</b><span></span></div>
+    </div>
   </aside>
   <main class="inhalt" id="bereiche"></main>
 </div>
 <div class="meldung" id="meldung"></div>
 
 <script src="symbole.js"></script>
+<script src="sprachen/liste.js"></script>
+<script src="sprachen/quelle.js"></script>
 <script src="gemeinsam.js"></script>
 <script src="probe.js"></script>
 <script src="seiten.js"></script>

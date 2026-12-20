@@ -371,7 +371,7 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     }
     let ruhe = Duration::from_secs(60 * d.e.ruhe_min.max(1) as u64);
     if !sofort && (d.claude_zuletzt.lock().unwrap().elapsed() < ruhe || d.importiert_gerade()) {
-        status(d, "Wartet, bis Claude ruht");
+        status(d, "Wartet, bis die KI ruht");
         return;
     }
     // the fine values fresh from the file: the window changes them without a restart

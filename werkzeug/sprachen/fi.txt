@@ -1,0 +1,978 @@
+# Suomi
+1	tänään
+2	eilen
+3	Viimeiset 12 kuukautta
+4	Viimeiset 30 päivää
+5	Päivittäin
+6	Kuukausittain
+7	Pyynnöt
+8	Lisääminen, haku, ydin
+9	Toimitettu
+10	tokenia tekoälyllesi
+11	Säästetty
+12	tokenia · {0} % vähemmän kuin kokonaiset muistiinpanot
+13	tokenia kokonaisiin muistiinpanoihin verrattuna
+14	Opittu
+15	uudet ja täydennetyt merkinnät
+16	Muistiinpanot
+17	uudet tai muutetut
+18	Keskustelut
+19	toimitettu
+20	säästetty
+21	Uutta muistissa
+22	opittu
+23	Kulutusta lasketaan tästä versiosta alkaen. Kun tekoälysi hakee, vasen kaavio täyttyy.
+24	Mieltymys
+25	Korjaus
+26	Päätös
+27	Fakta
+28	Toimintatapa
+29	Kokemus
+30	Tehtävä
+31	Oppiminen on pois päältä. Kytke se kohdasta ”Oppiminen”.
+32	Mitään ei ole vielä opittu. Neurogram käy keskustelusi läpi, kun tekoäly lepää.
+33	Kortti
+34	Uusi
+35	Täydennetty
+36	Palveluun ei saada yhteyttä.
+37	Odottaa
+38	Kortit pois
+39	kun tekoäly lepää
+40	Ajan tasalla
+41	Ei vielä alueita, joissa on 3 tai useampi asiakirja.
+42	+ {0} Neurogramilta
+43	kansiostasi
+44	luetut keskustelut
+45	Jaksot
+46	vain avainsanat
+47	Yhteydet
+48	{0} asiaa tunnistettu
+49	Tänään tekoälyllesi
+50	≈ {0} tokenia toimitettu
+51	ei vielä kysytty
+52	Ydin
+53	/ {0} tokenia istuntoa kohti
+54	pois päältä
+55	Neurogramin ja tekoälysi merkinnät
+56	Tietotiedosto
+57	yksi tiedosto, vain sinulla
+58	Taustapalvelu ei vastaa. Käynnistä se kohdasta ”Yleiset”.
+59	Lukija
+60	Lue tietoa, hae, seuraa linkkejä
+61	Graafi
+62	Katso, miten muistisi kasvaa
+63	Viimeksi opittu
+64	Yleiskortit
+65	Säästeliäs
+66	Vähän tokeneita, vain varmat osumat.
+67	Tasapainoinen
+68	Oletus: hyvät osumat, vähän painolastia.
+69	Perusteellinen
+70	Enemmän kohtia, pidemmät tekstit.
+71	Maksimi
+72	Mahdollisimman paljon tietoa jokaiseen kysymykseen.
+73	enintään {0} kohtaa · korkeintaan ≈ {1} tokenia viestiä kohti
+74	Omat arvot
+75	Olet hienosäätänyt itse.
+76	Kokeile: esitä kysymys niin kuin esittäisit sen tekoälyllesi
+77	Haetaan …
+78	ehkä
+79	Sopii merkitykseltään, mutta haku ei ole varma. Tekoäly saa kohdan merkinnällä ”ehkä sopiva”.
+80	vain otsikko
+81	Tekoäly näkee vain tämän rivin ja voi hakea kohdan tarvittaessa.
+82	Keskustelu
+83	Palvelimelta
+84	ilman uudelleenjärjestäjää
+85	Ei mitään riittävän varmaa. Tekoäly ei saisi tähän kysymykseen mitään.
+86	Tekoäly saa
+87	≈ {0} tokenia
+88	{0} {1} tekstin kanssa
+89	kohta
+90	kohtaa
+91	, {0} otsikkona
+92	Kokonaiset muistiinpanot olisivat
+93	jos tekoäly lukisi tiedostot itse
+94	≈ {0} tokenia tässä kysymyksessä
+95	muistiinpanot ovat lyhyempiä kuin ote
+96	Palvelu ei vastaa.
+97	pois
+98	Löytäminen
+99	Kuinka paljon tietoa tekoälysi saa ja miten haetaan. Muutokset tulevat voimaan heti.
+100	Jokaiseen viestiin (automaattisesti)
+101	Kohtia viestiä kohti
+102	Näin monta sopivaa kohtaa Neurogram lisää jokaisen viestisi eteen. 0 kytkee lisäämisen pois.
+103	Kohdan pituus
+104	Pidemmät kohdat antavat enemmän asiayhteyttä mutta maksavat enemmän tokeneita.
+105	lyhyt
+106	keskipitkä
+107	pitkä
+108	hyvin pitkä
+109	Mistä varmuudesta alkaen
+110	Tämän alle jääviä osumia tekoäly ei saa varmoina osumina. Korkeampi tarkoittaa vähemmän mutta osuvampia muistoja.
+111	kaikki
+112	alkaen {0}
+113	Luultavasti sopiva
+114	Jos kohta sopii merkitykseltään mutta haku ei ole varma: jätä pois, mainitse otsikkorivinä tai anna lyhyen tekstin kanssa. Oletus: teksti vain parhaalle, ja vain jos mikään muu ei ole varmaa.
+115	jätä pois
+116	paras tekstin kanssa
+117	kaikki tekstin kanssa
+118	Lisää säästeliäästi
+119	Vain varmat osumat tulevat tekstinä, heikommat otsikkorivinä. Yhdessä istunnossa mikään ei tule kahdesti.
+120	Koko teksti varmuudesta alkaen
+121	Koskee asetusta ”Lisää säästeliäästi”: tämän alla tulee vain otsikkorivi.
+122	Lisää osumia otsikkoina
+123	Muut hyvät osumat yhden rivin kukin. Ei maksa juuri mitään, ja tekoäly tietää, mitä muuta on.
+124	ei yhtään
+125	enintään {0} riviä
+126	Tunnetut arvot ensin
+127	Jos viesti kysyy tunnetun asian osoitetta, numeroa tai versiota, arvo on yhtenä rivinä aivan ylimpänä.
+128	Ohita lyhyet viestit
+129	”Kyllä, jatka” ei tarvitse muistoja. Haku tehdään vasta näin monesta sanasta alkaen.
+130	hae aina
+131	alkaen {0} sanasta
+132	Kun tekoäly hakee itse
+133	Osumia hakua kohti
+134	Näin monta kohtaa työkalu ”erinnern” antaa, kun tekoäly ei ilmoita määrää.
+135	Osuman pituus
+136	Tekoäly voi hakea jokaisen kohdan kokonaan työkalulla ”lesen”. Lyhyet otteet riittävät yleensä.
+137	Miten haetaan
+138	Merkitys vai sanamuoto
+139	Sanamuoto osuu tarkkoihin käsitteisiin, kuten nimiin ja numeroihin. Merkitys löytää myös muut muotoilut.
+140	vain sanamuoto
+141	vain merkitys
+142	enemmän sanamuotoa
+143	enemmän merkitystä
+144	tasapainoinen
+145	Kohtia muistiinpanoa kohti
+146	Enintään näin monta kohtaa samasta muistiinpanosta. Vähemmän tuo enemmän eri muistiinpanoja.
+147	Keskustelut vastaan muistiinpanot
+148	Hoidetut muistiinpanot voittavat vanhat keskustelut, kun molemmat sopivat suunnilleen yhtä hyvin.
+149	yhtä paljon
+150	keskustelujen paino {0}
+151	Suosi uutta
+152	Viime viikkoina muutetut muistiinpanot nousevat hieman.
+153	kevyesti
+154	selvästi
+155	vahvasti
+156	Usein käytetty ylemmäs
+157	Se, mitä tekoäly saa usein, nousee muutaman sijan suunnilleen yhtä hyvien osumien joukossa.
+158	Jätä kaksoiskappaleet pois
+159	Lähes samat kohdat (esim. sama sääntö kahdessa muistiinpanossa) tulevat vain kerran.
+160	Oletusarvot
+161	Asiantuntija-arvot
+162	Ehdokkaita listaa kohti
+163	Näin monta kohtaa sana- ja merkityshaku kumpikin antavat ennen sekoittamista. Oletus 60.
+164	{0} kohtaa
+165	Uudelleenjärjestäjä lukee
+166	Näin monta sekoitetuista ehdokkaista uudelleenjärjestäjä lukee tarkasti. 8 kohtaa vie noin 0,1 s näytönohjaimella. Oletus 24.
+167	Muistiinpanot kokonaisuutena
+168	Jokaisella muistiinpanolla on arkistokortti (otsikko, kansio, väliotsikot, alku). Näin moni parhaiten sopivista muistiinpanoista tuo mukanaan parhaat kohtansa. Oletus 5.
+169	{0} muistiinpanoa
+170	Koko muistiinpanon paino
+171	Jos muistiinpano sopii kokonaisuutena kysymykseen, sen kohdat painavat enemmän. Arvolla 100 % parhaiten sopivan muistiinpanon kohta lasketaan kaksinkertaisena. Oletus 100 %.
+172	Ota linkitetyt muistiinpanot mukaan
+173	Muistiinpanot, joihin parhaat osumat viittaavat, tulevat ehdokkaiksi. Oletus 3.
+174	enintään {0}
+175	Palauta
+176	Kaikki tämän sivun arvot takaisin alkutilaan.
+177	Tallenna
+178	Taustapalvelu ei vastaa.
+179	/ {0} tokenia
+180	{0} {1} · ≈ {2} tokenia
+181	rivi
+182	riviä
+183	Vielä tyhjä. Kun Neurogram on käynyt keskustelusi läpi tai lisäät alle rivin, tässä näkyy, mitä tekoäly saa.
+184	esim. Vastaa suomeksi ja lyhyesti.
+185	Poista rivi
+186	Ydin tallennettu
+187	Tärkein sinusta. Tekoälysi saa sen jokaisen istunnon alussa hakematta.
+188	Ydin on pois päältä. Kytke se kohdasta ”Tekoälytyökalut”.
+189	Täyttyy itsestään
+190	Mitä olet sanonut
+191	Pysyvät toiveesi ja korjauksesi keskusteluista sanatarkasti. Yksittäisiä merkintöjä hallitset kohdassa ”Opittu”.
+192	Muistin kartta
+193	Mitä alueita on ja mitä niissä on. Näin tekoäly tietää, mitä se voi kysyä.
+194	Viimeksi muutettu
+195	Kahden viime viikon muistiinpanot yhtenä rivinä.
+196	Tila
+197	Suurempaan tilaan mahtuu enemmän, mutta se maksaa tokeneita joka istunnossa.
+198	tokenia
+199	Kiinteät rivisi (aina aivan ylimpänä)
+200	Tämän tekoäly saa juuri nyt
+201	Muutettu
+202	Poistettu
+203	Peruttu
+204	Peru
+205	Pitäisikö tämän merkinnän olla ytimessä, jonka tekoäly saa istunnon alussa?
+206	Ydin: automaattisesti
+207	Ydin: aina
+208	Ydin: ei koskaan
+209	Tallennettu
+210	sanatarkasti
+211	päätelty
+212	Oma lauseesi, otettu muuttamattomana.
+213	Mallin keskustelusta päättelemä.
+214	Tässä valinnassa ei ole mitään.
+215	Kaikki {0}
+216	Mieltymykset
+217	Korjaukset
+218	Päätökset
+219	Faktat
+220	Toimintatavat
+221	Kokemukset
+222	Tehtävät
+223	Kortit
+224	Muut
+225	Hae opitusta
+226	Käy keskustelut läpi nyt
+227	Hakee viimeisimmistä keskusteluistasi pysyviä toiveita ja korjauksia. Muuten tämä tapahtuu itsestään, kun tekoäly lepää.
+228	Käydään läpi …
+229	Kaikki, minkä Neurogram tai tekoälysi on itse kirjannut. Peruminen palauttaa edeltävän tilan.
+230	Ei vielä mitään. Neurogram käy keskustelusi läpi itsestään, kun tekoäly on levännyt hetken: pysyvät toiveet (”tästä lähtien aina …”) ja korjaukset se ottaa sanatarkasti, kokonaan ilman tekoälyä. ”Käy keskustelut läpi nyt” aloittaa heti.
+231	Yhdistetty
+232	Löytyi
+233	Ei löytynyt
+234	Muistot jokaiseen viestiin, ydin istunnon alussa, työkalut hakemiseen ja muistamiseen.
+235	Muut työkalut ({0}, ei löytynyt täältä)
+236	{0} yhdistetty. Käynnistä se kerran uudelleen.
+237	{0} irrotettu
+238	Lisää sopivat muistot itsestään jokaisen viestin eteen ja ytimen jokaisen istunnon alkuun. Tätä varten Neurogram kirjaa kaksi hookia.
+239	Lisää automaattisesti
+240	Kirjoittaa lyhyen, merkityn kappaleen tiedoston {0} loppuun: milloin työkalun pitää hakea ja muistaa. Oma tekstisi säilyy.
+241	Ohje tiedostossa {0}
+242	Yhdistäminen onnistuu silti; merkintä odottaa silloin ohjelmaa.
+243	Kopioi
+244	Kopioitu
+245	Mitkä ohjelmat käyttävät muistiasi. Kaikki jakavat saman tiedon.
+246	Jokin muu työkalu
+247	Mikä tahansa MCP-työkalu
+248	Kopioi tämä merkintä työkalun MCP-asetuksiin. Linuxissa ja macOS:ssä saman tekee ”ngr verbinden”.
+249	Mitä työkalut saavat
+250	Ydin istunnon alussa
+251	Tärkein sinusta, kerran istuntoa kohti. Sisältö ja tila kohdassa ”Ydin”.
+252	Muistot jokaiseen viestiin
+253	Kuinka monta kohtaa, kuinka pitkiä ja mistä varmuudesta alkaen: kohdassa ”Löytäminen”.
+254	Avaa Löytäminen
+255	Rajapinta
+256	Ilman mallia
+257	Tallennettu · palvelu käynnistyy uudelleen
+258	Ei tallennettu:
+259	Valitse muistiinpanokansio
+260	Kansiota ei ole valittu
+261	Muuta
+262	Valitse
+263	Muistiinpanokansio
+264	Ei enää synkronoida: tietokanta on alkuperäinen.
+265	Markdown-tiedostot, esim. Obsidian-holvi. Vain luetaan.
+266	Claude Code -keskustelut
+267	Vain sinun kysymyksesi ja Clauden vastaukset. Salasanat ja avaimet poistetaan ensin.
+268	Ota vanha muisti käyttöön
+269	Säästää uudelleenlaskennan. Vanha tiedosto säilyy muuttumattomana.
+270	löytyi
+271	Sulje
+272	Takaisin muistiinpanokansioon
+273	Siirry tietokantaan
+274	Kirjoittaa jokaisen muistiinpanon Markdown-tiedostona valitsemaasi kansioon. Tietotiedosto säilyy ennallaan.
+275	Vie Markdownina
+276	Ei mahdollista esikatselussa
+277	Kansio Markdown-tiedostoille
+278	{0} muistiinpanoa kirjoitettu
+279	Alkuperäinen
+280	Markdown-tiedostosi ovat alkuperäinen. Neurogram lukee ne joka minuutti ja hakee niistä.
+281	Tietokanta
+282	Tietotiedosto on alkuperäinen. Claude lukee, kirjoittaa ja muuttaa suoraan siinä, ilman tiedostoja.
+283	Muistiinpanokansiota ei enää synkronoida. Se pysyy paikallaan muuttumattomana.
+284	Siirtyminen ei maksa mitään ja sen voi perua. Ensin kerrotaan, mitä tapahtuu.
+285	Palvelu ei vastaa:
+286	{0} valittu · {1} jokaisen istunnon alussa
+287	ei mitään valittu
+288	Korvaa CLAUDE.md
+289	Sinulla ei ole CLAUDE.md-tiedostoa. Mitään ei luoda.
+290	On jo Neurogramin lyhyt ohje.
+291	CLAUDE.md.old on jo olemassa. Siivoa se ensin pois, niin tämä vaihe onnistuu.
+292	Nykyinen ohjeesi nimetään uudelleen: CLAUDE.md.old. Sen tilalle tulee lyhyt englanninkielinen ohje, joka kertoo Claudelle enää vain, miten Neurogramia käytetään.
+293	Mitä Clauden pitää edelleen aina tietää?
+294	Tämä oli tähän asti CLAUDE.md-tiedostossasi. Valitut rivit menevät ytimeen ja ovat edelleen voimassa joka istunnossa. Muistiinpanokansiota koskevia sääntöjä et enää tarvitse.
+295	Siirry nyt
+296	Peruuta
+297	Tähän asti Markdown-tiedostosi ovat alkuperäinen ja tietotiedosto vain niiden hakemisto. Siirtymisen jälkeen tilanne on päinvastainen.
+298	1. Viimeinen synkronointi
+299	Muistiinpanokansio luetaan vielä kerran. Sen jälkeen kaikki {0} muistiinpanoa ovat koko tekstinään tietotiedostossa.
+300	2. Tietotiedostosta tulee alkuperäinen
+301	Kansiota ei siitä lähtien enää lueta. Se jää paikalleen muuttumattomana; mitä siellä vielä muutat, ei enää tule perille.
+302	3. Claude työskentelee suoraan tietokannassa
+303	Työkaluilla merken, aendern ja loeschen. Se säästää tokeneita: Clauden ei enää tarvitse lukea ja kirjoittaa takaisin kokonaisia tiedostoja.
+304	4. Kaiken voi perua
+305	Jokainen muutos on kohdassa ”Opittu”, ja sen voi perua yksitellen. ”Vie Markdownina” tekee siitä milloin tahansa taas tiedostoja, ja tie takaisin kansioon pysyy auki.
+306	{0} vanhemmalla muistiinpanolla ei vielä ole koko tekstiä. Viimeinen synkronointi hakee sen.
+307	Siirrytään …
+308	Siirrytty · palvelu käynnistyy uudelleen
+309	Palaa kansioon
+310	Muistiinpanokansiosta tulee taas alkuperäinen, ja se luetaan joka minuutti. Tiedostossa oleva menee silloin taas tietotiedoston edelle.
+311	Muistiinpanokansioon ei saada yhteyttä
+312	Kirjoita {0} muutettua tai uutta muistiinpanoa kansioon
+313	Ilman kansiota mitään ei voi kirjoittaa takaisin.
+314	Näitä muistiinpanoja on muutettu tai luotu tietokannassa. Ilman valintamerkkiä vanha tiedosto voittaa seuraavalla lukukerralla ja muutos katoaa. Valintamerkillä tiedostot korvataan.
+315	Tietokanta ja kansio ovat samat. Kirjoitettavaa ei ole.
+316	Palauta aiempi CLAUDE.md
+317	CLAUDE.md.old on taas CLAUDE.md.
+318	CLAUDE.md.old-tiedostoa ei ole. Neurogramin lyhyt ohje poistetaan.
+319	CLAUDE.md ei ole Neurogramin tekemä. Se säilyy ennallaan.
+320	Neurogramin itse luomat muistiinpanot (Gemerkt, Übersicht) pysyvät tietotiedostossa.
+321	Palataan …
+322	Palattu · {0} tiedostoa kirjoitettu
+323	Palattu
+324	Pienet koneet
+325	Kannettava ja toimistokone
+326	Tietokone, jossa on näytönohjain
+327	Raspberry Pi 5, vanhemmat kannettavat
+328	alkaen 8 Gt keskusmuistia
+329	alkaen 4 Gt näyttömuistia tai tehokas suoritin
+330	yksinkertainen
+331	vakaa
+332	hyvä
+333	erittäin hyvä
+334	huippu
+335	Toimii tällä tietokoneella. Näin toimivat myös suuret mallit, esim. Qwen3 Embedding 4B tai 8B. Lataa se ensin Ollamaan.
+336	Toimii tällä tietokoneella. Lataa malli LM Studioon ja käynnistä palvelin siellä.
+337	NVIDIAn omat mallit (build.nvidia.com). Tarkista lisenssi mallikohtaisesti: osa on vain yksityiskäyttöön.
+338	Ranskalainen palveluntarjoaja, palvelimet Euroopassa.
+339	Berliiniläinen palveluntarjoaja.
+340	Oma osoite
+341	Mikä tahansa osoite, joka vastaa kuten OpenAI (päättyy yleensä /v1).
+342	· {0} Gt näyttömuistia
+343	Näytönohjainta ei tunnistettu
+344	{0} Gt keskusmuistia
+345	Tietokoneesi
+346	Osumien laatu
+347	{0} / 5, monikielisten julkisten vertailulistojen mukaan
+348	Vie
+349	Vastaus
+350	Lataus
+351	Versio näytönohjaimelle
+352	pienempi versio suorittimelle
+353	Käytössä
+354	Näyttömuistia, kun malli on ladattuna
+355	Keskusmuistia, kun malli on ladattuna
+356	Valmistaja
+357	· {0} milj.
+358	{0} miljoonaa parametria{1}
+359	, {0} lukua jaksoa kohti
+360	Lisenssi: vapaasti käytettävissä myös yrityksissä
+361	Lisenssi: vain yksityiskäyttöön
+362	Koko
+363	Tyyppi
+364	Sanataulukko
+365	Neuroverkko
+366	Oma malli
+367	Aktiivinen
+368	Suositeltu
+369	Paras tasapaino osumien laadun, nopeuden ja muistin välillä.
+370	Mallikansiostasi.
+371	Aina saatavilla
+372	Jo ladattu
+373	Ladataan käyttöönoton aikana
+374	Ladataan …
+375	Levyllä ·
+376	Poista
+377	Poistaa vain mallin tiedostot, ei tietojasi.
+378	Oletko varma?
+379	Ei ladattu
+380	Lataa
+381	Ota käyttöön
+382	Rajapinnan kautta
+383	Käytössä · {0}
+384	Määritetty · {0}
+385	Laskennan tekee toinen ohjelma tällä tietokoneella tai palveluntarjoaja verkossa. Näin toimivat myös kaikkein suurimmat mallit.
+386	Mallin nimi
+387	tallennettu · tyhjäksi jättäminen säilyttää sen
+388	Pääsyavain
+389	Pysyy tällä tietokoneella: tekstit ja kysymykset eivät poistu koneelta.
+390	Tekstisi poistuvat koneelta: kaikki {0} jaksoa lähetetään kerran tälle palveluntarjoajalle laskettavaksi (noin {1} milj. tokenia), sen jälkeen jokainen kysymys. Salasanat ja avaimet on poistettu ensin.
+391	Hae luettelo
+392	Kysyy osoitteelta, mitä malleja se tarjoaa.
+393	{0} mallia valittavana
+394	Testaa yhteys
+395	Testataan …
+396	Vastaa · {0} lukua jaksoa kohti · {1} ms
+397	Ota hakumalliksi
+398	Testaa ensin yhteys.
+399	Lähetetäänkö tekstit ja vaihdetaanko?
+400	Palveluntarjoaja
+401	Osoite
+402	Malli
+403	Tallennetaan salattuna Windows-tililläsi. Paikalliset ohjelmat eivät tarvitse avainta.
+404	Ilmoita kysymys ja teksti erikseen
+405	Jotkin palveluntarjoajat (NVIDIA) haluavat tietää, onko tulossa kysymys vai tallennettu teksti.
+406	ng_…  (palvelin näyttää sen pääsyä luotaessa)
+407	Tämä osoite on salaamaton ja verkkosi ulkopuolella: avain ja kysymykset voidaan lukea matkalla. Käytä https-osoitetta.
+408	Sinun palvelimesi, sinun tietosi: kysymykset menevät sinne, ja se, mitä tekoäly muistaa, on siellä kaikille laitteillesi.
+409	Palvelimelle menee vain kysymyksesi. Oma tietosi pysyy täällä eikä sitä koskaan ladata palvelimelle.
+410	vain lukea
+411	lukea ja kirjoittaa
+412	{0} vastaa · {1} muistiinpanoa · saat {2}
+413	Yhdistä
+414	Palvelimen osoite, portin kanssa, jos se ei käytä porttia 80 tai 443.
+415	Tallennetaan salattuna Windows-tililläsi. Jokainen saa oman avaimensa.
+416	Palvelin
+417	Muisti palvelimella: kaikille laitteillesi tai tiimin jaettuna tietona.
+418	Omat laitteet
+419	Yksi tieto tietokoneelle, kannettavalle ja palvelimelle. Se, mitä tekoäly muistaa, pätee kaikkialla.
+420	Tiimi
+421	Jaettu tieto usealle ihmiselle. Jokainen pitää oman muistinsa ja kysyy samalla yhteisestä.
+422	Katkaise
+423	Katkaistaanko varmasti?
+424	· ei juuri nyt tavoitettavissa
+425	Tauko
+426	yhdistetty
+427	Kysy jokaisella haulla
+428	Palvelimen osumat tulevat lisäksi, sellaisiksi merkittyinä. Jos palvelin ei vastaa, oma hakusi jatkuu normaalisti.
+429	Osumat
+430	Muista siellä
+431	Se, mitä tekoäly muistaa, päätyy palvelimelle ja pätee kaikilla laitteillasi. Jos palvelimeen ei saada yhteyttä, tämä laite muistaa sen.
+432	Tekoäly saa kirjoittaa sinne
+433	Vain jos sanot sen nimenomaisesti (”muista kaikille”) ja pääsysi sallii kirjoittamisen. Yksityinen pysyy sinulla.
+434	Lähetä muistiinpanot
+435	Lähetetäänkö varmasti?
+436	Lähetetään … tämä voi kestää muutaman minuutin
+437	{0} uutta tai muutettua · {1} jo siellä
+438	· {0} ohitettu
+439	Lähetä tämä laite
+440	Kopioi muistiinpanosi (ei keskusteluja) palvelimelle, jotta muut laitteesi löytävät ne. Tiedostosi täällä säilyvät ennallaan. Toistettaessa lähetetään vain muutokset.
+441	Muuta pääsyä
+442	Pystytä oma palvelin
+443	Dockerilla
+444	Toimii millä tahansa koneella, jossa on Docker: NAS, minitietokone, vuokrapalvelin, Raspberry Pi 5.
+445	Ohjelmana
+446	Ilman Dockeria: käynnistä tiedosto ngr Linuxissa, macOS:ssä tai Windowsissa.
+447	Pääsy laitteelle tai henkilölle
+448	Näyttää uuden avaimen täsmälleen kerran. Roolit: lesen (lukeminen), schreiben (kirjoittaminen), verwalten (hallinta).
+449	Koko ohje
+450	Sisältää mallipohjan Dockerille, https:lle ja varmuuskopioinnille.
+451	Avaa
+452	Uudelleenjärjestys
+453	Toinen malli lukee parhaat osumat vielä kerran yhdessä kysymyksen kanssa ja nostaa todella sopivat kärkeen. Määrittää myös, kuinka varma osuma on.
+454	Toinen malli lukee parhaat osumat vielä kerran tarkasti. +0,5 s ja 1,1 Gt.
+455	Näytönohjain
+456	{0} · noin 10× nopeampi
+457	Sopivaa ei tunnistettu. Laskenta tehdään suorittimella.
+458	ei käytettävissä
+459	Pidä muistissa
+460	Sen jälkeen malli poistetaan muistista ja muisti vapautuu muille ohjelmille.
+461	Aina
+462	5 min
+463	15 min
+464	1 t
+465	Kun malli on ladattuna, jokainen vastaus tulee heti. Muistista poistamisen jälkeen seuraava kysymys kestää muutaman sekunnin pidempään.
+466	Valitse kansio
+467	Valitse mallikansio
+468	”{0}” otettu käyttöön
+469	Kansio, jossa on tokenizer.json ja ONNX-verkko, myös sellaisenaan Hugging Facesta.
+470	Mallikansio
+471	Näyttää kaikilla sivuilla lisäarvoja hienosäätöön. Oletusarvot sopivat useimmille.
+472	Claude Codea ei löytynyt tältä tietokoneelta. Asetukset tulevat voimaan, kun se on asennettu.
+473	Yhdistä Claude Codeen
+474	Kirjaa Neurogramin Claude Coden käyttäjäasetuksiin. Pois kytkeminen poistaa merkinnän.
+475	Ennen kuin tekoäly lukee viestisi, Neurogram hakee sopivat kohdat ja liittää ne mukaan.
+476	Vain varmat osumat tulevat tekstinä, heikommat otsikkorivinä. Yhdessä istunnossa mikään ei tule kahdesti. Tekoäly hakee tarvittaessa lisää.
+477	Tärkeimmät pysyvät faktat sinusta (sivu ”Ydin”). Tekoäly saa ne kerran, kun istunto alkaa.
+478	Työkalut tekoälylle
+479	Tekoäly voi hakea itse
+480	, hakea lisää tekstiä
+481	ja muistaa jotakin
+482	aina mukana
+483	Pois
+484	Tekoäly levännyt {0} min
+485	Claude Haiku lukee keskustelun
+486	Paikallinen malli lukee keskustelun
+487	Kirjuri lukee keskustelun
+488	Keskustelu Claude Codessa
+489	enintään {0} uutta faktaa
+490	Kansio ”Neurogram › Gemerkt”
+491	Claude Haiku tiivistää
+492	Paikallinen malli tiivistää
+493	Kirjuri tiivistää
+494	Alue muuttunut
+495	Kortti, enintään {0} sanaa
+496	”Neurogram › Übersicht”
+497	Haiku (säästeliäs, suositeltu)
+498	Sonnet (perusteellisempi)
+499	Claude-malli
+500	Toimii Claude-tilauksesi kautta Claude Codella, ilman työkaluja ja ilman pääsyä tiedostoihin. Kuluttaa hieman käyttökiintiötäsi.
+501	esim. qwen2.5:7b
+502	Avain tallennettu
+503	Avain, jos tarvitaan
+504	Vain osoitteille, jotka vaativat avaimen. Tallennetaan salattuna.
+505	Kielimalli osoitteen takana
+506	Ollama tai LM Studio tällä tietokoneella tai mikä tahansa palveluntarjoaja, joka vastaa kuten OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Työskentele vasta, kun tekoäly lepää
+508	Kirjuri käynnistyy vain, jos tekoälyltä ei ole kysytty mitään näin pitkään aikaan eikä lukeminen ole käynnissä. Kesken jääneet se hoitaa seuraavalla kerralla, riippumatta siitä, milloin kone on päällä.
+509	10 min
+510	30 min
+511	Asetukset ja versiot
+512	Polut, osoitteet, nimet
+513	Avoimet tehtävät
+514	klo {0}
+515	–
+516	Kuinka kauas taaksepäin katsotaan
+517	Näin kauas taaksepäin Neurogram hakee keskusteluistasi toiveita ja korjauksia.
+518	päivää
+519	Faktoja keskustelua kohti
+520	Tätä enempää kirjuri ei kirjaa yhdestä keskustelusta.
+521	enintään {0}
+522	Kuinka paljon keskustelusta luetaan
+523	Lukeminen aloitetaan lopusta. Suurempi arvo kattaa pitkät keskustelut kokonaan mutta kuluttaa enemmän kiintiötä.
+524	Ohita lyhyet keskustelut
+525	Hyvin lyhyissä keskusteluissa on harvoin mitään pysyvää.
+526	alle 1 500
+527	alle 5 000
+528	merkkiä
+529	Keskusteluja päivässä
+530	Rajoittaa, kuinka monta keskustelua päivässä käsitellään. Loput odottavat huomiseen.
+531	kaikki
+532	Merkintöjen kieli
+533	Millä kielellä faktat ja kortit kirjoitetaan.
+534	kuten lähde
+535	saksa
+536	englanti
+537	Lisää päivämäärä
+538	Jokainen merkintä saa lisäyksen ”(Stand 19.12.2026)”. Näin tekoäly näkee, kuinka vanha fakta on. Koskee myös sitä, kun tekoäly muistaa jotakin itse.
+539	Työaika
+540	Kirjuri työskentelee vain tässä aikaikkunassa. Sama kellonaika molemmissa tarkoittaa: milloin tahansa.
+541	Kortit: pituus
+542	Lyhyemmät kortit säästävät tokeneita, pidemmät kattavat suuret alueet paremmin.
+543	sanaa
+544	Kortit: luettelokohdat
+545	Näin monta kohtaa yleiskortissa on enintään.
+546	Kortit: kuinka monesta muistiinpanosta alkaen
+547	Pienemmät alueet eivät saa omaa korttia.
+548	Paikallisen mallin vapaus
+549	Matala: asiallinen ja joka kerta sama. Korkea: vapaammin muotoiltu mutta vähemmän luotettava.
+550	asiallinen ({0})
+551	keskitaso ({0})
+552	vapaa ({0})
+553	Nämä Neurogramin pitää muistaa
+554	Minkä tyyppiset faktat keskusteluista otetaan talteen.
+555	Oma ohje oppimiseen
+556	Yksi lause, joka annetaan kirjurille.
+557	esim. Mainitse asiakkaiden nimet aina yrityksen kanssa
+558	Oma ohje kortteihin
+559	esim. Mainitse vastuuhenkilö ensin
+560	Muista toiveet ja korjaukset
+561	Kun sanot keskustelussa, miten jonkin pitää tästä lähtien olla, tai korjaat tekoälyä, Neurogram ottaa lauseesi talteen sanatarkasti. Ilman tekoälyä, ilman tiliä, ilman kuluja.
+562	Opi keskusteluista tekoälyn avulla
+563	Kirjuri lukee jokaisen keskustelun kerran ja kirjaa uudet, pysyvästi pätevät faktat: päätökset, asetukset, toimintatavat. Alkaa vasta päälle kytkemisestä; vanhempiin keskusteluihin ei kosketa.
+564	Kuinka tiukasti
+565	Tiukka: vain se, minkä olet nimenomaisesti päättänyt tai korjannut. Avokätinen: myös hyödylliset oivallukset ja yhteydet.
+566	Tiukka
+567	Normaali
+568	Avokätinen
+569	Kirjoita yleiskortit
+570	Kun jollakin alueella (esim. ”Projektit”) on muuttunut jotakin, siitä kirjoitetaan lyhyt yleiskatsaus uudelleen. Alueet, joilla on alle {0} asiakirjaa, eivät saa sellaista.
+571	Kaikki opittu on sivulla ”Opittu”, ja sen voi perua siellä yksitellen. Omia muistiinpanojasi ei koskaan muuteta.
+572	Kieli
+573	Kuten järjestelmä ({0})
+574	Tervetuloa
+575	Muisti tekoälytyökaluillesi
+576	Neurogram muistaa tietosi ja antaa tekoälyllesi jokaisen kysymyksen yhteydessä sopivat kohdat.
+577	Sinun tietosi
+578	Muistiinpanot, vanhat keskustelut
+579	järjestää, yhdistää, löytää
+580	Claude Code, Codex, Gemini …
+581	saavat vain sopivan
+582	Paikallinen
+583	Kaikki pysyy tällä tietokoneella
+584	Lue tietoa kuten Obsidianissa
+585	Katso, miten se kasvaa
+586	Tieto
+587	Mistä tieto tulee?
+588	Neurogram vain lukee. Tiedostosi säilyvät muuttumattomina.
+589	Ei mitään valittu? Silloin Neurogram alkaa tyhjänä ja täyttyy tekoälysi kautta.
+590	Hakumalli
+591	Millä haetaan?
+592	Hakumalli muuntaa jokaisen jakson kerran luvuiksi. Sen voi vaihtaa myöhemmin milloin tahansa, myös omaan.
+593	Mitä tekoäly saa?
+594	Useammat muistot antavat paremman yleiskuvan mutta maksavat tokeneita.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build ja muut yhdistät sen jälkeen kohdassa ”Tekoälytyökalut”. Kaikki jakavat saman muistin.
+596	Oppiminen
+597	Pitäisikö Neurogramin oppia itse lisää?
+598	Siihen tarvitaan kirjuri, joka ymmärtää tekstiä. Ilman kirjuria kaikki pysyy sellaisena kuin se luettiin.
+599	Yleiskuva
+600	Tämä tapahtuu nyt
+601	”Ota käyttöön” aloittaa. Ikkunan voi sen jälkeen sulkea, työ jatkuu taustalla.
+602	Otetaan käyttöön
+603	Voit sulkea ikkunan. Neurogram jatkaa työtä ilmaisinalueella oikeassa alakulmassa.
+604	Hakumalli {0} {1}
+605	tarkista
+606	lataa
+607	jo olemassa
+608	Uudelleenjärjestäjä {0}
+609	Luo tietotiedosto
+610	{0} keskustelua
+611	lue {0}
+612	vanha tiedosto säilyy
+613	Claude Coden käyttäjäasetukset
+614	Käynnistä kirjautuessa
+615	Käynnistä Windowsin mukana
+616	vain tilillesi
+617	Windowsin ”Sovellukset”-kohdasta kaiken voi poistaa. Muistiinpanoihisi ei kosketa.
+618	Valmistele hakumalli
+619	Jotta Neurogram voi hakea merkityksen eikä vain sanojen perusteella.
+620	Yhdistä Claude Code
+621	Claude saa tästä lähtien sopivat muistot.
+622	Käynnistä taustapalvelu
+623	Lataa hakumallin ja pitää sen valmiina.
+624	Lue ja ymmärrä tieto
+625	Muistiinpanot ja keskustelut jaetaan jaksoihin ja muunnetaan kerran. Ensimmäisellä kerralla tämä kestää pisimpään.
+626	Versio
+627	Aloitetaan
+628	Seuraava
+629	Jatka taustalla
+630	ilman mallia
+631	Odotetaan taustapalvelua …
+632	Käynnissä …
+633	Virhe, uusi yritys minuutin kuluttua
+634	Alkaa pian …
+635	{0} jaksoa
+636	Valmis
+637	Yleiskatsaus
+638	Lähteet
+639	Haku
+640	Ohjelma
+641	Elävä tausta
+642	Yleiset
+643	Muuntaa jokaisen jakson kerran luvuiksi, jotta haku ymmärtää merkityksen. Ladataan vain se, minkä valitset; vaihdettaessa kaikki lasketaan kerran uudelleen.
+644	Suorita nyt
+645	Neurogram täydentää tietoaan itse. Vain kun tietokone on päällä ja tekoäly lepää.
+646	Lue nyt
+647	Lukeminen aloitettu
+648	Avaa Lukijassa
+649	Yksi tiedosto, jossa on kaikki tieto. Kaksoisnapsautus Resurssienhallinnassa avaa sen Lukijassa.
+650	Mistä tieto tulee ja missä se asuu. Tiedostojasi vain luetaan.
+651	Missä tietosi asuu
+652	Miten Neurogram toimii.
+653	Ikkunoiden ja valikon kieli. Se, mitä tekoäly saa, pysyy muistiinpanojesi kielellä.
+654	Käynnistyy näkymättömänä ilmaisinalueelle.
+655	Taustapalvelu
+656	Hakee, lukee ja pitää hakumallin valmiina.
+657	käynnissä
+658	Neurogram {0} · {1}
+659	kaikille käyttäjille
+660	tilillesi
+661	kehitysversio
+662	Avaa kansio
+663	Käynnistä
+664	Palvelu käynnistyy …
+665	Palvelu pois
+666	Tekoäly ei saa mitään
+667	Luetaan
+668	Valmiina
+669	· poistettu muistista
+670	{0} / {1}
+671	{0} on ladattu
+672	Virhe
+673	ei päivämäärää
+674	näytä {0} lisää
+675	Tiedostot · {0}
+676	Tiedostot
+677	Mitään ei ole vielä luettu.
+678	Mikään otsikko ei sovi. Enter hakee sisällöstä.
+679	{0} lisää. Kirjoita enemmän rajataksesi.
+680	Tietotiedostoa ei voi lukea:
+681	Nimi (A–Ö)
+682	Nimi (Ö–A)
+683	Muutettu (uusin ensin)
+684	Muutettu (vanhin ensin)
+685	Usein tekoälylle annettu
+686	Piilota keskustelut puusta
+687	Näytä keskustelut puussa
+688	Sulje välilehti (Ctrl+W)
+689	Uusi välilehti (Ctrl+T)
+690	Uusi välilehti
+691	Valitse muistiinpano vasemmalta
+692	Ctrl+O
+693	avaa nopeasti otsikon mukaan ·
+694	Ctrl+K
+695	hakee sisällöstä
+696	Palvelin ei vastaa:
+697	”{0}” ei ole muistissa.
+698	Tätä muistiinpanoa ei enää ole.
+699	Luotu
+700	Uusi kortti
+701	Muistiinpanoa ei ole avattu.
+702	Ympäristö
+703	{0} naapuria
+704	Jäsennys
+705	Linkitetty täältä
+706	Mikään muistiinpano ei viittaa tänne.
+707	Linkittää tänne
+708	Tätä muistiinpanoa ei ole muistissa
+709	Jakanut
+710	Alue
+711	Tilanne
+712	Luettu
+713	Tekoälylle
+714	, viimeksi {0}
+715	ei vielä koskaan
+716	Alkuperä
+717	Neurogramin luoma
+718	Ominaisuudet
+719	Historia
+720	Vieras tietotiedosto, vain luku
+721	Palvelimelta ”{0}”
+722	Claude Code -keskustelu
+723	{0} sanaa · {1} merkkiä
+724	{0} paluuviitettä
+725	Kaikki alueet
+726	Neurogram (opittu)
+727	Vieras tiedosto: avainsanahaku ilman mallia.
+728	Hae vain tästä kansiosta
+729	Missä
+730	Lähde
+731	keskustelujen kanssa
+732	ei väliä
+733	Viikko
+734	Kuukausi
+735	Vuosi
+736	Vain tällä aikavälillä muutetut muistiinpanot
+737	Nopea
+738	Sanamuoto
+739	Perusteellinen: uudelleenjärjestäjän kanssa, näyttää varmuuden. Nopea: ilman uudelleenjärjestäjää. Sanamuoto: vain tarkat sanat.
+740	Taustapalvelu ei vastaa. Käynnistä se Neurogramin asetuksista.
+741	Mitään ei löytynyt. Kokeile vähemmän suodattimia tai muita sanoja.
+742	{0} kohtaa (avainsanahaku tässä tiedostossa)
+743	· 3 ensimmäistä maksavat tekoälylle ≈ {0} tokenia
+744	, kokonaiset muistiinpanot olisivat ≈ {0}
+745	Palvelimen tiedosta
+746	Näin varma uudelleenjärjestäjä on siitä, että tämä kohta sopii kysymykseen.
+747	Kapea
+748	Leveä
+749	Koko leveys
+750	Avaa muistiinpano: kirjoita otsikko
+751	valitse
+752	avaa
+753	Ctrl+Enter
+754	uuteen välilehteen
+755	Esc
+756	sulje
+757	Vielä tyhjä
+758	päällä
+759	Asetukset
+760	Sovita verkko uudelleen
+761	Graafin asetukset
+762	Sulje ikkuna (Esc)
+763	Neurogram Graafi
+764	· päänäyttö
+765	Pää
+766	Kaikki näytöt
+767	Verkko työpöydällä
+768	Taustakuvasi pysyy näkyvissä.
+769	Napsauta näyttöä tai
+771	Peittävyys
+772	Pisteen koko
+773	Hiirimagneetti
+774	Piste kallistuu pehmeästi hiirtä kohti.
+776	Neurogram
+777	Takaisin
+778	Avaa Lukija
+779	Avaa Graafi
+780	Yhdistetään …
+781	Tiedostot (sivupalkki päälle ja pois)
+782	Haku niin kuin Claude sen tekee (Ctrl+K)
+783	Graafi (Ctrl+G)
+784	Pika-avaus (Ctrl+O)
+785	Avaa Neurogramin asetukset
+786	Järjestys
+787	Sulje kaikki kansiot
+788	Suodata otsikoita
+789	Vetäminen muuttaa leveyttä, kaksoisnapsautus palauttaa sen
+790	Takaisin (Alt+Vasen)
+791	Eteenpäin (Alt+Oikea)
+792	Lukuleveys
+793	Vaihda fonttikokoa
+794	Oikea palkki päälle ja pois
+795	Esitä kysymys niin kuin Claude esittäisi sen
+796	Hae
+797	Haku löytää merkityksen eikä vain sanojen perusteella.
+798	Lisää osumia
+799	Hiiren rulla: zoomaus · Vetäminen: siirto · Kaksoisnapsautus: avaa
+800	Tämä muistiinpano
+801	Lopeta
+802	Neurogram Asetukset
+803	Neurogram Lukija
+804	{0} – Neurogram Lukija
+805	{0}: tuntematon malli
+806	Tämä malli on juuri nyt käytössä.
+807	tuntematon kohde
+808	Palvelu ei käynnisty. Lisätiedot: {0}
+809	ei sallittu
+810	Ei ole Neurogramin tietotiedosto.
+811	Koeteltu yleismalli: ymmärtää merkityksen, ”varmuuskopio” löytää myös sanan ”backup”.
+812	yli 100 kieltä
+813	Viritetty tekstikohtien löytämiseen, sama koko kuin BGE-M3.
+814	yli 70 kieltä
+815	Rakennettu laitteille, joissa on vähän muistia, ja kokoonsa nähden erittäin osuva.
+817	Puolet BGE-M3:n koosta ja lähes yhtä osuva. Sopii hyvin muiden ohjelmien rinnalle.
+818	Tarkoitettu yrityksille: koulutettu vain aineistolla, jonka käyttö on selvitetty.
+819	12 kieltä, myös saksa
+820	Pieni verkko heikoille koneille: ymmärtää merkityksen eikä tarvitse juuri muistia.
+821	yli 90 kieltä
+822	Pieni versio yrityksille, toimii ripeästi myös ilman näytönohjainta.
+823	Hakee sanoja laskemisen sijaan. Erittäin nopea, löytää hieman vähemmän.
+824	alle 0,1 s
+825	Koulutettu tekstikohtien löytämiseen. Pieni ja nopea.
+826	vain englanti
+827	Pienin malli, hyvin heikoille koneille.
+828	Avainsanahaku
+829	Löytää vain kohdat, joissa on samat sanat. Ei mitään ladattavaa.
+830	mikä tahansa kieli
+831	Perusteellinen uudelleenjärjestäjä: lukee kysymyksen ja löytökohdan yhdessä.
+832	Puolet koosta ja noin kaksi kertaa nopeampi, hieman vähemmän perusteellinen.
+833	Ladataan {0}: {1}
+834	Näytönohjain on kadottanut mallit. Ne ladataan uudelleen.
+835	Jaetun tiedon palvelinta ei ole määritetty.
+836	Kirjoittaminen jaettuun tietoon on kytketty pois asetuksista.
+837	Kansiota ei ole: {0}
+838	Enintään 200 muistiinpanoa kerralla.
+839	Palvelinta ei ole määritetty.
+840	Kirjoittaminen palvelimelle on pois päältä. Kytke ensin ”Tekoäly saa kirjoittaa sinne”.
+841	Tarkistetaan tiedostoja: {0} / {1} ({2} uutta)
+842	Tiedostot: {0} uutta tai muutettua, {1} muuttumatonta, {2} poistettu
+843	Valmis {0} sekunnissa ({1} uutta vektoria)
+844	Ymmärretään jaksoja: {0} / {1}
+845	Hakumallin rajapinta ei ole valmis.
+846	Ymmärretään jaksoja: ryhmä enintään {0} tokenia ({1} jaksoa)
+847	Tämä versio laskee vain suorittimella.
+848	Näytönohjainta ei voi käyttää, käytetään suoritinta: {0}
+849	Malli odottaa syötettä ”{0}”, jota Neurogram ei tunne.
+850	Mallilla ei ole tulostetta.
+851	Rajapintaa ei ole annettu.
+852	Osoitteen pitää alkaa http:// tai https://.
+853	Mallia ei ole annettu.
+854	Tallennettua pääsyavainta ei voi lukea. Anna se uudelleen.
+855	{0} ei ole tavoitettavissa: {1}
+856	Vastaus ei ole JSONia. Onko osoite OpenAI-yhteensopiva rajapinta (päättyy yleensä /v1)?
+857	ei vastausta
+858	Vastauksessa ei ole vektoreita.
+859	Rajapinta palautti {0} vektoria {1} tekstille.
+860	Rajapinta palautti tyhjän vektorin.
+861	Kysymys ja teksti saavat eripituiset vektorit.
+862	Claude Codea ei löytynyt
+863	Claude Code ei vastannut 15 minuutissa.
+864	paikallista mallia ei ole annettu
+865	Kielimalli osoitteessa {0} ei vastaa: {1}
+866	Tiedostoa {0} ei voi lukea JSONina (kommentteja tai kirjoitusvirhe?). Neurogram ei siksi muuta tiedostoa.
+867	{0}: ”mcp_servers” on siellä yhtenä arvona. Neurogram ei siksi muuta tiedostoa; lisää merkintä käsin.
+868	{0}: kohteella ”{1}” on odottamaton muoto. Neurogram ei siksi muuta tiedostoa.
+869	Neurogram ei tunne tätä työkalua: {0}
+870	Palvelimen osoitteen pitää alkaa http:// tai https://.
+871	Palvelimen pääsyavain puuttuu. Anna se uudelleen asetuksissa.
+872	Palvelimeen ei saada yhteyttä ({0}).
+873	Palvelin vastaa virheellä {0}. Onko osoite oikein?
+874	CLAUDE.md.old on jo olemassa. Katso se ensin ja siivoa pois: {0}
+875	luettu
+876	Tekoälytyökalut
+877	Suoritin
+878	http://192.168.1.20:47800  tai  https://tieto.esimerkki.fi
+879	Oppii kohteesta ”{0}”
+880	Kirjoittaa yleiskorttia ”{0}”
+881	Virhe: {0} Seuraava yritys klo {1}.
+882	Odottaa, että tekoäly lepää
+883	Odottaa aikaikkunaa (klo {0}–{1})
+884	Työskentelee
+885	Kaikki ajan tasalla
+886	Herätys
+887	Milloin hakumalli ladataan muistiin. Koodaustyökalun kanssa: heti kun Claude Code, Codex, Cursor tai vastaava on auki, muuten ensimmäisen kysymyksen yhteydessä.
+888	Käynnistyksessä
+889	Koodaustyökalun kanssa
+890	Ensimmäisellä kysymyksellä
+891	Pysy hereillä, kun koodaustyökalu on auki
+892	Lepoaika ei silloin poista mallia muistista.
+893	Tee tilaa peleille
+894	Jos peli tai ohjelma on koko näytön tilassa eikä tekoäly kysy mitään, Neurogram vapauttaa keskus- ja näyttömuistin. Sen jälkeen se on itsestään taas valmis.
+895	blender, premiere
+896	Myös näille ohjelmille
+897	Ohjelmien nimet pilkuilla erotettuina.
+898	Palvelu ei ole käynnissä.
+899	Ladattu ({0}).
+900	Poistettu muistista: {0}.
+901	Ei ladattu.
+902	Auki: {0}.
+903	Vapauta nyt
+904	Muisti on vapaa. Seuraava kysymys lataa mallin uudelleen.
+905	Muisti
+906	Laajenna sivupalkki
+907	Tiivistä sivupalkki
+908	Ulkoasu
+909	Tumma, vaalea tai järjestelmän mukainen. Koskee kaikkia ikkunoita.
+910	Tumma
+911	Vaalea
+912	Järjestelmä
+913	{0} päivää
+914	{0} t
+915	{0} min
+916	Palvelu
+917	Taustapalvelu ei ole käynnissä.
+918	Lukee parhaillaan.
+919	Käynnissä {0} · versio {1}
+920	Ilman mallia: vain avainsanahaku.
+921	{0} on ladattu ({1}).
+922	{0} on poistettu muistista: {1}. Muisti on vapaa.
+923	{0} on poistettu muistista ja latautuu seuraavalla kysymyksellä.
+924	Uudelleenjärjestäjä
+925	Poistettu muistista, latautuu seuraavalla kysymyksellä.
+926	Oppiminen on pois päältä.
+927	{0} ei tavoitettavissa: {1}
+928	{0} on yhdistetty.
+929	Auto
+930	Pilvi
+931	Ympyrä
+932	Laaja
+933	Aivot
+934	Ikkuna: pilvi. Tausta: laajasti näyttöjen yli.
+935	Värikäs
+936	Vastaväri
+937	Oma
+938	Hopea
+939	Jokaisella alueella on oma värinsä.
+940	Järjestelmäsi korostusväri. Se sopii taustakuvaan, kun järjestelmä valitsee sen itse.
+941	Korostusvärin vastakohta: erottuu taustakuvasta.
+942	Kaikki alueet sävyissä oman värisi ympärillä.
+943	Lähes väritön, sopii jokaiseen kuvaan.
+944	Tausta
+945	Kuten ikkuna
+946	Tausta ottaa kaiken täältä.
+947	Säädä kohteelle
+948	Ikkuna
+949	Kun et ole koneella
+950	Kahden minuutin jälkeen ilman hiirtä ja näppäimistöä.
+951	Sama
+952	Vaaleampi
+953	Tummempi
+954	Muoto
+955	Laajuus
+956	Kääntyy muutoksen jälkeen
+957	Pilvi ja ympyrä kääntyvät hitaasti hieman eteenpäin.
+958	Näkymä
+959	Kirkkaus
+960	Viivan paksuus
+961	Nimet
+962	Nuolet
+963	Näyttää, minne linkki johtaa.
+964	Voimat
+965	Keskelle
+966	Hylkiminen
+967	Sidos
+968	Linkin pituus
+969	Värit
+970	Värisävy
+971	tuntematon ulkoasu: {0}
+972	Hakumallit poistettu muistista ({0})
+973	Vapauta muisti
+974	lepoaika
+975	vapautettu käsin
+976	odottaa ensimmäistä kysymystä
+977	odottaa koodaustyökalua tai ensimmäistä kysymystä
+978	peli on koko näytön tilassa
+979	ohjelma on koko näytön tilassa
+980	”{0}” on käynnissä

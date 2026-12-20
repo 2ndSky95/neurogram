@@ -1,0 +1,978 @@
+# Čeština
+1	dnes
+2	včera
+3	Posledních 12 měsíců
+4	Posledních 30 dní
+5	Po dnech
+6	Po měsících
+7	Dotazy
+8	Vkládání, vyhledávání, jádro
+9	Dodáno
+10	tokenů tvé AI
+11	Ušetřeno
+12	tokenů · o {0} % méně než celé poznámky
+13	tokenů oproti celým poznámkám
+14	Naučeno
+15	nové a doplněné záznamy
+16	Poznámky
+17	nové nebo změněné
+18	Chaty
+19	dodáno
+20	ušetřeno
+21	Nové v paměti
+22	naučeno
+23	Spotřeba se počítá od této verze. Jakmile tvá AI začne hledat, levý graf se zaplní.
+24	Preference
+25	Oprava
+26	Rozhodnutí
+27	Fakt
+28	Postup
+29	Zážitek
+30	Úkol
+31	Učení je vypnuté. Zapni ho v „Učení“.
+32	Zatím nic naučeného. Neurogram projde tvoje chaty, jakmile AI odpočívá.
+33	Karta
+34	Nové
+35	Doplněno
+36	Služba není dostupná.
+37	Čeká
+38	Karty vypnuté
+39	až AI odpočívá
+40	Aktuální
+41	Zatím žádné oblasti se 3 nebo více dokumenty.
+42	+ {0} od Neurogramu
+43	z tvé složky
+44	načtené rozhovory
+45	Úseky
+46	jen klíčová slova
+47	Spojení
+48	rozpoznáno {0} věcí
+49	Dnes tvé AI
+50	dodáno ≈ {0} tokenů
+51	zatím žádný dotaz
+52	Jádro
+53	z {0} tokenů na relaci
+54	vypnuto
+55	Záznamy od Neurogramu a tvé AI
+56	Soubor znalostí
+57	jeden soubor, leží jen u tebe
+58	Služba na pozadí neodpovídá. Spusť ji v „Obecné“.
+59	Čtečka
+60	Číst znalosti, prohledávat, sledovat odkazy
+61	Graf
+62	Sleduj, jak tvoje paměť roste
+63	Naposledy naučeno
+64	Přehledové karty
+65	Úsporně
+66	Málo tokenů, jen jisté shody.
+67	Vyváženě
+68	Standard: dobré shody, málo balastu.
+69	Důkladně
+70	Více míst, delší texty.
+71	Maximálně
+72	Co nejvíc znalostí ke každé otázce.
+73	až {0} míst · nejvýše ≈ {1} tokenů na zprávu
+74	Vlastní hodnoty
+75	Doladil(a) jsi to ručně.
+76	Vyzkoušej: polož otázku tak, jak bys ji položil(a) své AI
+77	Hledám …
+78	možná
+79	Významem sedí, ale hledání si není jisté. AI dostane místo jako „možná odpovídající“.
+80	jen název
+81	AI vidí jen tento řádek a místo si může v případě potřeby vyžádat.
+82	Chat
+83	Ze serveru
+84	bez přeřazovače
+85	Nic dost jistého. K této otázce by AI nedostala nic.
+86	AI dostane
+87	≈ {0} tokenů
+88	{0} {1} s textem
+89	místo
+90	místa
+91	, {0} jako název
+92	Celé poznámky by byly
+93	kdyby AI četla soubory sama
+94	≈ {0} tokenů u této otázky
+95	poznámky jsou kratší než výňatek
+96	Služba neodpovídá.
+97	vyp.
+98	Hledání
+99	Kolik znalostí dorazí k tvé AI a jak se hledá. Změny platí hned.
+100	Ke každé zprávě (automaticky)
+101	Míst na zprávu
+102	Tolik odpovídajících míst Neurogram přiloží před každou tvou zprávu. 0 vkládání vypne.
+103	Délka místa
+104	Delší místa dávají víc souvislostí, ale stojí víc tokenů.
+105	krátké
+106	střední
+107	dlouhé
+108	velmi dlouhé
+109	Od jaké jistoty
+110	Shody pod touto hranicí AI nedostane jako jisté. Výš znamená méně, ale přesnějších vzpomínek.
+111	vše
+112	od {0}
+113	Pravděpodobně odpovídající
+114	Když místo sedí významem, ale hledání si není jisté: vynechat, uvést jako řádek s názvem, nebo přidat s krátkým textem. Standard: text jen u nejlepšího, a jen když není nic jiného jistého.
+115	vynechat
+116	nejlepší s textem
+117	všechna s textem
+118	Vkládat úsporně
+119	Jen jisté shody přijdou jako text, slabší jako řádek s názvem. V jedné relaci nepřijde nic dvakrát.
+120	Plný text od jistoty
+121	Platí pro „Vkládat úsporně“: pod touto hranicí přijde jen řádek s názvem.
+122	Další shody jako název
+123	Další dobré shody, každá na jeden řádek. Nestojí skoro nic a AI ví, co ještě existuje.
+124	žádné
+125	až {0} řádků
+126	Známé hodnoty napřed
+127	Ptá-li se zpráva na adresu, číslo nebo verzi známé věci, stojí hodnota jako jeden řádek úplně nahoře.
+128	Přeskakovat krátké zprávy
+129	„Ano, pokračuj“ vzpomínky nepotřebuje. Hledá se až od tolika slov.
+130	hledat vždy
+131	od {0} slov
+132	Když AI hledá sama
+133	Shod na hledání
+134	Tolik míst dodá nástroj „erinnern“, když AI neuvede počet.
+135	Délka shody
+136	AI si může každé místo vyžádat celé pomocí „lesen“. Krátké výňatky většinou stačí.
+137	Jak se hledá
+138	Význam, nebo přesné znění
+139	Přesné znění trefí přesné pojmy, jako jsou jména a čísla. Význam najde i jiné formulace.
+140	jen přesné znění
+141	jen význam
+142	víc přesné znění
+143	víc význam
+144	vyváženě
+145	Míst na poznámku
+146	Nejvýše tolik míst ze stejné poznámky. Méně přinese víc různých poznámek.
+147	Chaty oproti poznámkám
+148	Udržované poznámky vyhrají nad starými chaty, když obojí sedí podobně dobře.
+149	stejně
+150	chaty se počítají {0}
+151	Upřednostnit nové
+152	Poznámky změněné v posledních týdnech se posunou trochu dopředu.
+153	mírně
+154	zřetelně
+155	silně
+156	Často používané nahoru
+157	Co AI dostává často, se u podobně dobrých shod posune o pár míst výš.
+158	Vynechat duplicity
+159	Téměř stejná místa (např. stejné pravidlo ve dvou poznámkách) přijdou jen jednou.
+160	Výchozí hodnoty
+161	Hodnoty pro pokročilé
+162	Kandidátů na seznam
+163	Tolik míst dodá každé z hledání, podle slov i podle významu, než se smíchají. Výchozí 60.
+164	{0} míst
+165	Přeřazovač čte
+166	Tolik smíchaných kandidátů přečte přeřazovač důkladně. Na každých 8 míst asi 0,1 s na grafické kartě. Výchozí 24.
+167	Poznámky jako celek
+168	Každá poznámka má kartičku (název, složka, nadpisy, začátek). Tolik nejlépe odpovídajících poznámek přinese svá nejlepší místa. Výchozí 5.
+169	{0} poznámek
+170	Váha celé poznámky
+171	Sedí-li poznámka jako celek k otázce, počítají se její místa víc. Při 100 % se místo nejlépe odpovídající poznámky počítá dvakrát. Výchozí 100 %.
+172	Přibrat propojené poznámky
+173	Poznámky, na které odkazují nejlepší shody, přibudou jako kandidáti. Výchozí 3.
+174	až {0}
+175	Obnovit
+176	Všechny hodnoty této stránky zpět do výchozího stavu.
+177	Uložit
+178	Služba na pozadí neodpovídá.
+179	z {0} tokenů
+180	{0} {1} · ≈ {2} tokenů
+181	řádek
+182	řádky
+183	Zatím prázdné. Jakmile Neurogram projde tvoje chaty nebo níže přidáš řádek, bude tu stát, co AI dostane.
+184	např. Odpovídej česky a stručně.
+185	Odebrat řádek
+186	Jádro uloženo
+187	To nejdůležitější o tobě. Tvá AI to dostane na začátku každé relace, aniž by to hledala.
+188	Jádro je vypnuté. Zapni ho v „Nástroje AI“.
+189	Plní se samo
+190	Co jsi řekl(a)
+191	Tvoje trvalá přání a opravy z chatů, doslova. Jednotlivé záznamy řídíš v „Naučeno“.
+192	Mapa paměti
+193	Jaké oblasti existují a co v nich je. AI tak ví, na co se může ptát.
+194	Naposledy změněno
+195	Poznámky z posledních dvou týdnů, jako jeden řádek.
+196	Místo
+197	Víc místa pojme víc, ale stojí tokeny v každé relaci.
+198	tokenů
+199	Tvoje pevné řádky (stojí vždy úplně nahoře)
+200	Tohle AI dostává právě teď
+201	Změněno
+202	Smazáno
+203	Vráceno zpět
+204	Vrátit zpět
+205	Má být tento záznam v jádru, které AI dostane na začátku relace?
+206	Jádro: automaticky
+207	Jádro: vždy
+208	Jádro: nikdy
+209	Uloženo
+210	doslova
+211	odvozeno
+212	Tvoje vlastní věta, převzatá beze změny.
+213	Odvozeno modelem z rozhovoru.
+214	V tomto výběru nic není.
+215	Vše {0}
+216	Preference
+217	Opravy
+218	Rozhodnutí
+219	Fakta
+220	Postupy
+221	Zážitky
+222	Úkoly
+223	Karty
+224	Ostatní
+225	Hledat v naučeném
+226	Projít chaty teď
+227	Hledá v tvých posledních chatech trvalá přání a opravy. Jinak běží samo, když AI odpočívá.
+228	Procházím …
+229	Vše, co zapsal sám Neurogram nebo tvá AI. Vrácení zpět obnoví předchozí stav.
+230	Zatím nic. Neurogram prochází tvoje chaty sám, jakmile AI chvíli odpočívá: trvalá přání („odteď vždy …“) a opravy přebírá doslova, úplně bez AI. Pomocí „Projít chaty teď“ to začne hned.
+231	Připojeno
+232	Nalezeno
+233	Nenalezeno
+234	Vzpomínky ke každé zprávě, jádro na začátku relace, nástroje k vyhledání a zapamatování.
+235	Další nástroje ({0}, zde nenalezeny)
+236	{0} připojeno. Jednou restartuj.
+237	{0} odpojeno
+238	Sám přikládá odpovídající vzpomínky před každou zprávu a jádro na začátek každé relace. Neurogram k tomu zapíše dva hooky.
+239	Vkládat automaticky
+240	Zapíše krátký označený odstavec na konec {0}: kdy má nástroj vyhledávat a pamatovat si. Tvůj vlastní text zůstane.
+241	Pokyn v {0}
+242	Připojit lze i tak; záznam pak počká na program.
+243	Kopírovat
+244	Zkopírováno
+245	Které programy používají tvou paměť. Všechny sdílejí stejné znalosti.
+246	Jiný nástroj
+247	Jakýkoli nástroj s MCP
+248	Zkopíruj tento záznam do nastavení MCP nástroje. V Linuxu a macOS to samé udělá „ngr verbinden“.
+249	Co nástroje dostanou
+250	Jádro na začátku relace
+251	To nejdůležitější o tobě, jednou za relaci. Obsah a místo v „Jádro“.
+252	Vzpomínky ke každé zprávě
+253	Kolik míst, jak dlouhých a od jaké jistoty: v „Hledání“.
+254	Otevřít Hledání
+255	Rozhraní
+256	Bez modelu
+257	Uloženo · služba se restartuje
+258	Neuloženo:
+259	Vybrat složku poznámek
+260	Není vybrána žádná složka
+261	Změnit
+262	Vybrat
+263	Složka poznámek
+264	Už se nesynchronizuje: originálem je databáze.
+265	Soubory Markdown, např. trezor Obsidianu. Jen se čte.
+266	Rozhovory Claude Code
+267	Jen tvoje otázky a odpovědi Clauda. Hesla a klíče se předem odstraní.
+268	Převzít starou paměť
+269	Ušetří nové přepočítávání. Starý soubor zůstane beze změny.
+270	nalezeno
+271	Zavřít
+272	Zpět ke složce poznámek
+273	Přejít na databázi
+274	Zapíše každou poznámku jako soubor Markdown do složky podle tvého výběru. Soubor znalostí zůstane, jak je.
+275	Exportovat jako Markdown
+276	V náhledu nelze
+277	Složka pro soubory Markdown
+278	Zapsáno {0} poznámek
+279	Originál
+280	Tvoje soubory Markdown jsou originál. Neurogram je každou minutu čte a hledá v nich.
+281	Databáze
+282	Soubor znalostí je originál. Claude čte, píše a mění přímo v něm, bez souborů.
+283	Složka poznámek se už nesynchronizuje. Leží tam beze změny.
+284	Přechod nic nestojí a dá se vrátit. Předem se vysvětlí, co se stane.
+285	Služba neodpovídá:
+286	vybráno {0} · {1} na začátku každé relace
+287	nic nevybráno
+288	Nahradit CLAUDE.md
+289	Nemáš žádný CLAUDE.md. Nic se nevytvoří.
+290	Už je to krátký pokyn od Neurogramu.
+291	CLAUDE.md.old už existuje. Nejdřív ho ukliď, pak tento krok půjde.
+292	Tvůj dosavadní pokyn se přejmenuje na CLAUDE.md.old. Na jeho místo přijde krátký anglický, který Claudovi říká už jen, jak používat Neurogram.
+293	Co má Claude vědět i nadále vždy?
+294	Tohle bylo dosud v tvém CLAUDE.md. Zaškrtnuté řádky přijdou do jádra a platí dál v každé relaci. Pravidla o složce poznámek už nepotřebuješ.
+295	Přejít teď
+296	Zrušit
+297	Dosud jsou originálem tvoje soubory Markdown a soubor znalostí je jen jejich vyhledávací rejstřík. Po přechodu je to naopak.
+298	1. Poslední synchronizace
+299	Složka poznámek se přečte ještě jednou. Pak je všech {0} poznámek s plným textem v souboru znalostí.
+300	2. Soubor znalostí se stane originálem
+301	Složka se od té chvíle už nečte. Zůstane ležet beze změny; co v ní ještě změníš, už nedorazí.
+302	3. Claude pracuje přímo v databázi
+303	Pomocí nástrojů merken, aendern a loeschen. Šetří to tokeny: Claude už nemusí číst a zapisovat zpět celé soubory.
+304	4. Vše zůstává vratné
+305	Každá změna je v „Naučeno“ a dá se vrátit jednotlivě. „Exportovat jako Markdown“ z toho kdykoli znovu udělá soubory a cesta zpět ke složce zůstává otevřená.
+306	{0} starších poznámek ještě nemá plný text. Poslední synchronizace ho doplní.
+307	Přecházím …
+308	Přepnuto · služba se restartuje
+309	Vrátit ke složce
+310	Složka poznámek se znovu stane originálem a čte se každou minutu. Co je v souboru, má pak zase přednost před souborem znalostí.
+311	Složka poznámek není dostupná
+312	Zapsat do složky {0} změněných nebo nových poznámek
+313	Bez složky nelze nic zapsat zpět.
+314	Tyto poznámky byly změněny nebo vytvořeny v databázi. Bez zaškrtnutí při příštím načtení vyhraje starý soubor a změna se ztratí. Se zaškrtnutím se soubory přepíšou.
+315	Databáze a složka jsou stejné. Není co zapisovat.
+316	Vrátit tvůj dřívější CLAUDE.md
+317	CLAUDE.md.old se znovu stane CLAUDE.md.
+318	Žádný CLAUDE.md.old neexistuje. Krátký pokyn od Neurogramu se odstraní.
+319	Tvůj CLAUDE.md není od Neurogramu. Zůstane, jak je.
+320	Poznámky, které vytvořil sám Neurogram (Gemerkt, Übersicht), zůstávají v souboru znalostí.
+321	Vracím …
+322	Vráceno · zapsáno {0} souborů
+323	Vráceno
+324	Malé počítače
+325	Notebook a kancelářský počítač
+326	Počítač s grafickou kartou
+327	Raspberry Pi 5, starší notebooky
+328	od 8 GB operační paměti
+329	od 4 GB grafické paměti nebo silný procesor
+330	jednoduchá
+331	solidní
+332	dobrá
+333	velmi dobrá
+334	špičková
+335	Běží na tomto počítači. Tak fungují i velké modely, např. Qwen3 Embedding 4B nebo 8B. Nejdřív ho načti v Ollamě.
+336	Běží na tomto počítači. Načti model v LM Studiu a spusť tam server.
+337	Vlastní modely NVIDIE (build.nvidia.com). Zkontroluj licenci každého modelu: některé jsou jen pro soukromé použití.
+338	Poskytovatel z Francie, servery v Evropě.
+339	Poskytovatel z Berlína.
+340	Vlastní adresa
+341	Jakákoli adresa, která odpovídá jako OpenAI (většinou končí na /v1).
+342	· {0} GB grafické paměti
+343	Nerozpoznána žádná grafická karta
+344	{0} GB operační paměti
+345	Tvůj počítač
+346	Kvalita shod
+347	{0} z 5, podle veřejných žebříčků pro mnoho jazyků
+348	Stojí
+349	Odpověď
+350	Stažení
+351	Verze pro grafickou kartu
+352	menší verze pro procesor
+353	Za běhu
+354	Grafická paměť, dokud je model načtený
+355	Operační paměť, dokud je model načtený
+356	Výrobce
+357	· {0} mil.
+358	{0} milionů parametrů{1}
+359	, {0} čísel na úsek
+360	Licence: volně použitelné i ve firmách
+361	Licence: jen pro soukromé použití
+362	Velikost
+363	Druh
+364	Tabulka slov
+365	Neuronová síť
+366	Vlastní model
+367	Aktivní
+368	Doporučeno
+369	Nejlepší poměr kvality shod, rychlosti a paměti.
+370	Z tvé složky modelů.
+371	Vždy k dispozici
+372	Už staženo
+373	Stáhne se při nastavení
+374	Stahuji …
+375	Na disku ·
+376	Odebrat
+377	Smaže jen soubory modelu, ne tvoje znalosti.
+378	Opravdu?
+379	Nestaženo
+380	Stáhnout
+381	Nastavit
+382	Přes rozhraní
+383	Používá se · {0}
+384	Nastaveno · {0}
+385	Počítá jiný program na tomto počítači nebo poskytovatel na síti. Tak běží i ty největší modely.
+386	Název modelu
+387	uloženo · prázdné pole ho zachová
+388	Přístupový klíč
+389	Zůstává na tomto počítači: texty a otázky ho neopouštějí.
+390	Tvoje texty opouštějí počítač: všech {0} úseků jde jednou k tomuto poskytovateli na přepočet (zhruba {1} mil. tokenů), potom každá otázka. Hesla a klíče jsou předem odstraněny.
+391	Načíst seznam
+392	Zeptá se adresy, jaké modely nabízí.
+393	{0} modelů na výběr
+394	Ověřit spojení
+395	Ověřuji …
+396	Odpovídá · {0} čísel na úsek · {1} ms
+397	Použít jako vyhledávací model
+398	Nejdřív ověř spojení.
+399	Odeslat texty a přepnout?
+400	Poskytovatel
+401	Adresa
+402	Model
+403	Ukládá se zašifrovaně tvým účtem Windows. Místní programy žádný nepotřebují.
+404	Hlásit otázku a text zvlášť
+405	Někteří poskytovatelé (NVIDIA) chtějí vědět, jestli přichází otázka, nebo uložený text.
+406	ng_…  (server ho ukáže při vytvoření přístupu)
+407	Tato adresa je nešifrovaná a leží mimo tvou síť: klíč a otázky by mohl někdo odposlechnout. Použij adresu https.
+408	Tvůj server, tvoje znalosti: otázky jdou tam a co si AI zapamatuje, leží tam pro všechna tvoje zařízení.
+409	Na server jde jen tvoje otázka. Tvoje vlastní znalosti zůstávají tady a nikdy se nenahrávají.
+410	jen číst
+411	číst a psát
+412	{0} odpovídá · {1} poznámek · smíš {2}
+413	Připojit
+414	Adresa serveru, s portem, pokud nepoužívá 80 nebo 443.
+415	Ukládá se zašifrovaně tvým účtem Windows. Každý člověk dostane vlastní.
+416	Server
+417	Paměť na serveru: pro všechna tvoje zařízení, nebo jako sdílené znalosti pro tým.
+418	Moje zařízení
+419	Jedny znalosti pro počítač, notebook i server. Co si AI zapamatuje, platí všude.
+420	Tým
+421	Sdílené znalosti pro víc lidí. Každý si nechá svou vlastní paměť a ptá se i té společné.
+422	Odpojit
+423	Opravdu odpojit?
+424	· právě nedostupný
+425	Pauza
+426	připojeno
+427	Ptát se při každém hledání
+428	Shody ze serveru přibudou, označené jako takové. Když server vypadne, vlastní hledání běží normálně dál.
+429	Shody
+430	Pamatovat tam
+431	Co si AI zapamatuje, skončí na serveru a platí na všech tvých zařízeních. Není-li server dostupný, zapamatuje si to toto zařízení.
+432	AI tam smí psát
+433	Jen když to výslovně řekneš („zapamatuj pro všechny“) a tvůj přístup smí psát. Soukromé zůstává u tebe.
+434	Nahrát poznámky
+435	Opravdu nahrát?
+436	Nahrávám … může to trvat několik minut
+437	{0} nových nebo změněných · {1} už tam je
+438	· {0} vynecháno
+439	Nahrát toto zařízení
+440	Zkopíruje tvoje poznámky (ne chaty) na server, aby je našla tvoje ostatní zařízení. Tvoje soubory tady zůstanou, jak jsou. Opakování pošle jen změny.
+441	Změnit přístup
+442	Postavit vlastní server
+443	S Dockerem
+444	Běží na každém počítači s Dockerem: NAS, mini PC, pronajatý server, Raspberry Pi 5.
+445	Jako program
+446	Bez Dockeru: spusť soubor ngr, v Linuxu, macOS nebo Windows.
+447	Přístup pro zařízení nebo osobu
+448	Ukáže nový klíč přesně jednou. Role: lesen (číst), schreiben (psát), verwalten (spravovat).
+449	Celý návod
+450	Se šablonou pro Docker, https a zálohu.
+451	Otevřít
+452	Přeřazení
+453	Druhý model přečte nejlepší shody ještě jednou spolu s otázkou a ty opravdu odpovídající posune dopředu. Určuje také, jak jistá shoda je.
+454	Druhý model přečte nejlepší shody ještě jednou důkladně. +0,5 s a 1,1 GB.
+455	Grafická karta
+456	{0} · asi 10× rychleji
+457	Žádná vhodná nerozpoznána. Počítá procesor.
+458	není k dispozici
+459	Držet v paměti
+460	Potom se model uvolní a paměť je volná pro jiné programy.
+461	Vždy
+462	5 min
+463	15 min
+464	1 h
+465	Dokud je model načtený, přijde každá odpověď hned. Po uvolnění trvá další otázka o pár sekund déle.
+466	Vybrat složku
+467	Vybrat složku modelu
+468	„{0}“ převzato
+469	Složka s tokenizer.json a sítí ONNX, i tak, jak přijde z Hugging Face.
+470	Složka modelů
+471	Ukáže na všech stránkách další hodnoty k doladění. Výchozí hodnoty většině vyhovují.
+472	Claude Code nebyl na tomto počítači nalezen. Nastavení začne platit, jakmile bude nainstalován.
+473	Připojit ke Claude Code
+474	Zapíše Neurogram do uživatelského nastavení Claude Code. Vypnutí záznam zase odstraní.
+475	Než AI přečte tvou zprávu, Neurogram vyhledá odpovídající místa a přiloží je.
+476	Jen jisté shody přijdou jako text, slabší jako řádek s názvem. V jedné relaci nepřijde nic dvakrát. AI si v případě potřeby vyžádá víc.
+477	Nejdůležitější pevná fakta o tobě (stránka „Jádro“). AI je dostane jednou, když začne relace.
+478	Nástroje pro AI
+479	AI může sama vyhledávat
+480	, vyžádat si víc textu
+481	a něco si zapamatovat
+482	vždy součástí
+483	Vyp.
+484	AI {0} min v klidu
+485	Claude Haiku čte chat
+486	Místní model čte chat
+487	Písař čte chat
+488	Chat v Claude Code
+489	až {0} nových faktů
+490	Složka „Neurogram › Gemerkt“
+491	Claude Haiku shrnuje
+492	Místní model shrnuje
+493	Písař shrnuje
+494	Oblast změněna
+495	Karta s max. {0} slovy
+496	„Neurogram › Übersicht“
+497	Haiku (úsporný, doporučeno)
+498	Sonnet (důkladnější)
+499	Model Claude
+500	Běží přes tvoje předplatné Claude s Claude Code, bez nástrojů a bez přístupu k souborům. Spotřebuje něco z tvého limitu.
+501	např. qwen2.5:7b
+502	Klíč uložen
+503	Klíč, je-li potřeba
+504	Jen pro adresy, které klíč vyžadují. Ukládá se zašifrovaně.
+505	Jazykový model za adresou
+506	Ollama nebo LM Studio na tomto počítači, nebo jakýkoli poskytovatel, který odpovídá jako OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Pracovat, až AI odpočívá
+508	Písař začne jen tehdy, když se AI tak dlouho nikdo na nic neptal a nic se nenačítá. Co zůstane ležet, dožene příště, ať je počítač zapnutý kdykoli.
+509	10 min
+510	30 min
+511	Nastavení a verze
+512	Cesty, adresy, názvy
+513	Otevřené úkoly
+514	{0} h
+515	do
+516	Jak daleko zpět procházet
+517	Tak daleko zpět hledá Neurogram v tvých chatech přání a opravy.
+518	dní
+519	Faktů na chat
+520	Víc než tolik písař z jednoho rozhovoru nezapíše.
+521	nejvýše {0}
+522	Kolik z chatu číst
+523	Čte se od konce. Víc pojme dlouhé rozhovory celé, ale stojí víc z limitu.
+524	Přeskakovat krátké chaty
+525	Velmi krátké rozhovory málokdy obsahují něco trvalého.
+526	pod 1 500
+527	pod 5 000
+528	znaků
+529	Chatů za den
+530	Omezuje, kolik rozhovorů se za den vyhodnotí. Zbytek počká do zítřka.
+531	všechny
+532	Jazyk záznamů
+533	V jakém jazyce se zapisují fakta a karty.
+534	jako zdroj
+535	němčina
+536	angličtina
+537	Připojit datum
+538	Každý záznam dostane „(Stand 19.12.2026)“. AI tak vidí, jak starý fakt je. Platí i tehdy, když si AI něco zapamatuje sama.
+539	Pracovní doba
+540	Písař pracuje jen v tomto časovém okně. Stejný čas u obou znamená: kdykoli.
+541	Karty: délka
+542	Kratší karty šetří tokeny, delší lépe pojmou velké oblasti.
+543	slov
+544	Karty: odrážky
+545	Tolik bodů má přehledová karta nejvýše.
+546	Karty: od kolika poznámek
+547	Menší oblasti vlastní kartu nedostanou.
+548	Volnost místního modelu
+549	Nízká: věcně a pokaždé stejně. Vysoká: volnější formulace, ale méně spolehlivé.
+550	věcně ({0})
+551	středně ({0})
+552	volně ({0})
+553	Tohle si má Neurogram pamatovat
+554	Jaké druhy faktů se z chatů přebírají.
+555	Vlastní pokyn pro učení
+556	Jedna věta, která se předá písaři.
+557	např. Jména zákazníků uvádět vždy s firmou
+558	Vlastní pokyn pro karty
+559	např. Odpovědnou osobu uvést jako první
+560	Pamatovat si přání a opravy
+561	Řekneš-li v chatu, jak má něco odteď být, nebo AI opravíš, Neurogram převezme tvou větu doslova. Bez AI, bez účtu, bez nákladů.
+562	Učit se z chatů pomocí AI
+563	Písař přečte každý rozhovor jednou a zapíše nová, trvale platná fakta: rozhodnutí, nastavení, postupy. Začne až od zapnutí; starší chaty zůstanou nedotčené.
+564	Jak přísně
+565	Přísně: jen to, co jsi výslovně rozhodl(a) nebo opravil(a). Velkoryse: i užitečné poznatky a souvislosti.
+566	Přísně
+567	Normálně
+568	Velkoryse
+569	Psát přehledové karty
+570	Když se v nějaké oblasti (např. „Projekty“) něco změnilo, krátký přehled k ní se napíše znovu. Oblasti s méně než {0} dokumenty žádný nedostanou.
+571	Vše naučené je na stránce „Naučeno“ a dá se tam jednotlivě vrátit. Tvoje vlastní poznámky se nikdy nemění.
+572	Jazyk
+573	Jako systém ({0})
+574	Vítej
+575	Paměť pro tvoje nástroje AI
+576	Neurogram si pamatuje tvoje znalosti a u každé otázky dá tvé AI odpovídající místa.
+577	Tvoje znalosti
+578	Poznámky, staré chaty
+579	třídí, propojuje, nachází
+580	Claude Code, Codex, Gemini …
+581	dostanou jen to, co sedí
+582	Místně
+583	Vše zůstává na tomto počítači
+584	Číst znalosti jako v Obsidianu
+585	Sledovat, jak rostou
+586	Znalosti
+587	Odkud znalosti pocházejí?
+588	Neurogram jen čte. Tvoje soubory zůstanou beze změny.
+589	Nic nevybráno? Pak Neurogram začne prázdný a plní se přes tvou AI.
+590	Vyhledávací model
+591	Čím se má hledat?
+592	Vyhledávací model přepočítá každý úsek jednou na čísla. Později ho lze kdykoli vyměnit, i za vlastní.
+593	Co AI dostane?
+594	Víc vzpomínek dává lepší přehled, ale stojí tokeny.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build a další připojíš potom v „Nástroje AI“. Všechny sdílejí stejnou paměť.
+596	Učení
+597	Má se Neurogram sám učit?
+598	Potřebuje k tomu písaře, který rozumí textu. Bez písaře zůstane vše tak, jak bylo načteno.
+599	Přehled
+600	Tohle se teď stane
+601	„Nastavit“ to spustí. Okno se pak smí zavřít, běží to dál na pozadí.
+602	Nastavuje se
+603	Okno můžeš zavřít. Neurogram pracuje dál v oznamovací oblasti vpravo dole.
+604	Vyhledávací model {0} {1}
+605	ověřit
+606	stáhnout
+607	už tu je
+608	Přeřazovač {0}
+609	Vytvořit soubor znalostí
+610	{0} chatů
+611	načíst {0}
+612	starý soubor zůstává
+613	Uživatelské nastavení Claude Code
+614	Spouštět při přihlášení
+615	Spouštět s Windows
+616	jen pro tvůj účet
+617	Přes „Aplikace“ ve Windows lze vše zase odebrat. Tvoje poznámky zůstanou nedotčené.
+618	Připravit vyhledávací model
+619	Aby Neurogram mohl hledat podle významu, ne jen podle slov.
+620	Připojit Claude Code
+621	Claude odteď dostává odpovídající vzpomínky.
+622	Spustit službu na pozadí
+623	Načte vyhledávací model a drží ho připravený.
+624	Načíst znalosti a porozumět jim
+625	Poznámky a chaty se rozdělí na úseky a jednou přepočítají. Poprvé to trvá nejdéle.
+626	Verze
+627	Jdeme na to
+628	Dál
+629	Pokračovat na pozadí
+630	bez modelu
+631	Čekám na službu na pozadí …
+632	Běží …
+633	Chyba, nový pokus za minutu
+634	Hned začne …
+635	{0} úseků
+636	Hotovo
+637	Přehled
+638	Zdroje
+639	Vyhledávání
+640	Program
+641	Živé pozadí
+642	Obecné
+643	Přepočítá každý úsek jednou na čísla, aby hledání rozumělo významu. Stáhne se jen to, co vybereš; při výměně se jednou přepočítá znovu.
+644	Spustit teď
+645	Neurogram si znalosti doplňuje sám. Jen když je počítač zapnutý a AI odpočívá.
+646	Načíst teď
+647	Načítání spuštěno
+648	Otevřít ve Čtečce
+649	Jeden soubor se všemi znalostmi. Dvojklik v Průzkumníku ho otevře ve Čtečce.
+650	Odkud znalosti pocházejí a kde žijí. Tvoje soubory se jen čtou.
+651	Kde žijí tvoje znalosti
+652	Jak Neurogram běží.
+653	Jazyk oken a nabídky. Co AI dostane, zůstává v jazyce tvých poznámek.
+654	Spustí se neviditelně v oznamovací oblasti.
+655	Služba na pozadí
+656	Hledá, načítá a drží vyhledávací model připravený.
+657	běží
+658	Neurogram {0} · {1}
+659	pro všechny uživatele
+660	pro tvůj účet
+661	vývojová verze
+662	Otevřít složku
+663	Spustit
+664	Služba se spouští …
+665	Služba vypnutá
+666	AI nedostává nic
+667	Načítá
+668	Připraveno
+669	· uvolněn
+670	{0} z {1}
+671	{0} je načten
+672	Chyba
+673	bez data
+674	zobrazit dalších {0}
+675	Soubory · {0}
+676	Soubory
+677	Zatím nic nenačteno.
+678	Žádný název nesedí. Enter hledá v obsahu.
+679	Dalších {0}. Piš dál pro zúžení.
+680	Soubor znalostí nelze přečíst:
+681	Název (A až Z)
+682	Název (Z až A)
+683	Změněno (nejnovější napřed)
+684	Změněno (nejstarší napřed)
+685	Často dávané AI
+686	Skrýt chaty ve stromu
+687	Zobrazit chaty ve stromu
+688	Zavřít kartu (Ctrl+W)
+689	Nová karta (Ctrl+T)
+690	Nová karta
+691	Vlevo vyber poznámku
+692	Ctrl+O
+693	rychle otevře podle názvu ·
+694	Ctrl+K
+695	hledá v obsahu
+696	Server neodpovídá:
+697	„{0}“ v paměti neexistuje.
+698	Tato poznámka už neexistuje.
+699	Nově vytvořeno
+700	Nová karta znalostí
+701	Není otevřena žádná poznámka.
+702	Okolí
+703	{0} sousedů
+704	Osnova
+705	Odkazují sem
+706	Žádná poznámka sem neodkazuje.
+707	Odkazuje na
+708	Tato poznámka v paměti neexistuje
+709	Sdílí
+710	Oblast
+711	Stav
+712	Načteno
+713	Předáno AI
+714	, naposledy {0}
+715	ještě nikdy
+716	Původ
+717	vytvořil Neurogram
+718	Vlastnosti
+719	Historie
+720	Cizí soubor znalostí, jen ke čtení
+721	Ze serveru „{0}“
+722	Rozhovor Claude Code
+723	{0} slov · {1} znaků
+724	{0} zpětných odkazů
+725	Všechny oblasti
+726	Neurogram (naučené)
+727	Cizí soubor: hledání podle klíčových slov bez modelu.
+728	Hledat jen v této složce
+729	Kde
+730	Zdroj
+731	s chaty
+732	je to jedno
+733	Týden
+734	Měsíc
+735	Rok
+736	Jen poznámky změněné v tomto období
+737	Rychle
+738	Přesné znění
+739	Důkladně: s přeřazovačem, ukazuje jistotu. Rychle: bez přeřazovače. Přesné znění: jen přesná slova.
+740	Služba na pozadí neodpovídá. Spusť ji v nastavení Neurogramu.
+741	Nic nenalezeno. Zkus méně filtrů nebo jiná slova.
+742	{0} míst (hledání podle klíčových slov v tomto souboru)
+743	· první 3 stojí AI ≈ {0} tokenů
+744	, celé poznámky by byly ≈ {0}
+745	Ze znalostí na serveru
+746	Tak jistý si je přeřazovač, že toto místo odpovídá otázce.
+747	Úzké
+748	Široké
+749	Celá šířka
+750	Otevřít poznámku: napiš název
+751	vybrat
+752	otevřít
+753	Ctrl+Enter
+754	v nové kartě
+755	Esc
+756	zavřít
+757	Zatím prázdné
+758	zap.
+759	Nastavení
+760	Znovu vměstnat síť
+761	Nastavení grafu
+762	Zavřít okno (Esc)
+763	Neurogram Graf
+764	· hlavní obrazovka
+765	Hlavní
+766	Všechny obrazovky
+767	Síť na ploše
+768	Tvoje tapeta zůstane vidět.
+769	Klikni na obrazovku nebo
+771	Krytí
+772	Velikost bodů
+773	Magnet myši
+774	Bod se jemně nakloní k myši.
+776	Neurogram
+777	Zpět
+778	Otevřít Čtečku
+779	Otevřít Graf
+780	Připojuji …
+781	Soubory (postranní panel zap. a vyp.)
+782	Hledání tak, jak ho dělá Claude (Ctrl+K)
+783	Graf (Ctrl+G)
+784	Rychlé otevření (Ctrl+O)
+785	Otevřít nastavení Neurogramu
+786	Pořadí
+787	Sbalit všechny složky
+788	Filtrovat názvy
+789	Tažením změníš šířku, dvojklik ji vrátí
+790	Zpět (Alt+Vlevo)
+791	Vpřed (Alt+Vpravo)
+792	Šířka čtení
+793	Změnit velikost písma
+794	Pravý panel zap. a vyp.
+795	Polož otázku tak, jak by ji položil Claude
+796	Hledat
+797	Hledání nachází podle významu, ne jen podle slov.
+798	Další shody
+799	Kolečko myši: přiblížení · Tažení: posun · Dvojklik: otevřít
+800	Tato poznámka
+801	Ukončit
+802	Neurogram Nastavení
+803	Neurogram Čtečka
+804	{0} – Neurogram Čtečka
+805	{0}: neznámý model
+806	Tento model se právě používá.
+807	neznámý cíl
+808	Služba se nespustí. Podrobnosti v {0}
+809	není povoleno
+810	Není to soubor znalostí Neurogramu.
+811	Osvědčený univerzál: rozumí významu, „záloha“ najde i „backup“.
+812	přes 100 jazyků
+813	Vyladěný na znovunalezení textových míst, stejná velikost jako BGE-M3.
+814	přes 70 jazyků
+815	Postavený pro zařízení s málo pamětí a na svou velikost velmi přesný.
+817	Poloviční velikost oproti BGE-M3 a skoro stejně přesný. Dobrý vedle jiných programů.
+818	Určený pro firmy: trénovaný jen na datech s vyjasněným užitím.
+819	12 jazyků, i němčina
+820	Malá síť pro slabé počítače: rozumí významu a skoro nepotřebuje paměť.
+821	přes 90 jazyků
+822	Malá verze pro firmy, běží svižně i bez grafické karty.
+823	Vyhledává slova, místo aby počítal. Velmi rychlý, najde o něco méně.
+824	pod 0,1 s
+825	Trénovaný na znovunalezení textových míst. Malý a rychlý.
+826	jen angličtina
+827	Nejmenší model, pro velmi slabé počítače.
+828	Hledání podle klíčových slov
+829	Najde jen místa se stejnými slovy. Není co stahovat.
+830	jakýkoli jazyk
+831	Důkladný přeřazovač: čte otázku a nalezené místo společně.
+832	Poloviční velikost a asi dvakrát rychlejší, o něco méně důkladný.
+833	Stahuji {0}: {1}
+834	Grafická karta ztratila modely. Načítají se znovu.
+835	Není nastaven žádný server pro sdílené znalosti.
+836	Zápis do sdílených znalostí je v nastavení vypnutý.
+837	Složka neexistuje: {0}
+838	Nejvýše 200 poznámek najednou.
+839	Není nastaven žádný server.
+840	Zápis na server je vypnutý. Nejdřív zapni „AI tam smí psát“.
+841	Kontrola souborů: {0} z {1} ({2} nových)
+842	Soubory: {0} nových nebo změněných, {1} beze změny, {2} odebráno
+843	Hotovo za {0} s ({1} nových vektorů)
+844	Porozumění úsekům: {0} z {1}
+845	Rozhraní pro vyhledávací model není připravené.
+846	Porozumění úsekům: skupina do {0} tokenů ({1} úseků)
+847	Tato verze počítá jen na procesoru.
+848	Grafickou kartu nelze použít, beru procesor: {0}
+849	Model očekává vstup „{0}“, který Neurogram nezná.
+850	Model nemá žádný výstup.
+851	Není zadáno žádné rozhraní.
+852	Adresa musí začínat na http:// nebo https://.
+853	Není zadán žádný model.
+854	Uložený přístupový klíč nelze přečíst. Zadej ho znovu.
+855	{0} není dostupné: {1}
+856	Odpověď není JSON. Je adresa rozhraní kompatibilní s OpenAI (většinou končí na /v1)?
+857	žádná odpověď
+858	Odpověď neobsahuje žádné vektory.
+859	Rozhraní vrátilo {0} vektorů pro {1} textů.
+860	Rozhraní vrátilo prázdný vektor.
+861	Otázka a text dostávají vektory různé délky.
+862	Claude Code nenalezen
+863	Claude Code po 15 minutách neodpověděl.
+864	není zadán žádný místní model
+865	Jazykový model na {0} neodpovídá: {1}
+866	{0} nelze přečíst jako JSON (komentáře nebo překlep?). Neurogram proto soubor nemění.
+867	{0}: „mcp_servers“ je tam jako jediná hodnota. Neurogram proto soubor nemění; doplň záznam ručně.
+868	{0}: „{1}“ má neočekávaný tvar. Neurogram proto soubor nemění.
+869	Tento nástroj Neurogram nezná: {0}
+870	Adresa serveru musí začínat na http:// nebo https://.
+871	Chybí přístupový klíč k serveru. Zadej ho znovu v nastavení.
+872	Server není dostupný ({0}).
+873	Server odpovídá chybou {0}. Je adresa správně?
+874	CLAUDE.md.old už existuje. Nejdřív si ho prohlédni a ukliď: {0}
+875	načteno
+876	Nástroje AI
+877	Procesor
+878	http://192.168.1.20:47800  nebo  https://znalosti.priklad.cz
+879	Učí se z „{0}“
+880	Píše přehledovou kartu „{0}“
+881	Chyba: {0} Další pokus v {1} h.
+882	Čeká, až AI odpočívá
+883	Čeká na časové okno ({0} až {1} h)
+884	Pracuje
+885	Vše aktuální
+886	Probuzení
+887	Kdy se vyhledávací model dostane do paměti. S nástrojem pro kód: jakmile jsou otevřené Claude Code, Codex, Cursor a spol., jinak při první otázce.
+888	Při spuštění
+889	S nástrojem pro kód
+890	Při první otázce
+891	Zůstat vzhůru, dokud je otevřený nástroj pro kód
+892	Doba klidu pak model neuvolní.
+893	Udělat místo hrám
+894	Běží-li hra nebo program na celé obrazovce a AI se na nic neptá, Neurogram uvolní operační i grafickou paměť. Potom je sám zase připravený.
+895	blender, premiere
+896	Také pro tyto programy
+897	Názvy programů, oddělené čárkami.
+898	Služba neběží.
+899	Načteno ({0}).
+900	Uvolněno: {0}.
+901	Nenačteno.
+902	Otevřeno: {0}.
+903	Uvolnit teď
+904	Paměť je volná. Další otázka model znovu načte.
+905	Paměť
+906	Rozbalit postranní panel
+907	Sbalit postranní panel
+908	Vzhled
+909	Tmavý, světlý nebo jako systém. Platí pro všechna okna.
+910	Tmavý
+911	Světlý
+912	Systém
+913	{0} dní
+914	{0} h
+915	{0} min
+916	Služba
+917	Služba na pozadí neběží.
+918	Právě načítá.
+919	Běží {0} · verze {1}
+920	Bez modelu: jen hledání podle klíčových slov.
+921	{0} je načten ({1}).
+922	{0} je uvolněn: {1}. Paměť je volná.
+923	{0} je uvolněn a načte se při další otázce.
+924	Přeřazovač
+925	Uvolněn, načte se při další otázce.
+926	Učení je vypnuté.
+927	{0} není dostupné: {1}
+928	{0} je připojen.
+929	Auto
+930	Oblak
+931	Kruh
+932	Doširoka
+933	Mozek
+934	Okno: oblak. Pozadí: doširoka přes obrazovky.
+935	Barevně
+936	Protibarva
+937	Vlastní
+938	Stříbrná
+939	Každá oblast má svou barvu.
+940	Barva zvýraznění tvého systému. Ladí s tapetou, když si ji systém volí sám.
+941	Protějšek barvy zvýraznění: odliší se od tapety.
+942	Všechny oblasti v tónech kolem tvé barvy.
+943	Skoro bezbarvé, hodí se ke každému obrázku.
+944	Pozadí
+945	Jako okno
+946	Pozadí přebírá vše odsud.
+947	Nastavit pro
+948	Okno
+949	Když nejsi u počítače
+950	Po dvou minutách bez myši a klávesnice.
+951	Stejně
+952	Světleji
+953	Tmavěji
+954	Tvar
+955	Rozpětí
+956	Otočí se po změně
+957	Oblak a kruh se pomalu pootočí o kousek dál.
+958	Zobrazení
+959	Jas
+960	Tloušťka čar
+961	Názvy
+962	Šipky
+963	Ukazuje, kam odkaz vede.
+964	Síly
+965	Ke středu
+966	Odpuzování
+967	Vazba
+968	Délka odkazu
+969	Barvy
+970	Odstín
+971	neznámý vzhled: {0}
+972	Vyhledávací modely uvolněny ({0})
+973	Uvolnit paměť
+974	doba klidu
+975	uvolněno ručně
+976	čeká na první otázku
+977	čeká na nástroj pro kód nebo na první otázku
+978	na celé obrazovce běží hra
+979	na celé obrazovce běží program
+980	běží „{0}“

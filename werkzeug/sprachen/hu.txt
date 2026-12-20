@@ -1,0 +1,978 @@
+# Magyar
+1	ma
+2	tegnap
+3	Elmúlt 12 hónap
+4	Elmúlt 30 nap
+5	Naponta
+6	Havonta
+7	Kérések
+8	Beillesztés, keresés, mag
+9	Átadva
+10	token az MI-dnek
+11	Megtakarítva
+12	token · {0} %-kal kevesebb, mint a teljes jegyzetek
+13	token a teljes jegyzetekhez képest
+14	Tanult
+15	új és kiegészített bejegyzések
+16	Jegyzetek
+17	új vagy módosított
+18	Csevegések
+19	átadva
+20	megtakarítva
+21	Új az emlékezetben
+22	tanult
+23	A fogyasztást ettől a verziótól számoljuk. Amint az MI-d keres, a bal oldali grafikon megtelik.
+24	Preferencia
+25	Javítás
+26	Döntés
+27	Tény
+28	Eljárás
+29	Tapasztalat
+30	Feladat
+31	A tanulás ki van kapcsolva. Kapcsold be a „Tanulás” alatt.
+32	Még semmi tanult. A Neurogram átnézi a csevegéseidet, amint az MI pihen.
+33	Kártya
+34	Új
+35	Kiegészítve
+36	A szolgáltatás nem érhető el.
+37	Várakozik
+38	Kártyák ki
+39	amikor az MI pihen
+40	Naprakész
+41	Még nincs 3 vagy több dokumentumot tartalmazó terület.
+42	+ {0} a Neurogramtól
+43	a mappádból
+44	beolvasott beszélgetések
+45	Szakaszok
+46	csak kulcsszavak
+47	Kapcsolatok
+48	{0} dolog felismerve
+49	Ma az MI-dnek
+50	≈ {0} token átadva
+51	még semmit nem kérdezett
+52	Mag
+53	/ {0} token munkamenetenként
+54	kikapcsolva
+55	A Neurogram és az MI-d bejegyzései
+56	Tudásfájl
+57	egyetlen fájl, csak nálad van
+58	A háttérszolgáltatás nem válaszol. Indítsd el az „Általános” alatt.
+59	Olvasó
+60	Tudás olvasása, keresés, hivatkozások követése
+61	Gráf
+62	Nézd, hogyan nő az emlékezeted
+63	Legutóbb tanult
+64	Áttekintő kártyák
+65	Takarékos
+66	Kevés token, csak biztos találatok.
+67	Kiegyensúlyozott
+68	Az alapértelmezés: jó találatok, kevés ballaszt.
+69	Alapos
+70	Több hely, hosszabb szövegek.
+71	Maximum
+72	Minden kérdéshez a lehető legtöbb tudás.
+73	legfeljebb {0} hely · üzenetenként legfeljebb ≈ {1} token
+74	Saját értékek
+75	Magad finomhangoltad.
+76	Próbáld ki: tegyél fel egy kérdést úgy, ahogy az MI-dnek tennéd
+77	Keresés …
+78	talán
+79	Jelentés szerint illik, de a keresés nem biztos. Az MI „talán illik” megjelöléssel kapja meg a helyet.
+80	csak cím
+81	Az MI csak ezt a sort látja, és szükség esetén lekérheti a helyet.
+82	Csevegés
+83	A szerverről
+84	újrarangsoroló nélkül
+85	Semmi elég biztos. Az MI ehhez a kérdéshez semmit sem kapna.
+86	Az MI ezt kapja
+87	≈ {0} token
+88	{0} {1} szöveggel
+89	hely
+90	hely
+91	, {0} címként
+92	A teljes jegyzetek ennyit tennének ki
+93	ha az MI maga olvasná a fájlokat
+94	≈ {0} token ennél a kérdésnél
+95	a jegyzetek rövidebbek, mint a kivonat
+96	A szolgáltatás nem válaszol.
+97	ki
+98	Találat
+99	Mennyi tudás jut el az MI-dhez, és hogyan történik a keresés. A változtatások azonnal érvényesek.
+100	Minden üzenethez (automatikusan)
+101	Hely üzenetenként
+102	Ennyi illő helyet tesz a Neurogram minden üzeneted elé. A 0 kikapcsolja a beillesztést.
+103	Hossz helyenként
+104	A hosszabb helyek több összefüggést adnak, de több tokenbe kerülnek.
+105	rövid
+106	közepes
+107	hosszú
+108	nagyon hosszú
+109	Milyen biztonságtól
+110	Az ez alatti találatokat az MI nem kapja meg biztos találatként. A magasabb érték kevesebb, de pontosabb emléket jelent.
+111	minden
+112	{0} felett
+113	Valószínűleg illik
+114	Ha egy hely jelentés szerint illik, de a keresés nem biztos: kihagyás, említés címsorként vagy átadás rövid szöveggel. Alapértelmezés: szöveg csak a legjobbnál, és csak ha semmi más nem biztos.
+115	kihagyás
+116	a legjobb szöveggel
+117	mind szöveggel
+118	Takarékos beillesztés
+119	Csak a biztos találatok jönnek szövegként, a gyengébbek címsorként. Egy munkameneten belül semmi sem jön kétszer.
+120	Teljes szöveg ettől a biztonságtól
+121	A „Takarékos beillesztés”-re vonatkozik: ez alatt csak a címsor jön.
+122	További találatok címként
+123	További jó találatok egy-egy sorban. Szinte semmibe sem kerül, és az MI tudja, mi van még.
+124	nincs
+125	legfeljebb {0} sor
+126	Ismert értékek elöl
+127	Ha az üzenet egy ismert dolog címét, számát vagy verzióját kérdezi, az érték egy sorban legfelül áll.
+128	Rövid üzenetek kihagyása
+129	Az „Igen, folytasd” nem igényel emlékeket. Keresés csak ennyi szótól történik.
+130	mindig keres
+131	{0} szótól
+132	Amikor az MI maga keres
+133	Találat keresésenként
+134	Ennyi helyet ad az „erinnern” eszköz, ha az MI nem ad meg számot.
+135	Hossz találatonként
+136	Az MI a „lesen” eszközzel bármelyik helyet teljes egészében lekérheti. A rövid kivonatok általában elegendők.
+137	Hogyan történik a keresés
+138	Jelentés vagy szó szerinti alak
+139	A szó szerinti alak pontos fogalmakat talál el, például neveket és számokat. A jelentés más megfogalmazásokat is megtalál.
+140	csak szó szerint
+141	csak jelentés
+142	inkább szó szerint
+143	inkább jelentés
+144	kiegyensúlyozott
+145	Hely jegyzetenként
+146	Legfeljebb ennyi hely ugyanabból a jegyzetből. A kevesebb több különböző jegyzetet hoz.
+147	Csevegések a jegyzetekhez képest
+148	A gondozott jegyzetek megelőzik a régi csevegéseket, ha mindkettő nagyjából egyformán illik.
+149	egyformán
+150	a csevegések súlya {0}
+151	Az új előnyben
+152	Az elmúlt hetekben módosított jegyzetek kicsit előrébb kerülnek.
+153	enyhén
+154	érezhetően
+155	erősen
+156	Gyakran használt feljebb
+157	Amit az MI gyakran kap, néhány hellyel előrébb kerül a nagyjából egyformán jó találatok között.
+158	Ismétlődések kihagyása
+159	A szinte azonos helyek (pl. ugyanaz a szabály két jegyzetben) csak egyszer jönnek.
+160	Alapértékek
+161	Profi értékek
+162	Jelölt listánként
+163	Ennyi helyet ad a szó- és a jelentéskeresés külön-külön, mielőtt összekeverednek. Alapérték 60.
+164	{0} hely
+165	Az újrarangsoroló ennyit olvas
+166	Az összekevert jelöltek közül ennyit olvas el alaposan az újrarangsoroló. 8 helyenként kb. 0,1 mp a videokártyán. Alapérték 24.
+167	Jegyzetek egészként
+168	Minden jegyzetnek van egy kartonja (cím, mappa, címsorok, kezdet). A legjobban illő jegyzetek közül ennyi hozza magával a legjobb helyeit. Alapérték 5.
+169	{0} jegyzet
+170	Az egész jegyzet súlya
+171	Ha egy jegyzet egészként illik a kérdéshez, a helyei többet számítanak. 100 %-nál a legjobban illő jegyzet helye duplán számít. Alapérték 100 %.
+172	Hivatkozott jegyzetek bevonása
+173	Azok a jegyzetek, amelyekre a legjobb találatok hivatkoznak, jelöltként bekerülnek. Alapérték 3.
+174	legfeljebb {0}
+175	Visszaállítás
+176	Az oldal minden értéke visszaáll a gyári állapotra.
+177	Mentés
+178	A háttérszolgáltatás nem válaszol.
+179	/ {0} token
+180	{0} {1} · ≈ {2} token
+181	sor
+182	sor
+183	Még üres. Amint a Neurogram átnézte a csevegéseidet, vagy lent hozzáadsz egy sort, itt látszik, mit kap az MI.
+184	pl. Válaszolj magyarul és röviden.
+185	Sor eltávolítása
+186	Mag mentve
+187	A legfontosabb rólad. Az MI-d minden munkamenet elején megkapja, keresés nélkül.
+188	A mag ki van kapcsolva. Kapcsold be az „MI-eszközök” alatt.
+189	Magától töltődik
+190	Amit mondtál
+191	Tartós kívánságaid és javításaid a csevegésekből, szó szerint. Az egyes bejegyzéseket a „Tanult” alatt kezeled.
+192	Az emlékezet térképe
+193	Milyen területek vannak, és mi található bennük. Így az MI tudja, mire kérdezhet rá.
+194	Legutóbb módosítva
+195	Az elmúlt két hét jegyzetei, egy sorban.
+196	Hely
+197	Több helyre több fér, de minden munkamenetben tokenbe kerül.
+198	token
+199	Állandó soraid (mindig legfelül állnak)
+200	Ezt kapja most az MI
+201	Módosítva
+202	Törölve
+203	Visszavonva
+204	Visszavonás
+205	Szerepeljen ez a bejegyzés a magban, amelyet az MI a munkamenet elején kap?
+206	Mag: automatikus
+207	Mag: mindig
+208	Mag: soha
+209	Mentve
+210	szó szerint
+211	következtetés
+212	A saját mondatod, változatlanul átvéve.
+213	Egy modell következtette ki a beszélgetésből.
+214	Ebben a válogatásban nincs semmi.
+215	Mind {0}
+216	Preferenciák
+217	Javítások
+218	Döntések
+219	Tények
+220	Eljárások
+221	Tapasztalatok
+222	Feladatok
+223	Kártyák
+224	Egyéb
+225	Keresés a tanultakban
+226	Csevegések átnézése most
+227	A legutóbbi csevegéseidben tartós kívánságokat és javításokat keres. Egyébként magától fut, amikor az MI pihen.
+228	Átnézés …
+229	Minden, amit a Neurogram vagy maga az MI-d jegyzett be. A visszavonás visszaállítja a korábbi állapotot.
+230	Még semmi. A Neurogram magától átnézi a csevegéseidet, amint az MI egy ideig pihen: a tartós kívánságokat („mostantól mindig …”) és a javításokat szó szerint veszi át, teljesen MI nélkül. A „Csevegések átnézése most” azonnal elindítja.
+231	Csatlakoztatva
+232	Megtalálva
+233	Nem található
+234	Emlékek minden üzenethez, mag a munkamenet elején, eszközök a kereséshez és megjegyzéshez.
+235	További eszközök ({0}, itt nem található)
+236	{0} csatlakoztatva. Indítsd újra egyszer.
+237	{0} leválasztva
+238	Magától illő emlékeket tesz minden üzenet elé, és a magot minden munkamenet elejére. Ehhez a Neurogram két hookot jegyez be.
+239	Automatikus beillesztés
+240	Egy rövid, megjelölt bekezdést ír a(z) {0} végére: mikor keressen és jegyezzen meg az eszköz. A saját szöveged megmarad.
+241	Megjegyzés ebben: {0}
+242	Így is csatlakoztathatod; a bejegyzés akkor a programra vár.
+243	Másolás
+244	Másolva
+245	Mely programok használják az emlékezetedet. Mind ugyanazon a tudáson osztozik.
+246	Másik eszköz
+247	Bármely MCP-s eszköz
+248	Másold ezt a bejegyzést az eszköz MCP-beállításaiba. Linuxon és macOS-en ugyanezt végzi el az „ngr verbinden”.
+249	Mit kapnak az eszközök
+250	Mag a munkamenet elején
+251	A legfontosabb rólad, munkamenetenként egyszer. Tartalom és hely a „Mag” alatt.
+252	Emlékek minden üzenethez
+253	Hány hely, milyen hosszan és milyen biztonságtól: a „Találat” alatt.
+254	Találat megnyitása
+255	Interfész
+256	Modell nélkül
+257	Mentve · a szolgáltatás újraindul
+258	Nincs mentve:
+259	Jegyzetmappa kiválasztása
+260	Nincs mappa kiválasztva
+261	Módosítás
+262	Kiválasztás
+263	Jegyzetmappa
+264	Már nem szinkronizálódik: az adatbázis az eredeti.
+265	Markdown-fájlok, pl. egy Obsidian-tár. Csak olvasásra.
+266	Claude Code-beszélgetések
+267	Csak a te kérdéseid és Claude válaszai. A jelszavak és kulcsok előbb eltávolításra kerülnek.
+268	Régi emlékezet átvétele
+269	Megspórolja az újraszámolást. A régi fájl változatlan marad.
+270	megtalálva
+271	Bezárás
+272	Vissza a jegyzetmappához
+273	Váltás adatbázisra
+274	Minden jegyzetet Markdown-fájlként ír egy általad választott mappába. A tudásfájl úgy marad, ahogy van.
+275	Exportálás Markdownként
+276	Az előnézetben nem lehetséges
+277	Mappa a Markdown-fájloknak
+278	{0} jegyzet kiírva
+279	Eredeti
+280	A Markdown-fájljaid az eredeti. A Neurogram percenként beolvassa őket, és keres bennük.
+281	Adatbázis
+282	A tudásfájl az eredeti. Claude közvetlenül benne olvas, ír és módosít, fájlok nélkül.
+283	A jegyzetmappa már nem szinkronizálódik. Változatlanul ott van.
+284	A váltás semmibe sem kerül, és visszavonható. Előbb elmagyarázzuk, mi történik.
+285	A szolgáltatás nem válaszol:
+286	{0} kiválasztva · {1} minden munkamenet elején
+287	semmi sincs kiválasztva
+288	A CLAUDE.md cseréje
+289	Nincs CLAUDE.md fájlod. Semmi sem jön létre.
+290	Ez már a Neurogram rövid utasítása.
+291	Már létezik CLAUDE.md.old. Előbb tedd félre, utána megy ez a lépés.
+292	Az eddigi utasításod átnevezésre kerül: CLAUDE.md.old. A helyére egy rövid angol nyelvű kerül, amely már csak azt mondja meg Claude-nak, hogyan használja a Neurogramot.
+293	Mit tudjon Claude továbbra is mindig?
+294	Ez állt eddig a CLAUDE.md fájlodban. A bejelölt sorok a magba kerülnek, és minden munkamenetben érvényesek maradnak. A jegyzetmappára vonatkozó szabályokra már nincs szükséged.
+295	Váltás most
+296	Mégse
+297	Eddig a Markdown-fájljaid az eredeti, a tudásfájl pedig csak a keresőindexük. A váltás után fordítva lesz.
+298	1. Utolsó szinkronizálás
+299	A jegyzetmappa még egyszer beolvasásra kerül. Utána mind a(z) {0} jegyzet teljes szöveggel a tudásfájlban van.
+300	2. A tudásfájl lesz az eredeti
+301	A mappa onnantól nem kerül beolvasásra. Változatlanul megmarad; amit ott még módosítasz, már nem jut el ide.
+302	3. Claude közvetlenül az adatbázisban dolgozik
+303	A merken, aendern és loeschen eszközökkel. Ez tokent spórol: Claude-nak nem kell többé egész fájlokat olvasnia és visszaírnia.
+304	4. Minden visszavonható
+305	Minden módosítás ott van a „Tanult” alatt, és egyenként visszavonható. Az „Exportálás Markdownként” bármikor újra fájlokat készít belőle, és a mappához visszavezető út nyitva marad.
+306	{0} régebbi jegyzetnek még nincs teljes szövege. Az utolsó szinkronizálás behozza.
+307	Váltás …
+308	Átváltva · a szolgáltatás újraindul
+309	Visszaváltás
+310	A jegyzetmappa újra az eredeti lesz, és percenként beolvasásra kerül. Ami egy fájlban áll, az akkor megint megelőzi a tudásfájlt.
+311	A jegyzetmappa nem érhető el
+312	{0} módosított vagy új jegyzet kiírása a mappába
+313	Mappa nélkül semmit sem lehet visszaírni.
+314	Ezek a jegyzetek az adatbázisban módosultak vagy jöttek létre. Pipa nélkül a következő beolvasáskor a régi fájl győz, és a módosítás elvész. Pipával a fájlok felülíródnak.
+315	Az adatbázis és a mappa megegyezik. Nincs mit kiírni.
+316	Korábbi CLAUDE.md visszahozása
+317	A CLAUDE.md.old újra CLAUDE.md lesz.
+318	Nincs CLAUDE.md.old. A Neurogram rövid utasítása eltávolításra kerül.
+319	A CLAUDE.md fájlod nem a Neurogramtól származik. Úgy marad, ahogy van.
+320	A Neurogram által létrehozott jegyzetek (Gemerkt, Übersicht) a tudásfájlban maradnak.
+321	Visszaváltás …
+322	Visszaváltva · {0} fájl kiírva
+323	Visszaváltva
+324	Kis gépek
+325	Laptop és irodai PC
+326	PC videokártyával
+327	Raspberry Pi 5, régebbi laptopok
+328	8 GB memóriától
+329	4 GB videomemóriától vagy erős processzorral
+330	egyszerű
+331	megbízható
+332	jó
+333	nagyon jó
+334	csúcs
+335	Ezen a PC-n fut. Így mennek a nagy modellek is, pl. a Qwen3 Embedding 4B vagy 8B. Előbb töltsd be az Ollamába.
+336	Ezen a PC-n fut. Töltsd be a modellt az LM Studióba, és ott indítsd el a szervert.
+337	Az NVIDIA saját modelljei (build.nvidia.com). A licencet modellenként ellenőrizd: némelyik csak magáncélra használható.
+338	Francia szolgáltató, európai szerverek.
+339	Berlini szolgáltató.
+340	Saját cím
+341	Bármely cím, amely úgy válaszol, mint az OpenAI (általában /v1-re végződik).
+342	· {0} GB videomemória
+343	Nem található videokártya
+344	{0} GB memória
+345	A géped
+346	Találati minőség
+347	{0} az 5-ből, a sok nyelvre vonatkozó nyilvános ranglisták alapján
+348	Igény
+349	Válasz
+350	Letöltés
+351	Kiadás a videokártyához
+352	kisebb kiadás a processzorhoz
+353	Működés közben
+354	Videomemória, amíg a modell be van töltve
+355	Memória, amíg a modell be van töltve
+356	Gyártó
+357	· {0} M
+358	{0} millió paraméter{1}
+359	, {0} szám szakaszonként
+360	Licenc: cégeknél is szabadon használható
+361	Licenc: csak magáncélra
+362	Méret
+363	Típus
+364	Szótáblázat
+365	Neurális háló
+366	Saját modell
+367	Aktív
+368	Ajánlott
+369	A legjobb egyensúly a találati minőség, a sebesség és a memória között.
+370	A modellmappádból.
+371	Mindig elérhető
+372	Már letöltve
+373	A beállítás során töltődik le
+374	Letöltés …
+375	A lemezen ·
+376	Eltávolítás
+377	Csak a modell fájljait törli, a tudásodat nem.
+378	Biztos?
+379	Nincs letöltve
+380	Letöltés
+381	Beállítás
+382	Interfészen keresztül
+383	Használatban · {0}
+384	Beállítva · {0}
+385	Egy másik program számol ezen a PC-n, vagy egy szolgáltató a hálózaton. Így futnak a legnagyobb modellek is.
+386	Modellnév
+387	mentve · hagyd üresen a megtartásához
+388	Hozzáférési kulcs
+389	Ezen a PC-n marad: a szövegek és kérdések nem hagyják el a gépet.
+390	A szövegeid elhagyják a gépet: mind a(z) {0} szakasz egyszer elmegy ehhez a szolgáltatóhoz átszámolásra (kb. {1} millió token), utána minden kérdés. A jelszavak és kulcsok előzőleg eltávolításra kerültek.
+391	Lista lekérése
+392	Megkérdezi a címet, milyen modelleket kínál.
+393	{0} választható modell
+394	Kapcsolat tesztelése
+395	Tesztelés …
+396	Válaszol · {0} szám szakaszonként · {1} ms
+397	Használat keresőmodellként
+398	Előbb teszteld a kapcsolatot.
+399	Szövegek küldése és váltás?
+400	Szolgáltató
+401	Cím
+402	Modell
+403	Titkosítva tárolódik a Windows-fiókoddal. A helyi programoknak nem kell kulcs.
+404	Kérdés és szöveg külön jelzése
+405	Néhány szolgáltató (NVIDIA) tudni szeretné, hogy kérdés vagy tárolt szöveg érkezik-e.
+406	ng_…  (a szerver mutatja meg a hozzáférés létrehozásakor)
+407	Ez a cím titkosítatlan, és a hálózatodon kívül van: a kulcsot és a kérdéseket lehallgathatják. Használj https-címet.
+408	A te szervered, a te tudásod: a kérdések oda mennek, és amit az MI megjegyez, ott van minden eszközöd számára.
+409	A szerverre csak a kérdésed megy. A saját tudásod itt marad, és soha nem kerül feltöltésre.
+410	csak olvasás
+411	olvasás és írás
+412	{0} válaszol · {1} jegyzet · jogod: {2}
+413	Csatlakozás
+414	A szerver címe, porttal, ha nem a 80-ast vagy a 443-ast használja.
+415	Titkosítva tárolódik a Windows-fiókoddal. Mindenki sajátot kap.
+416	Szerver
+417	Emlékezet egy szerveren: minden eszközödhöz vagy egy csapat megosztott tudásaként.
+418	Saját eszközeim
+419	Egy tudás PC-hez, laptophoz és szerverhez. Amit az MI megjegyez, mindenhol érvényes.
+420	Csapat
+421	Megosztott tudás több ember számára. Mindenki megtartja a saját emlékezetét, és a közöset is megkérdezi.
+422	Leválasztás
+423	Biztosan leválasztod?
+424	· jelenleg nem érhető el
+425	Szünet
+426	csatlakoztatva
+427	Megkérdezés minden keresésnél
+428	A szerverről jövő találatok megjelölve hozzáadódnak. Ha a szerver kiesik, a saját keresésed rendesen megy tovább.
+429	Találatok
+430	Megjegyzés ott
+431	Amit az MI megjegyez, a szerverre kerül, és minden eszközödön érvényes. Ha a szerver nem érhető el, ez az eszköz jegyzi meg.
+432	Az MI írhat oda
+433	Csak ha kifejezetten mondod („jegyezd meg mindenkinek”), és a hozzáférésed írhat. A privát nálad marad.
+434	Jegyzetek feltöltése
+435	Biztosan feltöltöd?
+436	Feltöltés … ez eltarthat néhány percig
+437	{0} új vagy módosított · {1} már ott van
+438	· {0} kihagyva
+439	Ennek az eszköznek a feltöltése
+440	A jegyzeteidet (csevegések nélkül) a szerverre másolja, hogy a többi eszközöd megtalálja őket. Az itteni fájljaid úgy maradnak, ahogy vannak. Ismétléskor csak a változások mennek el.
+441	Hozzáférés módosítása
+442	Saját szerver felállítása
+443	Dockerrel
+444	Bármely Dockeres gépen fut: NAS, mini PC, bérelt szerver, Raspberry Pi 5.
+445	Programként
+446	Docker nélkül: indítsd el az ngr fájlt Linuxon, macOS-en vagy Windowson.
+447	Hozzáférés egy eszköznek vagy személynek
+448	Az új kulcsot pontosan egyszer mutatja meg. Szerepkörök: lesen (olvasás), schreiben (írás), verwalten (kezelés).
+449	A teljes útmutató
+450	Sablonnal a Dockerhez, a https-hez és a biztonsági mentéshez.
+451	Megnyitás
+452	Újrarangsorolás
+453	Egy második modell a kérdéssel együtt újra elolvassa a legjobb találatokat, és előre hozza a valóban illőket. Azt is meghatározza, mennyire biztos egy találat.
+454	Egy második modell újra alaposan elolvassa a legjobb találatokat. +0,5 mp és 1,1 GB.
+455	Videokártya
+456	{0} · kb. 10× gyorsabb
+457	Nem található megfelelő. A processzor számol.
+458	nem érhető el
+459	Memóriában tartás
+460	Utána a modell kiürül, és a memória felszabadul más programoknak.
+461	Mindig
+462	5 perc
+463	15 perc
+464	1 óra
+465	Amíg a modell be van töltve, minden válasz azonnal jön. Kiürítés után a következő kérdés néhány másodperccel tovább tart.
+466	Mappa kiválasztása
+467	Modellmappa kiválasztása
+468	„{0}” átvéve
+469	Mappa tokenizer.json fájllal és egy ONNX-hálóval, úgy is, ahogy a Hugging Face-ről jön.
+470	Modellmappa
+471	Minden oldalon további értékeket mutat a finomhangoláshoz. Az alapértékek a legtöbbeknek megfelelnek.
+472	A Claude Code nem található ezen a PC-n. A beállítások akkor lépnek életbe, amint telepítve van.
+473	Összekapcsolás a Claude Code-dal
+474	Bejegyzi a Neurogramot a Claude Code felhasználói beállításaiba. Kikapcsoláskor a bejegyzés eltűnik.
+475	Mielőtt az MI elolvassa az üzenetedet, a Neurogram illő helyeket keres, és mellé teszi őket.
+476	Csak a biztos találatok jönnek szövegként, a gyengébbek címsorként. Egy munkameneten belül semmi sem jön kétszer. Az MI szükség esetén többet kér le.
+477	A legfontosabb állandó tények rólad („Mag” oldal). Az MI egyszer kapja meg őket, amikor a munkamenet indul.
+478	Eszközök az MI-nek
+479	Az MI maga is kereshet
+480	, több szöveget kérhet le
+481	és megjegyezhet valamit
+482	mindig benne van
+483	Ki
+484	Az MI {0} perce nyugodt
+485	A Claude Haiku olvassa a csevegést
+486	A helyi modell olvassa a csevegést
+487	Az írnok olvassa a csevegést
+488	Csevegés a Claude Code-ban
+489	legfeljebb {0} új tény
+490	„Neurogram › Gemerkt” mappa
+491	A Claude Haiku összefoglal
+492	A helyi modell összefoglal
+493	Az írnok összefoglal
+494	Terület módosult
+495	Kártya legfeljebb {0} szóval
+496	„Neurogram › Übersicht”
+497	Haiku (takarékos, ajánlott)
+498	Sonnet (alaposabb)
+499	Claude-modell
+500	A Claude-előfizetéseden keresztül fut a Claude Code-dal, eszközök és fájlhozzáférés nélkül. Kicsit fogyaszt a használati keretedből.
+501	pl. qwen2.5:7b
+502	Kulcs mentve
+503	Kulcs, ha szükséges
+504	Csak olyan címekhez, amelyek kulcsot kérnek. Titkosítva tárolódik.
+505	Nyelvi modell egy cím mögött
+506	Ollama vagy LM Studio ezen a PC-n, vagy bármely szolgáltató, amely úgy válaszol, mint az OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Csak akkor dolgozzon, ha az MI pihen
+508	Az írnok csak akkor indul, ha az MI-t ennyi ideje semmiről sem kérdezték, és nem folyik beolvasás. Ami elmarad, azt legközelebb pótolja, mindegy, mikor van bekapcsolva a PC.
+509	10 perc
+510	30 perc
+511	Beállítások és verziók
+512	Elérési utak, címek, nevek
+513	Nyitott feladatok
+514	{0} óra
+515	–
+516	Visszatekintés az átnézésnél
+517	Ennyire visszamenőleg keres a Neurogram a csevegéseidben kívánságokat és javításokat.
+518	nap
+519	Tény csevegésenként
+520	Ennél többet az írnok egy beszélgetésből nem jegyez be.
+521	legfeljebb {0}
+522	Ennyi kerül beolvasásra a csevegésből
+523	Az olvasás a végéről indul. A több lefedi a teljes hosszú beszélgetéseket, de többet fogyaszt a keretből.
+524	Rövid csevegések kihagyása
+525	A nagyon rövid beszélgetésekben ritkán van bármi tartós.
+526	1 500 alatt
+527	5 000 alatt
+528	karakter
+529	Csevegés naponta
+530	Korlátozza, hány beszélgetés kerül feldolgozásra naponta. A többi holnapig vár.
+531	mind
+532	A bejegyzések nyelve
+533	Milyen nyelven íródjanak a tények és a kártyák.
+534	mint a forrás
+535	Német
+536	Angol
+537	Dátum hozzáadása
+538	Minden bejegyzés megkapja: „(Stand 19.12.2026)”. Így az MI látja, milyen régi egy tény. Akkor is érvényes, ha az MI maga jegyez meg valamit.
+539	Munkaidő
+540	Az írnok csak ebben az időablakban dolgozik. Ha a két időpont azonos, az azt jelenti: bármikor.
+541	Kártyák: hossz
+542	A rövidebb kártyák tokent spórolnak, a hosszabbak jobban lefedik a nagy területeket.
+543	szó
+544	Kártyák: felsoroláspontok
+545	Egy áttekintő kártyán legfeljebb ennyi pont van.
+546	Kártyák: hány jegyzettől
+547	A kisebb területek nem kapnak saját kártyát.
+548	A helyi modell szabadsága
+549	Alacsony: tárgyilagos és minden alkalommal ugyanaz. Magas: szabadabb megfogalmazás, de kevésbé megbízható.
+550	tárgyilagos ({0})
+551	közepes ({0})
+552	szabad ({0})
+553	Ezt jegyezze meg a Neurogram
+554	Milyen fajta tények kerüljenek át a csevegésekből.
+555	Saját utasítás a tanuláshoz
+556	Egy mondat, amelyet az írnok megkap.
+557	pl. Az ügyfélneveket mindig a céggel együtt említsd
+558	Saját utasítás a kártyákhoz
+559	pl. Először a felelős személyt nevezd meg
+560	Kívánságok és javítások megjegyzése
+561	Ha egy csevegésben elmondod, hogyan legyen valami mostantól, vagy kijavítod az MI-t, a Neurogram szó szerint átveszi a mondatodat. MI nélkül, fiók nélkül, költség nélkül.
+562	Tanulás a csevegésekből MI-vel
+563	Egy írnok minden beszélgetést egyszer elolvas, és bejegyzi az új, tartósan érvényes tényeket: döntéseket, beállításokat, eljárásokat. Csak bekapcsolás után indul; a régebbi csevegések érintetlenek maradnak.
+564	Mennyire szigorúan
+565	Szigorú: csak amit kifejezetten eldöntöttél vagy kijavítottál. Nagyvonalú: hasznos felismerések és összefüggések is.
+566	Szigorú
+567	Normál
+568	Nagyvonalú
+569	Áttekintő kártyák írása
+570	Ha egy területen (pl. „Projektek”) valami megváltozott, újraíródik róla egy rövid áttekintés. A(z) {0}-nél kevesebb dokumentumot tartalmazó területek nem kapnak.
+571	Minden tanult a „Tanult” oldalon van, és ott egyenként visszavonható. A saját jegyzeteid soha nem módosulnak.
+572	Nyelv
+573	Mint a rendszer ({0})
+574	Üdvözlünk
+575	Emlékezet az MI-eszközeidnek
+576	A Neurogram megjegyzi a tudásodat, és minden kérdésnél átadja az MI-dnek az illő helyeket.
+577	A te tudásod
+578	Jegyzetek, régi csevegések
+579	rendez, összeköt, megtalál
+580	Claude Code, Codex, Gemini …
+581	csak azt kapják, ami illik
+582	Helyben
+583	Minden ezen a PC-n marad
+584	Tudás olvasása, mint az Obsidianban
+585	Nézd, hogyan nő
+586	Tudás
+587	Honnan jön a tudás?
+588	A Neurogram csak olvas. A fájljaid változatlanok maradnak.
+589	Semmit sem választottál? Akkor a Neurogram üresen indul, és az MI-den keresztül telik meg.
+590	Keresőmodell
+591	Mivel történjen a keresés?
+592	A keresőmodell minden szakaszt egyszer számokká alakít. Később bármikor lecserélhető, sajátra is.
+593	Mit kap az MI?
+594	A több emlék jobb áttekintést ad, de tokenbe kerül.
+595	A Codexet, a Gemini CLI-t, a Cursort, az Antigravityt, a Grok Buildet és másokat utána az „MI-eszközök” alatt kapcsolod össze. Mind ugyanazon az emlékezeten osztozik.
+596	Tanulás
+597	Tanuljon a Neurogram magától?
+598	Ehhez egy írnok kell, aki érti a szöveget. Írnok nélkül minden úgy marad, ahogy beolvasásra került.
+599	Áttekintés
+600	Ez történik most
+601	A „Beállítás” indítja el. Utána az ablak bezárható, a háttérben megy tovább.
+602	Beállítás folyamatban
+603	Bezárhatod az ablakot. A Neurogram tovább dolgozik az értesítési területen, jobbra lent.
+604	Keresőmodell {0}: {1}
+605	ellenőrzés
+606	letöltés
+607	már megvan
+608	Újrarangsoroló {0}
+609	Tudásfájl létrehozása
+610	{0} csevegés
+611	{0} beolvasása
+612	a régi fájl megmarad
+613	A Claude Code felhasználói beállításai
+614	Indítás bejelentkezéskor
+615	Indítás a Windowszal
+616	csak a te fiókodhoz
+617	A Windows „Alkalmazások” részében minden eltávolítható. A jegyzeteid érintetlenek maradnak.
+618	Keresőmodell előkészítése
+619	Hogy a Neurogram jelentés szerint tudjon keresni, ne csak szavak szerint.
+620	A Claude Code összekapcsolása
+621	Claude mostantól megkapja az illő emlékeket.
+622	Háttérszolgáltatás indítása
+623	Betölti a keresőmodellt, és készenlétben tartja.
+624	Tudás beolvasása és megértése
+625	A jegyzetek és csevegések szakaszokra bomlanak, és egyszer átszámolásra kerülnek. Első alkalommal tart a legtovább.
+626	Verzió
+627	Vágjunk bele
+628	Tovább
+629	Folytatás a háttérben
+630	modell nélkül
+631	Várakozás a háttérszolgáltatásra …
+632	Folyamatban …
+633	Hiba, újrapróbálkozás egy perc múlva
+634	Mindjárt indul …
+635	{0} szakasz
+636	Kész
+637	Áttekintés
+638	Források
+639	Keresés
+640	Program
+641	Élő háttér
+642	Általános
+643	Minden szakaszt egyszer számokká alakít, hogy a keresés értse a jelentést. Csak az töltődik le, amit kiválasztasz; váltáskor egyszer újraszámolódik.
+644	Futtatás most
+645	A Neurogram maga egészíti ki a tudását. Csak ha a PC be van kapcsolva, és az MI pihen.
+646	Beolvasás most
+647	A beolvasás elindult
+648	Megnyitás az Olvasóban
+649	Egy fájl az összes tudással. Dupla kattintás a Fájlkezelőben megnyitja az Olvasóban.
+650	Honnan jön a tudás, és hol lakik. A fájljaidat csak olvassuk.
+651	Hol lakik a tudásod
+652	Hogyan fut a Neurogram.
+653	Az ablakok és a menü nyelve. Amit az MI kap, az a jegyzeteid nyelvén marad.
+654	Láthatatlanul indul az értesítési területen.
+655	Háttérszolgáltatás
+656	Keres, beolvas, és készenlétben tartja a keresőmodellt.
+657	fut
+658	Neurogram {0} · {1}
+659	minden felhasználónak
+660	a te fiókodhoz
+661	fejlesztői verzió
+662	Mappa megnyitása
+663	Indítás
+664	A szolgáltatás indul …
+665	Szolgáltatás ki
+666	Az MI semmit sem kap
+667	Beolvasás folyamatban
+668	Kész
+669	· kiürítve
+670	{0} / {1}
+671	{0} betöltve
+672	Hiba
+673	dátum nélkül
+674	további {0} megjelenítése
+675	Fájlok · {0}
+676	Fájlok
+677	Még semmi sincs beolvasva.
+678	Egyik cím sem illik. Az Enter a tartalomban keres.
+679	Még {0}. Írj be többet a szűkítéshez.
+680	A tudásfájl nem olvasható:
+681	Név (A-tól Z-ig)
+682	Név (Z-től A-ig)
+683	Módosítva (legújabb elöl)
+684	Módosítva (legrégebbi elöl)
+685	Gyakran átadva az MI-nek
+686	Csevegések elrejtése a fában
+687	Csevegések megjelenítése a fában
+688	Lap bezárása (Ctrl+W)
+689	Új lap (Ctrl+T)
+690	Új lap
+691	Válassz egy jegyzetet balra
+692	Ctrl+O
+693	gyorsan megnyit cím alapján ·
+694	Ctrl+K
+695	a tartalomban keres
+696	A szerver nem válaszol:
+697	„{0}” nincs az emlékezetben.
+698	Ez a jegyzet már nem létezik.
+699	Újonnan létrehozva
+700	Új kártya
+701	Nincs megnyitott jegyzet.
+702	Környezet
+703	{0} szomszéd
+704	Vázlat
+705	Ide hivatkozik
+706	Egy jegyzet sem mutat ide.
+707	Erre hivatkozik
+708	Ez a jegyzet nincs az emlékezetben
+709	Megosztotta
+710	Terület
+711	Állapot
+712	Beolvasva
+713	Az MI-nek
+714	, legutóbb {0}
+715	még soha
+716	Eredet
+717	a Neurogram hozta létre
+718	Tulajdonságok
+719	Előzmények
+720	Idegen tudásfájl, csak olvasás
+721	A(z) „{0}” szerverről
+722	Claude Code-beszélgetés
+723	{0} szó · {1} karakter
+724	{0} visszahivatkozás
+725	Minden terület
+726	Neurogram (tanult)
+727	Idegen fájl: kulcsszavas keresés modell nélkül.
+728	Keresés csak ebben a mappában
+729	Hol
+730	Forrás
+731	csevegésekkel
+732	mindegy
+733	Hét
+734	Hónap
+735	Év
+736	Csak az ebben az időszakban módosított jegyzetek
+737	Gyors
+738	Szó szerint
+739	Alapos: újrarangsorolóval, mutatja a biztonságot. Gyors: újrarangsoroló nélkül. Szó szerint: csak a pontos szavak.
+740	A háttérszolgáltatás nem válaszol. Indítsd el a Neurogram beállításaiban.
+741	Nincs találat. Próbálj kevesebb szűrőt vagy más szavakat.
+742	{0} hely (kulcsszavas keresés ebben a fájlban)
+743	· az első 3 az MI-nek ≈ {0} tokenbe kerül
+744	, a teljes jegyzetek ≈ {0} lennének
+745	A szerveren lévő tudásból
+746	Ennyire biztos az újrarangsoroló abban, hogy ez a hely illik a kérdéshez.
+747	Keskeny
+748	Széles
+749	Teljes szélesség
+750	Jegyzet megnyitása: írd be a címet
+751	kiválasztás
+752	megnyitás
+753	Ctrl+Enter
+754	új lapon
+755	Esc
+756	bezárás
+757	Még üres
+758	be
+759	Beállítások
+760	Háló újraillesztése
+761	Gráfbeállítások
+762	Ablak bezárása (Esc)
+763	Neurogram Gráf
+764	· fő képernyő
+765	Fő
+766	Minden képernyő
+767	Háló az asztalon
+768	A háttérképed látható marad.
+769	Kattints egy képernyőre vagy
+771	Fedőképesség
+772	Pontméret
+773	Egérmágnes
+774	Egy pont lágyan az egér felé hajlik.
+776	Neurogram
+777	Vissza
+778	Olvasó megnyitása
+779	Gráf megnyitása
+780	Csatlakozás …
+781	Fájlok (oldalsáv be és ki)
+782	Keresés úgy, ahogy Claude csinálja (Ctrl+K)
+783	Gráf (Ctrl+G)
+784	Gyors megnyitás (Ctrl+O)
+785	A Neurogram beállításainak megnyitása
+786	Sorrend
+787	Minden mappa összecsukása
+788	Címek szűrése
+789	Húzd a szélesség módosításához, a dupla kattintás visszaállítja
+790	Vissza (Alt+Balra)
+791	Előre (Alt+Jobbra)
+792	Olvasási szélesség
+793	Betűméret váltása
+794	Jobb sáv be és ki
+795	Tegyél fel egy kérdést úgy, ahogy Claude tenné
+796	Keresés
+797	A keresés jelentés szerint talál, nem csak szavak szerint.
+798	További találatok
+799	Egérgörgő: nagyítás · Húzás: mozgatás · Dupla kattintás: megnyitás
+800	Ez a jegyzet
+801	Kilépés
+802	Neurogram Beállítások
+803	Neurogram Olvasó
+804	{0} – Neurogram Olvasó
+805	{0}: ismeretlen modell
+806	Ez a modell éppen használatban van.
+807	ismeretlen cél
+808	A szolgáltatás nem indul el. Részletek itt: {0}
+809	nem engedélyezett
+810	Nem Neurogram-tudásfájl.
+811	A bevált mindenes: érti a jelentést, a „biztonsági mentés” a „backup”-ot is megtalálja.
+812	több mint 100 nyelv
+813	Szöveghelyek megtalálására hangolva, akkora, mint a BGE-M3.
+814	több mint 70 nyelv
+815	Kevés memóriájú eszközökre készült, és a méretéhez képest nagyon pontos.
+817	Fele akkora, mint a BGE-M3, és majdnem olyan pontos. Jó más programok mellett.
+818	Cégeknek szánva: csak olyan adatokon tanítva, amelyek felhasználása tisztázott.
+819	12 nyelv, német is
+820	A kis háló gyenge gépekre: érti a jelentést, és alig kell neki memória.
+821	több mint 90 nyelv
+822	A kis kiadás cégeknek, videokártya nélkül is fürgén fut.
+823	Számolás helyett szavakat keres ki. Nagyon gyors, valamivel kevesebbet talál.
+824	0,1 mp alatt
+825	Szöveghelyek megtalálására tanítva. Kicsi és gyors.
+826	csak angol
+827	A legkisebb modell, nagyon gyenge gépekre.
+828	Kulcsszavas keresés
+829	Csak azonos szavakat tartalmazó helyeket talál. Nincs mit letölteni.
+830	bármely nyelv
+831	Az alapos újrarangsoroló: együtt olvassa a kérdést és a találati helyet.
+832	Fele akkora és nagyjából kétszer olyan gyors, valamivel kevésbé alapos.
+833	{0} letöltése: {1}
+834	A videokártya elvesztette a modelleket. Újratöltődnek.
+835	Nincs beállítva szerver a megosztott tudáshoz.
+836	A megosztott tudásba írás ki van kapcsolva a beállításokban.
+837	A mappa nem létezik: {0}
+838	Egyszerre legfeljebb 200 jegyzet.
+839	Nincs beállítva szerver.
+840	A szerverre írás ki van kapcsolva. Előbb kapcsold be: „Az MI írhat oda”.
+841	Fájlok ellenőrzése: {0} / {1} ({2} új)
+842	Fájlok: {0} új vagy módosított, {1} változatlan, {2} eltávolítva
+843	Kész {0} mp alatt ({1} új vektor)
+844	Szakaszok megértése: {0} / {1}
+845	A keresőmodell interfésze nem áll készen.
+846	Szakaszok megértése: csoport legfeljebb {0} tokenig ({1} szakasz)
+847	Ez a kiadás csak a processzoron számol.
+848	A videokártya nem használható, a processzor veszi át: {0}
+849	A modell a(z) „{0}” bemenetet várja, amelyet a Neurogram nem ismer.
+850	A modellnek nincs kimenete.
+851	Nincs megadva interfész.
+852	A címnek http:// vagy https:// előtaggal kell kezdődnie.
+853	Nincs megadva modell.
+854	A mentett hozzáférési kulcs nem olvasható. Add meg újra.
+855	{0} nem érhető el: {1}
+856	A válasz nem JSON. A cím OpenAI-kompatibilis interfész (általában /v1-re végződik)?
+857	nincs válasz
+858	A válasz nem tartalmaz vektorokat.
+859	Az interfész {0} vektort adott vissza {1} szöveghez.
+860	Az interfész üres vektort adott vissza.
+861	A kérdés és a szöveg különböző hosszúságú vektort kap.
+862	A Claude Code nem található
+863	A Claude Code 15 perc után sem válaszolt.
+864	nincs megadva helyi modell
+865	A nyelvi modell itt nem válaszol: {0}: {1}
+866	{0} nem olvasható JSON-ként (megjegyzések vagy elírás?). A Neurogram ezért nem módosítja a fájlt.
+867	{0}: az „mcp_servers” ott egyetlen értékként áll. A Neurogram ezért nem módosítja a fájlt; add hozzá kézzel a bejegyzést.
+868	{0}: „{1}” váratlan formájú. A Neurogram ezért nem módosítja a fájlt.
+869	A Neurogram nem ismeri ezt az eszközt: {0}
+870	A szerver címének http:// vagy https:// előtaggal kell kezdődnie.
+871	Hiányzik a szerver hozzáférési kulcsa. Add meg újra a beállításokban.
+872	A szerver nem érhető el ({0}).
+873	A szerver {0} hibával válaszol. Jó a cím?
+874	Már létezik CLAUDE.md.old. Előbb nézd meg, és tedd félre: {0}
+875	beolvasva
+876	MI-eszközök
+877	Processzor
+878	http://192.168.1.20:47800  vagy  https://tudas.pelda.hu
+879	Tanul ebből: „{0}”
+880	Írja a(z) „{0}” áttekintő kártyát
+881	Hiba: {0} Következő próbálkozás: {1}.
+882	Arra vár, hogy az MI pihenjen
+883	Az időablakra vár ({0} – {1} óra)
+884	Dolgozik
+885	Minden naprakész
+886	Ébresztés
+887	Mikor kerül a keresőmodell a memóriába. Kódolóeszközzel: amint a Claude Code, a Codex, a Cursor vagy hasonló nyitva van, különben az első kérdésnél.
+888	Indításkor
+889	Kódolóeszközzel
+890	Az első kérdésnél
+891	Maradjon ébren, amíg nyitva van egy kódolóeszköz
+892	A pihenőidő ilyenkor nem üríti ki a modellt.
+893	Hely a játékoknak
+894	Ha játék vagy teljes képernyős program fut, és az MI nem kérdez semmit, a Neurogram felszabadítja a memóriát és a videomemóriát. Utána magától újra készen áll.
+895	blender, premiere
+896	Ezeknél a programoknál is
+897	A programok nevei, vesszővel elválasztva.
+898	A szolgáltatás nem fut.
+899	Betöltve ({0}).
+900	Kiürítve: {0}.
+901	Nincs betöltve.
+902	Nyitva: {0}.
+903	Felszabadítás most
+904	A memória szabad. A következő kérdés újra betölti a modellt.
+905	Memória
+906	Oldalsáv kinyitása
+907	Oldalsáv összecsukása
+908	Megjelenés
+909	Sötét, világos vagy mint a rendszered. Minden ablakra érvényes.
+910	Sötét
+911	Világos
+912	Rendszer
+913	{0} nap
+914	{0} ó
+915	{0} perc
+916	Szolgáltatás
+917	A háttérszolgáltatás nem fut.
+918	Éppen beolvas.
+919	{0} óta fut · verzió: {1}
+920	Modell nélkül: csak kulcsszavas keresés.
+921	{0} betöltve ({1}).
+922	{0} kiürítve: {1}. A memória szabad.
+923	{0} kiürítve, a következő kérdésnél töltődik be.
+924	Újrarangsoroló
+925	Kiürítve, a következő kérdésnél töltődik be.
+926	A tanulás ki van kapcsolva.
+927	{0} nem érhető el: {1}
+928	{0} csatlakoztatva.
+929	Auto
+930	Felhő
+931	Kör
+932	Tág
+933	Agy
+934	Ablak: felhő. Háttér: tágan a képernyőkön.
+935	Színes
+936	Ellenszín
+937	Saját
+938	Ezüst
+939	Minden területnek saját színe van.
+940	A rendszered kiemelőszíne. Illik a háttérképhez, ha a rendszer maga választja.
+941	A kiemelőszín ellentéte: elüt a háttérképtől.
+942	Minden terület a színed körüli árnyalatokban.
+943	Szinte színtelen, minden képhez illik.
+944	Háttér
+945	Mint az ablak
+946	A háttér mindent innen vesz át.
+947	Beállítás ehhez
+948	Ablak
+949	Amikor nem vagy a gépnél
+950	Két perc után egér és billentyűzet nélkül.
+951	Ugyanúgy
+952	Világosabb
+953	Sötétebb
+954	Forma
+955	Kiterjedés
+956	Változás után elfordul
+957	A felhő és a kör lassan egy darabot továbbfordul.
+958	Megjelenítés
+959	Fényerő
+960	Vonalvastagság
+961	Nevek
+962	Nyilak
+963	Megmutatják, hová vezet egy hivatkozás.
+964	Erők
+965	A közép felé
+966	Taszítás
+967	Kötés
+968	Hivatkozáshossz
+969	Színek
+970	Színárnyalat
+971	ismeretlen megjelenés: {0}
+972	Keresőmodellek kiürítve ({0})
+973	Memória felszabadítása
+974	pihenőidő
+975	kézzel felszabadítva
+976	az első kérdésre vár
+977	kódolóeszközre vagy az első kérdésre vár
+978	egy játék fut teljes képernyőn
+979	egy program fut teljes képernyőn
+980	„{0}” fut

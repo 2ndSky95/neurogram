@@ -7,6 +7,7 @@
 <script>if (location.search.includes("wand")) document.documentElement.className = "wandseite";</script>
 <style>
   html, body { background:#05070a; }
+  html[data-thema="hell"], html[data-thema="hell"] body { background:#d6dadf; }
   html.wandseite, html.wandseite body { background:transparent !important; }
   #netz { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; }
   #netz.druck { cursor:grabbing; }
@@ -58,12 +59,39 @@
   .feld header .ico { width:17px; height:17px; color:#62d4e3; filter:drop-shadow(0 0 6px rgba(98,212,227,.6)); }
   .feld header span { flex:1; }
   .fg { display:flex; flex-direction:column; gap:8px; padding:10px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:6px; }
-  .fg h4 { margin:0; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#7f8d9a; }
+  .fg.zu { gap:0; }
+  .fg.zu > :not(.fgk) { display:none; }
+  .fgk { all:unset; display:flex; align-items:center; gap:6px; font-size:11px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#7f8d9a; cursor:pointer;
+    border-radius:4px; transition:color .15s; }
+  .fgk .ico { width:11px; height:11px; transform:rotate(90deg); transition:transform .18s; }
+  .fg.zu .fgk .ico { transform:none; }
+  .fgk:focus-visible { box-shadow:0 0 0 2px rgba(98,212,227,.6); }
+  @media (hover:hover) { .fgk:hover { color:#dfe7ee; } }
+  .fs { display:flex; flex-direction:column; gap:4px; }
+  .fs b { font-weight:500; font-size:12.5px; color:#dfe7ee; }
+  .fs span { font-size:11.5px; color:#7f8d9a; }
+  .fs .segment { align-self:stretch; display:flex; }
+  .fs .segment button { flex:1; padding:4px 6px; }
+  .formen, .farbwahl { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:5px; }
+  .formen button, .farbwahl button { all:unset; display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 2px 5px; box-sizing:border-box; min-width:0;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1); border-radius:5px; color:#8fa0b0; font-size:10.5px; cursor:pointer;
+    transition:background .15s, border-color .15s, box-shadow .15s, color .15s; }
+  .formen button span, .farbwahl button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .formen .ico { width:20px; height:20px; }
+  .farbwahl i { width:16px; height:16px; border-radius:50%; margin:2px 0; box-shadow:0 0 0 1px rgba(255,255,255,.18); }
+  .formen button.an, .farbwahl button.an { background:rgba(98,212,227,.14); border-color:#62d4e3; color:#eaf9fc; box-shadow:0 0 14px rgba(98,212,227,.3); }
+  .formen button:active, .farbwahl button:active { transform:scale(.96); }
+  .formen button:focus-visible, .farbwahl button:focus-visible { box-shadow:0 0 0 2px rgba(98,212,227,.6); }
+  @media (hover:hover) { .formen button:hover, .farbwahl button:hover { border-color:rgba(98,212,227,.6); background:rgba(98,212,227,.1); } }
+  .fr.ton input { accent-color:#fff; height:6px; border-radius:3px; appearance:none; -webkit-appearance:none;
+    background:linear-gradient(90deg, hsl(0,80%,60%), hsl(60,80%,60%), hsl(120,80%,60%), hsl(180,80%,60%), hsl(240,80%,60%), hsl(300,80%,60%), hsl(360,80%,60%)); }
+  .fr.ton input::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.5); cursor:pointer; }
   .fz { display:flex; align-items:center; gap:10px; min-height:22px; }
   .fz > div:first-child { flex:1; min-width:0; display:flex; flex-direction:column; }
   .fz b, .fr b { font-weight:500; font-size:12.5px; color:#dfe7ee; }
   .fz span, .ff span { font-size:11.5px; color:#7f8d9a; }
-  .fr { display:grid; grid-template-columns:82px 1fr 46px; align-items:center; gap:8px; }
+  .fr { display:grid; grid-template-columns:86px 1fr 44px; align-items:center; gap:8px; }
+  .fr b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .fr input { accent-color:#62d4e3; width:100%; min-width:0; }
   .fr output { font-size:11.5px; color:#9fb0c0; text-align:right; }
   .fk { display:flex; justify-content:center; padding:4px 0; }
@@ -79,12 +107,44 @@
   .feld .schalter.an { background:#62d4e3; box-shadow:0 0 12px rgba(98,212,227,.45); }
   .ff { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; }
   body.wand #zahnrad, body.wand .feld { display:none; }
+  /* light look: the same glass on paper */
+  html[data-thema="hell"] #zieh { background:rgba(214,219,225,.62); border-bottom-color:rgba(0,0,0,.09); color:#44505c; }
+  html[data-thema="hell"] #zieh .ico, html[data-thema="hell"] .feld header .ico { color:var(--acc); filter:none; }
+  html[data-thema="hell"] .menue { background:rgba(236,239,243,.96); border-color:rgba(0,0,0,.13); box-shadow:0 14px 40px rgba(40,50,60,.28); }
+  html[data-thema="hell"] .menue hr { border-top-color:rgba(0,0,0,.1); }
+  html[data-thema="hell"] .menue button { color:#1f2730; }
+  html[data-thema="hell"] .menue button small, html[data-thema="hell"] .menue .kopf { color:#5a6672; }
+  html[data-thema="hell"] .menue button.an i { background:var(--acc); box-shadow:none; }
+  html[data-thema="hell"] #zahnrad, html[data-thema="hell"] #fzu { background:rgba(236,239,243,.74); border-color:rgba(0,0,0,.14); color:#44505c; }
+  html[data-thema="hell"] .feld { background:linear-gradient(165deg, rgba(236,239,243,.88), rgba(216,221,227,.95)); border-color:rgba(0,0,0,.13);
+    box-shadow:0 20px 60px rgba(40,50,60,.28), inset 0 1px 0 rgba(255,255,255,.7); }
+  html[data-thema="hell"] .feld::before { background:linear-gradient(90deg, transparent, var(--acc), #8a5cd6, transparent); opacity:.6; }
+  html[data-thema="hell"] .feld header, html[data-thema="hell"] .fz b, html[data-thema="hell"] .fr b, html[data-thema="hell"] .fs b { color:#1a2027; }
+  html[data-thema="hell"] .fg { background:rgba(0,0,0,.035); border-color:rgba(0,0,0,.09); }
+  html[data-thema="hell"] .fgk, html[data-thema="hell"] .fz span, html[data-thema="hell"] .ff span, html[data-thema="hell"] .fs span { color:#56626e; }
+  html[data-thema="hell"] .fr output { color:#44505c; }
+  html[data-thema="hell"] .fr input { accent-color:var(--acc); }
+  html[data-thema="hell"] .fr.ton input { accent-color:#fff; }
+  html[data-thema="hell"] .schirme button, html[data-thema="hell"] .formen button, html[data-thema="hell"] .farbwahl button { background:rgba(0,0,0,.04); border-color:rgba(0,0,0,.16); color:#4a5662; }
+  html[data-thema="hell"] .schirme button.an, html[data-thema="hell"] .formen button.an, html[data-thema="hell"] .farbwahl button.an {
+    background:color-mix(in srgb, var(--acc) 14%, transparent); border-color:var(--acc); color:#12202e; box-shadow:0 0 12px color-mix(in srgb, var(--acc) 30%, transparent); }
+  html[data-thema="hell"] .farbwahl i { box-shadow:0 0 0 1px rgba(0,0,0,.2); }
+  html[data-thema="hell"] .feld .schalter.an { background:var(--acc); box-shadow:none; }
+  @media (hover:hover) {
+    html[data-thema="hell"] .fgk:hover { color:#1a2027; }
+    html[data-thema="hell"] .menue button:hover { background:color-mix(in srgb, var(--acc) 12%, transparent); color:#0d1620; }
+    html[data-thema="hell"] #zahnrad:hover { color:#0d1620; border-color:var(--acc); box-shadow:0 0 14px color-mix(in srgb, var(--acc) 30%, transparent); }
+    html[data-thema="hell"] #fzu:hover { color:#7a1414; }
+    html[data-thema="hell"] .schirme button:hover, html[data-thema="hell"] .formen button:hover, html[data-thema="hell"] .farbwahl button:hover { border-color:var(--acc); background:color-mix(in srgb, var(--acc) 9%, transparent); }
+  }
 </style>
 </head>
 <body>
 <div id="zieh" data-tauri-drag-region></div>
 <canvas id="netz"></canvas>
 <script src="symbole.js"></script>
+<script src="sprachen/liste.js"></script>
+<script src="sprachen/quelle.js"></script>
 <script src="gemeinsam.js"></script>
 <script src="probe.js"></script>
 <script src="grafik.js"></script>

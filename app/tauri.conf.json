@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Neurogram",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "identifier": "app.neurogram.desktop",
   "build": { "frontendDist": "ui", "beforeBuildCommand": "cargo build --release -p neurogram-kern" },
   "app": {
@@ -12,8 +12,8 @@
         "title": "Neurogram Einstellungen",
         "width": 1240,
         "height": 740,
-        "minWidth": 860,
-        "minHeight": 560,
+        "minWidth": 640,
+        "minHeight": 440,
         "visible": false,
         "center": true
       }

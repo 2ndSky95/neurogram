@@ -50,3 +50,13 @@ pub fn wiederherstellen(_: &AppHandle) {}
 pub fn maus(_: &AppHandle) -> Option<[i32; 2]> {
     None
 }
+
+/// Other systems have no accent colour to ask for here.
+pub fn akzent() -> Option<[u8; 3]> {
+    None
+}
+
+/// Not asked on other systems: the wallpaper is Windows only.
+pub fn leerlauf() -> u32 {
+    0
+}

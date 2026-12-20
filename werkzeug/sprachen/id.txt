@@ -1,0 +1,978 @@
+# Bahasa Indonesia
+1	hari ini
+2	kemarin
+3	12 bulan terakhir
+4	30 hari terakhir
+5	Per hari
+6	Per bulan
+7	Permintaan
+8	Penyisipan, pencarian, inti
+9	Diberikan
+10	token untuk AI-mu
+11	Dihemat
+12	token · {0} % lebih sedikit daripada catatan utuh
+13	token dibandingkan catatan utuh
+14	Dipelajari
+15	entri baru dan yang dilengkapi
+16	Catatan
+17	baru atau diubah
+18	Obrolan
+19	diberikan
+20	dihemat
+21	Baru di memori
+22	dipelajari
+23	Pemakaian dihitung mulai versi ini. Begitu AI-mu mencari, grafik kiri akan terisi.
+24	Preferensi
+25	Koreksi
+26	Keputusan
+27	Fakta
+28	Cara kerja
+29	Pengalaman
+30	Tugas
+31	Pembelajaran mati. Nyalakan di “Pembelajaran”.
+32	Belum ada yang dipelajari. Neurogram menelusuri obrolanmu begitu AI beristirahat.
+33	Kartu
+34	Baru
+35	Dilengkapi
+36	Layanan tidak dapat dijangkau.
+37	Menunggu
+38	Kartu mati
+39	saat AI beristirahat
+40	Terkini
+41	Belum ada area dengan 3 dokumen atau lebih.
+42	+ {0} dari Neurogram
+43	dari foldermu
+44	percakapan yang dimuat
+45	Bagian
+46	hanya kata kunci
+47	Hubungan
+48	{0} hal dikenali
+49	Hari ini untuk AI-mu
+50	≈ {0} token diberikan
+51	belum ada pertanyaan
+52	Inti
+53	dari {0} token per sesi
+54	dimatikan
+55	Entri dari Neurogram dan AI-mu
+56	Berkas pengetahuan
+57	satu berkas, hanya ada padamu
+58	Layanan latar belakang tidak merespons. Jalankan di “Umum”.
+59	Pembaca
+60	Baca pengetahuan, cari, ikuti tautan
+61	Graf
+62	Lihat bagaimana memorimu tumbuh
+63	Terakhir dipelajari
+64	Kartu ringkasan
+65	Hemat
+66	Sedikit token, hanya hasil yang pasti.
+67	Seimbang
+68	Bawaan: hasil bagus, sedikit beban.
+69	Teliti
+70	Lebih banyak kutipan, teks lebih panjang.
+71	Maksimal
+72	Pengetahuan sebanyak mungkin untuk setiap pertanyaan.
+73	hingga {0} kutipan · paling banyak ≈ {1} token per pesan
+74	Nilai sendiri
+75	Kamu sudah menyetelnya sendiri.
+76	Coba: ajukan pertanyaan seperti yang akan kamu tanyakan kepada AI-mu
+77	Mencari …
+78	mungkin
+79	Cocok secara makna, tetapi pencarian tidak yakin. AI menerima kutipan ini sebagai “mungkin cocok”.
+80	hanya judul
+81	AI hanya melihat baris ini dan dapat mengambil kutipannya bila perlu.
+82	Obrolan
+83	Dari server
+84	tanpa pengurut ulang
+85	Tidak ada yang cukup pasti. AI tidak akan mendapat sisipan apa pun untuk pertanyaan ini.
+86	AI menerima
+87	≈ {0} token
+88	{0} {1} dengan teks
+89	kutipan
+90	kutipan
+91	, {0} sebagai judul
+92	Catatan utuh akan menjadi
+93	jika AI membaca berkasnya sendiri
+94	≈ {0} token untuk pertanyaan ini
+95	catatan lebih pendek daripada cuplikan
+96	Layanan tidak merespons.
+97	mati
+98	Menemukan
+99	Seberapa banyak pengetahuan sampai ke AI-mu dan bagaimana pencariannya. Perubahan langsung berlaku.
+100	Untuk setiap pesan (otomatis)
+101	Kutipan per pesan
+102	Sebanyak ini kutipan yang cocok diletakkan Neurogram di depan setiap pesanmu. 0 mematikan penyisipan.
+103	Panjang per kutipan
+104	Kutipan lebih panjang memberi lebih banyak konteks, tetapi memakai lebih banyak token.
+105	pendek
+106	sedang
+107	panjang
+108	sangat panjang
+109	Mulai dari kepastian berapa
+110	Hasil di bawah ini tidak diterima AI sebagai hasil yang pasti. Lebih tinggi berarti lebih sedikit ingatan, tetapi lebih cocok.
+111	semua
+112	mulai {0}
+113	Kemungkinan cocok
+114	Jika sebuah kutipan cocok secara makna tetapi pencarian tidak yakin: lewati, sebutkan sebagai baris judul, atau berikan dengan teks pendek. Bawaan: teks hanya untuk yang terbaik, dan hanya jika tidak ada lain yang pasti.
+115	lewati
+116	terbaik dengan teks
+117	semua dengan teks
+118	Sisipkan dengan hemat
+119	Hanya hasil pasti yang datang sebagai teks, yang lebih lemah sebagai baris judul. Dalam satu sesi tidak ada yang datang dua kali.
+120	Teks penuh mulai kepastian
+121	Berlaku untuk “Sisipkan dengan hemat”: di bawahnya hanya baris judul yang datang.
+122	Hasil lain sebagai judul
+123	Hasil bagus lainnya, masing-masing satu baris. Hampir tanpa biaya, dan AI tahu apa lagi yang ada.
+124	tidak ada
+125	hingga {0} baris
+126	Nilai yang diketahui lebih dulu
+127	Jika pesan menanyakan alamat, nomor, atau versi dari hal yang diketahui, nilainya ditaruh sebagai satu baris paling atas.
+128	Lewati pesan pendek
+129	“Ya, lanjutkan” tidak butuh ingatan. Pencarian baru dilakukan mulai sebanyak ini kata.
+130	selalu cari
+131	mulai {0} kata
+132	Saat AI mencari sendiri
+133	Hasil per pencarian
+134	Sebanyak ini kutipan yang diberikan alat “erinnern” bila AI tidak menyebut jumlah.
+135	Panjang per hasil
+136	AI dapat mengambil setiap kutipan secara utuh dengan “lesen”. Cuplikan pendek biasanya cukup.
+137	Cara mencari
+138	Makna atau bunyi kata
+139	Bunyi kata mengenai istilah persis seperti nama dan nomor. Makna juga menemukan rumusan lain.
+140	hanya bunyi kata
+141	hanya makna
+142	lebih ke bunyi kata
+143	lebih ke makna
+144	seimbang
+145	Kutipan per catatan
+146	Paling banyak sekian kutipan dari catatan yang sama. Lebih sedikit menghadirkan lebih banyak catatan berbeda.
+147	Obrolan dibanding catatan
+148	Catatan yang terawat mengalahkan obrolan lama bila keduanya kira-kira sama cocoknya.
+149	sama
+150	bobot obrolan {0}
+151	Utamakan yang baru
+152	Catatan yang diubah dalam beberapa minggu terakhir naik sedikit.
+153	ringan
+154	jelas
+155	kuat
+156	Yang sering dipakai di atas
+157	Yang sering diterima AI naik beberapa peringkat di antara hasil yang kira-kira sama bagusnya.
+158	Buang duplikat
+159	Kutipan yang hampir sama (mis. aturan yang sama di dua catatan) hanya datang sekali.
+160	Nilai bawaan
+161	Nilai ahli
+162	Kandidat per daftar
+163	Sebanyak ini kutipan yang diberikan masing-masing oleh pencarian kata dan pencarian makna sebelum dicampur. Bawaan 60.
+164	{0} kutipan
+165	Pengurut ulang membaca
+166	Sebanyak ini kandidat campuran dibaca teliti oleh pengurut ulang. Tiap 8 kutipan sekitar 0,1 dtk di kartu grafis. Bawaan 24.
+167	Catatan secara utuh
+168	Setiap catatan punya kartu indeks (judul, folder, subjudul, awal). Sebanyak ini catatan yang paling cocok membawa serta kutipan terbaiknya. Bawaan 5.
+169	{0} catatan
+170	Bobot catatan utuh
+171	Jika sebuah catatan secara utuh cocok dengan pertanyaan, kutipannya berbobot lebih. Pada 100 %, kutipan dari catatan paling cocok dihitung dua kali. Bawaan 100 %.
+172	Sertakan catatan tertaut
+173	Catatan yang dirujuk oleh hasil terbaik ikut menjadi kandidat. Bawaan 3.
+174	hingga {0}
+175	Atur ulang
+176	Semua nilai di halaman ini kembali ke keadaan awal.
+177	Simpan
+178	Layanan latar belakang tidak merespons.
+179	dari {0} token
+180	{0} {1} · ≈ {2} token
+181	baris
+182	baris
+183	Masih kosong. Begitu Neurogram menelusuri obrolanmu atau kamu menambah baris di bawah, di sini tampil apa yang diterima AI.
+184	mis. Jawab dalam bahasa Indonesia dan singkat.
+185	Hapus baris
+186	Inti disimpan
+187	Hal terpenting tentangmu. AI-mu menerimanya di awal setiap sesi, tanpa perlu mencarinya.
+188	Inti dimatikan. Nyalakan di “Alat AI”.
+189	Terisi sendiri
+190	Yang pernah kamu katakan
+191	Keinginan dan koreksi tetapmu dari obrolan, kata demi kata. Entri satu per satu kamu kelola di “Dipelajari”.
+192	Peta memori
+193	Area apa saja yang ada dan apa isinya. Dengan begitu AI tahu apa yang bisa ditanyakan.
+194	Terakhir diubah
+195	Catatan dua minggu terakhir, masing-masing satu baris.
+196	Ruang
+197	Ruang lebih besar memuat lebih banyak, tetapi memakai token di setiap sesi.
+198	token
+199	Baris tetapmu (selalu berada paling atas)
+200	Inilah yang diterima AI saat ini
+201	Diubah
+202	Dihapus
+203	Dibatalkan
+204	Batalkan
+205	Apakah entri ini perlu ada di inti yang diterima AI di awal sesi?
+206	Inti: otomatis
+207	Inti: selalu
+208	Inti: tidak pernah
+209	Disimpan
+210	kata demi kata
+211	disimpulkan
+212	Kalimatmu sendiri, diambil tanpa diubah.
+213	Disimpulkan oleh model dari percakapan.
+214	Tidak ada apa-apa dalam pilihan ini.
+215	Semua {0}
+216	Preferensi
+217	Koreksi
+218	Keputusan
+219	Fakta
+220	Cara kerja
+221	Pengalaman
+222	Tugas
+223	Kartu
+224	Lainnya
+225	Cari di yang dipelajari
+226	Telusuri obrolan sekarang
+227	Mencari keinginan dan koreksi tetap di obrolan terakhirmu. Biasanya berjalan sendiri saat AI beristirahat.
+228	Menelusuri …
+229	Semua yang dicatat Neurogram atau AI-mu sendiri. Batalkan mengembalikan keadaan sebelumnya.
+230	Belum ada apa-apa. Neurogram menelusuri obrolanmu dengan sendirinya begitu AI beristirahat sejenak: keinginan tetap (“mulai sekarang selalu …”) dan koreksi diambil kata demi kata, sepenuhnya tanpa AI. Dengan “Telusuri obrolan sekarang” prosesnya langsung dimulai.
+231	Terhubung
+232	Ditemukan
+233	Tidak ditemukan
+234	Ingatan untuk setiap pesan, inti di awal sesi, alat untuk mencari dan mengingat.
+235	Alat lain ({0}, tidak ditemukan di sini)
+236	{0} terhubung. Mulai ulang sekali.
+237	{0} diputus
+238	Dengan sendirinya meletakkan ingatan yang cocok di depan setiap pesan dan inti di awal setiap sesi. Untuk itu Neurogram menambahkan dua hook.
+239	Sisipkan otomatis
+240	Menulis satu paragraf pendek bertanda di akhir {0}: kapan alat harus mencari dan mengingat. Teksmu sendiri tetap ada.
+241	Petunjuk di {0}
+242	Kamu tetap bisa menghubungkan; entrinya lalu menunggu programnya.
+243	Salin
+244	Disalin
+245	Program mana yang memakai memorimu. Semuanya berbagi pengetahuan yang sama.
+246	Alat lain
+247	Alat apa pun dengan MCP
+248	Salin entri ini ke pengaturan MCP alat tersebut. Di Linux dan macOS, “ngr verbinden” melakukan hal yang sama.
+249	Yang diterima alat
+250	Inti di awal sesi
+251	Hal terpenting tentangmu, sekali per sesi. Isi dan ruang di “Inti”.
+252	Ingatan untuk setiap pesan
+253	Berapa kutipan, seberapa panjang, dan mulai kepastian berapa: di “Menemukan”.
+254	Buka Menemukan
+255	Antarmuka
+256	Tanpa model
+257	Disimpan · layanan dimulai ulang
+258	Tidak disimpan:
+259	Pilih folder catatan
+260	Belum ada folder dipilih
+261	Ubah
+262	Pilih
+263	Folder catatan
+264	Tidak lagi disinkronkan: basis data adalah aslinya.
+265	Berkas Markdown, mis. vault Obsidian. Hanya dibaca.
+266	Percakapan Claude Code
+267	Hanya pertanyaanmu dan jawaban Claude. Kata sandi dan kunci dibuang lebih dulu.
+268	Ambil alih memori lama
+269	Menghemat perhitungan ulang. Berkas lama tetap tidak berubah.
+270	ditemukan
+271	Tutup
+272	Kembali ke folder catatan
+273	Beralih ke basis data
+274	Menulis setiap catatan sebagai berkas Markdown ke folder pilihanmu. Berkas pengetahuan tetap seperti adanya.
+275	Ekspor sebagai Markdown
+276	Tidak bisa di pratinjau
+277	Folder untuk berkas Markdown
+278	{0} catatan ditulis
+279	Asli
+280	Berkas Markdown-mu adalah aslinya. Neurogram membacanya setiap menit dan mencari di dalamnya.
+281	Basis data
+282	Berkas pengetahuan adalah aslinya. Claude membaca, menulis, dan mengubah langsung di dalamnya, tanpa berkas.
+283	Folder catatan tidak lagi disinkronkan. Folder itu tetap ada tanpa berubah.
+284	Peralihan tidak memakan biaya dan bisa dibatalkan. Lebih dulu dijelaskan apa yang terjadi.
+285	Layanan tidak merespons:
+286	{0} dipilih · {1} di awal setiap sesi
+287	tidak ada yang dipilih
+288	Ganti CLAUDE.md
+289	Kamu tidak punya CLAUDE.md. Tidak ada yang dibuat.
+290	Sudah berupa petunjuk singkat dari Neurogram.
+291	Sudah ada CLAUDE.md.old. Singkirkan dulu, baru langkah ini bisa jalan.
+292	Petunjukmu selama ini diganti namanya menjadi CLAUDE.md.old. Sebagai gantinya ada petunjuk singkat berbahasa Inggris yang hanya memberi tahu Claude cara memakai Neurogram.
+293	Apa yang tetap harus selalu diketahui Claude?
+294	Inilah isi CLAUDE.md-mu selama ini. Baris yang dicentang masuk ke inti dan tetap berlaku di setiap sesi. Aturan tentang folder catatan tidak kamu perlukan lagi.
+295	Beralih sekarang
+296	Batal
+297	Selama ini berkas Markdown-mu adalah aslinya dan berkas pengetahuan hanya indeks pencariannya. Setelah beralih, keadaannya terbalik.
+298	1. Sinkronisasi terakhir
+299	Folder catatan dibaca sekali lagi. Setelah itu semua {0} catatan berada di berkas pengetahuan dengan teks penuh.
+300	2. Berkas pengetahuan menjadi aslinya
+301	Sejak saat itu folder tidak lagi dibaca. Folder itu tetap ada tanpa berubah; yang masih kamu ubah di sana tidak lagi sampai.
+302	3. Claude bekerja langsung di basis data
+303	Dengan alat merken, aendern, dan loeschen. Ini menghemat token: Claude tidak perlu lagi membaca dan menulis ulang berkas utuh.
+304	4. Semuanya bisa dibatalkan
+305	Setiap perubahan ada di “Dipelajari” dan bisa dibatalkan satu per satu. “Ekspor sebagai Markdown” kapan saja membuatnya menjadi berkas lagi, dan jalan kembali ke folder tetap terbuka.
+306	{0} catatan lama belum punya teks penuh. Sinkronisasi terakhir akan mengambilnya.
+307	Sedang beralih …
+308	Sudah beralih · layanan dimulai ulang
+309	Beralih kembali
+310	Folder catatan kembali menjadi aslinya dan dibaca setiap menit. Isi sebuah berkas lalu kembali diutamakan di atas berkas pengetahuan.
+311	Folder catatan tidak dapat dijangkau
+312	Tulis {0} catatan yang diubah atau baru ke folder
+313	Tanpa folder tidak ada yang bisa ditulis kembali.
+314	Catatan ini diubah atau dibuat di basis data. Tanpa centang, berkas lama menang pada pembacaan berikutnya dan perubahan hilang. Dengan centang, berkasnya ditimpa.
+315	Basis data dan folder sama. Tidak ada yang perlu ditulis.
+316	Kembalikan CLAUDE.md-mu yang dulu
+317	CLAUDE.md.old kembali menjadi CLAUDE.md.
+318	Tidak ada CLAUDE.md.old. Petunjuk singkat dari Neurogram dihapus.
+319	CLAUDE.md-mu bukan dari Neurogram. Berkas itu tetap seperti adanya.
+320	Catatan yang dibuat Neurogram sendiri (Gemerkt, Übersicht) tetap berada di berkas pengetahuan.
+321	Sedang beralih kembali …
+322	Sudah beralih kembali · {0} berkas ditulis
+323	Sudah beralih kembali
+324	Komputer kecil
+325	Laptop dan PC kantor
+326	PC dengan kartu grafis
+327	Raspberry Pi 5, laptop lama
+328	mulai memori 8 GB
+329	mulai memori grafis 4 GB atau prosesor kuat
+330	sederhana
+331	solid
+332	bagus
+333	sangat bagus
+334	terbaik
+335	Berjalan di PC ini. Model besar pun bisa dengan cara ini, mis. Qwen3 Embedding 4B atau 8B. Muat dulu di Ollama.
+336	Berjalan di PC ini. Muat model di LM Studio dan jalankan servernya di sana.
+337	Model milik NVIDIA sendiri (build.nvidia.com). Periksa lisensi tiap model: sebagian hanya untuk pemakaian pribadi.
+338	Penyedia dari Prancis, server di Eropa.
+339	Penyedia dari Berlin.
+340	Alamat sendiri
+341	Alamat apa pun yang menjawab seperti OpenAI (biasanya berakhiran /v1).
+342	· memori grafis {0} GB
+343	Kartu grafis tidak terdeteksi
+344	memori {0} GB
+345	Komputermu
+346	Mutu hasil
+347	{0} dari 5, menurut peringkat publik untuk banyak bahasa
+348	Kebutuhan
+349	Jawaban
+350	Unduhan
+351	Edisi untuk kartu grafis
+352	edisi lebih kecil untuk prosesor
+353	Saat berjalan
+354	Memori grafis selama model dimuat
+355	Memori selama model dimuat
+356	Pembuat
+357	· {0} juta
+358	{0} juta parameter{1}
+359	, {0} angka per bagian
+360	Lisensi: bebas dipakai, juga di perusahaan
+361	Lisensi: hanya untuk pemakaian pribadi
+362	Ukuran
+363	Jenis
+364	Tabel kata
+365	Jaringan saraf
+366	Model sendiri
+367	Aktif
+368	Disarankan
+369	Keseimbangan terbaik antara mutu hasil, kecepatan, dan memori.
+370	Dari folder modelmu.
+371	Selalu tersedia
+372	Sudah diunduh
+373	Diunduh saat penyiapan
+374	Mengunduh …
+375	Di diska ·
+376	Hapus
+377	Hanya menghapus berkas model, bukan pengetahuanmu.
+378	Yakin?
+379	Belum diunduh
+380	Unduh
+381	Siapkan
+382	Lewat antarmuka
+383	Dipakai · {0}
+384	Sudah disiapkan · {0}
+385	Yang menghitung adalah program lain di PC ini atau penyedia di jaringan. Model terbesar pun berjalan dengan cara ini.
+386	Nama model
+387	tersimpan · biarkan kosong untuk mempertahankannya
+388	Kunci akses
+389	Tetap di PC ini: teks dan pertanyaan tidak keluar dari komputer.
+390	Teksmu keluar dari komputer: semua {0} bagian dikirim sekali ke penyedia ini untuk dihitung (sekitar {1} juta token), lalu setiap pertanyaan. Kata sandi dan kunci sudah dibuang lebih dulu.
+391	Ambil daftar
+392	Menanyakan kepada alamat itu model apa saja yang ditawarkan.
+393	{0} model untuk dipilih
+394	Uji koneksi
+395	Menguji …
+396	Merespons · {0} angka per bagian · {1} md
+397	Pakai sebagai model pencarian
+398	Uji dulu koneksinya.
+399	Kirim teks dan beralih?
+400	Penyedia
+401	Alamat
+402	Model
+403	Disimpan terenkripsi dengan akun Windows-mu. Program lokal tidak memerlukannya.
+404	Laporkan pertanyaan dan teks secara terpisah
+405	Sebagian penyedia (NVIDIA) ingin tahu apakah yang datang itu pertanyaan atau teks tersimpan.
+406	ng_…  (ditampilkan server saat akses dibuat)
+407	Alamat ini tidak terenkripsi dan berada di luar jaringanmu: kunci dan pertanyaan bisa disadap. Pakai alamat https.
+408	Servermu, pengetahuanmu: pertanyaan dikirim ke sana, dan yang diingat AI tersimpan di sana untuk semua perangkatmu.
+409	Yang dikirim ke server hanya pertanyaanmu. Pengetahuanmu sendiri tetap di sini dan tidak pernah diunggah.
+410	hanya membaca
+411	membaca dan menulis
+412	{0} merespons · {1} catatan · kamu boleh {2}
+413	Hubungkan
+414	Alamat server, dengan port bila tidak memakai 80 atau 443.
+415	Disimpan terenkripsi dengan akun Windows-mu. Setiap orang mendapat kuncinya sendiri.
+416	Server
+417	Memori di sebuah server: untuk semua perangkatmu atau sebagai pengetahuan bersama sebuah tim.
+418	Perangkatku
+419	Satu pengetahuan untuk PC, laptop, dan server. Yang diingat AI berlaku di mana saja.
+420	Tim
+421	Pengetahuan bersama untuk beberapa orang. Masing-masing tetap punya memorinya sendiri dan ikut bertanya ke memori bersama.
+422	Putuskan
+423	Benar-benar putuskan?
+424	· saat ini tidak dapat dijangkau
+425	Jeda
+426	terhubung
+427	Ikut ditanya di setiap pencarian
+428	Hasil dari server ikut ditambahkan, dengan tanda. Jika server mati, pencarianmu sendiri tetap berjalan normal.
+429	Hasil
+430	Ingat di sana
+431	Yang diingat AI masuk ke server dan berlaku di semua perangkatmu. Jika server tidak dapat dijangkau, perangkat ini yang mengingatnya.
+432	AI boleh menulis di sana
+433	Hanya jika kamu mengatakannya dengan tegas (“ingat untuk semua”) dan aksesmu boleh menulis. Hal pribadi tetap padamu.
+434	Unggah catatan
+435	Benar-benar unggah?
+436	Mengunggah … ini bisa memakan beberapa menit
+437	{0} baru atau diubah · {1} sudah ada di sana
+438	· {0} dilewati
+439	Unggah perangkat ini
+440	Menyalin catatanmu (tanpa obrolan) ke server agar perangkatmu yang lain bisa menemukannya. Berkasmu di sini tetap seperti adanya. Pengulangan hanya mengirim perubahan.
+441	Ubah akses
+442	Siapkan server sendiri
+443	Dengan Docker
+444	Berjalan di komputer mana pun yang punya Docker: NAS, mini PC, server sewaan, Raspberry Pi 5.
+445	Sebagai program
+446	Tanpa Docker: jalankan berkas ngr di Linux, macOS, atau Windows.
+447	Akses untuk satu perangkat atau satu orang
+448	Menampilkan kunci baru tepat satu kali. Peran: lesen (membaca), schreiben (menulis), verwalten (mengelola).
+449	Panduan lengkap
+450	Dengan templat untuk Docker, https, dan pencadangan.
+451	Buka
+452	Pengurutan ulang
+453	Model kedua membaca lagi hasil terbaik bersama pertanyaannya dan mengedepankan yang benar-benar cocok. Model ini juga menentukan seberapa pasti sebuah hasil.
+454	Model kedua membaca lagi hasil terbaik dengan teliti. +0,5 dtk dan 1,1 GB.
+455	Kartu grafis
+456	{0} · sekitar 10× lebih cepat
+457	Tidak ada yang cocok terdeteksi. Prosesor yang menghitung.
+458	tidak tersedia
+459	Tahan di memori
+460	Setelah itu model dikeluarkan dan memori menjadi bebas untuk program lain.
+461	Selalu
+462	5 mnt
+463	15 mnt
+464	1 jam
+465	Selama model dimuat, setiap jawaban datang seketika. Setelah dikeluarkan, pertanyaan berikutnya perlu beberapa detik lebih lama.
+466	Pilih folder
+467	Pilih folder model
+468	“{0}” diambil alih
+469	Folder berisi tokenizer.json dan jaringan ONNX, juga dalam bentuk aslinya dari Hugging Face.
+470	Folder model
+471	Menampilkan nilai tambahan untuk penyetelan halus di semua halaman. Nilai bawaan cocok untuk kebanyakan orang.
+472	Claude Code tidak ditemukan di PC ini. Pengaturan berlaku begitu ia terpasang.
+473	Hubungkan dengan Claude Code
+474	Mendaftarkan Neurogram di pengaturan pengguna Claude Code. Mematikannya menghapus lagi entri itu.
+475	Sebelum AI membaca pesanmu, Neurogram mencari kutipan yang cocok dan menyertakannya.
+476	Hanya hasil pasti yang datang sebagai teks, yang lebih lemah sebagai baris judul. Dalam satu sesi tidak ada yang datang dua kali. AI mengambil lebih banyak bila perlu.
+477	Fakta tetap terpenting tentangmu (halaman “Inti”). AI menerimanya sekali, saat sesi dimulai.
+478	Alat untuk AI
+479	AI bisa mencari sendiri
+480	, mengambil lebih banyak teks
+481	, dan mengingat sesuatu
+482	selalu ikut
+483	Mati
+484	AI tenang selama {0} mnt
+485	Claude Haiku membaca obrolan
+486	Model lokal membaca obrolan
+487	Juru tulis membaca obrolan
+488	Obrolan di Claude Code
+489	hingga {0} fakta baru
+490	Folder “Neurogram › Gemerkt”
+491	Claude Haiku merangkum
+492	Model lokal merangkum
+493	Juru tulis merangkum
+494	Area berubah
+495	Kartu paling banyak {0} kata
+496	“Neurogram › Übersicht”
+497	Haiku (hemat, disarankan)
+498	Sonnet (lebih teliti)
+499	Model Claude
+500	Berjalan lewat langganan Claude-mu dengan Claude Code, tanpa alat dan tanpa akses ke berkas. Memakai sedikit kuota pemakaianmu.
+501	mis. qwen2.5:7b
+502	Kunci tersimpan
+503	Kunci, bila perlu
+504	Hanya untuk alamat yang meminta kunci. Disimpan terenkripsi.
+505	Model bahasa di balik sebuah alamat
+506	Ollama atau LM Studio di PC ini, atau penyedia apa pun yang menjawab seperti OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Baru bekerja saat AI beristirahat
+508	Juru tulis hanya mulai jika AI tidak ditanyai apa pun selama waktu ini dan tidak ada pemuatan. Yang tertinggal dikejarnya lain kali, kapan pun PC menyala.
+509	10 mnt
+510	30 mnt
+511	Pengaturan dan versi
+512	Jalur, alamat, nama
+513	Tugas terbuka
+514	pukul {0}
+515	sampai
+516	Seberapa jauh menengok ke belakang
+517	Sejauh ini ke belakang Neurogram mencari keinginan dan koreksi di obrolanmu.
+518	hari
+519	Fakta per obrolan
+520	Lebih dari ini tidak dicatat juru tulis dari satu percakapan.
+521	paling banyak {0}
+522	Seberapa banyak obrolan dibaca
+523	Dibaca dari akhir. Lebih banyak mencakup percakapan panjang seutuhnya, tetapi memakai lebih banyak kuota.
+524	Lewati obrolan pendek
+525	Percakapan yang sangat pendek jarang berisi hal yang bertahan lama.
+526	di bawah 1.500
+527	di bawah 5.000
+528	karakter
+529	Obrolan per hari
+530	Membatasi berapa percakapan yang diolah per hari. Sisanya menunggu sampai besok.
+531	semua
+532	Bahasa entri
+533	Dalam bahasa apa fakta dan kartu ditulis.
+534	seperti sumbernya
+535	Jerman
+536	Inggris
+537	Tambahkan tanggal
+538	Setiap entri mendapat “(Stand 19.12.2026)”. Dengan begitu AI melihat seberapa lama sebuah fakta. Berlaku juga saat AI sendiri mengingat sesuatu.
+539	Waktu kerja
+540	Juru tulis hanya bekerja dalam rentang waktu ini. Jam yang sama di keduanya berarti: kapan saja.
+541	Kartu: panjang
+542	Kartu lebih pendek menghemat token, yang lebih panjang merangkum area besar dengan lebih baik.
+543	kata
+544	Kartu: butir
+545	Paling banyak sekian butir dalam satu kartu ringkasan.
+546	Kartu: mulai berapa catatan
+547	Area yang lebih kecil tidak mendapat kartu sendiri.
+548	Kebebasan model lokal
+549	Rendah: lugas dan sama setiap kali. Tinggi: rumusan lebih bebas, tetapi kurang andal.
+550	lugas ({0})
+551	sedang ({0})
+552	bebas ({0})
+553	Ini yang perlu diingat Neurogram
+554	Jenis fakta apa yang diambil dari obrolan.
+555	Petunjuk sendiri untuk pembelajaran
+556	Satu kalimat yang diberikan kepada juru tulis.
+557	mis. Selalu sebut nama pelanggan beserta perusahaannya
+558	Petunjuk sendiri untuk kartu
+559	mis. Sebutkan penanggung jawab lebih dulu
+560	Ingat keinginan dan koreksi
+561	Jika dalam obrolan kamu mengatakan bagaimana sesuatu harus dilakukan mulai sekarang, atau mengoreksi AI, Neurogram mengambil kalimatmu kata demi kata. Tanpa AI, tanpa akun, tanpa biaya.
+562	Belajar dari obrolan dengan AI
+563	Seorang juru tulis membaca setiap percakapan sekali dan mencatat fakta baru yang berlaku lama: keputusan, pengaturan, cara kerja. Baru mulai setelah dinyalakan; obrolan lama tidak disentuh.
+564	Seberapa ketat
+565	Ketat: hanya yang kamu putuskan atau koreksi dengan tegas. Longgar: juga wawasan dan kaitan yang berguna.
+566	Ketat
+567	Normal
+568	Longgar
+569	Tulis kartu ringkasan
+570	Jika ada yang berubah di sebuah area (mis. “Proyek”), ringkasan singkatnya ditulis ulang. Area dengan kurang dari {0} dokumen tidak mendapatkannya.
+571	Semua yang dipelajari ada di halaman “Dipelajari” dan bisa dibatalkan satu per satu di sana. Catatanmu sendiri tidak pernah diubah.
+572	Bahasa
+573	Seperti sistem ({0})
+574	Selamat datang
+575	Memori untuk alat AI-mu
+576	Neurogram mengingat pengetahuanmu dan memberi AI-mu kutipan yang cocok pada setiap pertanyaan.
+577	Pengetahuanmu
+578	Catatan, obrolan lama
+579	menata, menghubungkan, menemukan
+580	Claude Code, Codex, Gemini …
+581	hanya menerima yang cocok
+582	Lokal
+583	Semuanya tetap di PC ini
+584	Baca pengetahuan seperti di Obsidian
+585	Lihat bagaimana ia tumbuh
+586	Pengetahuan
+587	Dari mana pengetahuan berasal?
+588	Neurogram hanya membaca. Berkasmu tetap tidak berubah.
+589	Tidak memilih apa pun? Maka Neurogram mulai kosong dan terisi lewat AI-mu.
+590	Model pencarian
+591	Mencari dengan apa?
+592	Model pencarian mengubah setiap bagian menjadi angka satu kali. Bisa diganti kapan saja nanti, juga dengan model sendiri.
+593	Apa yang diterima AI?
+594	Lebih banyak ingatan memberi gambaran lebih baik, tetapi memakai token.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build, dan lainnya kamu hubungkan setelahnya di “Alat AI”. Semuanya berbagi memori yang sama.
+596	Pembelajaran
+597	Perlukah Neurogram belajar sendiri?
+598	Untuk itu dibutuhkan juru tulis yang memahami teks. Tanpa juru tulis, semuanya tetap seperti saat dimuat.
+599	Gambaran umum
+600	Inilah yang terjadi sekarang
+601	“Siapkan” memulainya. Setelah itu jendela boleh ditutup; prosesnya berlanjut di latar belakang.
+602	Sedang disiapkan
+603	Kamu boleh menutup jendela. Neurogram terus bekerja di area notifikasi kanan bawah.
+604	Model pencarian {0}: {1}
+605	periksa
+606	unduh
+607	sudah ada
+608	Pengurut ulang {0}
+609	Buat berkas pengetahuan
+610	{0} obrolan
+611	muat {0}
+612	berkas lama tetap ada
+613	Pengaturan pengguna Claude Code
+614	Mulai saat masuk
+615	Mulai bersama Windows
+616	hanya untuk akunmu
+617	Lewat “Aplikasi” di Windows semuanya bisa dihapus lagi. Catatanmu tidak disentuh.
+618	Siapkan model pencarian
+619	Agar Neurogram bisa mencari menurut makna, bukan hanya menurut kata.
+620	Hubungkan Claude Code
+621	Mulai sekarang Claude menerima ingatan yang cocok.
+622	Jalankan layanan latar belakang
+623	Memuat model pencarian dan membuatnya tetap siap.
+624	Muat dan pahami pengetahuan
+625	Catatan dan obrolan dipecah menjadi bagian dan dihitung satu kali. Paling lama pada kali pertama.
+626	Versi
+627	Ayo mulai
+628	Lanjut
+629	Lanjutkan di latar belakang
+630	tanpa model
+631	Menunggu layanan latar belakang …
+632	Berjalan …
+633	Galat, dicoba lagi dalam satu menit
+634	Segera mulai …
+635	{0} bagian
+636	Selesai
+637	Ringkasan
+638	Sumber
+639	Pencarian
+640	Program
+641	Latar hidup
+642	Umum
+643	Mengubah setiap bagian menjadi angka satu kali agar pencarian memahami makna. Hanya yang kamu pilih yang diunduh; saat berganti, semuanya dihitung ulang satu kali.
+644	Jalankan sekarang
+645	Neurogram melengkapi pengetahuannya sendiri. Hanya saat PC menyala dan AI beristirahat.
+646	Muat sekarang
+647	Pemuatan dimulai
+648	Buka di Pembaca
+649	Satu berkas berisi seluruh pengetahuan. Klik ganda di File Explorer membukanya di Pembaca.
+650	Dari mana pengetahuan berasal dan di mana ia tinggal. Berkasmu hanya dibaca.
+651	Di mana pengetahuanmu tinggal
+652	Cara Neurogram berjalan.
+653	Bahasa jendela dan menu. Yang diterima AI tetap dalam bahasa catatanmu.
+654	Mulai tak terlihat di area notifikasi.
+655	Layanan latar belakang
+656	Mencari, memuat, dan membuat model pencarian tetap siap.
+657	berjalan
+658	Neurogram {0} · {1}
+659	untuk semua pengguna
+660	untuk akunmu
+661	versi pengembangan
+662	Buka folder
+663	Jalankan
+664	Layanan sedang mulai …
+665	Layanan mati
+666	AI tidak menerima apa pun
+667	Sedang memuat
+668	Siap
+669	· dikeluarkan
+670	{0} dari {1}
+671	{0} sudah dimuat
+672	Galat
+673	tanpa tanggal
+674	tampilkan {0} lagi
+675	Berkas · {0}
+676	Berkas
+677	Belum ada yang dimuat.
+678	Tidak ada judul yang cocok. Enter mencari di dalam isi.
+679	{0} lagi. Ketik lebih banyak untuk mempersempit.
+680	Berkas pengetahuan tidak dapat dibaca:
+681	Nama (A ke Z)
+682	Nama (Z ke A)
+683	Diubah (terbaru dulu)
+684	Diubah (terlama dulu)
+685	Sering diberikan ke AI
+686	Sembunyikan obrolan di pohon
+687	Tampilkan obrolan di pohon
+688	Tutup tab (Ctrl+W)
+689	Tab baru (Ctrl+T)
+690	Tab baru
+691	Pilih sebuah catatan di kiri
+692	Ctrl+O
+693	membuka cepat menurut judul ·
+694	Ctrl+K
+695	mencari di dalam isi
+696	Server tidak merespons:
+697	“{0}” tidak ada di memori.
+698	Catatan ini sudah tidak ada.
+699	Baru dibuat
+700	Kartu baru
+701	Tidak ada catatan yang dibuka.
+702	Sekitar
+703	{0} tetangga
+704	Kerangka
+705	Ditautkan dari
+706	Tidak ada catatan yang menunjuk ke sini.
+707	Menautkan ke
+708	Catatan ini tidak ada di memori
+709	Dibagikan oleh
+710	Area
+711	Keadaan
+712	Dimuat
+713	Ke AI
+714	, terakhir {0}
+715	belum pernah
+716	Asal
+717	dibuat oleh Neurogram
+718	Properti
+719	Riwayat
+720	Berkas pengetahuan asing, hanya baca
+721	Dari server “{0}”
+722	Percakapan Claude Code
+723	{0} kata · {1} karakter
+724	{0} tautan balik
+725	Semua area
+726	Neurogram (dipelajari)
+727	Berkas asing: pencarian kata kunci tanpa model.
+728	Cari hanya di folder ini
+729	Di mana
+730	Sumber
+731	dengan obrolan
+732	bebas
+733	Minggu
+734	Bulan
+735	Tahun
+736	Hanya catatan yang diubah dalam rentang waktu ini
+737	Cepat
+738	Bunyi kata
+739	Teliti: dengan pengurut ulang, menampilkan kepastian. Cepat: tanpa pengurut ulang. Bunyi kata: hanya kata yang persis.
+740	Layanan latar belakang tidak merespons. Jalankan di pengaturan Neurogram.
+741	Tidak ada yang ditemukan. Coba lebih sedikit filter atau kata lain.
+742	{0} kutipan (pencarian kata kunci di berkas ini)
+743	· 3 yang pertama membebani AI ≈ {0} token
+744	, catatan utuh akan menjadi ≈ {0}
+745	Dari pengetahuan di server
+746	Seyakin inilah pengurut ulang bahwa kutipan ini cocok dengan pertanyaan.
+747	Sempit
+748	Lebar
+749	Lebar penuh
+750	Buka catatan: ketik judulnya
+751	pilih
+752	buka
+753	Ctrl+Enter
+754	di tab baru
+755	Esc
+756	tutup
+757	Masih kosong
+758	nyala
+759	Pengaturan
+760	Paskan ulang jaringan
+761	Pengaturan graf
+762	Tutup jendela (Esc)
+763	Neurogram Graf
+764	· layar utama
+765	Utama
+766	Semua layar
+767	Jaringan di desktop
+768	Gambar latarmu tetap terlihat.
+769	Klik sebuah layar atau
+771	Kepekatan
+772	Ukuran titik
+773	Magnet mouse
+774	Sebuah titik condong lembut ke arah mouse.
+776	Neurogram
+777	Kembali
+778	Buka Pembaca
+779	Buka Graf
+780	Menghubungkan …
+781	Berkas (tampilkan atau sembunyikan bilah sisi)
+782	Cari seperti cara Claude (Ctrl+K)
+783	Graf (Ctrl+G)
+784	Buka cepat (Ctrl+O)
+785	Buka pengaturan Neurogram
+786	Urutan
+787	Ciutkan semua folder
+788	Saring judul
+789	Seret untuk mengubah lebar, klik ganda mengembalikannya
+790	Mundur (Alt+Kiri)
+791	Maju (Alt+Kanan)
+792	Lebar baca
+793	Ganti ukuran huruf
+794	Tampilkan atau sembunyikan bilah kanan
+795	Ajukan pertanyaan seperti yang akan ditanyakan Claude
+796	Cari
+797	Pencarian menemukan menurut makna, bukan hanya menurut kata.
+798	Hasil lainnya
+799	Roda mouse: zum · Seret: geser · Klik ganda: buka
+800	Catatan ini
+801	Keluar
+802	Neurogram Pengaturan
+803	Neurogram Pembaca
+804	{0} – Neurogram Pembaca
+805	{0}: model tidak dikenal
+806	Model ini sedang dipakai.
+807	tujuan tidak dikenal
+808	Layanan tidak mau mulai. Rinciannya di {0}
+809	tidak diizinkan
+810	Bukan berkas pengetahuan Neurogram.
+811	Model serbabisa yang teruji: memahami makna, “cadangan” juga menemukan “backup”.
+812	lebih dari 100 bahasa
+813	Disetel untuk menemukan kembali kutipan teks, seukuran BGE-M3.
+814	lebih dari 70 bahasa
+815	Dibuat untuk perangkat bermemori kecil dan sangat tepat untuk ukurannya.
+817	Separuh ukuran BGE-M3 dan hampir sama tepatnya. Bagus berdampingan dengan program lain.
+818	Ditujukan untuk perusahaan: hanya dilatih dengan data yang pemakaiannya sudah jelas.
+819	12 bahasa, termasuk Jerman
+820	Jaringan kecil untuk komputer lemah: memahami makna dan hampir tidak butuh memori.
+821	lebih dari 90 bahasa
+822	Edisi kecil untuk perusahaan, tetap gesit tanpa kartu grafis.
+823	Mencari kata di tabel alih-alih menghitung. Sangat cepat, menemukan sedikit lebih sedikit.
+824	di bawah 0,1 dtk
+825	Dilatih untuk menemukan kembali kutipan teks. Kecil dan cepat.
+826	hanya Inggris
+827	Model terkecil, untuk komputer yang sangat lemah.
+828	Pencarian kata kunci
+829	Hanya menemukan kutipan dengan kata yang sama. Tidak ada yang perlu diunduh.
+830	bahasa apa pun
+831	Pengurut ulang yang teliti: membaca pertanyaan dan kutipan temuan bersama-sama.
+832	Separuh ukuran dan kira-kira dua kali lebih cepat, sedikit kurang teliti.
+833	Mengunduh {0}: {1}
+834	Kartu grafis kehilangan modelnya. Model dimuat ulang.
+835	Belum ada server yang disiapkan untuk pengetahuan bersama.
+836	Menulis ke pengetahuan bersama dimatikan di pengaturan.
+837	Folder tidak ada: {0}
+838	Paling banyak 200 catatan sekaligus.
+839	Belum ada server yang disiapkan.
+840	Menulis ke server dimatikan. Nyalakan dulu “AI boleh menulis di sana”.
+841	Memeriksa berkas: {0} dari {1} ({2} baru)
+842	Berkas: {0} baru atau diubah, {1} tidak berubah, {2} dihapus
+843	Selesai dalam {0} dtk ({1} vektor baru)
+844	Memahami bagian: {0} dari {1}
+845	Antarmuka untuk model pencarian belum siap.
+846	Memahami bagian: kelompok hingga {0} token ({1} bagian)
+847	Edisi ini hanya menghitung di prosesor.
+848	Kartu grafis tidak bisa dipakai, beralih ke prosesor: {0}
+849	Model mengharapkan masukan “{0}”, yang tidak dikenal Neurogram.
+850	Model tidak punya keluaran.
+851	Antarmuka belum ditentukan.
+852	Alamat harus diawali http:// atau https://.
+853	Model belum ditentukan.
+854	Kunci akses yang tersimpan tidak dapat dibaca. Masukkan lagi.
+855	{0} tidak dapat dijangkau: {1}
+856	Jawabannya bukan JSON. Apakah alamat itu antarmuka yang kompatibel dengan OpenAI (biasanya berakhiran /v1)?
+857	tidak ada jawaban
+858	Jawaban tidak berisi vektor.
+859	Antarmuka mengembalikan {0} vektor untuk {1} teks.
+860	Antarmuka mengembalikan vektor kosong.
+861	Pertanyaan dan teks mendapat vektor dengan panjang berbeda.
+862	Claude Code tidak ditemukan
+863	Claude Code tidak menjawab setelah 15 menit.
+864	model lokal belum ditentukan
+865	Model bahasa di {0} tidak merespons: {1}
+866	{0} tidak dapat dibaca sebagai JSON (komentar atau salah ketik?). Karena itu Neurogram tidak mengubah berkasnya.
+867	{0}: “mcp_servers” tertulis di sana sebagai satu nilai tunggal. Karena itu Neurogram tidak mengubah berkasnya; tambahkan entrinya secara manual.
+868	{0}: “{1}” punya bentuk yang tak terduga. Karena itu Neurogram tidak mengubah berkasnya.
+869	Neurogram tidak mengenal alat ini: {0}
+870	Alamat server harus diawali http:// atau https://.
+871	Kunci akses untuk server tidak ada. Masukkan lagi di pengaturan.
+872	Server tidak dapat dijangkau ({0}).
+873	Server menjawab dengan galat {0}. Apakah alamatnya benar?
+874	Sudah ada CLAUDE.md.old. Lihat dulu lalu singkirkan: {0}
+875	dimuat
+876	Alat AI
+877	Prosesor
+878	http://192.168.1.20:47800  atau  https://pengetahuan.contoh.id
+879	Belajar dari “{0}”
+880	Menulis kartu ringkasan “{0}”
+881	Galat: {0} Percobaan berikutnya pukul {1}.
+882	Menunggu sampai AI beristirahat
+883	Menunggu rentang waktu (pukul {0} sampai {1})
+884	Bekerja
+885	Semuanya terkini
+886	Membangunkan
+887	Kapan model pencarian masuk ke memori. Dengan alat koding: begitu Claude Code, Codex, Cursor, dan sejenisnya terbuka, jika tidak pada pertanyaan pertama.
+888	Saat mulai
+889	Dengan alat koding
+890	Pada pertanyaan pertama
+891	Tetap terjaga selama alat koding terbuka
+892	Waktu istirahat lalu tidak mengeluarkan model.
+893	Beri ruang untuk gim
+894	Jika gim atau program layar penuh sedang berjalan dan AI tidak bertanya apa pun, Neurogram membebaskan memori dan memori grafis. Setelahnya ia siap lagi dengan sendirinya.
+895	blender, premiere
+896	Juga untuk program ini
+897	Nama program, dipisahkan koma.
+898	Layanan tidak berjalan.
+899	Dimuat ({0}).
+900	Dikeluarkan: {0}.
+901	Tidak dimuat.
+902	Terbuka: {0}.
+903	Bebaskan sekarang
+904	Memori sudah bebas. Pertanyaan berikutnya memuat lagi modelnya.
+905	Memori
+906	Bentangkan bilah sisi
+907	Ciutkan bilah sisi
+908	Tampilan
+909	Gelap, terang, atau seperti sistemmu. Berlaku untuk semua jendela.
+910	Gelap
+911	Terang
+912	Sistem
+913	{0} hari
+914	{0} j
+915	{0} mnt
+916	Layanan
+917	Layanan latar belakang tidak berjalan.
+918	Sedang memuat.
+919	Berjalan sejak {0} · versi {1}
+920	Tanpa model: hanya pencarian kata kunci.
+921	{0} sudah dimuat ({1}).
+922	{0} dikeluarkan: {1}. Memori sudah bebas.
+923	{0} dikeluarkan dan dimuat pada pertanyaan berikutnya.
+924	Pengurut ulang
+925	Dikeluarkan, dimuat pada pertanyaan berikutnya.
+926	Pembelajaran mati.
+927	{0} tidak dapat dijangkau: {1}
+928	{0} terhubung.
+929	Otomatis
+930	Awan
+931	Lingkaran
+932	Luas
+933	Otak
+934	Jendela: awan. Latar: luas melintasi layar.
+935	Berwarna
+936	Warna lawan
+937	Sendiri
+938	Perak
+939	Setiap area punya warnanya sendiri.
+940	Warna aksen sistemmu. Cocok dengan gambar latar bila sistem memilihnya sendiri.
+941	Lawan dari warna aksen: menonjol dari gambar latar.
+942	Semua area dalam rona di sekitar warnamu.
+943	Hampir tanpa warna, cocok dengan gambar apa pun.
+944	Latar
+945	Seperti jendela
+946	Latar mengambil semuanya dari sini.
+947	Atur untuk
+948	Jendela
+949	Saat kamu tidak di depan PC
+950	Setelah dua menit tanpa mouse dan papan ketik.
+951	Sama
+952	Lebih terang
+953	Lebih gelap
+954	Bentuk
+955	Bentangan
+956	Berputar setelah perubahan
+957	Awan dan lingkaran berputar pelan sedikit lagi.
+958	Tampilan
+959	Kecerahan
+960	Tebal garis
+961	Nama
+962	Panah
+963	Menunjukkan ke mana sebuah tautan mengarah.
+964	Gaya
+965	Ke tengah
+966	Tolakan
+967	Ikatan
+968	Panjang tautan
+969	Warna
+970	Rona
+971	tampilan tidak dikenal: {0}
+972	Model pencarian dikeluarkan ({0})
+973	Bebaskan memori
+974	waktu istirahat
+975	dibebaskan secara manual
+976	menunggu pertanyaan pertama
+977	menunggu alat koding atau pertanyaan pertama
+978	sebuah gim berjalan layar penuh
+979	sebuah program berjalan layar penuh
+980	“{0}” sedang berjalan

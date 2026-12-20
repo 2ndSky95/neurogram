@@ -1,0 +1,978 @@
+# Türkçe
+1	bugün
+2	dün
+3	Son 12 ay
+4	Son 30 gün
+5	Günlük
+6	Aylık
+7	İstekler
+8	Ekleme, başvuru, çekirdek
+9	Verilen
+10	token yapay zekana
+11	Tasarruf
+12	token · tam notlara göre %{0} daha az
+13	token, tam notlara kıyasla
+14	Öğrenilen
+15	yeni ve tamamlanan kayıtlar
+16	Notlar
+17	yeni veya değişen
+18	Sohbetler
+19	verilen
+20	tasarruf
+21	Bellekte yeni
+22	öğrenilen
+23	Tüketim bu sürümden itibaren sayılır. Yapay zekan arama yapar yapmaz soldaki grafik dolar.
+24	Tercih
+25	Düzeltme
+26	Karar
+27	Olgu
+28	Yöntem
+29	Deneyim
+30	Görev
+31	Öğrenme kapalı. “Öğrenme” bölümünden aç.
+32	Henüz bir şey öğrenilmedi. Yapay zeka dinlenir dinlenmez Neurogram sohbetlerini gözden geçirir.
+33	Kart
+34	Yeni
+35	Tamamlandı
+36	Hizmete ulaşılamıyor.
+37	Bekliyor
+38	Kartlar kapalı
+39	yapay zeka dinlenince
+40	Güncel
+41	Henüz 3 veya daha fazla belgesi olan alan yok.
+42	+ {0} Neurogram’dan
+43	klasöründen
+44	içe aktarılan konuşmalar
+45	Bölümler
+46	yalnızca anahtar sözcük
+47	Bağlantılar
+48	{0} şey tanındı
+49	Bugün yapay zekana
+50	≈ {0} token verildi
+51	henüz bir şey sorulmadı
+52	Çekirdek
+53	/ {0} token, oturum başına
+54	kapalı
+55	Neurogram’ın ve yapay zekanın kayıtları
+56	Bilgi dosyası
+57	tek dosya, yalnızca sende durur
+58	Arka plan hizmeti yanıt vermiyor. “Genel” bölümünden başlat.
+59	Okuyucu
+60	Bilgiyi oku, ara, bağlantıları izle
+61	Grafik
+62	Belleğinin nasıl büyüdüğünü izle
+63	Son öğrenilenler
+64	Özet kartları
+65	Tutumlu
+66	Az token, yalnızca kesin sonuçlar.
+67	Dengeli
+68	Varsayılan: iyi sonuçlar, az yük.
+69	Ayrıntılı
+70	Daha fazla yer, daha uzun metinler.
+71	En çok
+72	Her soruya olabildiğince çok bilgi.
+73	en çok {0} yer · ileti başına en fazla ≈ {1} token
+74	Kendi değerlerin
+75	İnce ayarı kendin yaptın.
+76	Dene: yapay zekana soracağın gibi bir soru sor
+77	Aranıyor …
+78	belki
+79	Anlamca uyuyor ama arama emin değil. Yapay zeka bu yeri “belki uygun” olarak alır.
+80	yalnızca başlık
+81	Yapay zeka yalnızca bu satırı görür ve gerekirse yeri getirebilir.
+82	Sohbet
+83	Sunucudan
+84	yeniden sıralayıcı olmadan
+85	Yeterince kesin bir şey yok. Yapay zekaya bu soru için hiçbir şey eklenmezdi.
+86	Yapay zeka şunu alır
+87	≈ {0} token
+88	{0} {1} metinle
+89	yer
+90	yer
+91	, {0} başlık olarak
+92	Tam notlar şu kadar olurdu
+93	yapay zeka dosyaları kendi okusaydı
+94	bu soruda ≈ {0} token
+95	notlar alıntıdan kısa
+96	Hizmet yanıt vermiyor.
+97	kapalı
+98	Bulma
+99	Yapay zekana ne kadar bilgi ulaşır ve nasıl aranır. Değişiklikler hemen geçerli olur.
+100	Her iletiye (otomatik)
+101	İleti başına yer
+102	Neurogram her iletinin önüne bu kadar uygun yer koyar. 0 eklemeyi kapatır.
+103	Yer başına uzunluk
+104	Daha uzun yerler daha çok bağlam verir ama daha çok token harcar.
+105	kısa
+106	orta
+107	uzun
+108	çok uzun
+109	Hangi kesinlikten itibaren
+110	Bunun altındaki sonuçları yapay zeka kesin sonuç olarak almaz. Daha yüksek değer daha az ama daha uygun anı demektir.
+111	hepsi
+112	{0} ve üzeri
+113	Muhtemelen uygun
+114	Bir yer anlamca uyuyor ama arama emin değilse: çıkar, başlık satırı olarak belirt veya kısa metinle ver. Varsayılan: metin yalnızca en iyisi için ve yalnızca başka hiçbir şey kesin değilse.
+115	çıkar
+116	en iyisi metinle
+117	hepsi metinle
+118	Tutumlu ekle
+119	Yalnızca kesin sonuçlar metin olarak gelir, zayıflar başlık satırı olarak. Bir oturumda hiçbir şey iki kez gelmez.
+120	Tam metin için kesinlik
+121	“Tutumlu ekle” için geçerli: bunun altında yalnızca başlık satırı gelir.
+122	Başlık olarak ek sonuçlar
+123	Diğer iyi sonuçlar birer satır olarak. Neredeyse hiçbir şey harcamaz ve yapay zeka başka ne olduğunu bilir.
+124	yok
+125	en çok {0} satır
+126	Bilinen değerler önce
+127	İleti bilinen bir şeyin adresini, numarasını veya sürümünü soruyorsa değer en üstte tek satır olarak durur.
+128	Kısa iletileri atla
+129	“Evet, devam et” anı gerektirmez. Arama ancak bu kadar sözcükten itibaren yapılır.
+130	her zaman ara
+131	{0} sözcükten itibaren
+132	Yapay zeka kendi başvurduğunda
+133	Arama başına sonuç
+134	Yapay zeka sayı belirtmediğinde “erinnern” aracı bu kadar yer verir.
+135	Sonuç başına uzunluk
+136	Yapay zeka her yeri “lesen” ile tümüyle getirebilir. Kısa alıntılar çoğunlukla yeter.
+137	Nasıl aranır
+138	Anlam mı, ifade mi
+139	İfade, adlar ve numaralar gibi tam terimleri yakalar. Anlam, farklı söyleyişleri de bulur.
+140	yalnızca ifade
+141	yalnızca anlam
+142	daha çok ifade
+143	daha çok anlam
+144	dengeli
+145	Not başına yer
+146	Aynı nottan en fazla bu kadar yer. Daha azı daha çok farklı not getirir.
+147	Sohbetler ve notlar
+148	İkisi de yaklaşık aynı ölçüde uyuyorsa bakımlı notlar eski sohbetleri geçer.
+149	eşit
+150	sohbetlerin ağırlığı {0}
+151	Yeniyi öne al
+152	Son haftalarda değişen notlar biraz öne geçer.
+153	hafif
+154	belirgin
+155	güçlü
+156	Sık kullanılan üste
+157	Yapay zekanın sık aldığı şey, yaklaşık eşit iyilikteki sonuçlar arasında birkaç sıra öne geçer.
+158	Yinelenenleri çıkar
+159	Neredeyse aynı yerler (ör. iki notta aynı kural) yalnızca bir kez gelir.
+160	Varsayılan değerler
+161	Uzman değerleri
+162	Liste başına aday
+163	Sözcük ve anlam araması karıştırılmadan önce her biri bu kadar yer verir. Varsayılan 60.
+164	{0} yer
+165	Yeniden sıralayıcı okur
+166	Karışık adayların bu kadarını yeniden sıralayıcı dikkatle okur. Her 8 yer ekran kartında yaklaşık 0,1 sn sürer. Varsayılan 24.
+167	Bütün olarak notlar
+168	Her notun bir fişi vardır (başlık, klasör, ara başlıklar, başlangıç). En uygun notların bu kadarı en iyi yerlerini de getirir. Varsayılan 5.
+169	{0} not
+170	Notun bütününün ağırlığı
+171	Bir not bütün olarak soruya uyuyorsa yerleri daha çok sayılır. %100’de en uygun notun yeri iki kat sayılır. Varsayılan %100.
+172	Bağlantılı notları da al
+173	En iyi sonuçların atıfta bulunduğu notlar aday olarak eklenir. Varsayılan 3.
+174	en çok {0}
+175	Sıfırla
+176	Bu sayfadaki tüm değerleri ilk haline döndürür.
+177	Kaydet
+178	Arka plan hizmeti yanıt vermiyor.
+179	/ {0} token
+180	{0} {1} · ≈ {2} token
+181	satır
+182	satır
+183	Henüz boş. Neurogram sohbetlerini gözden geçirince veya aşağıya bir satır ekleyince yapay zekanın ne aldığı burada görünür.
+184	ör. Türkçe ve kısa yanıt ver.
+185	Satırı kaldır
+186	Çekirdek kaydedildi
+187	Seninle ilgili en önemli şeyler. Yapay zekan bunları her oturumun başında aramadan alır.
+188	Çekirdek kapalı. “Yapay zeka araçları” bölümünden aç.
+189	Kendiliğinden dolar
+190	Söylediklerin
+191	Sohbetlerdeki kalıcı isteklerin ve düzeltmelerin, kelimesi kelimesine. Tek tek kayıtları “Öğrenilen” bölümünden yönetirsin.
+192	Belleğin haritası
+193	Hangi alanlar var ve içlerinde ne duruyor. Böylece yapay zeka ne sorabileceğini bilir.
+194	Son değişenler
+195	Son iki haftanın notları, tek satır olarak.
+196	Yer
+197	Daha fazla yer daha çok şey alır ama her oturumda token harcar.
+198	token
+199	Sabit satırların (her zaman en üstte durur)
+200	Yapay zeka şu anda bunu alıyor
+201	Değiştirildi
+202	Silindi
+203	Geri alındı
+204	Geri al
+205	Bu kayıt, yapay zekanın oturum başında aldığı çekirdekte dursun mu?
+206	Çekirdek: otomatik
+207	Çekirdek: her zaman
+208	Çekirdek: asla
+209	Kaydedildi
+210	kelimesi kelimesine
+211	çıkarım
+212	Kendi cümlen, değiştirilmeden alındı.
+213	Bir model tarafından konuşmadan çıkarıldı.
+214	Bu seçimde bir şey yok.
+215	Tümü {0}
+216	Tercihler
+217	Düzeltmeler
+218	Kararlar
+219	Olgular
+220	Yöntemler
+221	Deneyimler
+222	Görevler
+223	Kartlar
+224	Diğer
+225	Öğrenilenlerde ara
+226	Sohbetleri şimdi gözden geçir
+227	Son sohbetlerinde kalıcı istekleri ve düzeltmeleri arar. Normalde yapay zeka dinlenirken kendiliğinden çalışır.
+228	Gözden geçiriliyor …
+229	Neurogram’ın veya yapay zekanın kendi kaydettiği her şey. Geri alma önceki durumu geri getirir.
+230	Henüz bir şey yok. Yapay zeka bir süre dinlenince Neurogram sohbetlerini kendiliğinden gözden geçirir: kalıcı istekleri (“bundan sonra hep …”) ve düzeltmeleri kelimesi kelimesine, hiç yapay zeka kullanmadan alır. “Sohbetleri şimdi gözden geçir” ile hemen başlar.
+231	Bağlı
+232	Bulundu
+233	Bulunamadı
+234	Her iletiye anılar, oturum başında çekirdek, başvurma ve hatırlama araçları.
+235	Diğer araçlar ({0}, burada bulunamadı)
+236	{0} bağlandı. Bir kez yeniden başlat.
+237	{0} bağlantısı kesildi
+238	Her iletinin önüne uygun anıları, her oturumun başına çekirdeği kendiliğinden koyar. Bunun için Neurogram iki hook ekler.
+239	Otomatik ekle
+240	{0} dosyasının sonuna kısa, işaretli bir paragraf yazar: araç ne zaman başvurmalı ve hatırlamalı. Kendi metnin yerinde kalır.
+241	{0} içindeki not
+242	Yine de bağlayabilirsin; kayıt o zaman programı bekler.
+243	Kopyala
+244	Kopyalandı
+245	Belleğini hangi programlar kullanıyor. Hepsi aynı bilgiyi paylaşır.
+246	Başka bir araç
+247	MCP destekli her araç
+248	Bu kaydı aracın MCP ayarlarına kopyala. Linux ve macOS’ta aynı işi “ngr verbinden” yapar.
+249	Araçlar ne alır
+250	Oturum başında çekirdek
+251	Seninle ilgili en önemli şeyler, oturum başına bir kez. İçerik ve yer “Çekirdek” bölümünde.
+252	Her iletiye anılar
+253	Kaç yer, ne kadar uzun ve hangi kesinlikten itibaren: “Bulma” bölümünde.
+254	Bulma’yı aç
+255	Arayüz
+256	Modelsiz
+257	Kaydedildi · hizmet yeniden başlıyor
+258	Kaydedilmedi:
+259	Not klasörünü seç
+260	Klasör seçilmedi
+261	Değiştir
+262	Seç
+263	Not klasörü
+264	Artık eşitlenmiyor: asıl kaynak veritabanı.
+265	Markdown dosyaları, ör. bir Obsidian kasası. Yalnızca okunur.
+266	Claude Code konuşmaları
+267	Yalnızca senin soruların ve Claude’un yanıtları. Parolalar ve anahtarlar önce çıkarılır.
+268	Eski belleği devral
+269	Yeniden hesaplamayı önler. Eski dosya değişmeden kalır.
+270	bulundu
+271	Kapat
+272	Not klasörüne geri dön
+273	Veritabanına geç
+274	Her notu seçtiğin klasöre Markdown dosyası olarak yazar. Bilgi dosyası olduğu gibi kalır.
+275	Markdown olarak dışa aktar
+276	Önizlemede mümkün değil
+277	Markdown dosyaları için klasör
+278	{0} not yazıldı
+279	Asıl kaynak
+280	Asıl kaynak Markdown dosyaların. Neurogram onları her dakika okur ve içlerinde arar.
+281	Veritabanı
+282	Asıl kaynak bilgi dosyası. Claude doğrudan onun içinde okur, yazar ve değiştirir; dosya gerekmez.
+283	Not klasörü artık eşitlenmiyor. Değişmeden yerinde duruyor.
+284	Geçiş hiçbir şeye mal olmaz ve geri alınabilir. Önce ne olacağı açıklanır.
+285	Hizmet yanıt vermiyor:
+286	{0} seçildi · her oturum başında {1}
+287	hiçbir şey seçilmedi
+288	CLAUDE.md’yi değiştir
+289	CLAUDE.md dosyan yok. Hiçbir şey oluşturulmaz.
+290	Zaten Neurogram’ın kısa yönergesi.
+291	Zaten bir CLAUDE.md.old var. Önce onu kaldır, sonra bu adım çalışır.
+292	Şimdiki yönergenin adı CLAUDE.md.old olur. Yerine, Claude’a yalnızca Neurogram’ı nasıl kullanacağını söyleyen kısa bir İngilizce yönerge gelir.
+293	Claude neyi her zaman bilmeye devam etsin?
+294	Bunlar şimdiye kadar CLAUDE.md dosyanda duruyordu. İşaretli satırlar çekirdeğe girer ve her oturumda geçerli kalır. Not klasörüyle ilgili kurallara artık ihtiyacın yok.
+295	Şimdi geç
+296	İptal
+297	Şimdiye kadar asıl kaynak Markdown dosyaların, bilgi dosyası ise yalnızca onların arama diziniydi. Geçişten sonra durum tersine döner.
+298	1. Son eşitleme
+299	Not klasörü bir kez daha okunur. Ardından {0} notun tümü tam metniyle bilgi dosyasında durur.
+300	2. Bilgi dosyası asıl kaynak olur
+301	Klasör o andan itibaren okunmaz. Değişmeden yerinde kalır; orada yapacağın değişiklikler artık ulaşmaz.
+302	3. Claude doğrudan veritabanında çalışır
+303	merken, aendern ve loeschen araçlarıyla. Bu token kazandırır: Claude artık bütün dosyaları okuyup geri yazmak zorunda kalmaz.
+304	4. Her şey geri alınabilir
+305	Her değişiklik “Öğrenilen” bölümünde durur ve tek tek geri alınabilir. “Markdown olarak dışa aktar” istediğin zaman yeniden dosya üretir; klasöre dönüş yolu da açık kalır.
+306	{0} eski notun henüz tam metni yok. Son eşitleme onu getirir.
+307	Geçiliyor …
+308	Geçildi · hizmet yeniden başlıyor
+309	Geri dön
+310	Not klasörü yeniden asıl kaynak olur ve her dakika okunur. Dosyada yazan şey o zaman yine bilgi dosyasından önce gelir.
+311	Not klasörüne ulaşılamıyor
+312	Değişen veya yeni {0} notu klasöre yaz
+313	Klasör olmadan hiçbir şey geri yazılamaz.
+314	Bu notlar veritabanında değiştirildi veya oluşturuldu. İşaret koymazsan bir sonraki okumada eski dosya kazanır ve değişiklik kaybolur. İşaretlersen dosyaların üzerine yazılır.
+315	Veritabanı ile klasör aynı. Yazılacak bir şey yok.
+316	Önceki CLAUDE.md dosyanı geri getir
+317	CLAUDE.md.old yeniden CLAUDE.md olur.
+318	CLAUDE.md.old yok. Neurogram’ın kısa yönergesi kaldırılır.
+319	CLAUDE.md dosyan Neurogram’a ait değil. Olduğu gibi kalır.
+320	Neurogram’ın kendi oluşturduğu notlar (Gemerkt, Übersicht) bilgi dosyasında kalır.
+321	Geri dönülüyor …
+322	Geri dönüldü · {0} dosya yazıldı
+323	Geri dönüldü
+324	Küçük bilgisayarlar
+325	Dizüstü ve ofis bilgisayarı
+326	Ekran kartlı bilgisayar
+327	Raspberry Pi 5, eski dizüstüler
+328	8 GB bellekten itibaren
+329	4 GB grafik belleğinden veya güçlü işlemciden itibaren
+330	basit
+331	sağlam
+332	iyi
+333	çok iyi
+334	en üst
+335	Bu bilgisayarda çalışır. Büyük modeller de böyle çalışır, ör. Qwen3 Embedding 4B veya 8B. Önce Ollama’ya yükle.
+336	Bu bilgisayarda çalışır. Modeli LM Studio’ya yükle ve sunucuyu orada başlat.
+337	NVIDIA’nın kendi modelleri (build.nvidia.com). Lisansı her model için kontrol et: bazıları yalnızca kişisel kullanım içindir.
+338	Fransız sağlayıcı, sunucular Avrupa’da.
+339	Berlinli sağlayıcı.
+340	Kendi adresin
+341	OpenAI gibi yanıt veren herhangi bir adres (çoğunlukla /v1 ile biter).
+342	· {0} GB grafik belleği
+343	Ekran kartı algılanmadı
+344	{0} GB bellek
+345	Bilgisayarın
+346	Sonuç kalitesi
+347	5 üzerinden {0}, çok dilli açık sıralamalara göre
+348	Maliyet
+349	Yanıt
+350	İndirme
+351	Ekran kartı sürümü
+352	işlemci için daha küçük sürüm
+353	Çalışırken
+354	Model yüklüyken grafik belleği
+355	Model yüklüyken bellek
+356	Üretici
+357	· {0} mn
+358	{0} milyon parametre{1}
+359	, bölüm başına {0} sayı
+360	Lisans: şirketlerde de serbestçe kullanılabilir
+361	Lisans: yalnızca kişisel kullanım
+362	Boyut
+363	Tür
+364	Sözcük tablosu
+365	Sinir ağı
+366	Kendi modelin
+367	Etkin
+368	Önerilen
+369	Sonuç kalitesi, hız ve bellek arasında en iyi denge.
+370	Model klasöründen.
+371	Her zaman hazır
+372	Zaten indirildi
+373	Kurulum sırasında indirilir
+374	İndiriliyor …
+375	Diskte ·
+376	Kaldır
+377	Yalnızca model dosyalarını siler, bilgini silmez.
+378	Emin misin?
+379	İndirilmedi
+380	İndir
+381	Kur
+382	Bir arayüz üzerinden
+383	Kullanımda · {0}
+384	Kuruldu · {0}
+385	Hesabı bu bilgisayardaki başka bir program veya ağdaki bir sağlayıcı yapar. En büyük modeller de böyle çalışır.
+386	Model adı
+387	kayıtlı · korumak için boş bırak
+388	Erişim anahtarı
+389	Bu bilgisayarda kalır: metinler ve sorular bilgisayardan çıkmaz.
+390	Metinlerin bilgisayardan çıkar: {0} bölümün tümü hesaplanmak üzere bir kez bu sağlayıcıya gider (yaklaşık {1} mn token), sonra her soru. Parolalar ve anahtarlar önceden çıkarılmıştır.
+391	Listeyi getir
+392	Adrese hangi modelleri sunduğunu sorar.
+393	Seçilebilecek {0} model
+394	Bağlantıyı sına
+395	Sınanıyor …
+396	Yanıt veriyor · bölüm başına {0} sayı · {1} ms
+397	Arama modeli olarak kullan
+398	Önce bağlantıyı sına.
+399	Metinler gönderilip geçilsin mi?
+400	Sağlayıcı
+401	Adres
+402	Model
+403	Windows hesabınla şifrelenerek saklanır. Yerel programlar anahtar gerektirmez.
+404	Soruyu ve metni ayrı bildir
+405	Bazı sağlayıcılar (NVIDIA) gelenin soru mu yoksa kayıtlı metin mi olduğunu bilmek ister.
+406	ng_…  (erişim oluşturulurken sunucu gösterir)
+407	Bu adres şifresiz ve ağının dışında: anahtar ve sorular yolda okunabilir. Bir https adresi kullan.
+408	Senin sunucun, senin bilgin: sorular oraya gider ve yapay zekanın hatırladıkları tüm cihazların için orada durur.
+409	Sunucuya yalnızca sorun gider. Kendi bilgin burada kalır ve asla yüklenmez.
+410	yalnızca okuma
+411	okuma ve yazma
+412	{0} yanıt veriyor · {1} not · iznin: {2}
+413	Bağlan
+414	Sunucunun adresi; 80 veya 443 kullanmıyorsa bağlantı noktasıyla birlikte.
+415	Windows hesabınla şifrelenerek saklanır. Her kişi kendi anahtarını alır.
+416	Sunucu
+417	Sunucuda bir bellek: tüm cihazların için veya bir ekibin ortak bilgisi olarak.
+418	Cihazlarım
+419	Bilgisayar, dizüstü ve sunucu için tek bilgi. Yapay zekanın hatırladıkları her yerde geçerlidir.
+420	Ekip
+421	Birden çok kişi için ortak bilgi. Herkes kendi belleğini korur ve ortak olana da sorar.
+422	Bağlantıyı kes
+423	Gerçekten kesilsin mi?
+424	· şu anda ulaşılamıyor
+425	Duraklat
+426	bağlı
+427	Her aramada sor
+428	Sunucudan gelen sonuçlar, öyle işaretlenerek eklenir. Sunucu yanıt vermezse kendi araman normal biçimde sürer.
+429	Sonuç
+430	Orada hatırla
+431	Yapay zekanın hatırladıkları sunucuya gider ve tüm cihazlarında geçerli olur. Sunucuya ulaşılamazsa bu cihaz hatırlar.
+432	Yapay zeka oraya yazabilir
+433	Yalnızca açıkça söylersen (“herkes için hatırla”) ve erişimin yazmaya izin veriyorsa. Özel olan sende kalır.
+434	Notları yükle
+435	Gerçekten yüklensin mi?
+436	Yükleniyor … birkaç dakika sürebilir
+437	{0} yeni veya değişen · {1} zaten orada
+438	· {0} atlandı
+439	Bu cihazı yükle
+440	Notlarını (sohbetler hariç) sunucuya kopyalar; böylece diğer cihazların onları bulur. Buradaki dosyaların olduğu gibi kalır. Yinelendiğinde yalnızca değişiklikler gönderilir.
+441	Erişimi değiştir
+442	Kendi sunucunu kur
+443	Docker ile
+444	Docker olan her bilgisayarda çalışır: NAS, mini bilgisayar, kiralık sunucu, Raspberry Pi 5.
+445	Program olarak
+446	Docker olmadan: ngr dosyasını Linux, macOS veya Windows’ta başlat.
+447	Bir cihaz veya kişi için erişim
+448	Yeni anahtarı tam olarak bir kez gösterir. Roller: lesen (okuma), schreiben (yazma), verwalten (yönetme).
+449	Kılavuzun tamamı
+450	Docker, https ve yedekleme için şablonla birlikte.
+451	Aç
+452	Yeniden sıralama
+453	İkinci bir model en iyi sonuçları soruyla birlikte yeniden okur ve gerçekten uygun olanları öne alır. Bir sonucun ne kadar kesin olduğunu da belirler.
+454	İkinci bir model en iyi sonuçları yeniden dikkatle okur. +0,5 sn ve 1,1 GB.
+455	Ekran kartı
+456	{0} · yaklaşık 10× daha hızlı
+457	Uygun bir kart algılanmadı. Hesabı işlemci yapar.
+458	kullanılamıyor
+459	Bellekte tut
+460	Sonra model bellekten çıkarılır ve bellek diğer programlara kalır.
+461	Her zaman
+462	5 dk
+463	15 dk
+464	1 sa
+465	Model yüklü olduğu sürece her yanıt hemen gelir. Bellekten çıkarıldıktan sonra bir sonraki soru birkaç saniye daha uzun sürer.
+466	Klasör seç
+467	Model klasörünü seç
+468	“{0}” devralındı
+469	İçinde tokenizer.json ve bir ONNX ağı olan klasör; Hugging Face’ten geldiği haliyle de olur.
+470	Model klasörü
+471	Tüm sayfalarda ince ayar için ek değerler gösterir. Varsayılan değerler çoğu kişiye uyar.
+472	Claude Code bu bilgisayarda bulunamadı. Ayarlar, kurulur kurulmaz geçerli olur.
+473	Claude Code ile bağla
+474	Neurogram’ı Claude Code kullanıcı ayarlarına ekler. Kapatınca kayıt yeniden kaldırılır.
+475	Yapay zeka iletini okumadan önce Neurogram uygun yerleri arar ve ekler.
+476	Yalnızca kesin sonuçlar metin olarak gelir, zayıflar başlık satırı olarak. Bir oturumda hiçbir şey iki kez gelmez. Yapay zeka gerekirse daha fazlasını getirir.
+477	Seninle ilgili en önemli kalıcı olgular (“Çekirdek” sayfası). Yapay zeka bunları oturum başlarken bir kez alır.
+478	Yapay zeka için araçlar
+479	Yapay zeka kendi başvurabilir
+480	, daha fazla metin getirebilir
+481	ve bir şey hatırlayabilir
+482	her zaman dahil
+483	Kapalı
+484	Yapay zeka {0} dk sakin
+485	Claude Haiku sohbeti okur
+486	Yerel model sohbeti okur
+487	Yazman sohbeti okur
+488	Claude Code’da sohbet
+489	en çok {0} yeni olgu
+490	“Neurogram › Gemerkt” klasörü
+491	Claude Haiku özetler
+492	Yerel model özetler
+493	Yazman özetler
+494	Alan değişti
+495	En çok {0} sözcüklük kart
+496	“Neurogram › Übersicht”
+497	Haiku (tutumlu, önerilen)
+498	Sonnet (daha ayrıntılı)
+499	Claude modeli
+500	Claude aboneliğin üzerinden Claude Code ile, araçsız ve dosyalara erişmeden çalışır. Kullanım kotandan biraz harcar.
+501	ör. qwen2.5:7b
+502	Anahtar kayıtlı
+503	Gerekirse anahtar
+504	Yalnızca anahtar isteyen adresler için. Şifrelenerek saklanır.
+505	Bir adresin ardındaki dil modeli
+506	Bu bilgisayardaki Ollama veya LM Studio ya da OpenAI gibi yanıt veren herhangi bir sağlayıcı. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Yalnızca yapay zeka dinlenirken çalış
+508	Yazman yalnızca yapay zekaya bu kadar süredir bir şey sorulmadıysa ve içe aktarma yapılmıyorsa başlar. Kalanı bir sonraki sefer tamamlar; bilgisayarın ne zaman açık olduğu fark etmez.
+509	10 dk
+510	30 dk
+511	Ayarlar ve sürümler
+512	Yollar, adresler, adlar
+513	Açık görevler
+514	saat {0}
+515	–
+516	Gözden geçirmede geriye bakış
+517	Neurogram sohbetlerinde istek ve düzeltmeleri bu kadar geriye doğru arar.
+518	gün
+519	Sohbet başına olgu
+520	Yazman bir konuşmadan bundan fazlasını kaydetmez.
+521	en fazla {0}
+522	Sohbetin ne kadarı okunur
+523	Sondan başlanarak okunur. Daha fazlası uzun konuşmaları tümüyle kapsar ama kotadan daha çok harcar.
+524	Kısa sohbetleri atla
+525	Çok kısa konuşmalarda kalıcı bir şey nadiren bulunur.
+526	1.500’ün altında
+527	5.000’in altında
+528	karakter
+529	Günlük sohbet
+530	Günde kaç konuşmanın işleneceğini sınırlar. Kalanı yarını bekler.
+531	hepsi
+532	Kayıtların dili
+533	Olgular ve kartlar hangi dilde yazılsın.
+534	kaynak gibi
+535	Almanca
+536	İngilizce
+537	Tarih ekle
+538	Her kayıt “(Stand 19.12.2026)” alır. Böylece yapay zeka bir olgunun ne kadar eski olduğunu görür. Yapay zeka kendi bir şey hatırladığında da geçerlidir.
+539	Çalışma saati
+540	Yazman yalnızca bu zaman aralığında çalışır. İkisinde de aynı saat şu demektir: her zaman.
+541	Kartlar: uzunluk
+542	Kısa kartlar token kazandırır, uzunlar büyük alanları daha iyi kapsar.
+543	sözcük
+544	Kartlar: madde
+545	Bir özet kartında en fazla bu kadar madde olur.
+546	Kartlar: kaç nottan itibaren
+547	Daha küçük alanlar kendi kartını almaz.
+548	Yerel modelin serbestliği
+549	Düşük: nesnel ve her seferinde aynı. Yüksek: daha serbest ifade, ama daha az güvenilir.
+550	nesnel ({0})
+551	orta ({0})
+552	serbest ({0})
+553	Neurogram bunları hatırlasın
+554	Sohbetlerden hangi tür olgular alınır.
+555	Öğrenme için kendi yönergen
+556	Yazmana verilen bir cümle.
+557	ör. Müşteri adlarını her zaman şirketle birlikte belirt
+558	Kartlar için kendi yönergen
+559	ör. Önce sorumlu kişiyi belirt
+560	İstekleri ve düzeltmeleri hatırla
+561	Bir sohbette bir şeyin bundan sonra nasıl olması gerektiğini söylersen veya yapay zekayı düzeltirsen Neurogram cümleni kelimesi kelimesine alır. Yapay zeka, hesap ve maliyet olmadan.
+562	Sohbetlerden yapay zekayla öğren
+563	Bir yazman her konuşmayı bir kez okur ve yeni, kalıcı olguları kaydeder: kararlar, ayarlar, yöntemler. Ancak açıldıktan sonra başlar; eski sohbetlere dokunulmaz.
+564	Ne kadar sıkı
+565	Sıkı: yalnızca açıkça karar verdiğin veya düzelttiğin şeyler. Cömert: yararlı çıkarımlar ve bağlantılar da.
+566	Sıkı
+567	Normal
+568	Cömert
+569	Özet kartlarını yaz
+570	Bir alanda (ör. “Projeler”) bir şey değişince onunla ilgili kısa bir özet yeniden yazılır. {0} belgeden azı olan alanlar özet almaz.
+571	Öğrenilen her şey “Öğrenilen” sayfasında durur ve orada tek tek geri alınabilir. Kendi notların asla değiştirilmez.
+572	Dil
+573	Sistemle aynı ({0})
+574	Hoş geldin
+575	Yapay zeka araçların için bir bellek
+576	Neurogram bilgini hatırlar ve her soruda yapay zekana uygun yerleri verir.
+577	Senin bilgin
+578	Notlar, eski sohbetler
+579	düzenler, bağlar, bulur
+580	Claude Code, Codex, Gemini …
+581	yalnızca uygun olanı alır
+582	Yerel
+583	Her şey bu bilgisayarda kalır
+584	Bilgiyi Obsidian’daki gibi oku
+585	Nasıl büyüdüğünü izle
+586	Bilgi
+587	Bilgi nereden geliyor?
+588	Neurogram yalnızca okur. Dosyaların değişmeden kalır.
+589	Hiçbir şey seçmedin mi? O zaman Neurogram boş başlar ve yapay zekan aracılığıyla dolar.
+590	Arama modeli
+591	Neyle aransın?
+592	Arama modeli her bölümü bir kez sayılara çevirir. Sonradan her zaman değiştirilebilir, kendi modelinle de.
+593	Yapay zeka ne alır?
+594	Daha çok anı daha iyi genel bakış sağlar ama token harcar.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build ve diğerlerini sonradan “Yapay zeka araçları” bölümünden bağlarsın. Hepsi aynı belleği paylaşır.
+596	Öğrenme
+597	Neurogram kendi başına öğrensin mi?
+598	Bunun için metni anlayan bir yazman gerekir. Yazman olmadan her şey içe aktarıldığı gibi kalır.
+599	Genel bakış
+600	Şimdi şunlar olacak
+601	“Kur” ile başlar. Sonra pencere kapatılabilir; arka planda devam eder.
+602	Kuruluyor
+603	Pencereyi kapatabilirsin. Neurogram sağ alttaki bildirim alanında çalışmayı sürdürür.
+604	Arama modeli {0}: {1}
+605	denetle
+606	indir
+607	zaten var
+608	Yeniden sıralayıcı {0}
+609	Bilgi dosyasını oluştur
+610	{0} sohbet
+611	{0} içe aktar
+612	eski dosya kalır
+613	Claude Code kullanıcı ayarları
+614	Oturum açılırken başlat
+615	Windows ile başlat
+616	yalnızca senin hesabın için
+617	Windows’taki “Uygulamalar” üzerinden her şey yeniden kaldırılabilir. Notlarına dokunulmaz.
+618	Arama modelini hazırla
+619	Neurogram yalnızca sözcüklere göre değil, anlama göre arayabilsin diye.
+620	Claude Code’u bağla
+621	Claude bundan sonra uygun anıları alır.
+622	Arka plan hizmetini başlat
+623	Arama modelini yükler ve hazır tutar.
+624	Bilgiyi içe aktar ve anla
+625	Notlar ve sohbetler bölümlere ayrılır ve bir kez hesaplanır. İlk seferde en uzun sürer.
+626	Sürüm
+627	Başlayalım
+628	İleri
+629	Arka planda devam et
+630	modelsiz
+631	Arka plan hizmeti bekleniyor …
+632	Sürüyor …
+633	Hata, bir dakika sonra yeniden denenecek
+634	Birazdan başlıyor …
+635	{0} bölüm
+636	Tamam
+637	Genel bakış
+638	Kaynaklar
+639	Arama
+640	Program
+641	Canlı arka plan
+642	Genel
+643	Arama anlamı kavrasın diye her bölümü bir kez sayılara çevirir. Yalnızca seçtiğin şey indirilir; değiştirince bir kez yeniden hesaplanır.
+644	Şimdi çalıştır
+645	Neurogram bilgisini kendi tamamlar. Yalnızca bilgisayar açıkken ve yapay zeka dinlenirken.
+646	Şimdi içe aktar
+647	İçe aktarma başladı
+648	Okuyucu’da aç
+649	Tüm bilgiyi içeren tek dosya. Dosya Gezgini’nde çift tıklama onu Okuyucu’da açar.
+650	Bilgi nereden geliyor ve nerede duruyor. Dosyaların yalnızca okunur.
+651	Bilgin nerede duruyor
+652	Neurogram nasıl çalışır.
+653	Pencerelerin ve menünün dili. Yapay zekanın aldığı şey notlarının dilinde kalır.
+654	Bildirim alanında görünmeden başlar.
+655	Arka plan hizmeti
+656	Arar, içe aktarır ve arama modelini hazır tutar.
+657	çalışıyor
+658	Neurogram {0} · {1}
+659	tüm kullanıcılar için
+660	senin hesabın için
+661	geliştirme sürümü
+662	Klasörü aç
+663	Başlat
+664	Hizmet başlıyor …
+665	Hizmet kapalı
+666	Yapay zeka hiçbir şey almaz
+667	İçe aktarılıyor
+668	Hazır
+669	· bellekten çıkarıldı
+670	{0} / {1}
+671	{0} yüklü
+672	Hata
+673	tarihsiz
+674	{0} tane daha göster
+675	Dosyalar · {0}
+676	Dosyalar
+677	Henüz bir şey içe aktarılmadı.
+678	Uyan başlık yok. Enter içerikte arar.
+679	{0} tane daha. Daraltmak için daha fazla yaz.
+680	Bilgi dosyası okunamıyor:
+681	Ad (A’dan Z’ye)
+682	Ad (Z’den A’ya)
+683	Değişiklik (önce en yeni)
+684	Değişiklik (önce en eski)
+685	Yapay zekaya sık verilen
+686	Ağaçta sohbetleri gizle
+687	Ağaçta sohbetleri göster
+688	Sekmeyi kapat (Ctrl+W)
+689	Yeni sekme (Ctrl+T)
+690	Yeni sekme
+691	Soldan bir not seç
+692	Ctrl+O
+693	başlığa göre hızlı açar ·
+694	Ctrl+K
+695	içerikte arar
+696	Sunucu yanıt vermiyor:
+697	“{0}” bellekte yok.
+698	Bu not artık yok.
+699	Yeni oluşturuldu
+700	Yeni kart
+701	Açık not yok.
+702	Çevre
+703	{0} komşu
+704	Ana hat
+705	Buraya bağlananlar
+706	Buraya işaret eden not yok.
+707	Bağlantı verdikleri
+708	Bu not bellekte yok
+709	Paylaşan
+710	Alan
+711	Durum
+712	İçe aktarıldı
+713	Yapay zekaya
+714	, son: {0}
+715	henüz hiç
+716	Köken
+717	Neurogram oluşturdu
+718	Özellikler
+719	Geçmiş
+720	Yabancı bilgi dosyası, salt okunur
+721	“{0}” sunucusundan
+722	Claude Code konuşması
+723	{0} sözcük · {1} karakter
+724	{0} geri bağlantı
+725	Tüm alanlar
+726	Neurogram (öğrenilen)
+727	Yabancı dosya: modelsiz anahtar sözcük araması.
+728	Yalnızca bu klasörde ara
+729	Nerede
+730	Kaynak
+731	sohbetlerle
+732	fark etmez
+733	Hafta
+734	Ay
+735	Yıl
+736	Yalnızca bu dönemde değişen notlar
+737	Hızlı
+738	İfade
+739	Ayrıntılı: yeniden sıralayıcıyla, kesinliği gösterir. Hızlı: yeniden sıralayıcı olmadan. İfade: yalnızca tam sözcükler.
+740	Arka plan hizmeti yanıt vermiyor. Neurogram ayarlarından başlat.
+741	Hiçbir şey bulunamadı. Daha az filtre veya başka sözcükler dene.
+742	{0} yer (bu dosyada anahtar sözcük araması)
+743	· ilk 3’ü yapay zekaya ≈ {0} token tutar
+744	, tam notlar ≈ {0} olurdu
+745	Sunucudaki bilgiden
+746	Yeniden sıralayıcı bu yerin soruya uyduğundan bu kadar emin.
+747	Dar
+748	Geniş
+749	Tam genişlik
+750	Not aç: başlığı yaz
+751	seç
+752	aç
+753	Ctrl+Enter
+754	yeni sekmede
+755	Esc
+756	kapat
+757	Henüz boş
+758	açık
+759	Ayarlar
+760	Ağı yeniden sığdır
+761	Grafik ayarları
+762	Pencereyi kapat (Esc)
+763	Neurogram Grafik
+764	· ana ekran
+765	Ana
+766	Tüm ekranlar
+767	Masaüstünde ağ
+768	Arka plan resmin görünür kalır.
+769	Bir ekrana tıkla veya
+771	Opaklık
+772	Nokta boyutu
+773	Fare mıknatısı
+774	Bir nokta fareye doğru yumuşakça eğilir.
+776	Neurogram
+777	Geri
+778	Okuyucu’yu aç
+779	Grafik’i aç
+780	Bağlanıyor …
+781	Dosyalar (kenar çubuğunu aç/kapat)
+782	Claude’un yaptığı gibi ara (Ctrl+K)
+783	Grafik (Ctrl+G)
+784	Hızlı aç (Ctrl+O)
+785	Neurogram ayarlarını aç
+786	Sıralama
+787	Tüm klasörleri daralt
+788	Başlıkları süz
+789	Genişliği değiştirmek için sürükle, çift tıklama sıfırlar
+790	Geri (Alt+Sol)
+791	İleri (Alt+Sağ)
+792	Okuma genişliği
+793	Yazı boyutunu değiştir
+794	Sağ çubuğu aç/kapat
+795	Claude’un soracağı gibi bir soru sor
+796	Ara
+797	Arama yalnızca sözcüklere göre değil, anlama göre bulur.
+798	Daha çok sonuç
+799	Fare tekerleği: yakınlaştır · Sürükle: kaydır · Çift tıklama: aç
+800	Bu not
+801	Çık
+802	Neurogram Ayarlar
+803	Neurogram Okuyucu
+804	{0} – Neurogram Okuyucu
+805	{0}: bilinmeyen model
+806	Bu model şu anda kullanımda.
+807	bilinmeyen hedef
+808	Hizmet başlamıyor. Ayrıntılar: {0}
+809	izin verilmiyor
+810	Bir Neurogram bilgi dosyası değil.
+811	Denenmiş çok yönlü model: anlamı kavrar, “yedekleme” aranınca “backup” da bulunur.
+812	100’den fazla dil
+813	Metin yerlerini bulmaya göre ayarlanmış, BGE-M3 ile aynı boyutta.
+814	70’ten fazla dil
+815	Az bellekli cihazlar için yapılmış ve boyutuna göre çok isabetli.
+817	BGE-M3’ün yarısı kadar ve neredeyse onun kadar isabetli. Başka programların yanında iyi çalışır.
+818	Şirketler için düşünülmüş: yalnızca kullanımı netleştirilmiş verilerle eğitilmiş.
+819	12 dil, Almanca dahil
+820	Zayıf bilgisayarlar için küçük ağ: anlamı kavrar ve neredeyse hiç bellek istemez.
+821	90’dan fazla dil
+822	Şirketler için küçük sürüm, ekran kartı olmadan da hızlı çalışır.
+823	Hesaplamak yerine sözcüklere bakar. Çok hızlı, biraz daha az bulur.
+824	0,1 sn’nin altında
+825	Metin yerlerini bulmak için eğitilmiş. Küçük ve hızlı.
+826	yalnızca İngilizce
+827	En küçük model, çok zayıf bilgisayarlar için.
+828	Anahtar sözcük araması
+829	Yalnızca aynı sözcükleri içeren yerleri bulur. İndirilecek bir şey yok.
+830	her dil
+831	Ayrıntılı yeniden sıralayıcı: soruyu ve bulunan yeri birlikte okur.
+832	Yarı boyutta ve yaklaşık iki kat hızlı, biraz daha az ayrıntılı.
+833	{0} indiriliyor: {1}
+834	Ekran kartı modelleri kaybetti. Yeniden yükleniyorlar.
+835	Ortak bilgi için kurulu bir sunucu yok.
+836	Ortak bilgiye yazma ayarlarda kapatılmış.
+837	Klasör yok: {0}
+838	Tek seferde en fazla 200 not.
+839	Kurulu bir sunucu yok.
+840	Sunucuya yazma kapalı. Önce “Yapay zeka oraya yazabilir” seçeneğini aç.
+841	Dosyalar denetleniyor: {0} / {1} ({2} yeni)
+842	Dosyalar: {0} yeni veya değişen, {1} değişmemiş, {2} kaldırıldı
+843	{0} sn’de bitti ({1} yeni vektör)
+844	Bölümler anlaşılıyor: {0} / {1}
+845	Arama modelinin arayüzü hazır değil.
+846	Bölümler anlaşılıyor: en çok {0} tokenlik grup ({1} bölüm)
+847	Bu sürüm yalnızca işlemcide hesaplar.
+848	Ekran kartı kullanılamıyor, işlemciye geçiliyor: {0}
+849	Model, Neurogram’ın tanımadığı “{0}” girdisini bekliyor.
+850	Modelin çıktısı yok.
+851	Arayüz belirtilmedi.
+852	Adres http:// veya https:// ile başlamalı.
+853	Model belirtilmedi.
+854	Kayıtlı erişim anahtarı okunamıyor. Yeniden gir.
+855	{0} ulaşılamıyor: {1}
+856	Yanıt JSON değil. Adres OpenAI uyumlu bir arayüz mü (çoğunlukla /v1 ile biter)?
+857	yanıt yok
+858	Yanıtta vektör yok.
+859	Arayüz {1} metin için {0} vektör döndürdü.
+860	Arayüz boş bir vektör döndürdü.
+861	Soru ve metin farklı uzunlukta vektörler alıyor.
+862	Claude Code bulunamadı
+863	Claude Code 15 dakika sonra yanıt vermedi.
+864	yerel model belirtilmedi
+865	{0} adresindeki dil modeli yanıt vermiyor: {1}
+866	{0} JSON olarak okunamıyor (yorumlar veya yazım hatası?). Bu yüzden Neurogram dosyayı değiştirmiyor.
+867	{0}: “mcp_servers” orada tek bir değer olarak duruyor. Bu yüzden Neurogram dosyayı değiştirmiyor; kaydı elle ekle.
+868	{0}: “{1}” beklenmeyen bir biçimde. Bu yüzden Neurogram dosyayı değiştirmiyor.
+869	Neurogram bu aracı tanımıyor: {0}
+870	Sunucu adresi http:// veya https:// ile başlamalı.
+871	Sunucunun erişim anahtarı eksik. Ayarlardan yeniden gir.
+872	Sunucuya ulaşılamıyor ({0}).
+873	Sunucu {0} hatasıyla yanıt veriyor. Adres doğru mu?
+874	Zaten bir CLAUDE.md.old var. Önce ona bak ve kaldır: {0}
+875	içe aktarıldı
+876	Yapay zeka araçları
+877	İşlemci
+878	http://192.168.1.20:47800  veya  https://bilgi.ornek.com.tr
+879	“{0}” üzerinden öğreniyor
+880	“{0}” özet kartını yazıyor
+881	Hata: {0} Sonraki deneme saat {1}.
+882	Yapay zekanın dinlenmesini bekliyor
+883	Zaman aralığını bekliyor (saat {0} – {1})
+884	Çalışıyor
+885	Her şey güncel
+886	Uyandırma
+887	Arama modeli belleğe ne zaman alınır. Kodlama aracıyla: Claude Code, Codex, Cursor ve benzerleri açılır açılmaz, yoksa ilk soruda.
+888	Başlangıçta
+889	Kodlama aracıyla
+890	İlk soruda
+891	Bir kodlama aracı açıkken uyanık kal
+892	Dinlenme süresi o zaman modeli bellekten çıkarmaz.
+893	Oyunlara yer aç
+894	Bir oyun veya tam ekran bir program çalışıyorsa ve yapay zeka bir şey sormuyorsa Neurogram belleği ve grafik belleğini boşaltır. Sonra kendiliğinden yeniden hazır olur.
+895	blender, premiere
+896	Bu programlar için de
+897	Programların adları, virgülle ayrılmış.
+898	Hizmet çalışmıyor.
+899	Yüklü ({0}).
+900	Bellekten çıkarıldı: {0}.
+901	Yüklü değil.
+902	Açık: {0}.
+903	Şimdi boşalt
+904	Bellek boş. Bir sonraki soru modeli yeniden yükler.
+905	Bellek
+906	Kenar çubuğunu genişlet
+907	Kenar çubuğunu daralt
+908	Görünüm
+909	Koyu, açık veya sistemin gibi. Tüm pencereler için geçerli.
+910	Koyu
+911	Açık
+912	Sistem
+913	{0} gün
+914	{0} sa
+915	{0} dk
+916	Hizmet
+917	Arka plan hizmeti çalışmıyor.
+918	Şu anda içe aktarıyor.
+919	{0} süredir çalışıyor · sürüm {1}
+920	Modelsiz: yalnızca anahtar sözcük araması.
+921	{0} yüklü ({1}).
+922	{0} bellekten çıkarıldı: {1}. Bellek boş.
+923	{0} bellekten çıkarıldı, bir sonraki soruda yüklenir.
+924	Yeniden sıralayıcı
+925	Bellekten çıkarıldı, bir sonraki soruda yüklenir.
+926	Öğrenme kapalı.
+927	{0} ulaşılamıyor: {1}
+928	{0} bağlı.
+929	Otomatik
+930	Bulut
+931	Daire
+932	Geniş
+933	Beyin
+934	Pencere: bulut. Arka plan: ekranlara geniş yayılır.
+935	Renkli
+936	Karşıt renk
+937	Kendi rengin
+938	Gümüş
+939	Her alanın kendi rengi vardır.
+940	Sisteminin vurgu rengi. Sistem onu kendi seçiyorsa arka plan resmine uyar.
+941	Vurgu renginin karşıtı: arka plan resminden ayrışır.
+942	Tüm alanlar kendi renginin çevresindeki tonlarda.
+943	Neredeyse renksiz, her resme uyar.
+944	Arka plan
+945	Pencere gibi
+946	Arka plan her şeyi buradan alır.
+947	Şunun için ayarla
+948	Pencere
+949	Bilgisayar başında değilken
+950	Fare ve klavye olmadan iki dakika sonra.
+951	Aynı
+952	Daha açık
+953	Daha koyu
+954	Biçim
+955	Yayılım
+956	Değişiklikten sonra döner
+957	Bulut ve daire yavaşça biraz daha döner.
+958	Görüntü
+959	Parlaklık
+960	Çizgi kalınlığı
+961	Adlar
+962	Oklar
+963	Bir bağlantının nereye gittiğini gösterir.
+964	Kuvvetler
+965	Merkeze doğru
+966	İtme
+967	Bağ
+968	Bağlantı uzunluğu
+969	Renkler
+970	Renk tonu
+971	bilinmeyen görünüm: {0}
+972	Arama modelleri bellekten çıkarıldı ({0})
+973	Belleği boşalt
+974	dinlenme süresi
+975	elle boşaltıldı
+976	ilk soruyu bekliyor
+977	bir kodlama aracını veya ilk soruyu bekliyor
+978	bir oyun tam ekran çalışıyor
+979	bir program tam ekran çalışıyor
+980	“{0}” çalışıyor

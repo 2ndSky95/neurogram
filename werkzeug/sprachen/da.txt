@@ -1,0 +1,978 @@
+# Dansk
+1	i dag
+2	i går
+3	De seneste 12 måneder
+4	De seneste 30 dage
+5	Pr. dag
+6	Pr. måned
+7	Forespørgsler
+8	Indsætning, opslag, kerne
+9	Leveret
+10	tokens til din AI
+11	Sparet
+12	tokens · {0} % færre end hele noter
+13	tokens i forhold til hele noter
+14	Lært
+15	nye og supplerede poster
+16	Noter
+17	nye eller ændrede
+18	Chats
+19	leveret
+20	sparet
+21	Nyt i hukommelsen
+22	lært
+23	Forbruget tælles med fra denne version. Så snart din AI søger, fyldes den venstre graf.
+24	Præference
+25	Rettelse
+26	Beslutning
+27	Faktum
+28	Fremgangsmåde
+29	Oplevelse
+30	Opgave
+31	Læring er slået fra. Slå den til under „Læring“.
+32	Intet lært endnu. Neurogram gennemgår dine chats, så snart AI’en hviler.
+33	Kort
+34	Ny
+35	Suppleret
+36	Tjenesten kan ikke nås.
+37	Venter
+38	Kort fra
+39	når AI’en hviler
+40	Aktuelt
+41	Endnu ingen områder med 3 eller flere dokumenter.
+42	+ {0} fra Neurogram
+43	fra din mappe
+44	indlæste samtaler
+45	Afsnit
+46	kun nøgleord
+47	Forbindelser
+48	{0} ting genkendt
+49	I dag til din AI
+50	≈ {0} tokens leveret
+51	intet spurgt endnu
+52	Kerne
+53	af {0} tokens pr. session
+54	slået fra
+55	Poster fra Neurogram og din AI
+56	Vidensfil
+57	én fil, ligger kun hos dig
+58	Baggrundstjenesten svarer ikke. Start den under „Generelt“.
+59	Læser
+60	Læs viden, søg, følg links
+61	Graf
+62	Se, hvordan din hukommelse vokser
+63	Senest lært
+64	Oversigtskort
+65	Sparsomt
+66	Få tokens, kun sikre træffere.
+67	Afbalanceret
+68	Standarden: gode træffere, lidt ballast.
+69	Grundigt
+70	Flere steder, længere tekster.
+71	Maksimalt
+72	Så meget viden som muligt til hvert spørgsmål.
+73	op til {0} steder · højst ≈ {1} tokens pr. besked
+74	Egne værdier
+75	Du har selv finjusteret.
+76	Prøv: stil et spørgsmål, som du ville stille det til din AI
+77	Søger …
+78	måske
+79	Passer efter betydningen, men søgningen er ikke sikker. AI’en får stedet som „måske passende“.
+80	kun titel
+81	AI’en ser kun denne linje og kan hente stedet efter behov.
+82	Chat
+83	Fra serveren
+84	uden omsorterer
+85	Intet sikkert nok. AI’en ville ikke få noget indsat til dette spørgsmål.
+86	AI’en får
+87	≈ {0} tokens
+88	{0} {1} med tekst
+89	sted
+90	steder
+91	, {0} som titel
+92	De hele noter ville være
+93	hvis AI’en selv læste filerne
+94	≈ {0} tokens ved dette spørgsmål
+95	noterne er kortere end uddraget
+96	Tjenesten svarer ikke.
+97	fra
+98	Find
+99	Hvor meget viden der når din AI, og hvordan der søges. Ændringer gælder med det samme.
+100	Til hver besked (automatisk)
+101	Steder pr. besked
+102	Så mange passende steder lægger Neurogram foran hver af dine beskeder. 0 slår indsætningen fra.
+103	Længde pr. sted
+104	Længere steder giver mere sammenhæng, men koster flere tokens.
+105	kort
+106	mellem
+107	lang
+108	meget lang
+109	Fra hvilken sikkerhed
+110	Træffere under det får AI’en ikke som sikre træffere. Højere betyder færre, men mere passende minder.
+111	alt
+112	fra {0}
+113	Formodentlig passende
+114	Passer et sted efter betydningen, men er søgningen ikke sikker: udelad, nævn som titellinje eller giv med kort tekst. Standard: tekst kun for det bedste, og kun når intet andet er sikkert.
+115	udelad
+116	bedste med tekst
+117	alle med tekst
+118	Indsæt sparsomt
+119	Kun sikre træffere kommer som tekst, svagere som titellinje. I én session kommer intet to gange.
+120	Fuld tekst fra sikkerhed
+121	Gælder ved „Indsæt sparsomt“: derunder kommer kun titellinjen.
+122	Flere træffere som titel
+123	Yderligere gode træffere som én linje hver. Koster næsten intet, og AI’en ved, hvad der ellers findes.
+124	ingen
+125	op til {0} linjer
+126	Kendte værdier først
+127	Spørger beskeden om adresse, nummer eller version på en kendt ting, står værdien som én linje allerøverst.
+128	Spring korte beskeder over
+129	„Ja, fortsæt“ har ikke brug for minder. Der søges først fra så mange ord.
+130	søg altid
+131	fra {0} ord
+132	Når AI’en selv slår op
+133	Træffere pr. søgning
+134	Så mange steder leverer værktøjet „erinnern“, når AI’en ikke nævner et tal.
+135	Længde pr. træffer
+136	AI’en kan hente hvert sted helt med „lesen“. Korte uddrag er som regel nok.
+137	Hvordan der søges
+138	Betydning eller ordlyd
+139	Ordlyd rammer præcise begreber som navne og numre. Betydning finder også andre formuleringer.
+140	kun ordlyd
+141	kun betydning
+142	mere ordlyd
+143	mere betydning
+144	afbalanceret
+145	Steder pr. note
+146	Højst så mange steder fra samme note. Færre giver flere forskellige noter.
+147	Chats over for noter
+148	Plejede noter vinder over gamle chats, når begge passer nogenlunde lige godt.
+149	lige meget
+150	chats tæller {0}
+151	Foretræk nyt
+152	Noter, der er ændret i de seneste uger, rykker lidt frem.
+153	let
+154	tydeligt
+155	stærkt
+156	Ofte brugt øverst
+157	Det, AI’en ofte får, rykker et par pladser frem blandt nogenlunde lige gode træffere.
+158	Udelad dubletter
+159	Næsten ens steder (f.eks. samme regel i to noter) kommer kun én gang.
+160	Standardværdier
+161	Profværdier
+162	Kandidater pr. liste
+163	Så mange steder leverer ord- og betydningssøgningen hver, før der blandes. Standard 60.
+164	{0} steder
+165	Omsortereren læser
+166	Så mange af de blandede kandidater læser omsortereren grundigt. Pr. 8 steder ca. 0,1 s på grafikkortet. Standard 24.
+167	Noter som helhed
+168	Hver note har et kartotekskort (titel, mappe, overskrifter, begyndelse). Så mange af de bedst passende noter tager deres bedste steder med. Standard 5.
+169	{0} noter
+170	Vægt på hele noten
+171	Passer en note som helhed til spørgsmålet, tæller dens steder mere. Ved 100 % tæller stedet fra den bedst passende note dobbelt. Standard 100 %.
+172	Tag linkede noter med
+173	Noter, som de bedste træffere henviser til, kommer med som kandidater. Standard 3.
+174	op til {0}
+175	Nulstil
+176	Alle værdier på denne side tilbage til leveringstilstanden.
+177	Gem
+178	Baggrundstjenesten svarer ikke.
+179	af {0} tokens
+180	{0} {1} · ≈ {2} tokens
+181	linje
+182	linjer
+183	Tomt endnu. Så snart Neurogram har gennemgået dine chats, eller du tilføjer en linje nedenfor, står her, hvad AI’en får.
+184	f.eks. Svar på dansk og kort.
+185	Fjern linje
+186	Kerne gemt
+187	Det vigtigste om dig. Din AI får det i begyndelsen af hver session uden at søge efter det.
+188	Kernen er slået fra. Slå den til under „AI-værktøjer“.
+189	Fylder sig selv
+190	Hvad du har sagt
+191	Dine varige ønsker og rettelser fra chats, ordret. Enkelte poster styrer du under „Lært“.
+192	Kort over hukommelsen
+193	Hvilke områder der findes, og hvad der ligger i dem. Så ved AI’en, hvad den kan spørge om.
+194	Senest ændret
+195	Noterne fra de seneste to uger, som én linje.
+196	Plads
+197	Mere plads rummer mere, men koster tokens i hver session.
+198	tokens
+199	Dine faste linjer (står altid allerøverst)
+200	Det får AI’en lige nu
+201	Ændret
+202	Slettet
+203	Fortrudt
+204	Fortryd
+205	Skal denne post stå i kernen, som AI’en får ved sessionens start?
+206	Kerne: automatisk
+207	Kerne: altid
+208	Kerne: aldrig
+209	Gemt
+210	ordret
+211	udledt
+212	Din egen sætning, overtaget uændret.
+213	Udledt af en model ud fra samtalen.
+214	Intet i dette udvalg.
+215	Alle {0}
+216	Præferencer
+217	Rettelser
+218	Beslutninger
+219	Fakta
+220	Fremgangsmåder
+221	Oplevelser
+222	Opgaver
+223	Kort
+224	Andet
+225	Søg i det lærte
+226	Gennemgå chats nu
+227	Søger i dine seneste chats efter varige ønsker og rettelser. Kører ellers af sig selv, når AI’en hviler.
+228	Gennemgår …
+229	Alt, hvad Neurogram eller din AI selv har lagt ind. Fortryd genskaber tilstanden før.
+230	Intet endnu. Neurogram gennemgår dine chats af sig selv, så snart AI’en hviler et stykke tid: varige ønsker („fra nu af altid …“) og rettelser overtages ordret, helt uden AI. Med „Gennemgå chats nu“ går det i gang med det samme.
+231	Forbundet
+232	Fundet
+233	Ikke fundet
+234	Minder til hver besked, kerne ved sessionens start, værktøjer til at slå op og huske.
+235	Flere værktøjer ({0}, ikke fundet her)
+236	{0} forbundet. Genstart én gang.
+237	{0} afbrudt
+238	Lægger selv passende minder foran hver besked og kernen i begyndelsen af hver session. Til det indsætter Neurogram to hooks.
+239	Indsæt automatisk
+240	Skriver et kort, markeret afsnit i slutningen af {0}: hvornår værktøjet skal slå op og huske. Din egen tekst bliver stående.
+241	Henvisning i {0}
+242	Du kan forbinde alligevel; posten venter så på programmet.
+243	Kopiér
+244	Kopieret
+245	Hvilke programmer der bruger din hukommelse. Alle deler den samme viden.
+246	Et andet værktøj
+247	Ethvert værktøj med MCP
+248	Kopiér denne post til værktøjets MCP-indstillinger. På Linux og macOS gøres det samme med „ngr verbinden“.
+249	Hvad værktøjerne får
+250	Kerne ved sessionens start
+251	Det vigtigste om dig, én gang pr. session. Indhold og plads under „Kerne“.
+252	Minder til hver besked
+253	Hvor mange steder, hvor lange og fra hvilken sikkerhed: under „Find“.
+254	Åbn Find
+255	Grænseflade
+256	Uden model
+257	Gemt · tjenesten genstarter
+258	Ikke gemt:
+259	Vælg notemappe
+260	Ingen mappe valgt
+261	Ændr
+262	Vælg
+263	Notemappe
+264	Synkroniseres ikke længere: databasen er originalen.
+265	Markdown-filer, f.eks. en Obsidian-boks. Læses kun.
+266	Claude Code-samtaler
+267	Kun dine spørgsmål og Claudes svar. Adgangskoder og nøgler fjernes først.
+268	Overtag gammel hukommelse
+269	Sparer en ny omregning. Den gamle fil forbliver uændret.
+270	fundet
+271	Luk
+272	Tilbage til notemappen
+273	Skift til database
+274	Skriver hver note som Markdown-fil i en mappe efter dit valg. Vidensfilen forbliver, som den er.
+275	Eksportér som Markdown
+276	Ikke muligt i forhåndsvisningen
+277	Mappe til Markdown-filerne
+278	{0} noter skrevet
+279	Original
+280	Dine Markdown-filer er originalen. Neurogram læser dem hvert minut og søger i dem.
+281	Database
+282	Vidensfilen er originalen. Claude læser, skriver og ændrer direkte i den, uden filer.
+283	Notemappen synkroniseres ikke længere. Den ligger uændret.
+284	Skiftet koster ikke noget og kan fortrydes. Først forklares, hvad der sker.
+285	Tjenesten svarer ikke:
+286	{0} valgt · {1} ved hver sessions start
+287	intet valgt
+288	Erstat CLAUDE.md
+289	Du har ingen CLAUDE.md. Der oprettes intet.
+290	Er allerede den korte anvisning fra Neurogram.
+291	Der findes allerede en CLAUDE.md.old. Ryd den væk først, så virker dette trin.
+292	Din hidtidige anvisning omdøbes til CLAUDE.md.old. I stedet kommer en kort engelsk, som kun fortæller Claude, hvordan den bruger Neurogram.
+293	Hvad skal Claude fortsat altid vide?
+294	Dette stod hidtil i din CLAUDE.md. Afkrydsede linjer kommer i kernen og gælder fortsat i hver session. Regler om notemappen har du ikke længere brug for.
+295	Skift nu
+296	Annullér
+297	Hidtil er dine Markdown-filer originalen og vidensfilen kun deres søgeregister. Efter skiftet er det omvendt.
+298	1. Sidste synkronisering
+299	Notemappen læses én gang til. Derefter står alle {0} noter med fuld tekst i vidensfilen.
+300	2. Vidensfilen bliver originalen
+301	Mappen læses ikke længere fra da af. Den bliver liggende uændret; det, du stadig ændrer der, kommer ikke længere med.
+302	3. Claude arbejder direkte i databasen
+303	Med værktøjerne merken, aendern og loeschen. Det sparer tokens: Claude skal ikke længere læse og skrive hele filer tilbage.
+304	4. Alt kan fortrydes
+305	Hver ændring står under „Lært“ og kan fortrydes enkeltvis. „Eksportér som Markdown“ laver når som helst filer af det igen, og vejen tilbage til mappen står åben.
+306	{0} ældre noter har endnu ingen fuld tekst. Den sidste synkronisering henter den.
+307	Skifter …
+308	Skiftet · tjenesten genstarter
+309	Skift tilbage
+310	Notemappen bliver igen originalen og læses hvert minut. Det, der står i en fil, gælder så igen frem for vidensfilen.
+311	Notemappen kan ikke nås
+312	Skriv {0} ændrede eller nye noter til mappen
+313	Uden mappe kan intet skrives tilbage.
+314	Disse noter er ændret eller oprettet i databasen. Uden flueben vinder den gamle fil ved næste indlæsning, og ændringen går tabt. Med flueben overskrives filerne.
+315	Database og mappe er ens. Der er intet at skrive.
+316	Hent din tidligere CLAUDE.md tilbage
+317	CLAUDE.md.old bliver igen til CLAUDE.md.
+318	Der findes ingen CLAUDE.md.old. Den korte anvisning fra Neurogram fjernes.
+319	Din CLAUDE.md er ikke fra Neurogram. Den forbliver, som den er.
+320	Noter, som Neurogram selv har oprettet (Gemerkt, Übersicht), bliver i vidensfilen.
+321	Skifter tilbage …
+322	Skiftet tilbage · {0} filer skrevet
+323	Skiftet tilbage
+324	Små computere
+325	Bærbar og kontor-pc
+326	Pc med grafikkort
+327	Raspberry Pi 5, ældre bærbare
+328	fra 8 GB arbejdshukommelse
+329	fra 4 GB grafikhukommelse eller stærk processor
+330	enkel
+331	solid
+332	god
+333	meget god
+334	top
+335	Kører på denne pc. Sådan går også de store modeller, f.eks. Qwen3 Embedding 4B eller 8B. Indlæs den først i Ollama.
+336	Kører på denne pc. Indlæs modellen i LM Studio, og start serveren der.
+337	NVIDIAs egne modeller (build.nvidia.com). Tjek licensen for hver model: nogle er kun til privat brug.
+338	Udbyder fra Frankrig, servere i Europa.
+339	Udbyder fra Berlin.
+340	Egen adresse
+341	Enhver adresse, der svarer som OpenAI (ender som regel på /v1).
+342	· {0} GB grafikhukommelse
+343	Intet grafikkort fundet
+344	{0} GB arbejdshukommelse
+345	Din computer
+346	Træfkvalitet
+347	{0} af 5, efter de offentlige ranglister for mange sprog
+348	Koster
+349	Svar
+350	Download
+351	Udgave til grafikkortet
+352	mindre udgave til processoren
+353	I drift
+354	Grafikhukommelse, så længe modellen er indlæst
+355	Arbejdshukommelse, så længe modellen er indlæst
+356	Producent
+357	· {0} mio.
+358	{0} millioner parametre{1}
+359	, {0} tal pr. afsnit
+360	Licens: frit anvendelig også i virksomheder
+361	Licens: kun til privat brug
+362	Størrelse
+363	Type
+364	Ordtabel
+365	Neuralt netværk
+366	Egen model
+367	Aktiv
+368	Anbefalet
+369	Den bedste balance mellem træfkvalitet, tempo og hukommelse.
+370	Fra din modelmappe.
+371	Altid til stede
+372	Allerede hentet
+373	Hentes under opsætningen
+374	Henter …
+375	På disken ·
+376	Fjern
+377	Sletter kun modelfilerne, ikke din viden.
+378	Er du sikker?
+379	Ikke hentet
+380	Hent
+381	Sæt op
+382	Via en grænseflade
+383	I brug · {0}
+384	Sat op · {0}
+385	Et andet program på denne pc eller en udbyder på nettet regner. Sådan kører også de helt store modeller.
+386	Modelnavn
+387	gemt · lad stå tomt for at beholde
+388	Adgangsnøgle
+389	Bliver på denne pc: tekster og spørgsmål forlader ikke computeren.
+390	Dine tekster forlader computeren: alle {0} afsnit går én gang til denne udbyder for at blive omregnet (ca. {1} mio. tokens), derefter hvert spørgsmål. Adgangskoder og nøgler er fjernet først.
+391	Hent liste
+392	Spørger adressen, hvilke modeller den tilbyder.
+393	{0} modeller at vælge imellem
+394	Test forbindelsen
+395	Tester …
+396	Svarer · {0} tal pr. afsnit · {1} ms
+397	Brug som søgemodel
+398	Test først forbindelsen.
+399	Send tekster og skift?
+400	Udbyder
+401	Adresse
+402	Model
+403	Gemmes krypteret med din Windows-konto. Lokale programmer behøver ingen.
+404	Meld spørgsmål og tekst hver for sig
+405	Nogle udbydere (NVIDIA) vil vide, om der kommer et spørgsmål eller en gemt tekst.
+406	ng_…  (vises af serveren, når adgangen oprettes)
+407	Denne adresse er ukrypteret og ligger uden for dit netværk: nøgle og spørgsmål kan blive aflyttet. Brug en https-adresse.
+408	Din server, din viden: spørgsmål går dertil, og det, AI’en husker, ligger der for alle dine enheder.
+409	Til serveren går kun dit spørgsmål. Din egen viden bliver her og uploades aldrig.
+410	kun læse
+411	læse og skrive
+412	{0} svarer · {1} noter · du må {2}
+413	Forbind
+414	Serverens adresse, med port, hvis den ikke bruger 80 eller 443.
+415	Gemmes krypteret med din Windows-konto. Hver person får sin egen.
+416	Server
+417	En hukommelse på en server: til alle dine enheder eller som delt viden for et team.
+418	Mine enheder
+419	Én viden til pc, bærbar og server. Det, AI’en husker, gælder overalt.
+420	Team
+421	Delt viden for flere personer. Hver beholder sin egen hukommelse og spørger også den fælles.
+422	Afbryd
+423	Vil du virkelig afbryde?
+424	· kan ikke nås lige nu
+425	Pause
+426	forbundet
+427	Spørg med ved hver søgning
+428	Træffere fra serveren kommer med, markeret som sådan. Falder serveren ud, fortsætter din egen søgning normalt.
+429	Træffere
+430	Husk der
+431	Det, AI’en husker, havner på serveren og gælder på alle dine enheder. Kan serveren ikke nås, husker denne enhed det.
+432	AI’en må skrive der
+433	Kun hvis du udtrykkeligt siger det („husk for alle“), og din adgang må skrive. Privat bliver hos dig.
+434	Upload noter
+435	Vil du virkelig uploade?
+436	Uploader … det kan tage nogle minutter
+437	{0} nye eller ændrede · {1} er der allerede
+438	· {0} sprunget over
+439	Upload denne enhed
+440	Kopierer dine noter (ingen chats) til serveren, så dine andre enheder kan finde dem. Dine filer her forbliver, som de er. En gentagelse sender kun ændringer.
+441	Ændr adgang
+442	Sæt egen server op
+443	Med Docker
+444	Kører på enhver computer med Docker: NAS, mini-pc, lejet server, Raspberry Pi 5.
+445	Som program
+446	Uden Docker: start filen ngr, på Linux, macOS eller Windows.
+447	Adgang til en enhed eller en person
+448	Viser en ny nøgle præcis én gang. Roller: lesen (læse), schreiben (skrive), verwalten (administrere).
+449	Hele vejledningen
+450	Med skabelon til Docker, https og sikkerhedskopi.
+451	Åbn
+452	Omsortering
+453	En anden model læser de bedste træffere igen sammen med spørgsmålet og bringer dem, der virkelig passer, frem. Bestemmer også, hvor sikker en træffer er.
+454	En anden model læser de bedste træffere grundigt igen. +0,5 s og 1,1 GB.
+455	Grafikkort
+456	{0} · ca. 10× hurtigere
+457	Intet passende fundet. Processoren regner.
+458	ikke tilgængelig
+459	Hold i hukommelsen
+460	Derefter frigives modellen, og hukommelsen bliver fri til andre programmer.
+461	Altid
+462	5 min.
+463	15 min.
+464	1 time
+465	Så længe modellen er indlæst, kommer hvert svar med det samme. Efter frigivelsen tager næste spørgsmål et par sekunder længere.
+466	Vælg mappe
+467	Vælg modelmappe
+468	„{0}“ overtaget
+469	Mappe med tokenizer.json og et ONNX-net, også sådan som den kommer fra Hugging Face.
+470	Modelmappe
+471	Viser ekstra værdier til finjustering på alle sider. Standardværdierne passer til de fleste.
+472	Claude Code blev ikke fundet på denne pc. Indstillingerne virker, så snart det er installeret.
+473	Forbind med Claude Code
+474	Indsætter Neurogram i brugerindstillingerne for Claude Code. Slår du det fra, fjernes posten igen.
+475	Før AI’en læser din besked, søger Neurogram passende steder og lægger dem til.
+476	Kun sikre træffere kommer som tekst, svagere som en titellinje. I én session kommer intet to gange. AI’en henter mere efter behov.
+477	De vigtigste faste fakta om dig (siden „Kerne“). AI’en får dem én gang, når en session starter.
+478	Værktøjer til AI’en
+479	AI’en kan selv slå op
+480	, hente mere tekst
+481	og huske noget
+482	altid med
+483	Fra
+484	AI’en rolig i {0} min.
+485	Claude Haiku læser chatten
+486	Lokal model læser chatten
+487	Skriveren læser chatten
+488	Chat i Claude Code
+489	op til {0} nye fakta
+490	Mappen „Neurogram › Gemerkt“
+491	Claude Haiku opsummerer
+492	Lokal model opsummerer
+493	Skriveren opsummerer
+494	Område ændret
+495	Kort med højst {0} ord
+496	„Neurogram › Übersicht“
+497	Haiku (sparsom, anbefalet)
+498	Sonnet (grundigere)
+499	Claude-model
+500	Kører via dit Claude-abonnement med Claude Code, uden værktøjer og uden adgang til filer. Bruger lidt af din forbrugskvote.
+501	f.eks. qwen2.5:7b
+502	Nøgle gemt
+503	Nøgle, hvis nødvendigt
+504	Kun til adresser, der kræver en nøgle. Gemmes krypteret.
+505	Sprogmodel bag en adresse
+506	Ollama eller LM Studio på denne pc, eller enhver udbyder, der svarer som OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Arbejd først, når AI’en hviler
+508	Skriveren starter kun, hvis AI’en ikke er blevet spurgt om noget så længe, og der ikke indlæses. Det, der bliver liggende, indhenter den næste gang, uanset hvornår pc’en er tændt.
+509	10 min.
+510	30 min.
+511	Indstillinger og versioner
+512	Stier, adresser, navne
+513	Åbne opgaver
+514	kl. {0}
+515	til
+516	Tilbageblik ved gennemgang
+517	Så langt tilbage søger Neurogram i dine chats efter ønsker og rettelser.
+518	dage
+519	Fakta pr. chat
+520	Flere end så mange indsætter skriveren ikke fra én samtale.
+521	højst {0}
+522	Så meget af chatten læses
+523	Der læses fra slutningen. Mere får lange samtaler helt med, men koster mere af kvoten.
+524	Spring korte chats over
+525	Meget korte samtaler indeholder sjældent noget varigt.
+526	under 1.500
+527	under 5.000
+528	tegn
+529	Chats pr. dag
+530	Begrænser, hvor mange samtaler der behandles pr. dag. Resten venter til i morgen.
+531	alle
+532	Posternes sprog
+533	På hvilket sprog fakta og kort skrives.
+534	som kilden
+535	Tysk
+536	Engelsk
+537	Tilføj dato
+538	Hver post får „(Stand 19.12.2026)“. Så ser AI’en, hvor gammelt et faktum er. Gælder også, når AI’en selv husker noget.
+539	Arbejdstid
+540	Skriveren arbejder kun i dette tidsvindue. Samme klokkeslæt begge steder betyder: når som helst.
+541	Kort: længde
+542	Kortere kort sparer tokens, længere rummer store områder bedre.
+543	ord
+544	Kort: punkter
+545	Så mange punkter har et oversigtskort højst.
+546	Kort: fra hvor mange noter
+547	Mindre områder får ikke deres eget kort.
+548	Den lokale models frihed
+549	Lav: nøgternt og ens hver gang. Høj: friere formuleret, men mindre pålideligt.
+550	nøgternt ({0})
+551	mellem ({0})
+552	frit ({0})
+553	Det skal Neurogram huske
+554	Hvilke slags fakta der overtages fra chats.
+555	Egen anvisning til læringen
+556	En sætning, der gives med til skriveren.
+557	f.eks. Nævn altid kundenavne med firma
+558	Egen anvisning til kort
+559	f.eks. Nævn den ansvarlige person først
+560	Husk ønsker og rettelser
+561	Siger du i en chat, hvordan noget skal være fra nu af, eller retter du AI’en, overtager Neurogram din sætning ordret. Uden AI, uden konto, uden omkostninger.
+562	Lær af chats med AI
+563	En skriver læser hver samtale én gang og indsætter nye, varigt gyldige fakta: beslutninger, indstillinger, fremgangsmåder. Starter først, når det slås til; ældre chats forbliver urørte.
+564	Hvor strengt
+565	Strengt: kun det, du udtrykkeligt har besluttet eller rettet. Gavmildt: også nyttige indsigter og sammenhænge.
+566	Strengt
+567	Normalt
+568	Gavmildt
+569	Skriv oversigtskort
+570	Er der ændret noget i et område (f.eks. „Projekter“), skrives en kort oversigt om det på ny. Områder med færre end {0} dokumenter får ingen.
+571	Alt det lærte står på siden „Lært“ og kan fortrydes enkeltvis der. Dine egne noter ændres aldrig.
+572	Sprog
+573	Som systemet ({0})
+574	Velkommen
+575	En hukommelse til dine AI-værktøjer
+576	Neurogram husker din viden og giver din AI de passende steder ved hvert spørgsmål.
+577	Din viden
+578	Noter, gamle chats
+579	ordner, forbinder, finder
+580	Claude Code, Codex, Gemini …
+581	får kun det, der passer
+582	Lokalt
+583	Alt bliver på denne pc
+584	Læs viden som i Obsidian
+585	Se, hvordan den vokser
+586	Viden
+587	Hvor kommer viden fra?
+588	Neurogram læser kun. Dine filer forbliver uændrede.
+589	Intet valgt? Så starter Neurogram tom og fyldes via din AI.
+590	Søgemodel
+591	Hvad skal der søges med?
+592	Søgemodellen omregner hvert afsnit én gang til tal. Kan altid skiftes senere, også til din egen.
+593	Hvad får AI’en?
+594	Flere minder giver bedre overblik, men koster tokens.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build og andre forbinder du bagefter under „AI-værktøjer“. Alle deler den samme hukommelse.
+596	Læring
+597	Skal Neurogram selv lære til?
+598	Det kræver en skriver, der forstår tekst. Uden skriver forbliver alt som indlæst.
+599	Overblik
+600	Det sker der nu
+601	Med „Sæt op“ går det i gang. Vinduet må derefter lukkes, det kører videre i baggrunden.
+602	Sættes op
+603	Du kan lukke vinduet. Neurogram arbejder videre i meddelelsesområdet nederst til højre.
+604	Søgemodel {0} {1}
+605	tjek
+606	hent
+607	er der allerede
+608	Omsorterer {0}
+609	Opret vidensfil
+610	{0} chats
+611	indlæs {0}
+612	den gamle fil bliver
+613	Brugerindstillinger for Claude Code
+614	Start ved login
+615	Start med Windows
+616	kun for din konto
+617	Via „Apps“ i Windows kan alt fjernes igen. Dine noter forbliver urørte.
+618	Gør søgemodellen klar
+619	Så Neurogram kan søge efter betydning, ikke kun efter ord.
+620	Forbind Claude Code
+621	Claude får fra nu af passende minder.
+622	Start baggrundstjenesten
+623	Indlæser søgemodellen og holder den klar.
+624	Indlæs og forstå viden
+625	Noter og chats deles i afsnit og omregnes én gang. Tager længst tid første gang.
+626	Version
+627	Så går vi i gang
+628	Videre
+629	Fortsæt i baggrunden
+630	uden model
+631	Venter på baggrundstjenesten …
+632	Kører …
+633	Fejl, nyt forsøg om et minut
+634	Starter straks …
+635	{0} afsnit
+636	Færdig
+637	Oversigt
+638	Kilder
+639	Søgning
+640	Program
+641	Live-baggrund
+642	Generelt
+643	Omregner hvert afsnit én gang til tal, så søgningen forstår betydning. Der hentes kun det, du vælger; ved et skift omregnes der én gang på ny.
+644	Kør nu
+645	Neurogram supplerer selv sin viden. Kun når pc’en er tændt, og AI’en hviler.
+646	Indlæs nu
+647	Indlæsning startet
+648	Åbn i Læseren
+649	Én fil med al viden. Et dobbeltklik i Stifinder åbner den i Læseren.
+650	Hvor viden kommer fra, og hvor den bor. Dine filer læses kun.
+651	Hvor din viden bor
+652	Hvordan Neurogram kører.
+653	Sproget i vinduerne og menuen. Det, AI’en får, forbliver på dine noters sprog.
+654	Starter usynligt i meddelelsesområdet.
+655	Baggrundstjeneste
+656	Søger, indlæser og holder søgemodellen klar.
+657	kører
+658	Neurogram {0} · {1}
+659	for alle brugere
+660	for din konto
+661	udviklingsversion
+662	Åbn mappe
+663	Start
+664	Tjenesten starter …
+665	Tjeneste fra
+666	AI’en får intet
+667	Indlæser
+668	Klar
+669	· frigivet
+670	{0} af {1}
+671	{0} er indlæst
+672	Fejl
+673	uden dato
+674	vis {0} mere
+675	Filer · {0}
+676	Filer
+677	Intet indlæst endnu.
+678	Ingen titel passer. Enter søger i indholdet.
+679	{0} mere. Skriv mere for at indsnævre.
+680	Vidensfilen kan ikke læses:
+681	Navn (A til Å)
+682	Navn (Å til A)
+683	Ændret (nyeste først)
+684	Ændret (ældste først)
+685	Ofte givet til AI’en
+686	Skjul chats i træet
+687	Vis chats i træet
+688	Luk fane (Ctrl+W)
+689	Ny fane (Ctrl+T)
+690	Ny fane
+691	Vælg en note til venstre
+692	Ctrl+O
+693	åbner hurtigt efter titel ·
+694	Ctrl+K
+695	søger i indholdet
+696	Serveren svarer ikke:
+697	„{0}“ findes ikke i hukommelsen.
+698	Denne note findes ikke længere.
+699	Nyoprettet
+700	Nyt kort
+701	Ingen note åbnet.
+702	Omgivelser
+703	{0} naboer
+704	Disposition
+705	Linket fra
+706	Ingen note peger hertil.
+707	Linker til
+708	Denne note findes ikke i hukommelsen
+709	Delt af
+710	Område
+711	Status
+712	Indlæst
+713	Til AI’en
+714	, senest {0}
+715	aldrig endnu
+716	Oprindelse
+717	oprettet af Neurogram
+718	Egenskaber
+719	Historik
+720	Fremmed vidensfil, kun læsning
+721	Fra serveren „{0}“
+722	Claude Code-samtale
+723	{0} ord · {1} tegn
+724	{0} tilbagehenvisninger
+725	Alle områder
+726	Neurogram (lært)
+727	Fremmed fil: nøgleordssøgning uden model.
+728	Søg kun i denne mappe
+729	Hvor
+730	Kilde
+731	med chats
+732	ligegyldigt
+733	Uge
+734	Måned
+735	År
+736	Kun noter, der er ændret i denne periode
+737	Hurtigt
+738	Ordlyd
+739	Grundigt: med omsorterer, viser sikkerheden. Hurtigt: uden omsorterer. Ordlyd: kun de præcise ord.
+740	Baggrundstjenesten svarer ikke. Start den i Neurograms indstillinger.
+741	Intet fundet. Prøv færre filtre eller andre ord.
+742	{0} steder (nøgleordssøgning i denne fil)
+743	· de første 3 koster AI’en ≈ {0} tokens
+744	, de hele noter ville være ≈ {0}
+745	Fra viden på serveren
+746	Så sikker er omsortereren på, at dette sted passer til spørgsmålet.
+747	Smal
+748	Bred
+749	Fuld bredde
+750	Åbn note: skriv titlen
+751	vælg
+752	åbn
+753	Ctrl+Enter
+754	i ny fane
+755	Esc
+756	luk
+757	Tomt endnu
+758	til
+759	Indstillinger
+760	Tilpas nettet igen
+761	Grafindstillinger
+762	Luk vinduet (Esc)
+763	Neurogram Graf
+764	· hovedskærm
+765	Hoved
+766	Alle skærme
+767	Net på skrivebordet
+768	Dit baggrundsbillede forbliver synligt.
+769	Klik på en skærm eller
+771	Dækkraft
+772	Punktstørrelse
+773	Musemagnet
+774	Et punkt hælder blidt mod musen.
+776	Neurogram
+777	Tilbage
+778	Åbn Læseren
+779	Åbn Grafen
+780	Forbinder …
+781	Filer (sidebjælke til og fra)
+782	Søg, som Claude gør det (Ctrl+K)
+783	Graf (Ctrl+G)
+784	Hurtig åbning (Ctrl+O)
+785	Åbn Neurograms indstillinger
+786	Rækkefølge
+787	Fold alle mapper sammen
+788	Filtrér titler
+789	Træk for at ændre bredden, dobbeltklik nulstiller den
+790	Tilbage (Alt+Venstre)
+791	Frem (Alt+Højre)
+792	Læsebredde
+793	Skift skriftstørrelse
+794	Højre bjælke til og fra
+795	Stil et spørgsmål, som Claude ville stille det
+796	Søg
+797	Søgningen finder efter betydning, ikke kun efter ord.
+798	Flere træffere
+799	Musehjul: zoom · Træk: flyt · Dobbeltklik: åbn
+800	Denne note
+801	Afslut
+802	Neurogram Indstillinger
+803	Neurogram Læser
+804	{0} – Neurogram Læser
+805	{0}: ukendt model
+806	Denne model er i brug lige nu.
+807	ukendt mål
+808	Tjenesten starter ikke. Detaljer i {0}
+809	ikke tilladt
+810	Ikke en Neurogram-vidensfil.
+811	Den gennemprøvede allrounder: forstår betydning, „sikkerhedskopi“ finder også „backup“.
+812	over 100 sprog
+813	Trimmet til at genfinde tekststeder, samme størrelse som BGE-M3.
+814	over 70 sprog
+815	Bygget til enheder med lidt hukommelse og meget træfsikker for sin størrelse.
+817	Halvt så stor som BGE-M3 og næsten lige så træfsikker. God ved siden af andre programmer.
+818	Tænkt til virksomheder: kun trænet med data, hvis brug er afklaret.
+819	12 sprog, også tysk
+820	Det lille net til svage computere: forstår betydning og bruger næsten ingen hukommelse.
+821	over 90 sprog
+822	Den lille udgave til virksomheder, kører også kvikt uden grafikkort.
+823	Slår ord op i stedet for at regne. Meget hurtig, finder lidt mindre.
+824	under 0,1 s
+825	Trænet til at genfinde tekststeder. Lille og hurtig.
+826	kun engelsk
+827	Den mindste model, til meget svage computere.
+828	Nøgleordssøgning
+829	Finder kun steder med de samme ord. Intet at hente.
+830	ethvert sprog
+831	Den grundige omsorterer: læser spørgsmål og fundsted sammen.
+832	Halvt så stor og cirka dobbelt så hurtig, lidt mindre grundig.
+833	Henter {0}: {1}
+834	Grafikkortet har mistet modellerne. De indlæses igen.
+835	Der er ikke sat nogen server til delt viden op.
+836	Skrivning til den delte viden er slået fra i indstillingerne.
+837	Mappen findes ikke: {0}
+838	Højst 200 noter ad gangen.
+839	Der er ikke sat nogen server op.
+840	Skrivning på serveren er slået fra. Slå først „AI’en må skrive der“ til.
+841	Tjekker filer: {0} af {1} ({2} nye)
+842	Filer: {0} nye eller ændrede, {1} uændrede, {2} fjernet
+843	Færdig på {0} s ({1} nye vektorer)
+844	Forstår afsnit: {0} af {1}
+845	Grænsefladen til søgemodellen er ikke klar.
+846	Forstår afsnit: gruppe op til {0} tokens ({1} afsnit)
+847	Denne udgave regner kun på processoren.
+848	Grafikkortet kan ikke bruges, tager processoren: {0}
+849	Modellen forventer inputtet „{0}“, som Neurogram ikke kender.
+850	Modellen har intet output.
+851	Ingen grænseflade angivet.
+852	Adressen skal begynde med http:// eller https://.
+853	Ingen model angivet.
+854	Den gemte adgangsnøgle kan ikke læses. Angiv den igen.
+855	{0} kan ikke nås: {1}
+856	Svaret er ikke JSON. Er adressen en OpenAI-kompatibel grænseflade (ender som regel på /v1)?
+857	intet svar
+858	Svaret indeholder ingen vektorer.
+859	Grænsefladen returnerede {0} vektorer for {1} tekster.
+860	Grænsefladen returnerede en tom vektor.
+861	Spørgsmål og tekst får vektorer af forskellig længde.
+862	Claude Code ikke fundet
+863	Claude Code har ikke svaret efter 15 minutter.
+864	ingen lokal model angivet
+865	Sprogmodellen på {0} svarer ikke: {1}
+866	{0} kan ikke læses som JSON (kommentarer eller en tastefejl?). Neurogram ændrer derfor ikke filen.
+867	{0}: „mcp_servers“ står der som én enkelt værdi. Neurogram ændrer derfor ikke filen; tilføj posten i hånden.
+868	{0}: „{1}“ har en uventet form. Neurogram ændrer derfor ikke filen.
+869	Dette værktøj kender Neurogram ikke: {0}
+870	Serveradressen skal begynde med http:// eller https://.
+871	Adgangsnøglen til serveren mangler. Angiv den igen i indstillingerne.
+872	Serveren kan ikke nås ({0}).
+873	Serveren svarer med fejl {0}. Passer adressen?
+874	Der findes allerede en CLAUDE.md.old. Se på den, og ryd den væk først: {0}
+875	indlæst
+876	AI-værktøjer
+877	Processor
+878	http://192.168.1.20:47800  eller  https://viden.eksempel.dk
+879	Lærer af „{0}“
+880	Skriver oversigtskortet „{0}“
+881	Fejl: {0} Næste forsøg kl. {1}.
+882	Venter, til AI’en hviler
+883	Venter på tidsvinduet (kl. {0} til {1})
+884	Arbejder
+885	Alt er aktuelt
+886	Vækning
+887	Hvornår søgemodellen kommer i hukommelsen. Med kodeværktøj: så snart Claude Code, Codex, Cursor og co. er åbne, ellers ved første spørgsmål.
+888	Ved start
+889	Med kodeværktøj
+890	Ved første spørgsmål
+891	Bliv vågen, så længe et kodeværktøj er åbent
+892	Hviletiden frigiver så ikke modellen.
+893	Gør plads til spil
+894	Kører et spil eller et program i fuld skærm, og AI’en ikke spørger om noget, frigiver Neurogram arbejds- og grafikhukommelse. Bagefter er det klar igen af sig selv.
+895	blender, premiere
+896	Også for disse programmer
+897	Programmernes navne, adskilt med komma.
+898	Tjenesten kører ikke.
+899	Indlæst ({0}).
+900	Frigivet: {0}.
+901	Ikke indlæst.
+902	Åbne: {0}.
+903	Frigiv nu
+904	Hukommelsen er fri. Næste spørgsmål indlæser modellen igen.
+905	Hukommelse
+906	Fold sidebjælken ud
+907	Fold sidebjælken ind
+908	Udseende
+909	Mørkt, lyst eller som dit system. Gælder for alle vinduer.
+910	Mørkt
+911	Lyst
+912	System
+913	{0} dage
+914	{0} t
+915	{0} min
+916	Tjeneste
+917	Baggrundstjenesten kører ikke.
+918	Indlæser lige nu.
+919	Har kørt i {0} · version {1}
+920	Uden model: kun nøgleordssøgning.
+921	{0} er indlæst ({1}).
+922	{0} er frigivet: {1}. Hukommelsen er fri.
+923	{0} er frigivet og indlæses ved næste spørgsmål.
+924	Omsorterer
+925	Frigivet, indlæses ved næste spørgsmål.
+926	Læring er slået fra.
+927	{0} kan ikke nås: {1}
+928	{0} er forbundet.
+929	Auto
+930	Sky
+931	Cirkel
+932	Bred
+933	Hjerne
+934	Vindue: sky. Baggrund: bredt ud over skærmene.
+935	Farverigt
+936	Modfarve
+937	Egen
+938	Sølv
+939	Hvert område har sin egen farve.
+940	Dit systems accentfarve. Den passer til baggrundsbilledet, når systemet selv vælger den.
+941	Accentfarvens modstykke: skiller sig ud fra baggrundsbilledet.
+942	Alle områder i toner omkring din farve.
+943	Næsten farveløst, passer til ethvert billede.
+944	Baggrund
+945	Som vinduet
+946	Baggrunden overtager alt herfra.
+947	Indstil for
+948	Vindue
+949	Når du ikke er ved pc’en
+950	Efter to minutter uden mus og tastatur.
+951	Ens
+952	Lysere
+953	Mørkere
+954	Form
+955	Udstrækning
+956	Drejer efter ændring
+957	Sky og cirkel drejer langsomt et stykke videre.
+958	Visning
+959	Lysstyrke
+960	Linjetykkelse
+961	Navne
+962	Pile
+963	Viser, hvor et link fører hen.
+964	Kræfter
+965	Mod midten
+966	Frastødning
+967	Binding
+968	Linklængde
+969	Farver
+970	Farvetone
+971	ukendt udseende: {0}
+972	Søgemodeller frigivet ({0})
+973	Frigiv hukommelse
+974	hviletid
+975	frigivet i hånden
+976	venter på første spørgsmål
+977	venter på et kodeværktøj eller første spørgsmål
+978	et spil kører i fuld skærm
+979	et program kører i fuld skærm
+980	„{0}“ kører

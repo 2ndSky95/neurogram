@@ -4,6 +4,8 @@ pub mod client;
 pub mod db;
 pub mod katalog;
 pub mod pfade;
+pub mod sprache;
+pub mod system;
 #[cfg(feature = "rechnen")]
 pub mod dienst;
 #[cfg(feature = "rechnen")]

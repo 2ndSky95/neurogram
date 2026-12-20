@@ -3,7 +3,8 @@
 //! Each Windows user runs their own service. It binds 127.0.0.1 on a free port and writes
 //! port + a random key into the user's own data folder; requests without the key are
 //! refused, so another user on the same machine cannot read this user's memory.
-//! Models load on first use and can be unloaded after a quiet time (setting modell_halten_min).
+//! Models load at the start, with a coding tool or on first use (setting modell_laden) and give
+//! their memory back after a quiet time or while a game needs it (see the memory keeper below).
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -49,7 +50,14 @@ pub struct Dienst {
     index: RwLock<Arc<Index>>,
     einb: Mutex<Option<Arc<Einbetter>>>,
     sort: Mutex<Option<Arc<Netz>>>,
-    /// Last search request (any) and last request from Claude (hook or tool).
+    /// Why the models are not in memory right now (None while they are).
+    ruht: Mutex<Option<Ruht>>,
+    /// What the memory keeper saw last on this PC (coding tools, a game in the way).
+    umfeld: Mutex<crate::system::Umfeld>,
+    /// The device the search model ran on last.
+    geraet_zuletzt: Mutex<String>,
+    helfer_laeuft: AtomicBool,
+    /// Last use of a model (any) and last request from Claude (hook or tool).
     benutzt: Mutex<Instant>,
     pub claude_zuletzt: Mutex<Instant>,
     /// Sections each Claude session already got from the automatic injection (not repeated).
@@ -67,6 +75,30 @@ pub struct Dienst {
     letzter_fehler: Mutex<Option<String>>,
     start: Instant,
     beenden: AtomicBool,
+}
+
+/// Why the models were put to rest; decides what wakes them again.
+#[derive(Clone, PartialEq)]
+enum Ruht {
+    /// never loaded yet: the user wants them only when needed
+    Wartet(&'static str),
+    /// unused for the chosen quiet time
+    Ruhe,
+    /// a game or a named program needed the memory
+    ImWeg(String),
+    /// the user pressed "free memory now"
+    Hand,
+}
+
+impl Ruht {
+    fn text(&self) -> String {
+        match self {
+            Ruht::Wartet(t) => t.to_string(),
+            Ruht::Ruhe => "Ruhezeit".into(),
+            Ruht::ImWeg(t) => t.clone(),
+            Ruht::Hand => "von Hand freigegeben".into(),
+        }
+    }
 }
 
 /// The graphics card went away under a loaded model (driver update, standby, a hung device).
@@ -91,10 +123,15 @@ impl Dienst {
         if self.e.suchmodell.is_empty() {
             return None;
         }
+        *self.benutzt.lock().unwrap() = Instant::now();
         let mut g = self.einb.lock().unwrap();
         if g.is_none() {
             match Einbetter::fuer(&self.e) {
-                Ok(Some(e)) => *g = Some(Arc::new(e)),
+                Ok(Some(e)) => {
+                    *self.geraet_zuletzt.lock().unwrap() = e.geraet().to_string();
+                    *g = Some(Arc::new(e));
+                    *self.ruht.lock().unwrap() = None;
+                }
                 Ok(None) => {}
                 Err(f) => {
                     let t = format!("Suchmodell {} nicht geladen: {f}", self.e.suchmodell_name());
@@ -104,6 +141,23 @@ impl Dienst {
             }
         }
         g.clone()
+    }
+
+    /// The search model only if it is in memory. The check that runs every minute must not wake
+    /// a model that was put to rest to free memory.
+    fn einbetter_wach(&self) -> Option<Arc<Einbetter>> {
+        self.einb.lock().unwrap().clone()
+    }
+
+    /// Gives the models' memory back; the next request loads them again.
+    fn entladen(&self, grund: Ruht) -> bool {
+        let einb = self.einb.lock().unwrap_or_else(|p| p.into_inner()).take().is_some();
+        let sort = self.sort.lock().unwrap_or_else(|p| p.into_inner()).take().is_some();
+        if einb || sort {
+            pfade::melden(&format!("Suchmodelle entladen ({})", grund.text()));
+            *self.ruht.lock().unwrap() = Some(grund);
+        }
+        einb || sort
     }
 
     fn sortierer(&self) -> Option<Arc<Netz>> {
@@ -140,7 +194,12 @@ impl Dienst {
 
     /// What the importer needs to turn sections into vectors.
     fn rechner<'a>(&self, einb: &'a Option<Arc<Einbetter>>) -> Rechner<'a> {
-        let gpu = einb.as_ref().is_some_and(|x| x.geraet() == "Grafikkarte");
+        // Not in memory: the importer loads what it needs itself, on the device the model ran on
+        // last, but never on the graphics card while a game needs it.
+        let gpu = match einb {
+            Some(x) => x.geraet() == "Grafikkarte",
+            None => *self.geraet_zuletzt.lock().unwrap() == "Grafikkarte" && self.umfeld.lock().unwrap().im_weg.is_none(),
+        };
         Rechner { modelle: self.e.modelle(), modell: self.e.suchmodell.clone(), id: self.e.vektor_id().unwrap_or_default(), gpu, abfrage: einb.as_deref() }
     }
 
@@ -154,7 +213,8 @@ impl Dienst {
         };
         let lauf = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<einlesen::Ergebnis> {
             let con = crate::db::oeffnen(&self.db)?;
-            let einb = self.einbetter();
+            // a model behind an address costs no memory here; a local one stays at rest
+            let einb = if alles_neu || self.e.suchmodell == pfade::FERN { self.einbetter() } else { self.einbetter_wach() };
             let r = self.rechner(&einb);
             let erg = einlesen::importieren(&con, &self.e, &r, alles_neu, &melden)?;
             if erg.neu > 0 || erg.entfernt > 0 || erg.vektoren > 0 || alles_neu {
@@ -229,6 +289,9 @@ impl Dienst {
             "modell_fehler": *self.modell_fehler.lock().unwrap(),
             "geraet": einb,
             "geladen": einb.is_some(),
+            "ruht": self.ruht.lock().unwrap().as_ref().map(|r| r.text()),
+            "umfeld": *self.umfeld.lock().unwrap(),
+            "helfer_laeuft": self.helfer_laeuft.load(Ordering::Relaxed),
             "nachsortierer": self.sort.lock().unwrap().as_ref().map(|s| s.geraet),
             "datenbank": self.db,
             "notizen": self.e.notizen,
@@ -678,6 +741,7 @@ impl Dienst {
                 let (erg, meldungen) = self.abgleichen(d["neu"].as_bool().unwrap_or(false))?;
                 Ok(json!({"ergebnis": erg, "meldungen": meldungen}))
             }
+            "/freigeben" => Ok(json!({"frei": self.entladen(Ruht::Hand)})),
             "/beenden" => {
                 self.beenden.store(true, Ordering::SeqCst);
                 Ok(json!({"ok": true}))
@@ -720,6 +784,10 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
         index: RwLock::new(Arc::new(Index::laden(&crate::db::oeffnen(&e.datenbank())?, None)?)),
         einb: Mutex::new(None),
         sort: Mutex::new(None),
+        ruht: Mutex::new(None),
+        umfeld: Mutex::new(crate::system::umfeld(&e)),
+        geraet_zuletzt: Mutex::new(String::new()),
+        helfer_laeuft: AtomicBool::new(false),
         benutzt: Mutex::new(Instant::now()),
         claude_zuletzt: Mutex::new(Instant::now()),
         gezeigt: Mutex::new(Default::default()),
@@ -735,9 +803,23 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
         beenden: AtomicBool::new(false),
     });
     d.index_neu(&d.lesen.lock().unwrap())?;
-    // Load models now, so the first question is fast.
-    let geraet = d.einbetter().map(|x| x.geraet()).unwrap_or("ohne Modell");
-    d.sortierer();
+    // Load the models now, so the first question is fast. Unless the user wants them only when
+    // needed, or a game has the memory right now.
+    let (werkzeug, im_weg) = { let u = d.umfeld.lock().unwrap(); (!u.werkzeuge.is_empty(), u.im_weg.clone()) };
+    let geraet = if let Some(g) = im_weg {
+        *d.ruht.lock().unwrap() = Some(Ruht::ImWeg(g));
+        "noch nicht geladen"
+    } else if e.modell_laden == "bedarf" {
+        *d.ruht.lock().unwrap() = Some(Ruht::Wartet("wartet auf die erste Frage"));
+        "noch nicht geladen"
+    } else if e.modell_laden == "werkzeug" && !werkzeug {
+        *d.ruht.lock().unwrap() = Some(Ruht::Wartet("wartet auf ein Coding-Tool oder die erste Frage"));
+        "noch nicht geladen"
+    } else {
+        let g = d.einbetter().map(|x| x.geraet()).unwrap_or("ohne Modell");
+        d.sortierer();
+        g
+    };
     pfade::melden(&format!("Dienst {VERSION}: {} Abschnitte, {} {geraet} ({:?})", d.index.read().unwrap().anzahl(), e.suchmodell_name(), t.elapsed()));
 
     let server = tiny_http::Server::http(("127.0.0.1", e.port()))
@@ -762,27 +844,57 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             std::thread::sleep(ABGLEICH);
         }
     });
-    // Unload models after the chosen quiet time (frees graphics memory).
-    if e.modell_halten_min > 0 {
-        let w = d.clone();
-        std::thread::spawn(move || {
-            loop {
-                std::thread::sleep(Duration::from_secs(30));
-                let ruhig = w.benutzt.lock().unwrap().elapsed() > Duration::from_secs(60 * w.e.modell_halten_min as u64);
-                if ruhig && !w.importiert_gerade() && w.einb.lock().unwrap().is_some() {
-                    *w.einb.lock().unwrap() = None;
-                    *w.sort.lock().unwrap() = None;
-                    pfade::melden("Suchmodelle entladen (Ruhezeit)");
+    // Memory keeper: gives the models' memory back while they are unused or in the way of a
+    // game, and has them ready again when a coding tool opens or the game is over.
+    let w = d.clone();
+    std::thread::spawn(move || {
+        let mut werkzeug_vorher = !w.umfeld.lock().unwrap().werkzeuge.is_empty();
+        loop {
+            std::thread::sleep(Duration::from_secs(20));
+            let u = crate::system::umfeld(&w.e);
+            *w.umfeld.lock().unwrap() = u.clone();
+            let werkzeug = !u.werkzeuge.is_empty();
+            let still = w.benutzt.lock().unwrap().elapsed();
+            let geladen = w.einb.lock().unwrap().is_some() || w.sort.lock().unwrap().is_some();
+            if geladen {
+                if w.importiert_gerade() {
+                    // reading in needs the model: leave it
+                } else if let Some(grund) = &u.im_weg {
+                    if still > Duration::from_secs(u.frist) {
+                        w.entladen(Ruht::ImWeg(grund.clone()));
+                    }
+                } else if w.e.modell_halten_min > 0
+                    && still > Duration::from_secs(60 * w.e.modell_halten_min as u64)
+                    && !(w.e.halten_werkzeug && werkzeug)
+                {
+                    w.entladen(Ruht::Ruhe);
+                }
+            } else if u.im_weg.is_none() && !w.e.suchmodell.is_empty() {
+                let grund = w.ruht.lock().unwrap().clone();
+                let wecken = match grund {
+                    // the game is over: be ready again, as the user set it up
+                    Some(Ruht::ImWeg(_)) => w.e.modell_laden == "start" || (w.e.modell_laden == "werkzeug" && werkzeug),
+                    // a coding tool was just opened
+                    Some(Ruht::Wartet(_)) | Some(Ruht::Ruhe) => w.e.modell_laden == "werkzeug" && werkzeug && !werkzeug_vorher,
+                    // freed by hand, or it could not be loaded: only a request loads it
+                    Some(Ruht::Hand) | None => false,
+                };
+                if wecken {
+                    w.einbetter();
+                    w.sortierer();
                 }
             }
-        });
-    }
+            werkzeug_vorher = werkzeug;
+        }
+    });
     // Helper: learning from finished chats and overview cards, only while Claude is quiet.
     let w = d.clone();
     std::thread::spawn(move || {
         loop {
             std::thread::sleep(Duration::from_secs(60));
+            w.helfer_laeuft.store(true, Ordering::Relaxed);
             helfer::ein_schritt(&w, false);
+            w.helfer_laeuft.store(false, Ordering::Relaxed);
         }
     });
 

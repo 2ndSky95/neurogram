@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.0-6f42c1" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/version-0.5.0-6f42c1" alt="Version 0.5.0">
   <img src="https://img.shields.io/badge/programm-Windows%20%7C%20Linux%20%7C%20macOS-0078d4" alt="Windows, Linux, macOS">
   <img src="https://img.shields.io/badge/server-Linux%20%7C%20macOS%20%7C%20Docker%20%7C%20ARM64-e95420" alt="Server">
   <img src="https://img.shields.io/badge/lizenz-MIT-2ea44f" alt="MIT">
@@ -124,8 +124,12 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 |---|---|
 | **Einstellungen** | Einrichtungs-Assistent und alle Optionen. Profi-Werte lassen sich ein- und ausblenden. |
 | **Reader** | Eigenes Fenster mit eigenem Symbol: Ordnerbaum, Reiter, Schnellwahl, Suche mit Filtern, Gliederung, Rückverweise, Nachbarschaft als Netz, Grafik-Ansicht. Seitenleisten lassen sich ziehen und ausblenden. |
-| **Grafik** | Das Gedächtnis als Netz. Lesen, Hinzufügen und Löschen werden sichtbar. |
+| **Grafik** | Das Gedächtnis als Netz. Lesen, Hinzufügen und Löschen werden sichtbar. Formen (Wolke, Kreis, Weit, Gehirn), Kräfte und Farben sind einstellbar. |
 | **Live-Hintergrund** | Nur Windows: die Netzansicht als Desktop-Hintergrund, auch transparent und über mehrere Monitore. Zeigt keine Namen. |
+
+- **27 Sprachen:** Die Fenster folgen der Sprache des Systems, sonst Englisch, und lassen sich umstellen. Die Übersetzungen sind maschinell erstellt; Korrekturen sind willkommen (`werkzeug/sprachen/`).
+- **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
+- **Macht Platz:** Läuft ein Spiel oder ein Vollbild-Programm und die KI fragt nichts, gibt Neurogram Arbeitsspeicher und Grafikspeicher frei. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.
 
 ## Suchmodelle
 

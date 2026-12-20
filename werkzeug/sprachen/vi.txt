@@ -1,0 +1,978 @@
+# Tiếng Việt
+1	hôm nay
+2	hôm qua
+3	12 tháng gần đây
+4	30 ngày gần đây
+5	Theo ngày
+6	Theo tháng
+7	Yêu cầu
+8	Chèn, tra cứu, lõi
+9	Đã cung cấp
+10	token cho AI của bạn
+11	Đã tiết kiệm
+12	token · ít hơn {0} % so với ghi chú đầy đủ
+13	token so với ghi chú đầy đủ
+14	Đã học
+15	mục mới và mục được bổ sung
+16	Ghi chú
+17	mới hoặc đã sửa
+18	Trò chuyện
+19	đã cung cấp
+20	đã tiết kiệm
+21	Mới trong bộ nhớ
+22	đã học
+23	Mức dùng được tính từ phiên bản này. Khi AI của bạn bắt đầu tìm, biểu đồ bên trái sẽ đầy dần.
+24	Sở thích
+25	Chỉnh sửa
+26	Quyết định
+27	Sự thật
+28	Cách làm
+29	Kinh nghiệm
+30	Việc cần làm
+31	Việc học đang tắt. Bật trong “Học”.
+32	Chưa học được gì. Neurogram sẽ xem lại các cuộc trò chuyện của bạn khi AI nghỉ.
+33	Thẻ
+34	Mới
+35	Đã bổ sung
+36	Không kết nối được dịch vụ.
+37	Đang chờ
+38	Thẻ đang tắt
+39	khi AI nghỉ
+40	Mới nhất
+41	Chưa có khu vực nào có từ 3 tài liệu trở lên.
+42	+ {0} từ Neurogram
+43	từ thư mục của bạn
+44	cuộc hội thoại đã nạp
+45	Đoạn
+46	chỉ từ khóa
+47	Liên kết
+48	nhận ra {0} đối tượng
+49	Hôm nay cho AI của bạn
+50	đã cung cấp ≈ {0} token
+51	chưa có câu hỏi nào
+52	Lõi
+53	trên {0} token mỗi phiên
+54	đã tắt
+55	Mục do Neurogram và AI của bạn ghi
+56	Tệp tri thức
+57	một tệp, chỉ nằm ở chỗ bạn
+58	Dịch vụ nền không phản hồi. Khởi động trong “Chung”.
+59	Trình đọc
+60	Đọc tri thức, tìm kiếm, theo liên kết
+61	Đồ thị
+62	Xem bộ nhớ của bạn lớn lên
+63	Học gần đây
+64	Thẻ tổng quan
+65	Tiết kiệm
+66	Ít token, chỉ kết quả chắc chắn.
+67	Cân bằng
+68	Mặc định: kết quả tốt, ít phần thừa.
+69	Kỹ lưỡng
+70	Nhiều đoạn trích hơn, văn bản dài hơn.
+71	Tối đa
+72	Nhiều tri thức nhất có thể cho mỗi câu hỏi.
+73	tối đa {0} đoạn trích · nhiều nhất ≈ {1} token mỗi tin nhắn
+74	Giá trị riêng
+75	Bạn đã tự tinh chỉnh.
+76	Thử xem: đặt một câu hỏi như khi bạn hỏi AI của mình
+77	Đang tìm …
+78	có thể
+79	Khớp về nghĩa, nhưng tìm kiếm chưa chắc chắn. AI nhận đoạn trích này dưới dạng “có thể phù hợp”.
+80	chỉ tiêu đề
+81	AI chỉ thấy dòng này và có thể lấy đoạn trích khi cần.
+82	Trò chuyện
+83	Từ máy chủ
+84	không dùng bộ xếp hạng lại
+85	Không có gì đủ chắc chắn. Với câu hỏi này AI sẽ không được chèn gì.
+86	AI nhận được
+87	≈ {0} token
+88	{0} {1} kèm văn bản
+89	đoạn trích
+90	đoạn trích
+91	, {0} dưới dạng tiêu đề
+92	Ghi chú đầy đủ sẽ là
+93	nếu AI tự đọc các tệp
+94	≈ {0} token cho câu hỏi này
+95	ghi chú ngắn hơn các đoạn trích
+96	Dịch vụ không phản hồi.
+97	tắt
+98	Tìm thấy
+99	Bao nhiêu tri thức đến với AI của bạn và cách tìm kiếm. Thay đổi có hiệu lực ngay.
+100	Với mỗi tin nhắn (tự động)
+101	Đoạn trích mỗi tin nhắn
+102	Neurogram đặt chừng này đoạn trích phù hợp trước mỗi tin nhắn của bạn. 0 sẽ tắt việc chèn.
+103	Độ dài mỗi đoạn trích
+104	Đoạn trích dài hơn cho nhiều ngữ cảnh hơn nhưng tốn nhiều token hơn.
+105	ngắn
+106	vừa
+107	dài
+108	rất dài
+109	Từ độ chắc chắn nào
+110	Kết quả thấp hơn mức này sẽ không đến AI dưới dạng kết quả chắc chắn. Cao hơn nghĩa là ít ký ức hơn nhưng trúng hơn.
+111	tất cả
+112	từ {0}
+113	Có thể phù hợp
+114	Khi một đoạn trích khớp về nghĩa nhưng tìm kiếm chưa chắc: bỏ qua, nêu dưới dạng dòng tiêu đề, hoặc đưa kèm văn bản ngắn. Mặc định: chỉ đoạn tốt nhất có văn bản, và chỉ khi không có gì khác chắc chắn.
+115	bỏ qua
+116	đoạn tốt nhất kèm văn bản
+117	tất cả kèm văn bản
+118	Chèn tiết kiệm
+119	Chỉ kết quả chắc chắn đến dưới dạng văn bản, kết quả yếu hơn là dòng tiêu đề. Trong một phiên không có gì đến hai lần.
+120	Văn bản đầy đủ từ độ chắc chắn
+121	Áp dụng cho “Chèn tiết kiệm”: thấp hơn mức này chỉ có dòng tiêu đề.
+122	Kết quả khác dưới dạng tiêu đề
+123	Các kết quả tốt khác, mỗi kết quả một dòng. Gần như không tốn gì, và AI biết còn có gì nữa.
+124	không có
+125	tối đa {0} dòng
+126	Giá trị đã biết lên trước
+127	Nếu tin nhắn hỏi địa chỉ, số hoặc phiên bản của một đối tượng đã biết, giá trị đó được đặt trên cùng thành một dòng.
+128	Bỏ qua tin nhắn ngắn
+129	“Ừ, tiếp đi” thì không cần ký ức. Chỉ tìm khi có từ chừng này từ trở lên.
+130	luôn tìm
+131	từ {0} từ
+132	Khi AI tự tra cứu
+133	Kết quả mỗi lần tìm
+134	Công cụ “erinnern” trả về chừng này đoạn trích khi AI không nêu số lượng.
+135	Độ dài mỗi kết quả
+136	AI có thể lấy toàn bộ mỗi đoạn trích bằng “lesen”. Phần trích ngắn thường là đủ.
+137	Cách tìm kiếm
+138	Nghĩa hay câu chữ
+139	Câu chữ bắt được các từ chính xác như tên và số. Nghĩa còn tìm ra những cách diễn đạt khác.
+140	chỉ câu chữ
+141	chỉ nghĩa
+142	thiên về câu chữ
+143	thiên về nghĩa
+144	cân bằng
+145	Đoạn trích mỗi ghi chú
+146	Nhiều nhất chừng này đoạn trích từ cùng một ghi chú. Ít hơn sẽ cho nhiều ghi chú khác nhau hơn.
+147	Trò chuyện so với ghi chú
+148	Ghi chú được chăm chút sẽ thắng cuộc trò chuyện cũ khi cả hai khớp gần như nhau.
+149	như nhau
+150	trọng số trò chuyện {0}
+151	Ưu tiên cái mới
+152	Ghi chú được sửa trong vài tuần gần đây sẽ nhích lên một chút.
+153	nhẹ
+154	rõ
+155	mạnh
+156	Hay dùng lên trên
+157	Thứ AI thường nhận sẽ nhích lên vài bậc giữa các kết quả tốt ngang nhau.
+158	Bỏ phần trùng lặp
+159	Các đoạn trích gần như giống nhau (vd. cùng một quy tắc trong hai ghi chú) chỉ đến một lần.
+160	Giá trị mặc định
+161	Giá trị chuyên sâu
+162	Ứng viên mỗi danh sách
+163	Tìm theo từ và tìm theo nghĩa mỗi bên trả về chừng này đoạn trích trước khi được trộn. Mặc định 60.
+164	{0} đoạn trích
+165	Bộ xếp hạng lại đọc
+166	Bộ xếp hạng lại đọc kỹ chừng này ứng viên đã trộn. Mỗi 8 đoạn trích mất khoảng 0,1 giây trên card đồ họa. Mặc định 24.
+167	Ghi chú như một tổng thể
+168	Mỗi ghi chú có một thẻ mục lục (tiêu đề, thư mục, đề mục, phần mở đầu). Chừng này ghi chú khớp nhất sẽ mang theo đoạn trích tốt nhất của mình. Mặc định 5.
+169	{0} ghi chú
+170	Trọng số của ghi chú tổng thể
+171	Khi cả ghi chú khớp với câu hỏi, các đoạn trích của nó được tính nặng hơn. Ở 100 %, đoạn trích của ghi chú khớp nhất được tính gấp đôi. Mặc định 100 %.
+172	Lấy kèm ghi chú được liên kết
+173	Các ghi chú mà kết quả tốt nhất trỏ tới sẽ được thêm làm ứng viên. Mặc định 3.
+174	tối đa {0}
+175	Đặt lại
+176	Mọi giá trị trên trang này trở về trạng thái ban đầu.
+177	Lưu
+178	Dịch vụ nền không phản hồi.
+179	trên {0} token
+180	{0} {1} · ≈ {2} token
+181	dòng
+182	dòng
+183	Còn trống. Khi Neurogram xem xong các cuộc trò chuyện của bạn hoặc bạn thêm một dòng bên dưới, ở đây sẽ hiện những gì AI nhận được.
+184	vd. Trả lời bằng tiếng Việt và ngắn gọn.
+185	Xóa dòng
+186	Đã lưu lõi
+187	Điều quan trọng nhất về bạn. AI của bạn nhận nó ở đầu mỗi phiên mà không cần tìm.
+188	Lõi đang tắt. Bật trong “Công cụ AI”.
+189	Tự điền
+190	Điều bạn đã nói
+191	Những mong muốn lâu dài và chỉnh sửa của bạn từ các cuộc trò chuyện, nguyên văn. Từng mục được quản lý trong “Đã học”.
+192	Bản đồ bộ nhớ
+193	Có những khu vực nào và trong đó có gì. Nhờ vậy AI biết có thể hỏi gì.
+194	Sửa gần đây
+195	Ghi chú của hai tuần qua, mỗi ghi chú một dòng.
+196	Dung lượng
+197	Nhiều dung lượng thì chứa được nhiều hơn nhưng tốn token ở mỗi phiên.
+198	token
+199	Các dòng cố định của bạn (luôn nằm trên cùng)
+200	Đây là thứ AI đang nhận
+201	Đã sửa
+202	Đã xóa
+203	Đã hoàn tác
+204	Hoàn tác
+205	Mục này có nên nằm trong lõi mà AI nhận khi bắt đầu phiên không?
+206	Lõi: tự động
+207	Lõi: luôn luôn
+208	Lõi: không bao giờ
+209	Đã lưu
+210	nguyên văn
+211	suy ra
+212	Câu của chính bạn, lấy nguyên không đổi.
+213	Do một mô hình suy ra từ cuộc hội thoại.
+214	Không có gì trong lựa chọn này.
+215	Tất cả {0}
+216	Sở thích
+217	Chỉnh sửa
+218	Quyết định
+219	Sự thật
+220	Cách làm
+221	Kinh nghiệm
+222	Việc cần làm
+223	Thẻ
+224	Khác
+225	Tìm trong phần đã học
+226	Xem lại trò chuyện ngay
+227	Tìm các mong muốn lâu dài và chỉnh sửa trong những cuộc trò chuyện gần đây. Bình thường việc này tự chạy khi AI nghỉ.
+228	Đang xem lại …
+229	Mọi thứ Neurogram hoặc AI của bạn tự ghi vào. Hoàn tác sẽ khôi phục trạng thái trước đó.
+230	Chưa có gì. Neurogram tự xem lại các cuộc trò chuyện của bạn khi AI nghỉ một lúc: mong muốn lâu dài (“từ giờ luôn …”) và chỉnh sửa được lấy nguyên văn, hoàn toàn không cần AI. “Xem lại trò chuyện ngay” sẽ bắt đầu luôn.
+231	Đã kết nối
+232	Đã tìm thấy
+233	Không tìm thấy
+234	Ký ức cho mỗi tin nhắn, lõi khi bắt đầu phiên, công cụ để tra cứu và ghi nhớ.
+235	Công cụ khác ({0}, không tìm thấy ở đây)
+236	Đã kết nối {0}. Hãy khởi động lại một lần.
+237	Đã ngắt {0}
+238	Tự đặt ký ức phù hợp trước mỗi tin nhắn và lõi ở đầu mỗi phiên. Để làm vậy Neurogram ghi thêm hai hook.
+239	Tự động chèn
+240	Ghi một đoạn ngắn có đánh dấu vào cuối {0}: khi nào công cụ nên tra cứu và ghi nhớ. Phần văn bản của bạn vẫn giữ nguyên.
+241	Hướng dẫn trong {0}
+242	Bạn vẫn có thể kết nối; mục này sẽ chờ chương trình.
+243	Sao chép
+244	Đã sao chép
+245	Những chương trình nào dùng bộ nhớ của bạn. Tất cả dùng chung một tri thức.
+246	Công cụ khác
+247	Mọi công cụ có MCP
+248	Sao chép mục này vào cài đặt MCP của công cụ. Trên Linux và macOS, “ngr verbinden” làm việc tương tự.
+249	Công cụ nhận được gì
+250	Lõi khi bắt đầu phiên
+251	Điều quan trọng nhất về bạn, mỗi phiên một lần. Nội dung và dung lượng ở “Lõi”.
+252	Ký ức cho mỗi tin nhắn
+253	Bao nhiêu đoạn trích, dài bao nhiêu và từ độ chắc chắn nào: ở “Tìm thấy”.
+254	Mở Tìm thấy
+255	Giao diện kết nối
+256	Không có mô hình
+257	Đã lưu · dịch vụ đang khởi động lại
+258	Chưa lưu:
+259	Chọn thư mục ghi chú
+260	Chưa chọn thư mục
+261	Đổi
+262	Chọn
+263	Thư mục ghi chú
+264	Không còn đồng bộ: cơ sở dữ liệu là bản gốc.
+265	Tệp Markdown, vd. một kho Obsidian. Chỉ được đọc.
+266	Hội thoại Claude Code
+267	Chỉ câu hỏi của bạn và câu trả lời của Claude. Mật khẩu và khóa được loại bỏ trước.
+268	Tiếp nhận bộ nhớ cũ
+269	Khỏi phải tính lại. Tệp cũ vẫn không đổi.
+270	đã tìm thấy
+271	Đóng
+272	Quay lại thư mục ghi chú
+273	Chuyển sang cơ sở dữ liệu
+274	Ghi mỗi ghi chú thành tệp Markdown vào thư mục bạn chọn. Tệp tri thức giữ nguyên.
+275	Xuất dạng Markdown
+276	Không thực hiện được trong bản xem trước
+277	Thư mục cho các tệp Markdown
+278	Đã ghi {0} ghi chú
+279	Bản gốc
+280	Các tệp Markdown của bạn là bản gốc. Neurogram nạp chúng mỗi phút và tìm trong đó.
+281	Cơ sở dữ liệu
+282	Tệp tri thức là bản gốc. Claude đọc, ghi và sửa trực tiếp trong đó, không qua tệp.
+283	Thư mục ghi chú không còn được đồng bộ. Nó vẫn nằm đó không đổi.
+284	Việc chuyển không tốn gì và có thể hoàn tác. Trước tiên sẽ giải thích điều gì diễn ra.
+285	Dịch vụ không phản hồi:
+286	đã chọn {0} · {1} ở đầu mỗi phiên
+287	chưa chọn gì
+288	Thay CLAUDE.md
+289	Bạn không có CLAUDE.md. Sẽ không tạo gì cả.
+290	Đã là chỉ dẫn ngắn của Neurogram rồi.
+291	Đã có sẵn CLAUDE.md.old. Hãy dời nó đi trước thì bước này mới chạy được.
+292	Chỉ dẫn trước đây của bạn được đổi tên thành CLAUDE.md.old. Thay vào đó là một chỉ dẫn ngắn bằng tiếng Anh, chỉ nói cho Claude cách dùng Neurogram.
+293	Claude vẫn cần luôn biết điều gì?
+294	Đây là nội dung CLAUDE.md của bạn trước giờ. Các dòng được đánh dấu sẽ vào lõi và tiếp tục có hiệu lực ở mỗi phiên. Các quy tắc về thư mục ghi chú thì không cần nữa.
+295	Chuyển ngay
+296	Hủy
+297	Trước giờ các tệp Markdown của bạn là bản gốc, còn tệp tri thức chỉ là chỉ mục tìm kiếm của chúng. Sau khi chuyển thì ngược lại.
+298	1. Đồng bộ lần cuối
+299	Thư mục ghi chú được nạp thêm một lần nữa. Sau đó toàn bộ {0} ghi chú nằm trong tệp tri thức với đầy đủ văn bản.
+300	2. Tệp tri thức trở thành bản gốc
+301	Từ lúc đó thư mục không còn được đọc. Nó vẫn nằm đó không đổi; những gì bạn sửa ở đó sẽ không còn được cập nhật.
+302	3. Claude làm việc trực tiếp trong cơ sở dữ liệu
+303	Bằng các công cụ merken, aendern và loeschen. Cách này tiết kiệm token: Claude không phải đọc và ghi lại cả tệp nữa.
+304	4. Mọi thứ đều hoàn tác được
+305	Mỗi thay đổi nằm trong “Đã học” và có thể hoàn tác từng cái. “Xuất dạng Markdown” tạo lại tệp bất cứ lúc nào, và đường quay về thư mục vẫn mở.
+306	{0} ghi chú cũ chưa có văn bản đầy đủ. Lần đồng bộ cuối sẽ lấy về.
+307	Đang chuyển …
+308	Đã chuyển · dịch vụ đang khởi động lại
+309	Chuyển trở lại
+310	Thư mục ghi chú lại là bản gốc và được nạp mỗi phút. Khi đó nội dung trong tệp lại được ưu tiên hơn tệp tri thức.
+311	Không truy cập được thư mục ghi chú
+312	Ghi {0} ghi chú đã sửa hoặc mới vào thư mục
+313	Không có thư mục thì không ghi lại được gì.
+314	Các ghi chú này được sửa hoặc tạo trong cơ sở dữ liệu. Không đánh dấu thì ở lần nạp sau tệp cũ sẽ thắng và thay đổi bị mất. Đánh dấu thì tệp bị ghi đè.
+315	Cơ sở dữ liệu và thư mục giống nhau. Không có gì để ghi.
+316	Lấy lại CLAUDE.md trước đây của bạn
+317	CLAUDE.md.old trở lại thành CLAUDE.md.
+318	Không có CLAUDE.md.old. Chỉ dẫn ngắn của Neurogram sẽ bị gỡ.
+319	CLAUDE.md của bạn không phải do Neurogram tạo. Nó được giữ nguyên.
+320	Các ghi chú do Neurogram tự tạo (Gemerkt, Übersicht) vẫn nằm trong tệp tri thức.
+321	Đang chuyển trở lại …
+322	Đã chuyển trở lại · ghi {0} tệp
+323	Đã chuyển trở lại
+324	Máy tính nhỏ
+325	Laptop và máy văn phòng
+326	Máy tính có card đồ họa
+327	Raspberry Pi 5, laptop cũ
+328	từ 8 GB bộ nhớ
+329	từ 4 GB bộ nhớ đồ họa hoặc bộ xử lý mạnh
+330	đơn giản
+331	vững
+332	tốt
+333	rất tốt
+334	hàng đầu
+335	Chạy trên máy này. Mô hình lớn cũng dùng được theo cách này, vd. Qwen3 Embedding 4B hoặc 8B. Hãy nạp trong Ollama trước.
+336	Chạy trên máy này. Nạp mô hình trong LM Studio và khởi động máy chủ ở đó.
+337	Mô hình của chính NVIDIA (build.nvidia.com). Hãy kiểm tra giấy phép từng mô hình: một số chỉ dành cho mục đích cá nhân.
+338	Nhà cung cấp từ Pháp, máy chủ đặt tại châu Âu.
+339	Nhà cung cấp từ Berlin.
+340	Địa chỉ riêng
+341	Bất kỳ địa chỉ nào trả lời giống OpenAI (thường kết thúc bằng /v1).
+342	· {0} GB bộ nhớ đồ họa
+343	Không phát hiện card đồ họa
+344	{0} GB bộ nhớ
+345	Máy tính của bạn
+346	Chất lượng kết quả
+347	{0} trên 5, theo bảng xếp hạng công khai cho nhiều ngôn ngữ
+348	Chi phí
+349	Phản hồi
+350	Tải về
+351	Bản cho card đồ họa
+352	bản nhỏ hơn cho bộ xử lý
+353	Khi chạy
+354	Bộ nhớ đồ họa khi mô hình đang được nạp
+355	Bộ nhớ khi mô hình đang được nạp
+356	Nhà phát triển
+357	· {0} triệu
+358	{0} triệu tham số{1}
+359	, {0} con số mỗi đoạn
+360	Giấy phép: dùng tự do, kể cả trong doanh nghiệp
+361	Giấy phép: chỉ dành cho mục đích cá nhân
+362	Kích thước
+363	Loại
+364	Bảng từ
+365	Mạng nơ-ron
+366	Mô hình riêng
+367	Đang dùng
+368	Khuyên dùng
+369	Cân bằng tốt nhất giữa chất lượng kết quả, tốc độ và bộ nhớ.
+370	Từ thư mục mô hình của bạn.
+371	Luôn có sẵn
+372	Đã tải về
+373	Sẽ được tải khi thiết lập
+374	Đang tải …
+375	Trên ổ đĩa ·
+376	Gỡ bỏ
+377	Chỉ xóa tệp mô hình, không xóa tri thức của bạn.
+378	Chắc chứ?
+379	Chưa tải về
+380	Tải về
+381	Thiết lập
+382	Qua giao diện kết nối
+383	Đang dùng · {0}
+384	Đã thiết lập · {0}
+385	Một chương trình khác trên máy này hoặc một nhà cung cấp trên mạng sẽ tính toán. Mô hình lớn nhất cũng chạy được theo cách này.
+386	Tên mô hình
+387	đã lưu · để trống để giữ nguyên
+388	Khóa truy cập
+389	Ở lại trên máy này: văn bản và câu hỏi không rời khỏi máy tính.
+390	Văn bản của bạn rời khỏi máy tính: toàn bộ {0} đoạn được gửi một lần đến nhà cung cấp này để tính toán (khoảng {1} triệu token), sau đó là từng câu hỏi. Mật khẩu và khóa đã được loại bỏ trước.
+391	Lấy danh sách
+392	Hỏi địa chỉ này xem nó cung cấp những mô hình nào.
+393	{0} mô hình để chọn
+394	Kiểm tra kết nối
+395	Đang kiểm tra …
+396	Có phản hồi · {0} con số mỗi đoạn · {1} ms
+397	Dùng làm mô hình tìm kiếm
+398	Hãy kiểm tra kết nối trước.
+399	Gửi văn bản và chuyển đổi?
+400	Nhà cung cấp
+401	Địa chỉ
+402	Mô hình
+403	Được lưu mã hóa bằng tài khoản Windows của bạn. Chương trình cục bộ thì không cần.
+404	Báo riêng câu hỏi và văn bản
+405	Một số nhà cung cấp (NVIDIA) muốn biết thứ gửi đến là câu hỏi hay văn bản đã lưu.
+406	ng_…  (máy chủ hiển thị khi tạo quyền truy cập)
+407	Địa chỉ này không được mã hóa và nằm ngoài mạng của bạn: khóa và câu hỏi có thể bị đọc trộm. Hãy dùng địa chỉ https.
+408	Máy chủ của bạn, tri thức của bạn: câu hỏi được gửi đến đó, và những gì AI ghi nhớ nằm ở đó cho mọi thiết bị của bạn.
+409	Chỉ câu hỏi của bạn được gửi đến máy chủ. Tri thức của riêng bạn ở lại đây và không bao giờ được tải lên.
+410	chỉ đọc
+411	đọc và ghi
+412	{0} có phản hồi · {1} ghi chú · bạn được phép {2}
+413	Kết nối
+414	Địa chỉ máy chủ, kèm cổng nếu không phải 80 hay 443.
+415	Được lưu mã hóa bằng tài khoản Windows của bạn. Mỗi người có khóa riêng.
+416	Máy chủ
+417	Bộ nhớ trên một máy chủ: cho mọi thiết bị của bạn hoặc làm tri thức chung của một nhóm.
+418	Thiết bị của tôi
+419	Một tri thức cho PC, laptop và máy chủ. Những gì AI ghi nhớ có hiệu lực ở mọi nơi.
+420	Nhóm
+421	Tri thức chung cho nhiều người. Mỗi người giữ bộ nhớ riêng và hỏi thêm cả bộ nhớ chung.
+422	Ngắt kết nối
+423	Ngắt kết nối thật chứ?
+424	· hiện không kết nối được
+425	Tạm dừng
+426	đã kết nối
+427	Hỏi kèm ở mỗi lần tìm
+428	Kết quả từ máy chủ được thêm vào, có đánh dấu rõ. Nếu máy chủ ngừng, việc tìm của riêng bạn vẫn chạy bình thường.
+429	Kết quả
+430	Ghi nhớ ở đó
+431	Những gì AI ghi nhớ sẽ lên máy chủ và có hiệu lực trên mọi thiết bị của bạn. Nếu không kết nối được máy chủ, thiết bị này sẽ ghi nhớ.
+432	AI được phép ghi ở đó
+433	Chỉ khi bạn nói rõ (“ghi nhớ cho mọi người”) và quyền truy cập của bạn cho phép ghi. Chuyện riêng tư ở lại với bạn.
+434	Tải ghi chú lên
+435	Tải lên thật chứ?
+436	Đang tải lên … việc này có thể mất vài phút
+437	{0} mới hoặc đã sửa · {1} đã có ở đó
+438	· bỏ qua {0}
+439	Tải thiết bị này lên
+440	Sao chép ghi chú của bạn (không gồm trò chuyện) lên máy chủ để các thiết bị khác của bạn tìm được. Tệp của bạn ở đây giữ nguyên. Làm lại thì chỉ gửi phần thay đổi.
+441	Đổi quyền truy cập
+442	Dựng máy chủ riêng
+443	Bằng Docker
+444	Chạy trên mọi máy có Docker: NAS, máy mini, máy chủ thuê, Raspberry Pi 5.
+445	Dưới dạng chương trình
+446	Không cần Docker: chạy tệp ngr trên Linux, macOS hoặc Windows.
+447	Quyền truy cập cho một thiết bị hoặc một người
+448	Hiện khóa mới đúng một lần. Vai trò: lesen (đọc), schreiben (ghi), verwalten (quản lý).
+449	Hướng dẫn đầy đủ
+450	Kèm mẫu cho Docker, https và sao lưu.
+451	Mở
+452	Sắp xếp lại
+453	Một mô hình thứ hai đọc lại các kết quả tốt nhất cùng với câu hỏi và đưa những gì thật sự khớp lên trước. Nó cũng quyết định một kết quả chắc chắn đến đâu.
+454	Một mô hình thứ hai đọc kỹ lại các kết quả tốt nhất. +0,5 giây và 1,1 GB.
+455	Card đồ họa
+456	{0} · nhanh hơn khoảng 10 lần
+457	Không phát hiện card phù hợp. Bộ xử lý sẽ tính toán.
+458	không khả dụng
+459	Giữ trong bộ nhớ
+460	Sau đó mô hình được gỡ ra và bộ nhớ được giải phóng cho chương trình khác.
+461	Luôn luôn
+462	5 phút
+463	15 phút
+464	1 giờ
+465	Khi mô hình đang được nạp, mọi câu trả lời đến ngay lập tức. Sau khi gỡ ra, câu hỏi tiếp theo mất thêm vài giây.
+466	Chọn thư mục
+467	Chọn thư mục mô hình
+468	Đã tiếp nhận “{0}”
+469	Một thư mục có tokenizer.json và một mạng ONNX, kể cả đúng như khi lấy từ Hugging Face.
+470	Thư mục mô hình
+471	Hiện thêm các giá trị để tinh chỉnh trên mọi trang. Giá trị mặc định phù hợp với hầu hết mọi người.
+472	Không tìm thấy Claude Code trên máy này. Các cài đặt sẽ có hiệu lực ngay khi nó được cài.
+473	Kết nối với Claude Code
+474	Ghi Neurogram vào cài đặt người dùng của Claude Code. Tắt đi sẽ gỡ mục này.
+475	Trước khi AI đọc tin nhắn của bạn, Neurogram tìm các đoạn trích phù hợp và gửi kèm.
+476	Chỉ kết quả chắc chắn đến dưới dạng văn bản, kết quả yếu hơn là dòng tiêu đề. Trong một phiên không có gì đến hai lần. AI sẽ lấy thêm khi cần.
+477	Những sự thật cố định quan trọng nhất về bạn (trang “Lõi”). AI nhận một lần khi phiên bắt đầu.
+478	Công cụ cho AI
+479	AI có thể tự tra cứu
+480	, lấy thêm văn bản
+481	 và ghi nhớ điều gì đó
+482	luôn kèm theo
+483	Tắt
+484	AI đã yên {0} phút
+485	Claude Haiku đọc cuộc trò chuyện
+486	Mô hình cục bộ đọc cuộc trò chuyện
+487	Thư ký đọc cuộc trò chuyện
+488	Trò chuyện trong Claude Code
+489	tối đa {0} sự thật mới
+490	Thư mục “Neurogram › Gemerkt”
+491	Claude Haiku tóm tắt
+492	Mô hình cục bộ tóm tắt
+493	Thư ký tóm tắt
+494	Khu vực đã thay đổi
+495	Thẻ tối đa {0} từ
+496	“Neurogram › Übersicht”
+497	Haiku (tiết kiệm, khuyên dùng)
+498	Sonnet (kỹ lưỡng hơn)
+499	Mô hình Claude
+500	Chạy qua gói đăng ký Claude của bạn bằng Claude Code, không có công cụ và không truy cập tệp. Dùng một chút hạn mức sử dụng của bạn.
+501	vd. qwen2.5:7b
+502	Đã lưu khóa
+503	Khóa, nếu cần
+504	Chỉ dành cho địa chỉ yêu cầu khóa. Được lưu mã hóa.
+505	Mô hình ngôn ngữ sau một địa chỉ
+506	Ollama hoặc LM Studio trên máy này, hoặc bất kỳ nhà cung cấp nào trả lời giống OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Chỉ làm việc khi AI nghỉ
+508	Thư ký chỉ bắt đầu khi AI không được hỏi gì trong khoảng thời gian này và không có việc nạp nào đang chạy. Phần còn sót sẽ được làm bù lần sau, bất kể máy bật lúc nào.
+509	10 phút
+510	30 phút
+511	Cài đặt và phiên bản
+512	Đường dẫn, địa chỉ, tên
+513	Việc còn dang dở
+514	{0} giờ
+515	đến
+516	Xem ngược lại bao xa
+517	Neurogram tìm mong muốn và chỉnh sửa trong các cuộc trò chuyện của bạn ngược về chừng này.
+518	ngày
+519	Sự thật mỗi cuộc trò chuyện
+520	Thư ký không ghi nhiều hơn mức này từ một cuộc hội thoại.
+521	nhiều nhất {0}
+522	Đọc bao nhiêu trong cuộc trò chuyện
+523	Đọc từ cuối lên. Nhiều hơn thì bao trọn các cuộc hội thoại dài nhưng tốn hạn mức hơn.
+524	Bỏ qua trò chuyện ngắn
+525	Cuộc hội thoại rất ngắn hiếm khi có điều gì lâu dài.
+526	dưới 1.500
+527	dưới 5.000
+528	ký tự
+529	Trò chuyện mỗi ngày
+530	Giới hạn số cuộc hội thoại được xử lý mỗi ngày. Phần còn lại chờ đến mai.
+531	tất cả
+532	Ngôn ngữ của các mục
+533	Sự thật và thẻ được viết bằng ngôn ngữ nào.
+534	như nguồn
+535	Tiếng Đức
+536	Tiếng Anh
+537	Ghi kèm ngày
+538	Mỗi mục được thêm “(Stand 19.12.2026)”. Nhờ vậy AI thấy được một sự thật cũ đến đâu. Cũng áp dụng khi AI tự ghi nhớ.
+539	Giờ làm việc
+540	Thư ký chỉ làm việc trong khung giờ này. Hai giờ giống nhau nghĩa là: lúc nào cũng được.
+541	Thẻ: độ dài
+542	Thẻ ngắn tiết kiệm token, thẻ dài tóm tắt các khu vực lớn tốt hơn.
+543	từ
+544	Thẻ: gạch đầu dòng
+545	Nhiều nhất chừng này ý trong một thẻ tổng quan.
+546	Thẻ: từ bao nhiêu ghi chú
+547	Khu vực nhỏ hơn sẽ không có thẻ riêng.
+548	Độ tự do của mô hình cục bộ
+549	Thấp: khô khan và lần nào cũng giống nhau. Cao: diễn đạt tự do hơn nhưng kém tin cậy hơn.
+550	khô khan ({0})
+551	vừa ({0})
+552	tự do ({0})
+553	Neurogram nên ghi nhớ những điều này
+554	Những loại sự thật nào được lấy từ các cuộc trò chuyện.
+555	Chỉ dẫn riêng cho việc học
+556	Một câu được chuyển cho thư ký.
+557	vd. Luôn nêu tên khách hàng kèm công ty
+558	Chỉ dẫn riêng cho thẻ
+559	vd. Nêu người phụ trách trước
+560	Ghi nhớ mong muốn và chỉnh sửa
+561	Khi trong cuộc trò chuyện bạn nói từ giờ một việc nên được làm thế nào, hoặc bạn sửa AI, Neurogram lấy nguyên văn câu của bạn. Không AI, không tài khoản, không chi phí.
+562	Học từ trò chuyện bằng AI
+563	Một thư ký đọc mỗi cuộc hội thoại một lần và ghi lại các sự thật mới có giá trị lâu dài: quyết định, cài đặt, cách làm. Chỉ bắt đầu sau khi bật; các cuộc trò chuyện cũ hơn không bị đụng đến.
+564	Nghiêm ngặt đến đâu
+565	Nghiêm ngặt: chỉ những gì bạn quyết định hoặc sửa một cách rõ ràng. Rộng rãi: cả những hiểu biết và mối liên hệ hữu ích.
+566	Nghiêm ngặt
+567	Bình thường
+568	Rộng rãi
+569	Viết thẻ tổng quan
+570	Khi có thay đổi trong một khu vực (vd. “Dự án”), bản tổng quan ngắn về nó được viết lại. Khu vực có ít hơn {0} tài liệu thì không có.
+571	Mọi thứ đã học nằm ở trang “Đã học” và có thể hoàn tác từng mục ở đó. Ghi chú của riêng bạn không bao giờ bị sửa.
+572	Ngôn ngữ
+573	Theo hệ thống ({0})
+574	Chào mừng
+575	Bộ nhớ cho các công cụ AI của bạn
+576	Neurogram ghi nhớ tri thức của bạn và đưa cho AI các đoạn trích phù hợp với mỗi câu hỏi.
+577	Tri thức của bạn
+578	Ghi chú, trò chuyện cũ
+579	sắp xếp, liên kết, tìm thấy
+580	Claude Code, Codex, Gemini …
+581	chỉ nhận những gì phù hợp
+582	Cục bộ
+583	Mọi thứ ở lại trên máy này
+584	Đọc tri thức như trong Obsidian
+585	Xem nó lớn lên
+586	Tri thức
+587	Tri thức đến từ đâu?
+588	Neurogram chỉ đọc. Tệp của bạn không bị thay đổi.
+589	Không chọn gì? Khi đó Neurogram bắt đầu trống và đầy dần nhờ AI của bạn.
+590	Mô hình tìm kiếm
+591	Tìm bằng gì?
+592	Mô hình tìm kiếm chuyển mỗi đoạn thành con số một lần. Sau này đổi lúc nào cũng được, kể cả sang mô hình riêng.
+593	AI nhận được gì?
+594	Nhiều ký ức hơn thì nắm tổng thể tốt hơn nhưng tốn token.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build và các công cụ khác bạn kết nối sau trong “Công cụ AI”. Tất cả dùng chung một bộ nhớ.
+596	Học
+597	Có để Neurogram tự học thêm không?
+598	Việc này cần một thư ký hiểu được văn bản. Không có thư ký thì mọi thứ giữ nguyên như lúc được nạp.
+599	Tổng quát
+600	Điều sẽ diễn ra bây giờ
+601	“Thiết lập” sẽ bắt đầu. Sau đó bạn có thể đóng cửa sổ; việc sẽ chạy tiếp ở nền.
+602	Đang thiết lập
+603	Bạn có thể đóng cửa sổ. Neurogram tiếp tục làm việc ở khu vực thông báo góc dưới bên phải.
+604	Mô hình tìm kiếm {0}: {1}
+605	kiểm tra
+606	tải về
+607	đã có sẵn
+608	Bộ xếp hạng lại {0}
+609	Tạo tệp tri thức
+610	{0} cuộc trò chuyện
+611	nạp {0}
+612	tệp cũ được giữ lại
+613	Cài đặt người dùng của Claude Code
+614	Khởi động khi đăng nhập
+615	Khởi động cùng Windows
+616	chỉ cho tài khoản của bạn
+617	Có thể gỡ bỏ tất cả qua “Ứng dụng” trong Windows. Ghi chú của bạn không bị đụng đến.
+618	Chuẩn bị mô hình tìm kiếm
+619	Để Neurogram tìm theo nghĩa chứ không chỉ theo từ.
+620	Kết nối Claude Code
+621	Từ giờ Claude sẽ nhận các ký ức phù hợp.
+622	Khởi động dịch vụ nền
+623	Nạp mô hình tìm kiếm và giữ nó sẵn sàng.
+624	Nạp và hiểu tri thức
+625	Ghi chú và trò chuyện được chia thành các đoạn và tính toán một lần. Lần đầu mất lâu nhất.
+626	Phiên bản
+627	Bắt đầu thôi
+628	Tiếp
+629	Tiếp tục ở nền
+630	không có mô hình
+631	Đang chờ dịch vụ nền …
+632	Đang chạy …
+633	Lỗi, sẽ thử lại sau một phút
+634	Sắp bắt đầu …
+635	{0} đoạn
+636	Xong
+637	Tổng quan
+638	Nguồn
+639	Tìm kiếm
+640	Chương trình
+641	Nền động
+642	Chung
+643	Chuyển mỗi đoạn thành con số một lần để tìm kiếm hiểu được nghĩa. Chỉ tải những gì bạn chọn; khi đổi sẽ tính lại một lần.
+644	Chạy ngay
+645	Neurogram tự bổ sung tri thức. Chỉ khi máy đang bật và AI nghỉ.
+646	Nạp ngay
+647	Đã bắt đầu nạp
+648	Mở trong Trình đọc
+649	Một tệp chứa toàn bộ tri thức. Nhấp đúp trong File Explorer sẽ mở nó trong Trình đọc.
+650	Tri thức đến từ đâu và nằm ở đâu. Tệp của bạn chỉ được đọc.
+651	Nơi tri thức của bạn nằm
+652	Neurogram chạy như thế nào.
+653	Ngôn ngữ của cửa sổ và menu. Những gì AI nhận vẫn giữ ngôn ngữ ghi chú của bạn.
+654	Khởi động ẩn trong khu vực thông báo.
+655	Dịch vụ nền
+656	Tìm kiếm, nạp và giữ mô hình tìm kiếm sẵn sàng.
+657	đang chạy
+658	Neurogram {0} · {1}
+659	cho mọi người dùng
+660	cho tài khoản của bạn
+661	bản phát triển
+662	Mở thư mục
+663	Khởi động
+664	Dịch vụ đang khởi động …
+665	Dịch vụ tắt
+666	AI không nhận được gì
+667	Đang nạp
+668	Sẵn sàng
+669	· đã gỡ ra
+670	{0} trên {1}
+671	{0} đã nạp
+672	Lỗi
+673	không có ngày
+674	hiện thêm {0}
+675	Tệp · {0}
+676	Tệp
+677	Chưa nạp gì cả.
+678	Không có tiêu đề phù hợp. Enter để tìm trong nội dung.
+679	còn {0} nữa. Gõ thêm để thu hẹp.
+680	Không đọc được tệp tri thức:
+681	Tên (A đến Z)
+682	Tên (Z đến A)
+683	Đã sửa (mới nhất trước)
+684	Đã sửa (cũ nhất trước)
+685	Thường đưa cho AI
+686	Ẩn trò chuyện trong cây
+687	Hiện trò chuyện trong cây
+688	Đóng tab (Ctrl+W)
+689	Tab mới (Ctrl+T)
+690	Tab mới
+691	Chọn một ghi chú ở bên trái
+692	Ctrl+O
+693	mở nhanh theo tiêu đề ·
+694	Ctrl+K
+695	tìm trong nội dung
+696	Máy chủ không phản hồi:
+697	“{0}” không có trong bộ nhớ.
+698	Ghi chú này không còn nữa.
+699	Mới tạo
+700	Thẻ mới
+701	Không có ghi chú nào đang mở.
+702	Xung quanh
+703	{0} hàng xóm
+704	Dàn ý
+705	Được liên kết từ
+706	Không có ghi chú nào trỏ tới đây.
+707	Liên kết tới
+708	Ghi chú này không có trong bộ nhớ
+709	Chia sẻ bởi
+710	Khu vực
+711	Trạng thái
+712	Đã nạp
+713	Đưa cho AI
+714	, lần cuối {0}
+715	chưa lần nào
+716	Nguồn gốc
+717	do Neurogram tạo
+718	Thuộc tính
+719	Lịch sử
+720	Tệp tri thức bên ngoài, chỉ đọc
+721	Từ máy chủ “{0}”
+722	Hội thoại Claude Code
+723	{0} từ · {1} ký tự
+724	{0} liên kết ngược
+725	Mọi khu vực
+726	Neurogram (đã học)
+727	Tệp bên ngoài: tìm theo từ khóa, không dùng mô hình.
+728	Chỉ tìm trong thư mục này
+729	Ở đâu
+730	Nguồn
+731	kèm trò chuyện
+732	bất kỳ
+733	Tuần
+734	Tháng
+735	Năm
+736	Chỉ các ghi chú được sửa trong khoảng thời gian này
+737	Nhanh
+738	Câu chữ
+739	Kỹ lưỡng: dùng bộ xếp hạng lại, hiện độ chắc chắn. Nhanh: không dùng bộ xếp hạng lại. Câu chữ: chỉ các từ chính xác.
+740	Dịch vụ nền không phản hồi. Hãy khởi động trong cài đặt Neurogram.
+741	Không tìm thấy gì. Thử ít bộ lọc hơn hoặc từ khác.
+742	{0} đoạn trích (tìm theo từ khóa trong tệp này)
+743	· 3 kết quả đầu tốn của AI ≈ {0} token
+744	, ghi chú đầy đủ sẽ là ≈ {0}
+745	Từ tri thức trên máy chủ
+746	Bộ xếp hạng lại chắc chắn đến mức này rằng đoạn trích khớp với câu hỏi.
+747	Hẹp
+748	Rộng
+749	Hết chiều rộng
+750	Mở ghi chú: gõ tiêu đề
+751	chọn
+752	mở
+753	Ctrl+Enter
+754	trong tab mới
+755	Esc
+756	đóng
+757	Còn trống
+758	bật
+759	Cài đặt
+760	Căn lại mạng lưới
+761	Cài đặt đồ thị
+762	Đóng cửa sổ (Esc)
+763	Neurogram Đồ thị
+764	· màn hình chính
+765	Màn hình chính
+766	Mọi màn hình
+767	Mạng lưới trên màn hình nền
+768	Hình nền của bạn vẫn hiện rõ.
+769	Nhấp vào một màn hình hoặc
+771	Độ đậm
+772	Cỡ điểm
+773	Nam châm chuột
+774	Một điểm nghiêng nhẹ về phía con chuột.
+776	Neurogram
+777	Quay lại
+778	Mở Trình đọc
+779	Mở Đồ thị
+780	Đang kết nối …
+781	Tệp (hiện hoặc ẩn thanh bên)
+782	Tìm như Claude vẫn tìm (Ctrl+K)
+783	Đồ thị (Ctrl+G)
+784	Mở nhanh (Ctrl+O)
+785	Mở cài đặt Neurogram
+786	Thứ tự
+787	Thu gọn mọi thư mục
+788	Lọc tiêu đề
+789	Kéo để đổi chiều rộng, nhấp đúp để đặt lại
+790	Lùi (Alt+Trái)
+791	Tiến (Alt+Phải)
+792	Chiều rộng đọc
+793	Đổi cỡ chữ
+794	Hiện hoặc ẩn thanh bên phải
+795	Đặt một câu hỏi như Claude sẽ hỏi
+796	Tìm
+797	Tìm kiếm tìm theo nghĩa chứ không chỉ theo từ.
+798	Thêm kết quả
+799	Con lăn chuột: thu phóng · Kéo: di chuyển · Nhấp đúp: mở
+800	Ghi chú này
+801	Thoát
+802	Neurogram Cài đặt
+803	Neurogram Trình đọc
+804	{0} – Neurogram Trình đọc
+805	{0}: mô hình không xác định
+806	Mô hình này đang được dùng.
+807	đích không xác định
+808	Dịch vụ không khởi động được. Chi tiết trong {0}
+809	không được phép
+810	Không phải tệp tri thức Neurogram.
+811	Mô hình đa năng đã được kiểm chứng: hiểu nghĩa, tìm “sao lưu” cũng ra “backup”.
+812	hơn 100 ngôn ngữ
+813	Được tinh chỉnh để tìm lại đoạn văn bản, cùng kích thước với BGE-M3.
+814	hơn 70 ngôn ngữ
+815	Được làm cho thiết bị ít bộ nhớ và rất chính xác so với kích thước.
+817	Nhỏ bằng một nửa BGE-M3 mà gần như chính xác ngang. Hợp khi chạy cạnh các chương trình khác.
+818	Dành cho doanh nghiệp: chỉ huấn luyện bằng dữ liệu có quyền sử dụng rõ ràng.
+819	12 ngôn ngữ, có tiếng Đức
+820	Mạng nhỏ cho máy yếu: hiểu nghĩa và hầu như không tốn bộ nhớ.
+821	hơn 90 ngôn ngữ
+822	Bản nhỏ cho doanh nghiệp, chạy nhanh cả khi không có card đồ họa.
+823	Tra từ trong bảng thay vì tính toán. Rất nhanh, tìm được ít hơn một chút.
+824	dưới 0,1 giây
+825	Được huấn luyện để tìm lại đoạn văn bản. Nhỏ và nhanh.
+826	chỉ tiếng Anh
+827	Mô hình nhỏ nhất, cho máy rất yếu.
+828	Tìm theo từ khóa
+829	Chỉ tìm được các đoạn có cùng từ. Không cần tải gì.
+830	mọi ngôn ngữ
+831	Bộ xếp hạng lại kỹ lưỡng: đọc câu hỏi và đoạn tìm được cùng nhau.
+832	Nhỏ bằng một nửa và nhanh gấp đôi, kém kỹ lưỡng hơn một chút.
+833	Đang tải {0}: {1}
+834	Card đồ họa đã làm mất mô hình. Đang nạp lại.
+835	Chưa thiết lập máy chủ cho tri thức chung.
+836	Việc ghi vào tri thức chung đang tắt trong cài đặt.
+837	Thư mục không tồn tại: {0}
+838	Nhiều nhất 200 ghi chú một lần.
+839	Chưa thiết lập máy chủ.
+840	Việc ghi lên máy chủ đang tắt. Hãy bật “AI được phép ghi ở đó” trước.
+841	Đang kiểm tra tệp: {0} trên {1} ({2} mới)
+842	Tệp: {0} mới hoặc đã sửa, {1} không đổi, {2} đã gỡ
+843	Xong trong {0} giây ({1} vectơ mới)
+844	Đang hiểu các đoạn: {0} trên {1}
+845	Giao diện kết nối cho mô hình tìm kiếm chưa sẵn sàng.
+846	Đang hiểu các đoạn: nhóm tối đa {0} token ({1} đoạn)
+847	Bản này chỉ tính toán trên bộ xử lý.
+848	Không dùng được card đồ họa, chuyển sang bộ xử lý: {0}
+849	Mô hình đòi đầu vào “{0}” mà Neurogram không biết.
+850	Mô hình không có đầu ra.
+851	Chưa nêu giao diện kết nối.
+852	Địa chỉ phải bắt đầu bằng http:// hoặc https://.
+853	Chưa nêu mô hình.
+854	Không đọc được khóa truy cập đã lưu. Hãy nhập lại.
+855	Không kết nối được {0}: {1}
+856	Phản hồi không phải JSON. Địa chỉ này có phải giao diện tương thích OpenAI không (thường kết thúc bằng /v1)?
+857	không có phản hồi
+858	Phản hồi không chứa vectơ nào.
+859	Giao diện kết nối trả về {0} vectơ cho {1} văn bản.
+860	Giao diện kết nối trả về một vectơ rỗng.
+861	Câu hỏi và văn bản nhận vectơ có độ dài khác nhau.
+862	Không tìm thấy Claude Code
+863	Claude Code không trả lời sau 15 phút.
+864	chưa nêu mô hình cục bộ
+865	Mô hình ngôn ngữ tại {0} không phản hồi: {1}
+866	Không đọc được {0} dưới dạng JSON (có chú thích hay lỗi gõ?). Vì vậy Neurogram không sửa tệp này.
+867	{0}: “mcp_servers” trong đó là một giá trị đơn. Vì vậy Neurogram không sửa tệp này; hãy tự thêm mục vào.
+868	{0}: “{1}” có dạng không như mong đợi. Vì vậy Neurogram không sửa tệp này.
+869	Neurogram không biết công cụ này: {0}
+870	Địa chỉ máy chủ phải bắt đầu bằng http:// hoặc https://.
+871	Thiếu khóa truy cập cho máy chủ. Hãy nhập lại trong cài đặt.
+872	Không kết nối được máy chủ ({0}).
+873	Máy chủ trả lời bằng lỗi {0}. Địa chỉ có đúng không?
+874	Đã có sẵn CLAUDE.md.old. Hãy xem nó trước rồi dời đi: {0}
+875	đã nạp
+876	Công cụ AI
+877	Bộ xử lý
+878	http://192.168.1.20:47800  hoặc  https://trithuc.example.vn
+879	Đang học từ “{0}”
+880	Đang viết thẻ tổng quan “{0}”
+881	Lỗi: {0} Lần thử tiếp theo lúc {1}.
+882	Chờ đến khi AI nghỉ
+883	Chờ khung giờ ({0} đến {1} giờ)
+884	Đang làm việc
+885	Mọi thứ đã mới nhất
+886	Đánh thức
+887	Khi nào mô hình tìm kiếm vào bộ nhớ. Cùng công cụ lập trình: ngay khi Claude Code, Codex, Cursor và các công cụ tương tự mở, nếu không thì ở câu hỏi đầu tiên.
+888	Khi khởi động
+889	Cùng công cụ lập trình
+890	Ở câu hỏi đầu tiên
+891	Thức khi công cụ lập trình đang mở
+892	Khi đó thời gian nghỉ không gỡ mô hình ra.
+893	Nhường chỗ cho trò chơi
+894	Khi một trò chơi hoặc chương trình toàn màn hình đang chạy và AI không hỏi gì, Neurogram giải phóng bộ nhớ và bộ nhớ đồ họa. Sau đó nó tự sẵn sàng trở lại.
+895	blender, premiere
+896	Cả với các chương trình này
+897	Tên chương trình, cách nhau bằng dấu phẩy.
+898	Dịch vụ không chạy.
+899	Đã nạp ({0}).
+900	Đã gỡ ra: {0}.
+901	Chưa nạp.
+902	Đang mở: {0}.
+903	Giải phóng ngay
+904	Bộ nhớ đã trống. Câu hỏi tiếp theo sẽ nạp lại mô hình.
+905	Bộ nhớ
+906	Mở rộng thanh bên
+907	Thu gọn thanh bên
+908	Giao diện
+909	Tối, sáng hoặc theo hệ thống. Áp dụng cho mọi cửa sổ.
+910	Tối
+911	Sáng
+912	Hệ thống
+913	{0} ngày
+914	{0} giờ
+915	{0} phút
+916	Dịch vụ
+917	Dịch vụ nền không chạy.
+918	Đang nạp.
+919	Chạy được {0} · phiên bản {1}
+920	Không có mô hình: chỉ tìm theo từ khóa.
+921	{0} đã nạp ({1}).
+922	{0} đã gỡ ra: {1}. Bộ nhớ đã trống.
+923	{0} đã gỡ ra và sẽ nạp ở câu hỏi tiếp theo.
+924	Bộ xếp hạng lại
+925	Đã gỡ ra, sẽ nạp ở câu hỏi tiếp theo.
+926	Việc học đang tắt.
+927	Không kết nối được {0}: {1}
+928	Đã kết nối {0}.
+929	Tự động
+930	Đám mây
+931	Vòng tròn
+932	Trải rộng
+933	Bộ não
+934	Cửa sổ: đám mây. Nền: trải rộng khắp màn hình.
+935	Nhiều màu
+936	Màu đối
+937	Riêng
+938	Bạc
+939	Mỗi khu vực có màu riêng.
+940	Màu nhấn của hệ thống. Hợp với hình nền khi hệ thống tự chọn màu.
+941	Đối lập với màu nhấn: nổi bật trên hình nền.
+942	Mọi khu vực mang sắc độ quanh màu của bạn.
+943	Gần như không màu, hợp với mọi hình ảnh.
+944	Nền
+945	Như cửa sổ
+946	Nền lấy mọi thứ từ đây.
+947	Đặt cho
+948	Cửa sổ
+949	Khi bạn không ngồi trước máy
+950	Sau hai phút không dùng chuột và bàn phím.
+951	Như cũ
+952	Sáng hơn
+953	Tối hơn
+954	Hình dạng
+955	Độ trải
+956	Xoay sau khi thay đổi
+957	Đám mây và vòng tròn chậm rãi xoay thêm một chút.
+958	Hiển thị
+959	Độ sáng
+960	Độ dày đường
+961	Tên
+962	Mũi tên
+963	Cho thấy một liên kết dẫn tới đâu.
+964	Lực
+965	Về tâm
+966	Lực đẩy
+967	Độ gắn kết
+968	Độ dài liên kết
+969	Màu
+970	Sắc độ
+971	giao diện không xác định: {0}
+972	Đã gỡ mô hình tìm kiếm ra ({0})
+973	Giải phóng bộ nhớ
+974	thời gian nghỉ
+975	giải phóng thủ công
+976	chờ câu hỏi đầu tiên
+977	chờ công cụ lập trình hoặc câu hỏi đầu tiên
+978	một trò chơi đang chạy toàn màn hình
+979	một chương trình đang chạy toàn màn hình
+980	“{0}” đang chạy

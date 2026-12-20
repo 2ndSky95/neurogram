@@ -7,6 +7,7 @@
 //! The reader and the graph only read the database; they never change it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod sprache;
 #[cfg(windows)]
 mod wand;
 #[cfg(not(windows))]
@@ -442,9 +443,9 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 21] = [
+const DIENST_FELDER: [&str; 25] = [
     "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
-    "modell_halten_min", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lokal_adresse", "lokal_modell", "ruhe_min",
+    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
 fn dienst_neu() {
@@ -485,6 +486,41 @@ fn einstellungen_speichern(neu: Value) -> Result<bool, String> {
         let _ = client::anfrage("/fein", &json!({"suche": Einstellungen::laden().suche}), Duration::from_secs(5));
     }
     Ok(neustart)
+}
+
+/// The language of windows and menu: "auto" follows the system.
+#[tauri::command]
+fn sprache_setzen(app: AppHandle, code: String) -> Result<(), String> {
+    if code != "auto" && !sprache::vorhanden(&app).contains(&code) {
+        return Err(format!("unknown language: {code}"));
+    }
+    uebernehmen(&json!({ "sprache": code })).map_err(f)?;
+    sprache::laden(&app);
+    sprache::anwenden(&app);
+    Ok(())
+}
+
+/// The look of the windows: "dunkel", "hell" or "auto". Open windows follow at once.
+#[tauri::command]
+fn thema_setzen(app: AppHandle, thema: String) -> Result<(), String> {
+    if !["dunkel", "hell", "auto"].contains(&thema.as_str()) {
+        return Err(format!("unknown look: {thema}"));
+    }
+    uebernehmen(&json!({ "thema": thema })).map_err(f)?;
+    for w in app.webview_windows().values() {
+        rahmen_thema(w, &thema);
+    }
+    let _ = app.emit("thema", &thema);
+    Ok(())
+}
+
+/// The title bar the system draws follows the chosen look.
+fn rahmen_thema(w: &tauri::WebviewWindow, thema: &str) {
+    let _ = w.set_theme(match thema {
+        "hell" => Some(tauri::Theme::Light),
+        "auto" => None,
+        _ => Some(tauri::Theme::Dark),
+    });
 }
 
 /// What switching the place of the knowledge would touch (for the explaining dialog).
@@ -916,8 +952,8 @@ fn fenster(app: &AppHandle, wer: &str) {
         return;
     }
     let (datei, titel, b, h) = match wer {
-        "reader" => ("reader.html", "Neurogram Reader", 1240.0, 800.0),
-        "grafik" => ("grafik.html", "Neurogram Grafik", 1100.0, 760.0),
+        "reader" => ("reader.html", sprache::t("Neurogram Reader"), 1240.0, 800.0),
+        "grafik" => ("grafik.html", sprache::t("Neurogram Grafik"), 1100.0, 760.0),
         _ => return,
     };
     let w = WebviewWindowBuilder::new(app, wer, WebviewUrl::App(datei.into()))
@@ -928,8 +964,11 @@ fn fenster(app: &AppHandle, wer: &str) {
         // the graph is nothing but the network: no title bar
         .decorations(wer != "grafik")
         .build();
-    if let (Ok(w), "reader") = (w, wer) {
-        reader_eigen(app, w);
+    if let Ok(w) = w {
+        rahmen_thema(&w, &Einstellungen::laden().thema);
+        if wer == "reader" {
+            reader_eigen(app, w);
+        }
     }
 }
 
@@ -997,6 +1036,25 @@ fn hintergrund_stand(app: AppHandle) -> Value {
     json!({"an": wand::stand(&app).is_some(), "ziel": w.ziel})
 }
 
+/// The system's accent colour, for a network that suits the desktop picture.
+#[tauri::command]
+fn akzentfarbe() -> Option<[u8; 3]> {
+    wand::akzent()
+}
+
+/// Gives the memory of the search models back now; the next question loads them again.
+#[tauri::command(async)]
+fn speicher_frei() -> Result<bool, String> {
+    let r = client::anfrage("/freigeben", &json!({}), Duration::from_secs(10)).map_err(|e| e.to_string())?;
+    Ok(r["frei"].as_bool().unwrap_or(false))
+}
+
+/// Seconds without keyboard or mouse, for the wallpaper's idle look.
+#[tauri::command]
+fn leerlauf() -> u32 {
+    wand::leerlauf()
+}
+
 #[tauri::command(async)]
 fn wand_maus(app: AppHandle) -> Option<[i32; 2]> {
     wand::maus(&app)
@@ -1056,12 +1114,13 @@ fn datei_fenster(app: &AppHandle, pfad: &Path) {
     // percent-encode the path for the page address
     let kodiert: String = pfad.to_string_lossy().bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
     let w = WebviewWindowBuilder::new(app, format!("datei{}", NR.fetch_add(1, std::sync::atomic::Ordering::Relaxed)), WebviewUrl::App(format!("reader.html?datei={kodiert}").into()))
-        .title(format!("{name} – Neurogram Reader"))
+        .title(sprache::t1("{0} – Neurogram Reader", &name))
         .inner_size(1240.0, 800.0)
         .min_inner_size(720.0, 480.0)
         .center()
         .build();
     if let Ok(w) = w {
+        rahmen_thema(&w, &Einstellungen::laden().thema);
         reader_eigen(app, w);
     }
 }
@@ -1102,21 +1161,34 @@ fn main() {
         }));
     }
     bau.plugin(tauri_plugin_dialog::init())
+        // every page learns the chosen and the system's language before its own scripts run
+        .plugin(tauri::plugin::Builder::<tauri::Wry>::new("ngsprache").js_init_script(sprache::start_skript()).build())
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, umstieg_stand, umstieg, ausgeben, werkzeuge_stand, werkzeug_setzen
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, umstieg_stand, umstieg, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
         ])
         .setup(move |app| {
-            let einst = MenuItem::with_id(app, "haupt", "Einstellungen", true, None::<&str>)?;
-            let reader = MenuItem::with_id(app, "reader", "Reader", true, None::<&str>)?;
-            let grafik = MenuItem::with_id(app, "grafik", "Grafik", true, None::<&str>)?;
-            let lesen = MenuItem::with_id(app, "einlesen", "Jetzt einlesen", true, None::<&str>)?;
-            let ende = MenuItem::with_id(app, "beenden", "Beenden", true, None::<&str>)?;
-            let wand_an = CheckMenuItem::with_id(app, "wand", "Live-Hintergrund", true, wand::gespeichert().is_some(), None::<&str>)?;
+            sprache::laden(app.handle());
+            for w in app.webview_windows().values() {
+                rahmen_thema(w, &Einstellungen::laden().thema);
+            }
+            let t = sprache::t;
+            let einst = MenuItem::with_id(app, "haupt", t("Einstellungen"), true, None::<&str>)?;
+            let reader = MenuItem::with_id(app, "reader", t("Reader"), true, None::<&str>)?;
+            let grafik = MenuItem::with_id(app, "grafik", t("Grafik"), true, None::<&str>)?;
+            let lesen = MenuItem::with_id(app, "einlesen", t("Jetzt einlesen"), true, None::<&str>)?;
+            let frei = MenuItem::with_id(app, "frei", t("Speicher freigeben"), true, None::<&str>)?;
+            let ende = MenuItem::with_id(app, "beenden", t("Beenden"), true, None::<&str>)?;
+            let wand_an = CheckMenuItem::with_id(app, "wand", t("Live-Hintergrund"), true, wand::gespeichert().is_some(), None::<&str>)?;
+            app.manage(sprache::Menue::default());
+            *app.state::<sprache::Menue>().punkte.lock().unwrap() =
+                vec![("Einstellungen", einst.clone()), ("Reader", reader.clone()), ("Grafik", grafik.clone()), ("Jetzt einlesen", lesen.clone()), ("Speicher freigeben", frei.clone()), ("Beenden", ende.clone())];
+            *app.state::<sprache::Menue>().haken.lock().unwrap() = vec![("Live-Hintergrund", wand_an.clone())];
+            sprache::anwenden(app.handle());
             app.manage(wand::Wand::default());
             *app.state::<wand::Wand>().schalter.lock().unwrap() = Some(wand_an.clone());
-            let menue = if cfg!(windows) { Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &ende])? } else { Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &ende])? };
+            let menue = if cfg!(windows) { Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &frei, &ende])? } else { Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &frei, &ende])? };
             TrayIconBuilder::with_id("neurogram")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Neurogram")
@@ -1128,6 +1200,9 @@ fn main() {
                     "wand" => wand::umschalten(app),
                     "einlesen" => {
                         std::thread::spawn(|| client::anfrage("/import", &json!({}), Duration::from_secs(7200)));
+                    }
+                    "frei" => {
+                        std::thread::spawn(|| client::anfrage("/freigeben", &json!({}), Duration::from_secs(10)));
                     }
                     "beenden" => {
                         let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(3));

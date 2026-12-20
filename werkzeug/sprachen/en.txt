@@ -1,0 +1,980 @@
+# English (US). One line per text: number, tab, translation. See werkzeug/sprache.mjs.
+1	today
+2	yesterday
+3	The last 12 months
+4	The last 30 days
+5	Per day
+6	Per month
+7	Requests
+8	Injection, lookups, core
+9	Delivered
+10	tokens to your AI
+11	Saved
+12	tokens · {0} % less than whole notes
+13	tokens compared with whole notes
+14	Learned
+15	new and extended entries
+16	Notes
+17	new or changed
+18	Chats
+19	delivered
+20	saved
+21	New in memory
+22	learned
+23	Usage is counted from this version on. As soon as your AI searches, the left chart fills up.
+24	Preference
+25	Correction
+26	Decision
+27	Fact
+28	Procedure
+29	Experience
+30	Task
+31	Learning is off. Turn it on under “Learning”.
+32	Nothing learned yet. Neurogram reviews your chats as soon as the AI is idle.
+33	Card
+34	New
+35	Extended
+36	Service not reachable.
+37	Waiting
+38	Cards off
+39	when the AI is idle
+40	Up to date
+41	No areas with 3 or more documents yet.
+42	+ {0} from Neurogram
+43	from your folder
+44	imported conversations
+45	Sections
+46	keywords only
+47	Connections
+48	{0} things recognized
+49	To your AI today
+50	≈ {0} tokens delivered
+51	nothing asked yet
+52	Core
+53	of {0} tokens per session
+54	turned off
+55	Entries by Neurogram and your AI
+56	Knowledge file
+57	one file, stored only on your PC
+58	The background service is not responding. Start it under “General”.
+59	Reader
+60	Read, search and follow links through your knowledge
+61	Graph
+62	Watch your memory grow
+63	Learned recently
+64	Overview cards
+65	Economical
+66	Few tokens, only confident hits.
+67	Balanced
+68	The default: good hits, little ballast.
+69	Thorough
+70	More passages, longer texts.
+71	Maximum
+72	As much knowledge as possible for every question.
+73	up to {0} passages · at most ≈ {1} tokens per message
+74	Custom values
+75	You fine-tuned this yourself.
+76	Try it: ask a question the way you would ask your AI
+77	Searching …
+78	maybe
+79	Fits by meaning, but the search is not sure. The AI gets the passage marked as “possibly relevant”.
+80	title only
+81	The AI sees only this line and can fetch the passage when needed.
+82	Chat
+83	From the server
+84	without reranker
+85	Nothing confident enough. The AI would get nothing injected for this question.
+86	The AI gets
+87	≈ {0} tokens
+88	{0} {1} with text
+89	passage
+90	passages
+91	, {0} as title
+92	The whole notes would be
+93	if the AI read the files itself
+94	≈ {0} tokens for this question
+95	the notes are shorter than the excerpt
+96	The service is not responding.
+97	off
+98	Retrieval
+99	How much knowledge reaches your AI and how it is searched. Changes apply at once.
+100	With every message (automatic)
+101	Passages per message
+102	Neurogram puts this many matching passages in front of each of your messages. 0 turns injection off.
+103	Length per passage
+104	Longer passages give more context but cost more tokens.
+105	short
+106	medium
+107	long
+108	very long
+109	Minimum confidence
+110	The AI does not get hits below this as confident hits. Higher means fewer but more fitting memories.
+111	everything
+112	from {0}
+113	Probable matches
+114	If a passage fits by meaning but the search is not sure: leave it out, name it as a title line or add it with a short text. Default: text only for the best one, and only if nothing else is confident.
+115	leave out
+116	best with text
+117	all with text
+118	Economical injection
+119	Only confident hits come as text, weaker ones as a title line. Nothing comes twice in one session.
+120	Full text from confidence
+121	Applies to “Economical injection”: below this only the title line comes.
+122	More hits as titles
+123	Additional good hits as one line each. Costs almost nothing, and the AI knows what else there is.
+124	none
+125	up to {0} lines
+126	Known values first
+127	If the message asks for the address, number or version of a known thing, the value is put at the very top as one line.
+128	Skip short messages
+129	“Yes, go on” needs no memories. Searching starts only from this many words.
+130	always search
+131	from {0} words
+132	When the AI looks things up itself
+133	Hits per search
+134	The “erinnern” tool returns this many passages when the AI names no number.
+135	Length per hit
+136	The AI can fetch any passage in full with “lesen”. Short excerpts are usually enough.
+137	How the search works
+138	Meaning or wording
+139	Wording hits exact terms such as names and numbers. Meaning also finds other phrasings.
+140	wording only
+141	meaning only
+142	more wording
+143	more meaning
+144	balanced
+145	Passages per note
+146	At most this many passages from the same note. Fewer brings more different notes.
+147	Chats versus notes
+148	Maintained notes win against old chats when both fit about equally well.
+149	equal
+150	chats count {0}
+151	Prefer recent
+152	Notes changed in the last few weeks move up a little.
+153	slightly
+154	clearly
+155	strongly
+156	Frequently used on top
+157	What the AI often gets moves up a few places among similarly good hits.
+158	Leave out duplicates
+159	Nearly identical passages (e.g. the same rule in two notes) come only once.
+160	Default values
+161	Expert values
+162	Candidates per list
+163	Word search and meaning search each return this many passages before they are merged. Default 60.
+164	{0} passages
+165	Reranker reads
+166	The reranker reads this many of the merged candidates closely. About 0.1 s per 8 passages on the graphics card. Default 24.
+167	Notes as a whole
+168	Every note has an index card (title, folder, headings, beginning). This many of the best fitting notes bring their best passages along. Default 5.
+169	{0} notes
+170	Weight of the whole note
+171	If a note as a whole fits the question, its passages count more. At 100 % the passage of the best fitting note counts double. Default 100 %.
+172	Include linked notes
+173	Notes that the best hits link to are added as candidates. Default 3.
+174	up to {0}
+175	Reset
+176	All values on this page back to the factory defaults.
+177	Save
+178	The background service is not responding.
+179	of {0} tokens
+180	{0} {1} · ≈ {2} tokens
+181	line
+182	lines
+183	Still empty. As soon as Neurogram has reviewed your chats or you add a line below, this shows what the AI gets.
+184	e.g. Answer in English and keep it short.
+185	Remove line
+186	Core saved
+187	The most important things about you. Your AI gets it at the start of every session without searching for it.
+188	The core is turned off. Turn it on under “AI tools”.
+189	Fills itself
+190	What you said
+191	Your lasting wishes and corrections from the chats, word for word. You control single entries under “Learned”.
+192	Map of the memory
+193	Which areas there are and what is in them. This way the AI knows what it can ask for.
+194	Recently changed
+195	The notes of the last two weeks, as one line.
+196	Space
+197	More space holds more but costs tokens in every session.
+198	tokens
+199	Your fixed lines (always at the very top)
+200	This is what the AI gets right now
+201	Changed
+202	Deleted
+203	Undone
+204	Undo
+205	Should this entry be in the core that the AI gets at the start of a session?
+206	Core: automatic
+207	Core: always
+208	Core: never
+209	Saved
+210	verbatim
+211	inferred
+212	Your own sentence, taken over unchanged.
+213	Derived from the conversation by a model.
+214	Nothing in this selection.
+215	All {0}
+216	Preferences
+217	Corrections
+218	Decisions
+219	Facts
+220	Procedures
+221	Experiences
+222	Tasks
+223	Cards
+224	Other
+225	Search in learned entries
+226	Review chats now
+227	Looks through your latest chats for lasting wishes and corrections. Otherwise runs by itself when the AI is idle.
+228	Reviewing …
+229	Everything that Neurogram or your AI entered themselves. Undo restores the state before.
+230	Nothing yet. Neurogram reviews your chats by itself as soon as the AI has been idle for a while: it takes over lasting wishes (“from now on always …”) and corrections word for word, entirely without AI. “Review chats now” starts right away.
+231	Connected
+232	Found
+233	Not found
+234	Memories with every message, core at session start, tools to look things up and remember.
+235	More tools ({0}, not found here)
+236	{0} connected. Restart it once.
+237	{0} disconnected
+238	Puts matching memories in front of every message by itself and the core at the start of every session. For this Neurogram registers two hooks.
+239	Inject automatically
+240	Writes a short, marked paragraph at the end of {0}: when the tool should look things up and remember. Your own text stays.
+241	Note in {0}
+242	Connecting works anyway; the entry then waits for the program.
+243	Copy
+244	Copied
+245	Which programs use your memory. All of them share the same knowledge.
+246	Another tool
+247	Any tool with MCP
+248	Copy this entry into the tool's MCP settings. On Linux and macOS the same works with “ngr verbinden”.
+249	What the tools get
+250	Core at session start
+251	The most important things about you, once per session. Content and space under “Core”.
+252	Memories with every message
+253	How many passages, how long and from which confidence: under “Retrieval”.
+254	Open Retrieval
+255	Interface
+256	Without a model
+257	Saved · service restarts
+258	Not saved:
+259	Choose notes folder
+260	No folder chosen
+261	Change
+262	Choose
+263	Notes folder
+264	No longer synced: the database is the original.
+265	Markdown files, e.g. an Obsidian vault. Read only.
+266	Claude Code conversations
+267	Only your questions and Claude's answers. Passwords and keys are removed beforehand.
+268	Take over old memory
+269	Saves converting everything again. The old file stays unchanged.
+270	found
+271	Close
+272	Back to the notes folder
+273	Switch to database
+274	Writes every note as a Markdown file into a folder of your choice. The knowledge file stays as it is.
+275	Export as Markdown
+276	Not possible in the preview
+277	Folder for the Markdown files
+278	{0} notes written
+279	Original
+280	Your Markdown files are the original. Neurogram reads them every minute and searches in them.
+281	Database
+282	The knowledge file is the original. Claude reads, writes and changes directly in it, without files.
+283	The notes folder is no longer synced. It stays there unchanged.
+284	Switching costs nothing and can be undone. What happens is explained first.
+285	The service is not responding:
+286	{0} selected · {1} at every session start
+287	nothing selected
+288	Replace CLAUDE.md
+289	You have no CLAUDE.md. Nothing is created.
+290	Is already the short instruction from Neurogram.
+291	There is already a CLAUDE.md.old. Please move it away first, then this step works.
+292	Your current instruction is renamed to CLAUDE.md.old. A short English one takes its place, which only tells Claude how to use Neurogram.
+293	What should Claude still always know?
+294	This was in your CLAUDE.md so far. Checked lines go into the core and keep applying in every session. You no longer need rules about the notes folder.
+295	Switch now
+296	Cancel
+297	So far your Markdown files are the original and the knowledge file is only their search index. After switching it is the other way round.
+298	1. Final sync
+299	The notes folder is read one more time. Then all {0} notes are in the knowledge file with their full text.
+300	2. The knowledge file becomes the original
+301	From then on the folder is no longer read. It stays there unchanged; what you still change there no longer arrives.
+302	3. Claude works directly in the database
+303	With the tools merken, aendern and loeschen. This saves tokens: Claude no longer has to read whole files and write them back.
+304	4. Everything can be undone
+305	Every change is listed under “Learned” and can be undone one by one. “Export as Markdown” turns it into files again at any time, and the way back to the folder stays open.
+306	{0} older notes have no full text yet. The final sync fetches it.
+307	Switching …
+308	Switched · service restarts
+309	Switch back
+310	The notes folder becomes the original again and is read every minute. What is in a file then counts before the knowledge file again.
+311	The notes folder is not reachable
+312	Write {0} changed or new notes into the folder
+313	Without a folder nothing can be written back.
+314	These notes were changed or created in the database. Unchecked, the old file wins at the next import and the change is lost. Checked, the files are overwritten.
+315	Database and folder are the same. There is nothing to write.
+316	Bring back your earlier CLAUDE.md
+317	CLAUDE.md.old becomes CLAUDE.md again.
+318	There is no CLAUDE.md.old. The short instruction from Neurogram is removed.
+319	Your CLAUDE.md is not from Neurogram. It stays as it is.
+320	Notes that Neurogram created itself (Remembered, Overview) stay in the knowledge file.
+321	Switching back …
+322	Switched back · {0} files written
+323	Switched back
+324	Small computers
+325	Laptop and office PC
+326	PC with graphics card
+327	Raspberry Pi 5, older laptops
+328	from 8 GB of memory
+329	from 4 GB of graphics memory or a strong processor
+330	basic
+331	solid
+332	good
+333	very good
+334	top
+335	Runs on this PC. This way the large models work too, e.g. Qwen3 Embedding 4B or 8B. Load it in Ollama first.
+336	Runs on this PC. Load the model in LM Studio and start the server there.
+337	NVIDIA's own models (build.nvidia.com). Check the license per model: some are for private use only.
+338	Provider from France, servers in Europe.
+339	Provider from Berlin.
+340	Custom address
+341	Any address that answers like OpenAI (usually ends in /v1).
+342	· {0} GB of graphics memory
+343	No graphics card detected
+344	{0} GB of memory
+345	Your computer
+346	Search quality
+347	{0} of 5, according to the public rankings for many languages
+348	Costs
+349	Response
+350	Download
+351	Edition for the graphics card
+352	smaller edition for the processor
+353	In use
+354	Graphics memory while the model is loaded
+355	Memory while the model is loaded
+356	Maker
+357	· {0} M
+358	{0} million parameters{1}
+359	, {0} numbers per section
+360	License: free to use in companies too
+361	License: for private use only
+362	Size
+363	Kind
+364	Word table
+365	Neural network
+366	Custom model
+367	Active
+368	Recommended
+369	The best balance of search quality, speed and memory.
+370	From your models folder.
+371	Always there
+372	Already downloaded
+373	Downloaded during setup
+374	Loading …
+375	On disk ·
+376	Remove
+377	Deletes only the model files, not your knowledge.
+378	Really?
+379	Not downloaded
+380	Download
+381	Set up
+382	Through an interface
+383	In use · {0}
+384	Set up · {0}
+385	Another program on this PC or a provider on the net does the computing. This way even the very large models work.
+386	Model name
+387	saved · leave empty to keep it
+388	Access key
+389	Stays on this PC: texts and questions do not leave the computer.
+390	Your texts leave the computer: all {0} sections go to this provider once for converting (roughly {1} million tokens), then every question. Passwords and keys are removed beforehand.
+391	Fetch list
+392	Asks the address which models it offers.
+393	{0} models to choose from
+394	Check connection
+395	Checking …
+396	Responds · {0} numbers per section · {1} ms
+397	Use as search model
+398	Please check the connection first.
+399	Send texts and switch?
+400	Provider
+401	Address
+402	Model
+403	Stored encrypted with your Windows account. Local programs need none.
+404	Report question and text separately
+405	Some providers (NVIDIA) want to know whether a question or a stored text is coming.
+406	ng_…  (shown by the server when the access is created)
+407	This address is unencrypted and lies outside your network: key and questions could be read by others. Use an https address.
+408	Your server, your knowledge: questions go there, and what the AI remembers is stored there for all your devices.
+409	Only your question goes to the server. Your own knowledge stays here and is never uploaded.
+410	read only
+411	read and write
+412	{0} responds · {1} notes · you may {2}
+413	Connect
+414	The address of the server, with port if it does not use 80 or 443.
+415	Stored encrypted with your Windows account. Every person gets their own.
+416	Server
+417	A memory on a server: for all your devices, or as shared knowledge for a team.
+418	My devices
+419	One knowledge for PC, laptop and server. What the AI remembers applies everywhere.
+420	Team
+421	Shared knowledge for several people. Everyone keeps their own memory and asks the shared one as well.
+422	Disconnect
+423	Really disconnect?
+424	· not reachable right now
+425	Paused
+426	connected
+427	Ask along with every search
+428	Hits from the server are added, marked as such. If the server fails, your own search goes on as usual.
+429	Hits
+430	Remember there
+431	What the AI remembers ends up on the server and applies on all your devices. If the server is not reachable, this device remembers it.
+432	The AI may write there
+433	Only when you say so explicitly (“remember for everyone”) and your access may write. Private things stay with you.
+434	Upload notes
+435	Really upload?
+436	Uploading … this can take a few minutes
+437	{0} new or changed · {1} already there
+438	· {0} skipped
+439	Upload this device
+440	Copies your notes (no chats) to the server so your other devices find them. Your files here stay as they are. Repeating sends only what changed.
+441	Change access
+442	Set up your own server
+443	With Docker
+444	Runs on any computer with Docker: NAS, mini PC, rented server, Raspberry Pi 5.
+445	As a program
+446	Without Docker: start the file ngr, on Linux, macOS or Windows.
+447	Access for a device or a person
+448	Shows a new key exactly once. Roles: lesen (read), schreiben (write), verwalten (manage).
+449	Full guide
+450	With a template for Docker, https and backup.
+451	Open
+452	Reranking
+453	A second model reads the best hits once more together with the question and brings the really fitting ones to the front. It also determines how confident a hit is.
+454	A second model reads the best hits once more closely. +0.5 s and 1.1 GB.
+455	Graphics card
+456	{0} · about 10× faster
+457	No suitable one detected. The processor does the computing.
+458	not available
+459	Keep in memory
+460	After that the model is unloaded and the memory is free for other programs.
+461	Always
+462	5 min
+463	15 min
+464	1 h
+465	As long as the model is loaded, every answer comes at once. After unloading, the next question takes a few seconds longer.
+466	Choose folder
+467	Choose model folder
+468	“{0}” taken over
+469	Folder with tokenizer.json and an ONNX network, also just as it comes from Hugging Face.
+470	Models folder
+471	Shows additional values for fine-tuning on all pages. The defaults fit most people.
+472	Claude Code was not found on this PC. The settings take effect as soon as it is installed.
+473	Connect with Claude Code
+474	Enters Neurogram in the user settings of Claude Code. Turning it off removes the entry again.
+475	Before the AI reads your message, Neurogram looks for matching passages and adds them.
+476	Only confident hits come as text, weaker ones as a title line. Nothing comes twice in one session. The AI fetches more when needed.
+477	The most important fixed facts about you (page “Core”). The AI gets them once when a session starts.
+478	Tools for the AI
+479	The AI can look things up itself
+480	, fetch more text
+481	and remember something
+482	always included
+483	Off
+484	AI idle for {0} min
+485	Claude Haiku reads the chat
+486	Local model reads the chat
+487	Writer reads the chat
+488	Chat in Claude Code
+489	up to {0} new facts
+490	Folder “Neurogram › Gemerkt”
+491	Claude Haiku summarizes
+492	Local model summarizes
+493	Writer summarizes
+494	Area changed
+495	Card with max. {0} words
+496	“Neurogram › Übersicht”
+497	Haiku (economical, recommended)
+498	Sonnet (more thorough)
+499	Claude model
+500	Runs through your Claude subscription with Claude Code, without tools and without access to files. Uses a little of your usage allowance.
+501	e.g. qwen2.5:7b
+502	Key saved
+503	Key, if needed
+504	Only for addresses that require a key. Stored encrypted.
+505	Language model behind an address
+506	Ollama or LM Studio on this PC, or any provider that answers like OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Work only when the AI is idle
+508	The writer starts only when the AI has not been asked anything for this long and no import is running. What is left over it catches up on next time, no matter when the PC is on.
+509	10 min
+510	30 min
+511	Settings and versions
+512	Paths, addresses, names
+513	Open tasks
+514	{0}:00
+515	to
+516	Look-back when reviewing
+517	Neurogram searches this far back in your chats for wishes and corrections.
+518	days
+519	Facts per chat
+520	The writer enters no more than this many from one conversation.
+521	at most {0}
+522	How much of the chat to read
+523	Reading starts from the end. More covers long conversations completely but costs more of your allowance.
+524	Skip short chats
+525	Very short conversations rarely contain anything lasting.
+526	under 1,500
+527	under 5,000
+528	characters
+529	Chats per day
+530	Limits how many conversations are evaluated per day. The rest waits until tomorrow.
+531	all
+532	Language of the entries
+533	The language in which facts and cards are written.
+534	same as the source
+535	German
+536	English
+537	Append date
+538	Every entry gets “(Stand 19.12.2026)”. This way the AI sees how old a fact is. Also applies when the AI remembers something itself.
+539	Working hours
+540	The writer works only in this time window. The same time for both means: any time.
+541	Cards: length
+542	Shorter cards save tokens, longer ones cover large areas better.
+543	words
+544	Cards: bullet points
+545	An overview card has at most this many points.
+546	Cards: from how many notes
+547	Smaller areas get no card of their own.
+548	Freedom of the local model
+549	Low: sober and the same every time. High: worded more freely but less reliable.
+550	sober ({0})
+551	medium ({0})
+552	free ({0})
+553	What Neurogram should remember
+554	Which kinds of facts are taken over from chats.
+555	Your own hint for learning
+556	One sentence that is passed on to the writer.
+557	e.g. Always name customers with their company
+558	Your own hint for cards
+559	e.g. Name the person in charge first
+560	Remember wishes and corrections
+561	If you say in a chat how something should be from now on, or you correct the AI, Neurogram takes over your sentence word for word. Without AI, without an account, without cost.
+562	Learn from chats with AI
+563	A writer reads every conversation once and enters new, lastingly valid facts: decisions, settings, procedures. Starts only from the moment it is turned on; older chats stay untouched.
+564	How strict
+565	Strict: only what you explicitly decided or corrected. Generous: also useful insights and connections.
+566	Strict
+567	Normal
+568	Generous
+569	Write overview cards
+570	If something changed in an area (e.g. “Projects”), a short overview of it is rewritten. Areas with fewer than {0} documents get none.
+571	Everything learned is on the page “Learned” and can be undone there one by one. Your own notes are never changed.
+572	Language
+573	Same as the system ({0})
+574	Welcome
+575	A memory for your AI tools
+576	Neurogram remembers your knowledge and gives your AI the matching passages with every question.
+577	Your knowledge
+578	Notes, old chats
+579	sorts, links, finds
+580	Claude Code, Codex, Gemini …
+581	get only what fits
+582	Local
+583	Everything stays on this PC
+584	Read knowledge like in Obsidian
+585	Watch it grow
+586	Knowledge
+587	Where does the knowledge come from?
+588	Neurogram only reads. Your files stay unchanged.
+589	Nothing chosen? Then Neurogram starts empty and fills up through your AI.
+590	Search model
+591	What should be used for searching?
+592	The search model converts every section into numbers once. It can be changed at any time later, also for one of your own.
+593	What does the AI get?
+594	More memories give a better overview but cost tokens.
+595	You connect Codex, Gemini CLI, Cursor, Antigravity, Grok Build and others afterwards under “AI tools”. All of them share the same memory.
+596	Learning
+597	Should Neurogram keep learning by itself?
+598	This needs a writer that understands text. Without a writer everything stays as imported.
+599	Summary
+600	This happens now
+601	“Set up” starts it. You may close the window afterwards, it keeps running in the background.
+602	Setting up
+603	You can close the window. Neurogram keeps working in the notification area at the bottom right.
+604	Search model {0} {1}
+605	check
+606	download
+607	already there
+608	Reranker {0}
+609	Create knowledge file
+610	{0} chats
+611	Import {0}
+612	old file stays
+613	User settings of Claude Code
+614	Start at login
+615	Start with Windows
+616	only for your account
+617	Everything can be removed again through “Apps” in Windows. Your notes stay untouched.
+618	Provide the search model
+619	So that Neurogram can search by meaning, not only by words.
+620	Connect Claude Code
+621	From now on Claude gets matching memories.
+622	Start the background service
+623	Loads the search model and keeps it ready.
+624	Import and understand knowledge
+625	Notes and chats are split into sections and converted once. Takes longest the first time.
+626	Version
+627	Let's go
+628	Next
+629	Continue in the background
+630	without a model
+631	Waiting for the background service …
+632	Running …
+633	Error, new attempt in a minute
+634	Starting shortly …
+635	{0} sections
+636	Done
+637	Overview
+638	Sources
+639	Search
+640	Program
+641	Live wallpaper
+642	General
+643	Converts every section into numbers once so that the search understands meaning. Only what you choose is downloaded; when you switch, everything is converted once again.
+644	Run now
+645	Neurogram extends its knowledge by itself. Only when the PC is on and the AI is idle.
+646	Import now
+647	Import started
+648	Open in the Reader
+649	One file with all the knowledge. A double click in Explorer opens it in the Reader.
+650	Where the knowledge comes from and where it lives. Your files are only read.
+651	Where your knowledge lives
+652	How Neurogram runs.
+653	The language of the windows and the menu. What the AI gets stays in the language of your notes.
+654	Starts invisibly in the notification area.
+655	Background service
+656	Searches, imports and keeps the search model ready.
+657	running
+658	Neurogram {0} · {1}
+659	for all users
+660	for your account
+661	development build
+662	Open folder
+663	Start
+664	Service is starting …
+665	Service off
+666	The AI gets nothing
+667	Importing
+668	Ready
+669	· unloaded
+670	{0} of {1}
+671	{0} is loaded
+672	Error
+673	no date
+674	Show {0} more
+675	Files · {0}
+676	Files
+677	Nothing imported yet.
+678	No title matches. Enter searches in the content.
+679	{0} more. Type more to narrow it down.
+680	The knowledge file cannot be read:
+681	Name (A to Z)
+682	Name (Z to A)
+683	Changed (newest first)
+684	Changed (oldest first)
+685	Often given to the AI
+686	Hide chats in the tree
+687	Show chats in the tree
+688	Close tab (Ctrl+W)
+689	New tab (Ctrl+T)
+690	New tab
+691	Choose a note on the left
+692	Ctrl+O
+693	opens quickly by title ·
+694	Ctrl+K
+695	searches in the content
+696	The server is not responding:
+697	“{0}” does not exist in the memory.
+698	This note no longer exists.
+699	Newly created
+700	New card
+701	No note open.
+702	Neighborhood
+703	{0} neighbors
+704	Outline
+705	Linked from
+706	No note links here.
+707	Links to
+708	This note does not exist in the memory
+709	Shared by
+710	Area
+711	As of
+712	Imported
+713	To the AI
+714	, last {0}
+715	never yet
+716	Origin
+717	created by Neurogram
+718	Properties
+719	History
+720	Foreign knowledge file, read only
+721	From the server “{0}”
+722	Claude Code conversation
+723	{0} words · {1} characters
+724	{0} backlinks
+725	All areas
+726	Neurogram (learned)
+727	Foreign file: keyword search without a model.
+728	Search only in this folder
+729	Where
+730	Source
+731	with chats
+732	any
+733	Week
+734	Month
+735	Year
+736	Only notes changed in this period
+737	Fast
+738	Wording
+739	Thorough: with reranker, shows the confidence. Fast: without reranker. Wording: only the exact words.
+740	The background service is not responding. Start it in the Neurogram settings.
+741	Nothing found. Try fewer filters or other words.
+742	{0} passages (keyword search in this file)
+743	· the first 3 cost the AI ≈ {0} tokens
+744	, the whole notes would be ≈ {0}
+745	From the knowledge on the server
+746	How confident the reranker is that this passage fits the question.
+747	Narrow
+748	Wide
+749	Full width
+750	Open note: type a title
+751	select
+752	open
+753	Ctrl+Enter
+754	in a new tab
+755	Esc
+756	close
+757	Still empty
+758	on
+759	Settings
+760	Fit network again
+761	Graph settings
+762	Close window (Esc)
+763	Neurogram Graph
+764	· main screen
+765	Main
+766	All screens
+767	Network on the desktop
+768	Your wallpaper stays visible.
+769	Click a screen or
+770	Appearance
+771	Opacity
+772	Dot size
+773	Mouse magnet
+774	One dot leans gently toward the mouse.
+775	Esc closes
+776	Neurogram
+777	Back
+778	Open Reader
+779	Open Graph
+780	Connecting …
+781	Files (sidebar on and off)
+782	Search the way the AI does it (Ctrl+K)
+783	Graph (Ctrl+G)
+784	Quick open (Ctrl+O)
+785	Open Neurogram settings
+786	Order
+787	Collapse all folders
+788	Filter titles
+789	Drag to change the width, double click resets it
+790	Back (Alt+Left)
+791	Forward (Alt+Right)
+792	Reading width
+793	Change font size
+794	Right sidebar on and off
+795	Ask a question the way the AI would ask it
+796	Search
+797	The search finds by meaning, not only by words.
+798	More hits
+799	Mouse wheel: zoom · Drag: move · Double click: open
+800	This note
+801	Quit
+802	Neurogram Settings
+803	Neurogram Reader
+804	{0} – Neurogram Reader
+805	{0}: unknown model
+806	This model is in use right now.
+807	unknown target
+808	The service does not start. Details in {0}
+809	not allowed
+810	Not a Neurogram knowledge file.
+811	The proven all-rounder: understands meaning, “backup” also finds “safety copy”.
+812	over 100 languages
+813	Tuned for finding text passages again, same size as BGE-M3.
+814	over 70 languages
+815	Built for devices with little memory and very accurate for its size.
+817	Half the size of BGE-M3 and almost as accurate. Good next to other programs.
+818	Made for companies: trained only with data whose use is cleared.
+819	12 languages, including German
+820	The small network for weak computers: understands meaning and needs hardly any memory.
+821	over 90 languages
+822	The small edition for companies, runs briskly even without a graphics card.
+823	Looks words up instead of computing. Very fast, finds a little less.
+824	under 0.1 s
+825	Trained for finding text passages again. Small and fast.
+826	English only
+827	The smallest model, for very weak computers.
+828	Keyword search
+829	Finds only passages with the same words. Nothing to download.
+830	any language
+831	The thorough reranker: reads question and passage together.
+832	Half the size and about twice as fast, a little less thorough.
+833	Downloading {0}: {1}
+834	The graphics card lost the models. They are being loaded again.
+835	No server for shared knowledge is set up.
+836	Writing to the shared knowledge is turned off in the settings.
+837	The folder does not exist: {0}
+838	At most 200 notes at once.
+839	No server is set up.
+840	Writing on the server is turned off. Please turn on “Remember there” first.
+841	Checking files: {0} of {1} ({2} new)
+842	Files: {0} new or changed, {1} unchanged, {2} removed
+843	Done in {0} s ({1} new vectors)
+844	Understanding sections: {0} of {1}
+845	The interface for the search model is not ready.
+846	Understanding sections: group up to {0} tokens ({1} sections)
+847	This edition computes only on the processor.
+848	Graphics card not usable, using the processor: {0}
+849	The model expects the input “{0}”, which Neurogram does not know.
+850	The model has no output.
+851	No interface entered.
+852	The address must start with http:// or https://.
+853	No model entered.
+854	The stored access key cannot be read. Please enter it again.
+855	{0} is not reachable: {1}
+856	The answer is not JSON. Is the address an OpenAI-compatible interface (usually ends in /v1)?
+857	no answer
+858	The answer contains no vectors.
+859	The interface returned {0} vectors for {1} texts.
+860	The interface returned an empty vector.
+861	Question and text get vectors of different lengths.
+862	Claude Code not found
+863	Claude Code did not answer after 15 minutes.
+864	no local model entered
+865	The language model at {0} is not responding: {1}
+866	{0} cannot be read as JSON (comments or a typo?). Neurogram therefore does not change the file.
+867	{0}: “mcp_servers” is a single value there. Neurogram therefore does not change the file; please add the entry by hand.
+868	{0}: “{1}” has an unexpected shape. Neurogram therefore does not change the file.
+869	Neurogram does not know this tool: {0}
+870	The server address must start with http:// or https://.
+871	The access key for the server is missing. Please enter it again in the settings.
+872	The server is not reachable ({0}).
+873	The server answers with error {0}. Is the address correct?
+874	There is already a CLAUDE.md.old. Please look at it and move it away first: {0}
+875	imported
+876	AI tools
+877	Processor
+878	http://192.168.1.20:47800  or  https://knowledge.example.com
+879	Learning from “{0}”
+880	Writing overview card “{0}”
+881	Error: {0} Next attempt at {1}.
+882	Waiting until the AI is idle
+883	Waiting for the time window ({0}:00 to {1}:00)
+884	Working
+885	All up to date
+886	Wake up
+887	When the search model is loaded into memory. With a coding tool: as soon as Claude Code, Codex, Cursor and the like are open, otherwise with the first question.
+888	At startup
+889	With a coding tool
+890	On first question
+891	Stay awake while a coding tool is open
+892	The idle time does not unload it then.
+893	Make room for games
+894	If a game or a full-screen program is running and the AI asks nothing, Neurogram frees RAM and graphics memory. Afterwards it gets ready again by itself.
+895	blender, premiere
+896	Also for these programs
+897	Program names, separated by commas.
+898	The service is not running.
+899	Loaded ({0}).
+900	Unloaded: {0}.
+901	Not loaded.
+902	Open: {0}.
+903	Free now
+904	The memory is free. The next question loads the model again.
+905	Memory usage
+906	Expand sidebar
+907	Collapse sidebar
+908	Appearance
+909	Dark, light, or like your system. Applies to all windows.
+910	Dark
+911	Light
+912	System
+913	{0} days
+914	{0} h
+915	{0} min
+916	Service
+917	The background service is not running.
+918	Importing right now.
+919	Running for {0} · version {1}
+920	No model: keyword search only.
+921	{0} is loaded ({1}).
+922	{0} is unloaded: {1}. The memory is free.
+923	{0} is unloaded and loads with the next question.
+924	Reranker
+925	Unloaded, loads with the next question.
+926	Learning is off.
+927	{0} not reachable: {1}
+928	{0} is connected.
+929	Auto
+930	Cloud
+931	Circle
+932	Wide
+933	Brain
+934	Window: cloud. Wallpaper: spread wide across the screens.
+935	Colourful
+936	Opposite colour
+937	Custom
+938	Silver
+939	Each area has its own colour.
+940	The accent colour of your system. It suits the desktop picture when your system picks it by itself.
+941	The counterpart of the accent colour: stands out from the desktop picture.
+942	All areas in shades around your colour.
+943	Almost colourless, suits any picture.
+944	Wallpaper
+945	Same as the window
+946	The wallpaper takes everything from here.
+947	Settings for
+948	Window
+949	When you are away from the PC
+950	After two minutes without mouse and keyboard.
+951	Same
+952	Brighter
+953	Dimmer
+954	Shape
+955	Spread
+956	Turns after a change
+957	Cloud and circle slowly turn a little further.
+958	Display
+959	Brightness
+960	Line width
+961	Names
+962	Arrows
+963	Shows where a link leads.
+964	Forces
+965	To the centre
+966	Repulsion
+967	Link force
+968	Link length
+969	Colours
+970	Hue
+971	unknown look: {0}
+972	Search models unloaded ({0})
+973	Free memory
+974	idle time
+975	freed by hand
+976	waiting for the first question
+977	waiting for a coding tool or the first question
+978	a game is running in full screen
+979	a program is running in full screen
+980	“{0}” is running

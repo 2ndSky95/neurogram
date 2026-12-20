@@ -9,10 +9,27 @@
   let ctx = ctx0;
   if (WAND) document.body.classList.add("wand");
   if (DRIN) $("#zieh")?.remove();
-  // Display options, shared by the window and the wallpaper (same storage, live through its event).
-  const OPT = { deck: 100, punkt: 100, magnet: true };
-  const optLesen = roh => { try { Object.assign(OPT, JSON.parse(roh || "{}")); } catch { /* keep defaults */ } };
-  optLesen(localStorage.grafik_opt);
+  // Display options. The window and the wallpaper share one set as long as "same as the window"
+  // is on (the default); set apart, the wallpaper keeps its own. Only what the user changed is
+  // stored. Changes travel between the windows through the storage event.
+  const STANDARD = { deck: 100, hell: 100, punkt: 100, linie: 100, magnet: true, namen: 0, pfeile: false,
+    form: "auto", weite: 85, drehen: false, mitte: 100, abstand: 100, zug: 100, laenge: 100,
+    farbe: "bereich", ton: 190, ruhe: "gleich" };
+  const FORMEN = ["wolke", "kreis", "weit", "gehirn"];
+  const OPT = { ...STANDARD };
+  const gleich = () => localStorage.grafik_gleich !== "0";
+  const optRoh = ort => { try { const o = JSON.parse(localStorage[ort] || "{}"); return o && typeof o === "object" ? o : {}; } catch { return {}; } };
+  function optLaden() {
+    Object.assign(OPT, STANDARD, optRoh(WAND && !gleich() ? "grafik_opt_wand" : "grafik_opt"));
+    // a broken stored value must never reach the drawing code as "not a number"
+    for (const k in STANDARD) {
+      if (typeof STANDARD[k] === "number") OPT[k] = Number.isFinite(+OPT[k]) ? +OPT[k] : STANDARD[k];
+      else if (typeof OPT[k] !== typeof STANDARD[k]) OPT[k] = STANDARD[k];
+    }
+  }
+  optLaden();
+  // "auto": the window shows a cloud, the wallpaper spreads over the screens
+  const formJetzt = () => FORMEN.includes(OPT.form) ? OPT.form : WAND ? "weit" : "wolke";
   let optNr = 0;
   let B = 0, H = 0, D = 1, skala = 1, tx = 0, ty = 0, alpha = 0, jetzt = performance.now(), zuletztBild = 0, schritte = 1, wach = 0, wachBis = -1e9, luft = 0;
   const knoten = new Map();
@@ -24,8 +41,24 @@
 
   // ---------- colours: one soft hue per area ----------
   const TOENE = [192, 262, 160, 218, 300, 34, 140, 238, 338, 176, 52, 280];
-  const toene = new Map();
-  const tonVon = b => { if (!toene.has(b)) toene.set(b, TOENE[toene.size % TOENE.length]); return toene.get(b); };
+  const toene = new Map();   // area -> its running number
+  const nrVon = b => { if (!toene.has(b)) toene.set(b, toene.size); return toene.get(b); };
+  // Colour schemes: one hue per area, or every area as a shade around one hue (the accent colour
+  // of the system, its opposite, or a hue of your own), or nearly colourless. The accent colour
+  // follows the desktop picture when the system picks it, so the network suits the picture
+  // without ever reading it.
+  let akzentTon = 200, LICHT = !WAND && istHell();
+  const NAH = [0, 14, -14, 27, -27, 40, -40];
+  function tonNr(i) {
+    const basis = OPT.farbe === "eigen" ? OPT.ton : OPT.farbe === "akzent" ? akzentTon : OPT.farbe === "gegen" ? akzentTon + 180 : OPT.farbe === "silber" ? 212 : null;
+    return basis == null ? TOENE[i % TOENE.length] : ((basis + NAH[i % NAH.length]) % 360 + 360) % 360;
+  }
+  const tonVon = b => tonNr(nrVon(b));
+  const satt = () => OPT.farbe === "silber" ? 0.14 : 1;
+  // On the dark ground colours are light that adds up; on light paper the same hue is ink.
+  const fb = (h, s, l, a = 1) => LICHT ? `hsla(${h},${s * satt() * 0.82}%,${Math.max(8, Math.min(60, l * 0.6 - 6))}%,${a})` : `hsla(${h},${s * satt()}%,${l}%,${a})`;
+  const misch = () => LICHT ? "source-over" : "lighter";
+  const faserFarbe = a => LICHT ? `rgba(46,66,94,${Math.min(1, a * 2.6)})` : OPT.farbe === "bereich" ? `rgba(140,175,215,${a})` : `hsla(${tonNr(0)},${50 * satt()}%,74%,${a})`;
   const sprites = new Map();
   function sprite(h, weiss = false) {
     const key = weiss ? "w" + h : h;
@@ -33,7 +66,8 @@
     const s = document.createElement("canvas");
     s.width = s.height = 96;
     const g = s.getContext("2d"), r = g.createRadialGradient(48, 48, 0, 48, 48, 48);
-    const f = (l, a) => weiss ? `hsla(${h},45%,${Math.min(100, l + 14)}%,${a})` : `hsla(${h},95%,${l}%,${a})`;
+    const f = (l, a) => LICHT ? `hsla(${h},${(weiss ? 88 : 72) * satt()}%,${(weiss ? 24 : 36) + (94 - l) * 0.3}%,${a})`
+      : weiss ? `hsla(${h},${45 * satt()}%,${Math.min(100, l + 14)}%,${a})` : `hsla(${h},${95 * satt()}%,${l}%,${a})`;
     r.addColorStop(0, f(94, 1));
     r.addColorStop(0.1, f(78, 0.95));
     r.addColorStop(0.2, f(64, 0.5));
@@ -62,12 +96,12 @@
       for (let i = 1; i <= 12; i++) {
         const t = i / 12, ww = w + bieg * t;
         const qx = M + Math.cos(ww) * (R * 0.6 + L * t), qy = M + Math.sin(ww) * (R * 0.6 + L * t);
-        g.strokeStyle = `hsla(${n.h},90%,68%,${0.6 - 0.45 * t})`;
+        g.strokeStyle = fb(n.h, 90, 68, 0.6 - 0.45 * t);
         g.lineWidth = R * (0.3 - 0.25 * t);
         g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke();
         px = qx; py = qy;
       }
-      if (z(13 + a) < 0.5) { g.fillStyle = `hsla(${n.h},90%,72%,.5)`; g.beginPath(); g.arc(px, py, R * 0.13, 0, 7); g.fill(); }
+      if (z(13 + a) < 0.5) { g.fillStyle = fb(n.h, 90, 72, .5); g.beginPath(); g.arc(px, py, R * 0.13, 0, 7); g.fill(); }
     }
     const zahl = 11, pk = [];
     for (let i = 0; i < zahl; i++) {
@@ -80,12 +114,12 @@
       if (i === 0) g.moveTo(mx, my); else g.quadraticCurveTo(a[0], a[1], mx, my);
     }
     g.closePath();
-    g.fillStyle = `hsl(${n.h},88%,66%)`;
+    g.fillStyle = fb(n.h, 88, 66);
     g.fill();
     const kern = g.createRadialGradient(M - R * 0.15, M - R * 0.15, 0, M, M, R * 0.85);
-    kern.addColorStop(0, "rgba(255,255,255,.95)");
-    kern.addColorStop(0.45, `hsla(${n.h},60%,90%,.7)`);
-    kern.addColorStop(1, `hsla(${n.h},90%,70%,0)`);
+    kern.addColorStop(0, LICHT ? fb(n.h, 70, 100, .9) : "rgba(255,255,255,.95)");
+    kern.addColorStop(0.45, fb(n.h, 60, 90, .7));
+    kern.addColorStop(1, fb(n.h, 90, 70, 0));
     g.fillStyle = kern; g.fill();
     n.kl = c;
     return c;
@@ -103,11 +137,11 @@
     let x = 0, y = 0, z = 0;
     for (const n of knoten.values()) if (n.bereich === bereich && !n.tod) { x += n.x; y += n.y; z++; }
     if (z) return { x: x / z, y: y / z };
-    const w = tonVon(bereich) / 360 * Math.PI * 2, r = 140 + 60 * Math.sqrt(toene.size);
+    const w = TOENE[nrVon(bereich) % TOENE.length] / 360 * Math.PI * 2, r = 140 + 60 * Math.sqrt(toene.size);
     return { x: Math.cos(w) * r * streck, y: Math.sin(w) * r };
   }
   // chats are grouped by their topic folder, everything else by its vault area
-  const bereichG = p => { const m = /^claude\.ai Export\/Chats\/([^/]+)\//.exec(p); return m ? "Chat " + m[1] : bereichVon(p); };
+  const bereichG = p => { const m = /^claude\.ai Export\/Chats\/([^/]+)\//.exec(p); return m ? T("Chat") + " " + m[1] : bereichVon(p); };
   function knotenNeu(k, geburt, nahe) {
     const bereich = bereichG(k.pfad || "");
     const m = nahe || mitteVon(bereich);
@@ -132,16 +166,31 @@
   // Size tells weight: short notes small, long or well-linked notes bigger, often used a bit
   // bigger again, Start the biggest.
   // the more neurons, the finer each one: thousands stay a network, not a white blob
-  let fein = 1;
+  let fein = 1, nachRang = [];
   function radien() {
     fein = klemm(Math.sqrt(160 / Math.max(1, knoten.size)), 0.38, 1);
+    // "Often used" counts up for ever. Measured against the most used note it stays a difference
+    // between notes; taken as it is, every neuron swelled and the whole network grew brighter
+    // the longer the memory was in use.
+    let gMax = 1;
+    for (const n of knoten.values()) if (n.genutzt > gMax) gMax = n.genutzt;
+    const oftF = Math.min(0.65, 2.3 / Math.log1p(gMax));
+    const roh = [];
     for (const n of knoten.values()) {
       const text = Math.log2(1 + n.laenge / 400) * 0.9;            // ~0 tiny, ~3 for 4000 chars
       const enden = Math.sqrt(n.nach.size) * 0.9;
-      const oft = Math.log2(1 + n.genutzt) * 0.45;
-      n.r = Math.min(16, 1.3 + 1.3 * text + 1.2 * enden + 1.4 * oft) * fein * OPT.punkt / 100;
+      const oft = Math.log1p(Math.max(0, n.genutzt)) * oftF;
+      n.r0 = Math.min(16, 1.3 + 1.3 * text + 1.2 * enden + 1.4 * oft);
+      roh.push(n.r0);
+    }
+    // the same guard for ever longer notes and ever more links: the typical neuron keeps its size
+    roh.sort((a, b) => a - b);
+    const mass = klemm(7.5 / (roh[roh.length >> 1] || 1), 0.5, 1) * fein * OPT.punkt / 100;
+    for (const n of knoten.values()) {
+      n.r = n.r0 * mass;
       if (n === wurzel) n.r = Math.max(n.r, 15 * fein * OPT.punkt / 100);
     }
+    nachRang = [...knoten.values()].sort((a, b) => b.r - a.r);
   }
 
   // Quadratic curve of an edge (shown positions), oriented from `von`.
@@ -202,7 +251,10 @@
   let maus = null, mausAlt = null, halt = null, glueZeit = 0;
   const glueht = new Set();
   // the wallpaper sits behind everything all day: keep it much calmer than the window
-  const HELL = WAND ? 0.55 : 1;
+  // (and brighter or dimmer while nobody is at the PC, if the user wants that)
+  let HELL = 1, ruheF = 1, ruheZiel = 1;
+  const hellSetzen = () => { HELL = (WAND ? 0.55 : 1) * klemm(OPT.hell / 100, 0.2, 2) * ruheF; };
+  hellSetzen();
   const gebogen = new Set();
   // bent connections glide slowly towards their bend while the pointer is near, and back
   // to their rest shape once it has gone further away
@@ -392,6 +444,9 @@
     // around them as a cloud), a weak pull to the middle keeps it together; notes without links
     // drift out and form the outer ring. The tree above is only the untangled seed.
     const grad = n => Math.max(1, n.nach.size);
+    // the four forces can be tuned (100 % = as designed)
+    const kraft = k => klemm(OPT[k] / 100, 0.1, 4);
+    const fZug = kraft("zug"), fLang = kraft("laenge"), fAb = kraft("abstand"), fMitte = kraft("mitte");
     const federn = [];
     for (const k of kanten.values()) {
       if (k.a.tod || k.b.tod) continue;
@@ -400,13 +455,13 @@
       // a note hanging between two big index notes would be stretched onto the line between
       // them; links into a very big hub only pull gently, so notes stay in their own group
       const gross = k.a.bereich === k.b.bereich ? 1 : Math.max(ga, gb) > 40 ? 0.12 : 0.4;
-      federn.push([k.a, k.b, gross / Math.min(ga, gb), ga / (ga + gb), 32 * (0.3 + 1.6 * zufall(k.a.id * 131 + k.b.id, 5) ** 1.5)]);
+      federn.push([k.a, k.b, Math.min(1.6, gross / Math.min(ga, gb) * fZug), ga / (ga + gb), 32 * fLang * (0.3 + 1.6 * zufall(k.a.id * 131 + k.b.id, 5) ** 1.5)]);
     }
     for (const n of alle) { n.vx = 0; n.vy = 0; n.x *= 0.35; n.y *= 0.35; }
     let al = 1;
-    const zug0 = 0.018 * Math.min(1, Math.sqrt(150 / alle.length));
+    const zug0 = 0.018 * fMitte * Math.min(1, Math.sqrt(150 / alle.length));
     // over several monitors the network grows wide by itself: weaker pull sideways
-    const asp = WAND ? klemm(streck, 1, 5) : 1, gxF = 1 / (asp * asp);
+    const asp = formJetzt() !== "weit" ? 1 : WAND ? klemm(streck, 1, 5) : klemm(B / Math.max(1, H), 1, 2.4), gxF = 1 / (asp * asp);
     const mitten = new Map();
     for (let t = 0; t < 360; t++) {
       // every area gathers loosely around its own middle, so groups form instead of rings
@@ -415,7 +470,7 @@
         for (const n of alle) { const m = mitten.get(n.bereich) || { x: 0, y: 0, z: 0 }; m.x += n.x; m.y += n.y; m.z++; mitten.set(n.bereich, m); }
         for (const m of mitten.values()) { m.x /= m.z; m.y /= m.z; }
       }
-      abstossen(alle, 55 * al);
+      abstossen(alle, 55 * al * fAb);
       for (const [a, b, st, bias, l0] of federn) {
         const dx = b.x + b.vx - a.x - a.vx, dy = b.y + b.vy - a.y - a.vy, d = Math.hypot(dx, dy) || 1;
         const l = (d - l0) / d * al * st;
@@ -527,41 +582,132 @@
       staubBild.width = cv.width; staubBild.height = cv.height;
       const g = staubBild.getContext("2d");
       g.setTransform(D * skala, 0, 0, D * skala, D * (B / 2 + tx), D * (H / 2 + ty));
-      g.globalCompositeOperation = "lighter";
-      for (const [h, P] of staubPfade) { g.fillStyle = `hsla(${h},75%,66%,.26)`; g.fill(P); }
+      g.globalCompositeOperation = misch();
+      for (const [h, P] of staubPfade) { g.fillStyle = fb(h, 75, 66, .26); g.fill(P); }
     }
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = HELL * (0.4 + 0.1 * luft + 0.25 * wach) * (1 - dimmen) * klemm((jetzt - staubStart) / 2600);
+    ctx.globalCompositeOperation = misch();
+    ctx.globalAlpha = klemm(HELL * (0.4 + 0.1 * luft + 0.25 * wach) * (1 - dimmen) * klemm((jetzt - staubStart) / 2600));
     ctx.drawImage(staubBild, 0, 0);
     ctx.restore();
   }
 
-  // Wallpaper: the same root system, stretched over the monitor(s).
-  function wandVerteilen() {
-    wandFelder();
-    skala = 1; tx = 0; ty = 0;
-    const R = baum();
-    const x0 = Math.min(...felder.map(f => f.x0)), x1 = Math.max(...felder.map(f => f.x1));
-    const y0 = Math.min(...felder.map(f => f.y0)), y1 = Math.max(...felder.map(f => f.y1));
-    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
-    // fill every monitor: each side (left, right, up, down) of Start is scaled on its own so
-    // that nearly all neurons reach the edges; a few stragglers may sit a little outside
-    const rand = (werte) => { const w = werte.filter(v => v > 0).sort((a, b) => a - b); return w.length ? w[Math.floor(w.length * 0.97)] || w[w.length - 1] : R; };
-    const alle = [...knoten.values()];
-    const l = rand(alle.map(n => -n.x)), rr = rand(alle.map(n => n.x)), o = rand(alle.map(n => -n.y)), u = rand(alle.map(n => n.y));
-    const hb = (x1 - x0) / 2 * 0.92, hh = (y1 - y0) / 2 * 0.86;
-    const sl = hb / l, sr = hb / rr, so = hh / o, su = hh / u;
-    for (const n of knoten.values()) {
-      // stragglers past the 97 % mark are squeezed softly towards the edge, never cut off
-      const weich = t => Math.abs(t) < 0.85 ? t : Math.sign(t) * (0.85 + 0.15 * Math.tanh((Math.abs(t) - 0.85) / 0.15));
-      n.x = cx + hb * weich(n.x * (n.x < 0 ? sl : sr) / hb);
-      n.y = cy + hh * weich(n.y * (n.y < 0 ? so : su) / hh);
-      n.feld = null;
-      n.feld = feldVon(n);
-      [n.x, n.y] = inFeld(n.feld, n.x, n.y, n);
+  // ---------- shape: the force layout is the raw material, the chosen form presses it into an outline ----------
+  // A brain seen from the side (forehead to the left), as points around its middle.
+  const HIRN_PUNKTE = [[-1, .05], [-.97, -.25], [-.85, -.52], [-.62, -.74], [-.3, -.86], [.05, -.88], [.4, -.8], [.7, -.62], [.9, -.36], [.98, -.05], [.95, .22], [.84, .4],
+    [.8, .55], [.62, .72], [.38, .74], [.22, .62], [.16, .78], [.1, 1], [-.08, 1], [-.1, .7], [-.12, .52], [-.3, .58], [-.55, .52], [-.72, .38], [-.7, .24], [-.88, .26], [-.98, .15]];
+  const HIRN = HIRN_PUNKTE.map(([x, y]) => [Math.atan2(y, x), Math.hypot(x, y)]).sort((a, b) => a[0] - b[0]);
+  function hirnRand(w) {
+    const n = HIRN.length;
+    let i = 0;
+    while (i < n && HIRN[i][0] < w) i++;
+    const a = HIRN[(i - 1 + n) % n], b = HIRN[i % n];
+    const wa = i === 0 ? a[0] - Math.PI * 2 : a[0], wb = i === n ? b[0] + Math.PI * 2 : b[0];
+    return a[1] + (b[1] - a[1]) * (w - wa) / ((wb - wa) || 1);
+  }
+  // The furrows that make it a brain: neurons keep clear of these lines.
+  const FURCHEN = [[[-.7, .24], [-.42, .15], [-.12, .05], [.26, -.06]], [[-.02, -.87], [-.13, -.52], [-.1, -.16]],
+    [[.84, .4], [.55, .42], [.24, .53]], [[.56, -.71], [.5, -.42], [.52, -.2]], [[-.62, -.74], [-.52, -.4], [-.56, -.12]]];
+  function furche(x, y) {
+    const luecke = 0.05;
+    for (const f of FURCHEN) for (let i = 0; i + 1 < f.length; i++) {
+      const [ax, ay] = f[i], [bx, by] = f[i + 1], ux = bx - ax, uy = by - ay;
+      const t = klemm(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy)), px = ax + ux * t, py = ay + uy * t;
+      let dx = x - px, dy = y - py;
+      const d = Math.hypot(dx, dy);
+      if (d >= luecke) continue;
+      if (d < 1e-6) { dx = -uy; dy = ux; }
+      const l = Math.hypot(dx, dy);
+      x = px + dx / l * luecke; y = py + dy / l * luecke;
     }
+    return [x, y];
+  }
+  let formM = [0, 0], dreh = 0, drehZiel = 0;
+  const drehbar = () => OPT.drehen && (formJetzt() === "wolke" || formJetzt() === "kreis");
+  function formen() {
+    const alle = [...knoten.values()].filter(n => !n.tod);
+    if (!alle.length) return;
+    const form = formJetzt(), weite = klemm(OPT.weite / 100, 0.3, 1);
+    for (const n of alle) { n.x = n.gx; n.y = n.gy; }
+    // how far "nearly all" reach: a few stragglers may sit a little outside
+    const fern = werte => { const w = werte.filter(v => v > 0).sort((a, b) => a - b); return w.length ? w[Math.floor(w.length * 0.97)] || w[w.length - 1] : 1; };
+    const weich = t => Math.abs(t) < 0.85 ? t : Math.sign(t) * (0.85 + 0.15 * Math.tanh((Math.abs(t) - 0.85) / 0.15));
+    const R0 = fern(alle.map(n => Math.hypot(n.x, n.y)));
+    // where it goes: the wallpaper has fixed monitor rectangles (world = pixels), the window is fitted afterwards
+    let cx = 0, cy = 0, hb = R0, hh = R0;
+    if (WAND) {
+      const x0 = Math.min(...felder.map(f => f.x0)), x1 = Math.max(...felder.map(f => f.x1));
+      const y0 = Math.min(...felder.map(f => f.y0)), y1 = Math.max(...felder.map(f => f.y1));
+      cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
+      if (form === "weit") { hb = (x1 - x0) / 2 * 0.98 * weite; hh = (y1 - y0) / 2 * 0.94 * weite; }
+      else {
+        // a round form belongs on one screen: the one in the middle
+        let m = felder[0], bd = Infinity;
+        for (const f of felder) { const d = Math.hypot((f.x0 + f.x1) / 2 - cx, (f.y0 + f.y1) / 2 - cy); if (d < bd) { bd = d; m = f; } }
+        cx = (m.x0 + m.x1) / 2; cy = (m.y0 + m.y1) / 2;
+        hb = hh = Math.min(m.x1 - m.x0, m.y1 - m.y0) / 2 * weite;
+      }
+    } else if (form === "weit") hb = R0 * klemm(B / Math.max(1, H), 0.6, 2.6);
+    if (form === "weit") {
+      // each side (left, right, up, down) of Start is scaled on its own so that nearly all
+      // neurons reach towards the edges; stragglers are squeezed softly, never cut off
+      const l = fern(alle.map(n => -n.x)), r = fern(alle.map(n => n.x)), o = fern(alle.map(n => -n.y)), u = fern(alle.map(n => n.y));
+      for (const n of alle) {
+        n.x = cx + hb * weich(n.x / (n.x < 0 ? l : r));
+        n.y = cy + hh * weich(n.y / (n.y < 0 ? o : u));
+        if (WAND) { n.feld = null; n.feld = feldVon(n); [n.x, n.y] = inFeld(n.feld, n.x, n.y, n); }
+      }
+    } else if (form === "wolke") {
+      if (WAND) for (const n of alle) {
+        const d = Math.hypot(n.x, n.y) || 1, f = weich(d / R0) * hb / d;
+        n.x = cx + n.x * f; n.y = cy + n.y * f;
+      }
+    } else {
+      // circle and brain: every neuron keeps its direction from Start (so areas stay together),
+      // evened out so that the outline closes. The form is cut into wedges; inside each wedge
+      // the neurons keep their order outwards and fill it from the middle to the rim. A little
+      // chance in the distance, or the ranks would line up as rings.
+      const rest = alle.filter(n => n !== wurzel);
+      rest.sort((a, b) => Math.atan2(a.y, a.x) - Math.atan2(b.y, b.x));
+      const N = rest.length, keile = Array.from({ length: Math.max(5, Math.round(Math.sqrt(N) * 1.2)) }, () => []);
+      rest.forEach((n, i) => {
+        n.fw = Math.atan2(n.y, n.x) * 0.15 + (-Math.PI + Math.PI * 2 * (i + 0.5) / N) * 0.85;
+        keile[Math.floor(i * keile.length / N)].push(n);
+      });
+      if (form === "gehirn") { hb *= 1.18; hh *= 0.98; }
+      for (const keil of keile) {
+        keil.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+        keil.forEach((n, i) => {
+          const r = Math.sqrt((i + 0.25 + 0.75 * zufall(n.id, 44)) / keil.length) * (form === "gehirn" ? hirnRand(n.fw) : 1);
+          let ex = Math.cos(n.fw) * r, ey = Math.sin(n.fw) * r;
+          if (form === "gehirn") [ex, ey] = furche(ex, ey);
+          n.x = cx + ex * hb; n.y = cy + ey * hh;
+        });
+      }
+      if (wurzel && !wurzel.tod) { wurzel.x = cx; wurzel.y = cy; }
+    }
+    formM = [cx, cy];
+    for (const n of alle) { n.fx = n.x - cx; n.fy = n.y - cy; }
+    if (!drehbar()) dreh = drehZiel = 0;
+    else if (dreh) drehen();
+  }
+  // "Turns after a change": the whole form glides a little further round its middle.
+  function drehen() {
+    const c = Math.cos(dreh), s = Math.sin(dreh);
+    for (const n of knoten.values()) {
+      if (n.tod) continue;
+      if (n.fx == null) { const dx = n.x - formM[0], dy = n.y - formM[1]; n.fx = dx * c + dy * s; n.fy = dy * c - dx * s; }
+      n.x = formM[0] + n.fx * c - n.fy * s; n.y = formM[1] + n.fx * s + n.fy * c;
+    }
+  }
+  // Lay everything out: the forces only when needed (they take a moment), the form every time.
+  function anordnen(kraefte) {
+    if (WAND) { wandFelder(); skala = 1; tx = 0; ty = 0; }
+    let roh = !kraefte;
+    if (roh) for (const n of knoten.values()) if (!n.tod && n.gx == null) { roh = false; break; }
+    if (!roh) { baum(); for (const n of knoten.values()) { n.gx = n.x; n.gy = n.y; } }
+    formen();
   }
 
   // ---------- life: signals running along the fibres ----------
@@ -592,8 +738,8 @@
     D = devicePixelRatio || 1; B = r.width; H = r.height;
     cv.width = Math.max(1, B * D); cv.height = Math.max(1, H * D);
     schleier = ctx.createRadialGradient(B / 2, H / 2, 0, B / 2, H / 2, Math.max(B, H) * 0.75);
-    schleier.addColorStop(0, "rgba(40,60,90,.16)");
-    schleier.addColorStop(1, "rgba(0,0,0,0)");
+    schleier.addColorStop(0, LICHT ? "rgba(255,255,255,.42)" : "rgba(40,60,90,.16)");
+    schleier.addColorStop(1, LICHT ? "rgba(255,255,255,0)" : "rgba(0,0,0,0)");
   }
   // At rest nothing changes but the breathing: draw the network once, then only fade that image.
   let ruhBild = null, ruhKey = "", ruhe = false, standbild = "";
@@ -632,7 +778,7 @@
     if (WAND) standbild = key;
   }
   function hintergrund() {
-    ctx.fillStyle = "#05070a";
+    ctx.fillStyle = LICHT ? "#d6dadf" : "#05070a";
     ctx.fillRect(0, 0, B, H);
     ctx.fillStyle = schleier;
     ctx.fillRect(0, 0, B, H);
@@ -646,10 +792,10 @@
     if (!netz) return;
     if (!knoten.size) {
       if (!erster && !WAND) {
-        ctx.fillStyle = "rgba(160,175,190,.35)";
+        ctx.fillStyle = LICHT ? "rgba(40,55,70,.5)" : "rgba(160,175,190,.35)";
         ctx.font = "13px 'Segoe UI', system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText("Noch leer", B / 2, H / 2);
+        ctx.fillText(T("Noch leer"), B / 2, H / 2);
       }
       return;
     }
@@ -689,16 +835,34 @@
       n.sv += (1 - (1 - leise) * dimm * (1 - z) - n.sv) * tempo;
       n.hv += ((n.hl || 0) * (WAND ? 0.6 : 1) + 0.25 * Math.max(0, z - (n.hl || 0)) - n.hv) * tempo;
     }
-    const lw = 0.9 / skala;
+    const linF = klemm(OPT.linie / 100, 0.3, 4), lw = 0.9 / skala * linF;
 
     // fibres
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = misch();
     ctx.lineWidth = lw * 0.8;
     // fine, quiet fibres; links of a big hub (an index note) are fainter still, so its fan
     // does not cover everything
     const faser = HELL * (0.06 + 0.015 * luft + 0.07 * wach) * (1 - 0.7 * dimm);
     const nah2 = new Path2D(), fern = new Path2D();
     const besonders = [], aeste = [], box = wellenBox();
+    // arrow heads (window only): which way a link points, where there is room to see it
+    const pfeile = OPT.pfeile && !WAND ? new Path2D() : null;
+    let pfZahl = 0;
+    const pfeil = (c, k) => {
+      const len = Math.hypot(c[4] - c[0], c[5] - c[1]);
+      if (pfZahl > 1200 || len * skala < 42) return;
+      const t = 1 - Math.min(0.45, (k.b.r * 1.5 + 5 / skala) / len), [x, y] = punkt(c, t), [x0, y0] = punkt(c, t - 0.04);
+      const px = B / 2 + tx + x * skala, py = H / 2 + ty + y * skala;
+      if (px < -20 || px > B + 20 || py < -20 || py > H + 20) return;
+      let dx = x - x0, dy = y - y0;
+      const l = Math.hypot(dx, dy) || 1, g = 5.5 / skala * Math.sqrt(linF);
+      dx /= l; dy /= l;
+      pfeile.moveTo(x, y);
+      pfeile.lineTo(x - dx * g - dy * g * 0.42, y - dy * g + dx * g * 0.42);
+      pfeile.lineTo(x - dx * g + dy * g * 0.42, y - dy * g - dx * g * 0.42);
+      pfeile.closePath();
+      pfZahl++;
+    };
     // a connection inside the ripple area is drawn as a fine polyline that sways sideways;
     // its ends (the neurons) never move
     const wellig = c => {
@@ -721,21 +885,23 @@
       const an = Math.max(k.a.hl || 0, k.b.hl || 0) > 0.005;
       if (u < 1 || an) { besonders.push([k, u, an]); continue; }
       const c = kurve(k);
+      if (pfeile) pfeil(c, k);
       if (k.baum && Math.max(k.a.r, k.b.r) * 0.34 * skala >= 0.9) { aeste.push(c, k); continue; }
       const pfad = Math.max(k.a.nach.size, k.b.nach.size) > 12 || k.a.bereich !== k.b.bereich ? fern : nah2;
       const pk = wellig(c);
       if (pk) { pfad.moveTo(pk[0][0], pk[0][1]); for (const q of pk) pfad.lineTo(q[0], q[1]); continue; }
       pfad.moveTo(c[0], c[1]); pfad.quadraticCurveTo(c[2], c[3], c[4], c[5]);
     }
-    ctx.strokeStyle = `rgba(140,175,215,${faser})`;
+    ctx.strokeStyle = faserFarbe(faser);
     ctx.stroke(nah2);
-    ctx.strokeStyle = `rgba(140,175,215,${faser * 0.4})`;
+    ctx.strokeStyle = faserFarbe(faser * 0.4);
     ctx.stroke(fern);
+    if (pfeile) { ctx.fillStyle = faserFarbe(Math.min(0.6, faser * 4)); ctx.fill(pfeile); }
     // main branches like on the icon: coloured, glowing, thick at the neurons, slim in the middle
-    const astA = HELL * (0.13 + 0.04 * luft + 0.2 * wach) * (1 - 0.6 * dimm);
+    const astA = HELL * (LICHT ? 2.2 : 1) * (0.13 + 0.04 * luft + 0.2 * wach) * (1 - 0.6 * dimm);
     for (let i = 0; i < aeste.length; i += 2) {
       const c = aeste[i], k = aeste[i + 1];
-      const wa = Math.max(0.6 / skala, k.a.r * 0.34), wb = Math.max(0.6 / skala, k.b.r * 0.34);
+      const wa = Math.max(0.6 / skala, k.a.r * 0.34) * linF, wb = Math.max(0.6 / skala, k.b.r * 0.34) * linF;
       const form = new Path2D(), links = [], rechts = [], wl = wellig(c);
       for (let j = 0; j <= 10; j++) {
         const t = j / 10;
@@ -750,7 +916,7 @@
       for (const [x, y] of links) form.lineTo(x, y);
       for (const [x, y] of rechts.reverse()) form.lineTo(x, y);
       form.closePath();
-      ctx.fillStyle = `hsla(${k.b.h},85%,62%,${astA})`;
+      ctx.fillStyle = fb(k.b.h, 85, 62, astA);
       ctx.fill(form);
     }
     for (const k of kanten.values()) {
@@ -758,7 +924,7 @@
       const b = Math.max(leuchten(k.a), leuchten(k.b));
       if (b < 0.02) continue;
       const c = kurve(k), von = leuchten(k.a) >= leuchten(k.b) ? k.a : k.b;
-      ctx.strokeStyle = `hsla(${von.h},85%,68%,${0.5 * b})`;
+      ctx.strokeStyle = fb(von.h, 85, 68, 0.5 * b);
       ctx.lineWidth = lw * 1.2;
       ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(c[2], c[3], c[4], c[5]); ctx.stroke();
     }
@@ -769,7 +935,7 @@
       const e = 1 - (1 - t) ** 3;
       const [ex, ey] = punkt(c, e);
       const cx = c[0] + (c[2] - c[0]) * e, cy = c[1] + (c[3] - c[1]) * e;
-      ctx.strokeStyle = `hsla(${von.h},90%,70%,${an ? 0.38 * Math.max(k.a.hl || 0, k.b.hl || 0) : 0.05 + 0.25 * (1 - t)})`;
+      ctx.strokeStyle = fb(von.h, 90, 70, an ? 0.38 * Math.max(k.a.hl || 0, k.b.hl || 0) : 0.05 + 0.25 * (1 - t));
       ctx.lineWidth = an ? lw * 1.4 : lw;
       ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
     }
@@ -779,7 +945,7 @@
       const { k, t0 } = abschied[i], u = (jetzt - t0) / 2000;
       if (u >= 1) { abschied.splice(i, 1); continue; }
       const c = kurve(k);
-      ctx.strokeStyle = `hsla(${k.a.tod ? k.a.h : k.b.h},90%,75%,${0.6 * (1 - u) ** 1.5})`;
+      ctx.strokeStyle = fb(k.a.tod ? k.a.h : k.b.h, 90, 75, 0.6 * (1 - u) ** 1.5);
       ctx.lineWidth = lw * 1.6;
       ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.quadraticCurveTo(c[2], c[3], c[4], c[5]); ctx.stroke();
     }
@@ -828,7 +994,8 @@
       const g = Math.exp(-(jetzt - n.glimm) / 450);
       const atem = 1 + 0.06 * luft + 0.03 * Math.sin(jetzt / 1700 + n.phase);
       const R = Math.max(n.r, 2.4 / skala) * s * atem * (1 + 0.45 * boost + 0.35 * g + 0.55 * n.hv + 0.18 * n.lupe);
-      ctx.globalAlpha = HELL * (0.42 + 0.1 * luft + 0.3 * wach + 0.25 * n.lupe) * n.sv * (0.3 + 0.7 * fein);
+      // (an alpha above 1 would be ignored and leave whatever was set before)
+      ctx.globalAlpha = klemm(HELL * (LICHT ? 1.7 : 1) * (0.42 + 0.1 * luft + 0.3 * wach + 0.25 * n.lupe) * n.sv * (0.3 + 0.7 * fein));
       ctx.drawImage(sprite(n.h), n.sx - R * 3, n.sy - R * 3, R * 6, R * 6);
       if (R * skala > 2.2) {
         ctx.globalAlpha *= 0.8;
@@ -837,7 +1004,7 @@
       if (false) {
         const a0 = ctx.globalAlpha;
         ctx.globalAlpha = Math.max(boost, n.hv * 0.7, p < 1.4 ? 1 - p / 1.4 : 0);
-        ctx.fillStyle = `hsla(${n.h},95%,80%,1)`;
+        ctx.fillStyle = fb(n.h, 95, 80, 1);
         ctx.save(); ctx.translate(n.sx - n.staubX, n.sy - n.staubY); ctx.fill(n.staub); ctx.restore();
         ctx.globalAlpha = a0;
       }
@@ -853,19 +1020,31 @@
       if (f >= 0.35 && f < 1.95) ringe.push([(f - 0.35) / 1.6, 0.5]);
       for (const [q, a] of ringe) {
         ctx.globalAlpha = (1 - q) ** 2 * a;
-        ctx.strokeStyle = `hsl(${n.h},95%,75%)`;
+        ctx.strokeStyle = fb(n.h, 95, 75);
         ctx.lineWidth = 1.2 / skala;
         ctx.beginPath(); ctx.arc(n.sx, n.sy, n.r * (1.5 + q * 9), 0, Math.PI * 2); ctx.stroke();
       }
       if (n.hv > 0.5) {
         ctx.globalAlpha = (n.hv - 0.5) * 0.7;
-        ctx.strokeStyle = `hsl(${n.h},90%,78%)`;
+        ctx.strokeStyle = fb(n.h, 90, 78);
         ctx.lineWidth = 1 / skala;
         ctx.beginPath(); ctx.arc(n.sx, n.sy, R * 2.1 + 3 / skala, 0, Math.PI * 2); ctx.stroke();
       }
     }
 
-    // names: only what is in focus, being born, or firing
+    // names: only what is in focus, being born, or firing; in the window also the weightiest
+    // neurons all the time, as many as the user asked for
+    let immer = null;
+    if (OPT.namen > 0 && !WAND) {
+      immer = new Set();
+      const bis = Math.ceil(nachRang.length * Math.min(100, OPT.namen) / 100);
+      for (let i = 0; i < bis && immer.size < 140; i++) {
+        const n = nachRang[i];
+        if (n.r * skala < 2.2) break;
+        const px = B / 2 + tx + n.sx * skala, py = H / 2 + ty + n.sy * skala;
+        if (px > -40 && px < B + 40 && py > -20 && py < H + 20) immer.add(n);
+      }
+    }
     ctx.globalCompositeOperation = "source-over";
     ctx.textAlign = "center";
     for (const n of knoten.values()) {
@@ -876,6 +1055,7 @@
       if (n === fokus) ziel = 1;
       else if (namen && namen.has(n)) ziel = WAND ? 0.7 : 0.62;
       else if (frisch > 0 && !erster) ziel = 0.8 * frisch;
+      else if (immer && immer.has(n)) ziel = 0.5;
       n.lv += (ziel - n.lv) * glatt(n === fokus ? 0.14 : 0.05);
       if (n.lv <= 0.02) continue;
       const gross = WAND ? (n === fokus ? 17 : 13.5) : n === fokus ? 13 : 11;
@@ -889,8 +1069,8 @@
         ctx.fillStyle = "rgba(6,9,14,.72)";
         ctx.beginPath(); ctx.roundRect(n.sx - b / 2, ty - gross - 2, b, h, 6); ctx.fill();
       }
-      ctx.fillStyle = n === fokus ? "#f4f8fc" : "#c7d3df";
-      ctx.shadowColor = "rgba(0,0,0,.9)"; ctx.shadowBlur = 6;
+      ctx.fillStyle = LICHT ? (n === fokus ? "#10161d" : "#35424f") : n === fokus ? "#f4f8fc" : "#c7d3df";
+      ctx.shadowColor = LICHT ? "rgba(255,255,255,.95)" : "rgba(0,0,0,.9)"; ctx.shadowBlur = 6;
       ctx.fillText(n.name, n.sx, ty);
     }
     ctx.shadowBlur = 0;
@@ -910,6 +1090,13 @@
     zuletztBild = t;
     jetzt = t;
     if (alpha > 0.004 && !WAND) schritt();
+    if (Math.abs(drehZiel - dreh) > 0.0004) { dreh += (drehZiel - dreh) * glatt(0.006); drehen(); }
+    if (ruheF !== ruheZiel) {
+      // back to normal quickly when somebody returns, slowly into the idle look
+      ruheF += (ruheZiel - ruheF) * glatt(ruheZiel === 1 ? 0.06 : 0.008);
+      if (Math.abs(ruheZiel - ruheF) < 0.004) ruheF = ruheZiel;
+      hellSetzen(); ruhKey = ""; standbild = "";
+    }
     federn();
     for (const [id, n] of knoten) if (n.tod && jetzt - n.tod > 2600) knoten.delete(id);
     // At rest the network only breathes (about 7 s per breath). While Claude searches it gets
@@ -935,7 +1122,7 @@
       for (const { von, nach } of roh.kanten) { const a = knoten.get(von), b = knoten.get(nach); if (a && b) kanteNeu(a, b, 0); }
       radien();
       alpha = 0;
-      if (WAND) wandVerteilen(); else baum();
+      anordnen(true);
       radien();
       for (const n of knoten.values()) { n.sx = n.x; n.sy = n.y; }
       if (!WAND) einpassen();
@@ -960,7 +1147,9 @@
       setTimeout(() => { erster = false; }, spanne + 1200);
       return;
     }
+    let weg = 0;
     for (const n of knoten.values()) if (!jetztIds.has(n.id) && !n.tod) {
+      weg++;
       n.tod = jetzt; staubPfade = null; n.feuer = jetzt;
       for (const m of n.nach) m.nach.delete(n);
       for (const [key, k] of kanten) if (k.a === n || k.b === n) {
@@ -998,6 +1187,7 @@
       const k = kanteNeu(a, b, Math.max(a.geburt, b.geburt) + 350);
       if (k) k.von = a.geburt >= b.geburt ? a : b;
     }
+    if ((neu || feuer || weg) && drehbar()) drehZiel += 0.35;
     // a new memory: once its fibres have grown, it fires into its neighbours
     for (const n of geboren) {
       feuern(n, n.geburt - jetzt + 1900);
@@ -1104,11 +1294,11 @@
         b.onclick = wenn;
         return b;
       };
-      m.append(punktM("Live-Hintergrund", stand.an, () => { menueZu(); invoke("hintergrund_setzen", { ziel: stand.an ? null : stand.ziel }); }, stand.an ? "an" : "aus"));
-      m.append(punktM("Einstellungen", false, () => { menueZu(); feldZeigen(true); }));
+      m.append(punktM(T("Live-Hintergrund"), stand.an, () => { menueZu(); invoke("hintergrund_setzen", { ziel: stand.an ? null : stand.ziel }); }, stand.an ? T("an") : T("aus")));
+      m.append(punktM(T("Einstellungen"), false, () => { menueZu(); feldZeigen(true); }));
       m.append(el("hr"));
-      m.append(punktM("Netz neu einpassen", false, () => { menueZu(); einpassen(); }));
-      if (TAURI && !DRIN) m.append(punktM("Schließen", false, () => TAURI.window.getCurrentWindow().close(), "Esc"));
+      m.append(punktM(T("Netz neu einpassen"), false, () => { menueZu(); einpassen(); }));
+      if (TAURI && !DRIN) m.append(punktM(T("Schließen"), false, () => TAURI.window.getCurrentWindow().close(), T("Esc")));
       document.body.append(m);
       const r = m.getBoundingClientRect();
       m.style.left = Math.min(e.clientX, innerWidth - r.width - 6) + "px";
@@ -1117,30 +1307,65 @@
     addEventListener("blur", menueZu);
 
     // ---------- settings panel: live wallpaper and display ----------
-    const feld = el("aside.feld", { "aria-label": "Grafik-Einstellungen" });
-    const zahnrad = el("button", { id: "zahnrad", title: "Einstellungen" }, ico("gear"));
+    const feld = el("aside.feld", { "aria-label": T("Grafik-Einstellungen") });
+    const zahnrad = el("button", { id: "zahnrad", title: T("Einstellungen") }, ico("gear"));
     // the window has no frame of its own: its title shows when the mouse is at the top, and it closes here
-    const fzu = el("button", { id: "fzu", title: "Fenster schließen (Esc)" }, ico("x"));
+    const fzu = el("button", { id: "fzu", title: T("Fenster schließen (Esc)") }, ico("x"));
     fzu.onclick = () => { if (TAURI && !DRIN) TAURI.window.getCurrentWindow().close(); };
     if (DRIN) document.body.classList.add("drin");
-    $("#zieh")?.append(ico("graph"), el("span", { text: "Neurogram Grafik" }));   // not there inside the reader
+    $("#zieh")?.append(ico("graph"), el("span", { text: T("Neurogram Grafik") }));   // not there inside the reader
     document.body.append(zahnrad, fzu, feld);
-    let wandStand = { an: false, ziel: "haupt" }, schirme = [];
-    const gruppe = (titel, ...kinder) => el("section.fg", {}, el("h4", { text: titel }), ...kinder);
+    let wandStand = { an: false, ziel: "haupt" }, schirme = [], zielWand = false;
     const zeile = (titel, text, steuer) => el("div.fz", {}, el("div", {}, el("b", { text: titel }), text ? el("span", { text }) : null), steuer);
-    function optSpeichern() {
-      localStorage.grafik_opt = JSON.stringify(OPT);
-      optAnwenden();
+    const stapel = (titel, text, steuer) => el("div.fs", {}, el("b", { text: titel }), text ? el("span", { text }) : null, steuer);
+    // groups fold like in a notes app; which ones are shut is remembered
+    const zuListe = () => { try { return JSON.parse(localStorage.grafik_zu || '["kraefte","farben"]'); } catch { return []; } };
+    function gruppe(key, titel, ...kinder) {
+      const kopf = el("button.fgk", { type: "button" }, ico("chev"), el("span", { text: titel }));
+      const g = el("section.fg" + (zuListe().includes(key) ? ".zu" : ""), {}, kopf, ...kinder);
+      kopf.onclick = () => {
+        const zu = new Set(zuListe());
+        if (g.classList.toggle("zu")) zu.add(key); else zu.delete(key);
+        localStorage.grafik_zu = JSON.stringify([...zu]);
+      };
+      return g;
     }
-    function reglerZeile(titel, k, min, max, einheit) {
-      const aus = el("output", { text: OPT[k] + einheit });
-      const r = el("input", { type: "range", min, max, step: 5, value: OPT[k] });
-      r.oninput = () => { OPT[k] = +r.value; aus.textContent = OPT[k] + einheit; optSpeichern(); };
-      return el("div.fr", {}, el("b", { text: titel }), r, aus);
+    // The panel edits the shared set, or the wallpaper's own once the two are set apart.
+    const fuerWand = () => zielWand && !gleich();
+    const ortJetzt = () => fuerWand() ? "grafik_opt_wand" : "grafik_opt";
+    const werte = () => ({ ...STANDARD, ...optRoh(ortJetzt()) });
+    function schreiben(ort, k, v) {
+      const roh = optRoh(ort);
+      roh[k] = v;
+      localStorage[ort] = JSON.stringify(roh);
+      if (ort === "grafik_opt") optGeaendert();
     }
+    function setzen(k, v, neu) {
+      schreiben(ortJetzt(), k, v);
+      if (neu) feldBauen();
+    }
+    function regler(titel, k, min, max, einheit = " %", schritt = 5) {
+      const w = werte()[k], aus = el("output", { text: w + einheit });
+      const r = el("input", { type: "range", min, max, step: schritt, value: w });
+      r.oninput = () => { aus.textContent = r.value + einheit; setzen(k, +r.value); };
+      return el("div.fr" + (k === "ton" ? ".ton" : ""), {}, el("b", { text: titel }), r, aus);
+    }
+    const bild = d => {
+      const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "ico"); p.setAttribute("d", d); s.append(p);
+      return s;
+    };
+    const FORMBILD = {
+      auto: "M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+      wolke: "M7 17.5a4 4 0 0 1 .6-7.9A5.5 5.5 0 0 1 18 10.5a3.5 3.5 0 0 1-.5 7z",
+      kreis: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z",
+      weit: "M3.5 6.5h17v11h-17zM8 10l-2-1.5M16 10l2-1.5M8 14l-2 1.5M16 14l2 1.5",
+      gehirn: "M" + HIRN_PUNKTE.map(([x, y]) => (12 + x * 9).toFixed(1) + " " + (11.5 + y * 8.5).toFixed(1)).join("L") + "z",
+    };
     function feldBauen() {
-      const zu = el("button.icoknopf", { title: "Schließen" }, ico("x"));
+      const zu = el("button.icoknopf", { title: T("Schließen") }, ico("x"));
       zu.onclick = () => feldZeigen(false);
+      const W = werte();
       // monitor map: the real arrangement, click one to put the network there
       const karte = el("div.schirme");
       if (schirme.length) {
@@ -1151,26 +1376,73 @@
         karte.style.width = Math.round(b * f) + "px";
         schirme.forEach((s, i) => {
           const an = wandStand.an && (wandStand.ziel === "alle" || (wandStand.ziel === "haupt" ? s.haupt : wandStand.ziel === String(s.nr)));
-          const k = el("button" + (an ? ".an" : ""), { title: `${s.b} × ${s.h}${s.haupt ? " · Hauptbildschirm" : ""}`,
-            style: `left:${(s.x - x0) * f}px;top:${(s.y - y0) * f}px;width:${s.b * f - 3}px;height:${s.h * f - 3}px` }, el("b", { text: i + 1 }), s.haupt ? el("span", { text: "Haupt" }) : null);
+          const k = el("button" + (an ? ".an" : ""), { title: `${s.b} × ${s.h}${s.haupt ? " " + T("· Hauptbildschirm") : ""}`,
+            style: `left:${(s.x - x0) * f}px;top:${(s.y - y0) * f}px;width:${s.b * f - 3}px;height:${s.h * f - 3}px` }, el("b", { text: i + 1 }), s.haupt ? el("span", { text: T("Haupt") }) : null);
           k.onclick = () => invoke("hintergrund_setzen", { ziel: s.haupt ? "haupt" : String(s.nr) }).then(standHolen);
           karte.append(k);
         });
       }
-      const alle = el("button.btn.klein" + (wandStand.an && wandStand.ziel === "alle" ? ".pri" : ""), { text: "Alle Bildschirme" });
+      const alle = el("button.btn.klein" + (wandStand.an && wandStand.ziel === "alle" ? ".pri" : ""), { text: T("Alle Bildschirme") });
       alle.onclick = () => invoke("hintergrund_setzen", { ziel: "alle" }).then(standHolen);
+      // the idle look belongs to the wallpaper, wherever its options are kept
+      const wandOrt = gleich() ? "grafik_opt" : "grafik_opt_wand", ruhe = { ...STANDARD, ...optRoh(wandOrt) }.ruhe;
+      const formW = FORMEN.includes(W.form) ? W.form : "auto", formen = el("div.formen");
+      for (const [w, text] of [["auto", T("Auto")], ["wolke", T("Wolke")], ["kreis", T("Kreis")], ["weit", T("Weit")], ["gehirn", T("Gehirn")]]) {
+        const b = el("button" + (w === formW ? ".an" : ""), { type: "button", title: w === "auto" ? T("Fenster: Wolke. Hintergrund: weit über die Bildschirme.") : "" }, bild(FORMBILD[w]), el("span", { text }));
+        b.onclick = () => setzen("form", w, true);
+        formen.append(b);
+      }
+      const farben = el("div.farbwahl");
+      const probe = { bereich: "conic-gradient(#62d4e3,#b48cff,#4fd1a5,#f0b13c,#ff8a7a,#62d4e3)", akzent: `hsl(${akzentTon},80%,60%)`, gegen: `hsl(${(akzentTon + 180) % 360},80%,60%)`, eigen: `hsl(${W.ton},80%,60%)`, silber: "#aab4be" };
+      for (const [w, text] of [["bereich", T("Bunt")], ["akzent", T("System")], ["gegen", T("Gegenfarbe")], ["eigen", T("Eigene")], ["silber", T("Silber")]]) {
+        const punkt = el("i");
+        punkt.style.background = probe[w];
+        const b = el("button" + (w === W.farbe ? ".an" : ""), { type: "button" }, punkt, el("span", { text }));
+        b.onclick = () => setzen("farbe", w, true);
+        farben.append(b);
+      }
+      const farbText = { bereich: T("Jeder Bereich hat seine eigene Farbe."), akzent: T("Die Akzentfarbe deines Systems. Sie passt zum Hintergrundbild, wenn dein System sie selbst wählt."),
+        gegen: T("Das Gegenstück zur Akzentfarbe: hebt sich vom Hintergrundbild ab."), eigen: T("Alle Bereiche in Tönen um deine Farbe."), silber: T("Fast farblos, passt zu jedem Bild.") }[W.farbe] || "";
       feld.replaceChildren(
-        el("header", {}, ico("graph"), el("b", { text: "Grafik" }), el("span"), zu),
-        gruppe("Live-Hintergrund",
-          zeile("Netz auf dem Desktop", "Dein Hintergrundbild bleibt sichtbar.", schalter(wandStand.an, v => invoke("hintergrund_setzen", { ziel: v ? wandStand.ziel : null }).then(standHolen))),
+        el("header", {}, ico("graph"), el("b", { text: fuerWand() ? T("Hintergrund") : T("Grafik") }), el("span"), zu),
+        gruppe("wand", T("Live-Hintergrund"),
+          zeile(T("Netz auf dem Desktop"), T("Dein Hintergrundbild bleibt sichtbar."), schalter(wandStand.an, v => invoke("hintergrund_setzen", { ziel: v ? wandStand.ziel : null }).then(standHolen))),
           el("div.fk", {}, karte),
-          schirme.length > 1 ? el("div.fz", {}, el("div", {}, el("span", { text: "Bildschirm anklicken oder" })), alle) : null),
-        gruppe("Darstellung",
-          reglerZeile("Deckkraft", "deck", 30, 100, " %"),
-          reglerZeile("Punktgröße", "punkt", 60, 160, " %"),
-          zeile("Maus-Magnet", "Ein Punkt neigt sich sanft zur Maus.", schalter(OPT.magnet, v => { OPT.magnet = v; optSpeichern(); }))),
-        el("div.ff", {}, (() => { const b = el("button.btn.klein", { text: "Netz neu einpassen" }); b.onclick = einpassen; return b; })(),
-          el("span", { text: "Esc schließt" })));
+          schirme.length > 1 ? el("div.fz", {}, el("div", {}, el("span", { text: T("Bildschirm anklicken oder") })), alle) : null,
+          zeile(T("Wie das Fenster"), T("Der Hintergrund übernimmt alles von hier."), schalter(gleich(), v => {
+            // set apart: the wallpaper starts with what it has now
+            if (!v && !localStorage.grafik_opt_wand) localStorage.grafik_opt_wand = localStorage.grafik_opt || "{}";
+            localStorage.grafik_gleich = v ? "1" : "0";
+            zielWand = !v;
+            feldBauen();
+          })),
+          gleich() ? null : stapel(T("Einstellen für"), null, segment([["f", T("Fenster")], ["w", T("Hintergrund")]], zielWand ? "w" : "f", w => { zielWand = w === "w"; feldBauen(); })),
+          stapel(T("Wenn du nicht am PC bist"), T("Nach zwei Minuten ohne Maus und Tastatur."),
+            segment([["gleich", T("Gleich")], ["heller", T("Heller")], ["dunkler", T("Dunkler")]], ruhe, w => schreiben(wandOrt, "ruhe", w)))),
+        gruppe("form", T("Form"),
+          formen,
+          regler(T("Ausdehnung"), "weite", 40, 100),
+          zeile(T("Dreht nach Änderung"), T("Wolke und Kreis drehen sich langsam ein Stück weiter."), schalter(W.drehen, v => setzen("drehen", v)))),
+        gruppe("anzeige", T("Anzeige"),
+          regler(T("Deckkraft"), "deck", 30, 100),
+          regler(T("Helligkeit"), "hell", 40, 160),
+          regler(T("Punktgröße"), "punkt", 60, 160),
+          regler(T("Linienstärke"), "linie", 40, 250, " %", 10),
+          fuerWand() ? null : regler(T("Namen"), "namen", 0, 100),
+          fuerWand() ? null : zeile(T("Pfeile"), T("Zeigt, wohin ein Link führt."), schalter(W.pfeile, v => setzen("pfeile", v))),
+          zeile(T("Maus-Magnet"), T("Ein Punkt neigt sich sanft zur Maus."), schalter(W.magnet, v => setzen("magnet", v)))),
+        gruppe("kraefte", T("Kräfte"),
+          regler(T("Zur Mitte"), "mitte", 20, 300, " %", 10),
+          regler(T("Abstoßung"), "abstand", 20, 300, " %", 10),
+          regler(T("Bindung"), "zug", 20, 200, " %", 10),
+          regler(T("Link-Länge"), "laenge", 30, 300, " %", 10)),
+        gruppe("farben", T("Farben"),
+          farben,
+          el("div.fz", {}, el("div", {}, el("span", { text: farbText }))),
+          W.farbe === "eigen" ? regler(T("Farbton"), "ton", 0, 355, "°") : null),
+        el("div.ff", {},
+          (() => { const b = el("button.btn.klein", { text: T("Zurücksetzen") }); b.onclick = () => { localStorage[ortJetzt()] = "{}"; if (ortJetzt() === "grafik_opt") optGeaendert(); feldBauen(); }; return b; })(),
+          (() => { const b = el("button.btn.klein", { text: T("Netz neu einpassen") }); b.onclick = einpassen; return b; })()));
     }
     async function standHolen() {
       [wandStand, schirme] = await Promise.all([invoke("hintergrund_stand").catch(() => wandStand), invoke("bildschirme").catch(() => [])]);
@@ -1188,34 +1460,90 @@
     if (location.hash === "#einstellungen" || await invoke("grafik_feld").catch(() => false)) feldZeigen(true);
   }
 
-  // Options changed here or in another window: new sizes, and the still picture is drawn afresh.
-  function optAnwenden() {
+  // Options changed here or in another window: redo only what the change touches.
+  let formZeit = 0, kraftNeu = false;
+  function farbenNeu() {
+    sprites.clear();
+    for (const n of knoten.values()) { n.h = tonVon(n.bereich); n.kl = null; }
+    staubPfade = null; ruhKey = ""; standbild = ""; optNr++;
+  }
+  function optAnwenden(alt = {}) {
     optNr++;
     cv.style.opacity = OPT.deck / 100;
-    if (aufgebaut) radien();
+    hellSetzen();
+    const anders = (...ks) => ks.some(k => alt[k] !== OPT[k]);
+    if (anders("farbe", "ton")) farbenNeu();
+    if (anders("ruhe")) ruhePruefen();
+    if (aufgebaut) {
+      radien();
+      if (anders("form", "weite", "mitte", "abstand", "zug", "laenge", "drehen")) {
+        // the sliders fire many times a second: lay out once the hand rests
+        kraftNeu ||= anders("form", "mitte", "abstand", "zug", "laenge");
+        clearTimeout(formZeit);
+        formZeit = setTimeout(() => {
+          anordnen(kraftNeu); kraftNeu = false;
+          if (!WAND) einpassen();
+        }, 160);
+      }
+    }
     ruhKey = ""; standbild = "";
   }
-  addEventListener("storage", e => { if (e.key === "grafik_opt") { optLesen(e.newValue); optAnwenden(); } });
+  function optGeaendert() { const alt = { ...OPT }; optLaden(); optAnwenden(alt); }
+  addEventListener("storage", e => { if (e.key === "grafik_opt" || e.key === "grafik_opt_wand" || e.key === "grafik_gleich") optGeaendert(); });
   cv.style.opacity = OPT.deck / 100;
+  // light or dark look (the window; the wallpaper always draws as light on whatever lies behind)
+  addEventListener("thema", () => {
+    const neu = !WAND && istHell();
+    if (neu === LICHT) return;
+    LICHT = neu;
+    farbenNeu(); groesse();
+  });
+  // the accent colour of the system, asked now and then (it changes with the desktop picture)
+  const tonAus = ([r, g, b]) => {
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    if (d < 12) return null;   // grey has no hue
+    const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return Math.round((h * 60 + 360) % 360);
+  };
+  async function akzentHolen() {
+    const f = await invoke("akzentfarbe").catch(() => null), t = Array.isArray(f) ? tonAus(f) : null;
+    if (t == null || t === akzentTon) return;
+    akzentTon = t;
+    if (OPT.farbe === "akzent" || OPT.farbe === "gegen") farbenNeu();
+  }
+  akzentHolen();
+  setInterval(() => { if (OPT.farbe === "akzent" || OPT.farbe === "gegen") akzentHolen(); }, 60000);
+  // wallpaper: brighter or dimmer while nobody is at the PC, if the user asked for it
+  let ruheZeit = 0;
+  function ruhePruefen() {
+    clearInterval(ruheZeit);
+    if (!WAND || (OPT.ruhe !== "heller" && OPT.ruhe !== "dunkler")) { ruheZiel = 1; return; }
+    const frage = async () => { const sek = await invoke("leerlauf").catch(() => 0); ruheZiel = sek >= 120 ? (OPT.ruhe === "heller" ? 1.6 : 0.4) : 1; };
+    frage();
+    ruheZeit = setInterval(frage, 5000);
+  }
+  ruhePruefen();
 
   if (WAND) {
     // The desktop icons take the mouse; the wallpaper only follows the cursor, gently.
-    let frei = true;
-    setInterval(async () => {
-      if (!frei || erster) return;
-      frei = false;
-      const p = await invoke("wand_maus").catch(() => null);
-      frei = true;
-      const d = devicePixelRatio || 1;
-      if (p) wind(...welt({ clientX: p[0] / d, clientY: p[1] / d }));
-      const n = p ? treffer({ clientX: p[0] / d, clientY: p[1] / d }, 38) : null;
-      ueber = n;
-    }, 70);
+    const fragen = async () => {
+      let p = null;
+      if (!erster) {
+        p = await invoke("wand_maus").catch(() => null);
+        const d = devicePixelRatio || 1;
+        if (p) wind(...welt({ clientX: p[0] / d, clientY: p[1] / d }));
+        ueber = p ? treffer({ clientX: p[0] / d, clientY: p[1] / d }, 38) : null;
+      }
+      setTimeout(fragen, p ? 70 : 350);
+    };
+    fragen();
   }
 
   new ResizeObserver(() => {
     groesse();
-    if (WAND && aufgebaut) { wandVerteilen(); for (const n of knoten.values()) { n.sx = n.x; n.sy = n.y; } }
+    if (!aufgebaut) return;
+    if (WAND) { anordnen(false); for (const n of knoten.values()) { n.sx = n.x; n.sy = n.y; } }
+    else if (formJetzt() === "weit") { clearTimeout(formZeit); formZeit = setTimeout(() => { anordnen(false); einpassen(); }, 200); }
   }).observe(cv);
   groesse();
   if (WAND) streck = klemm(B / Math.max(1, H), 1, 6);

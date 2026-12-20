@@ -267,10 +267,57 @@ pub fn maus(app: &AppHandle) -> Option<[i32; 2]> {
         if p.x < r.left || p.y < r.top || p.x >= r.right || p.y >= r.bottom {
             return None;
         }
+        // Only the bare desktop counts. With a program window over this spot the network must not
+        // react: it lit up behind whatever the user was working in, all day long.
+        let oben = GetAncestor(WindowFromPoint(p), GA_ROOT);
+        let mut name = [0u16; 32];
+        let n = GetClassNameW(oben, name.as_mut_ptr(), name.len() as i32).max(0) as usize;
+        let klasse = String::from_utf16_lossy(&name[..n]);
+        if klasse != "Progman" && klasse != "WorkerW" {
+            return None;
+        }
         Some([p.x - r.left, p.y - r.top])
     }
 }
 
 fn w(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// The accent colour of Windows as [red, green, blue]. Windows takes it from the desktop picture
+/// when the user lets it, so a network in this colour suits the picture without reading it.
+pub fn akzent() -> Option<[u8; 3]> {
+    #[link(name = "dwmapi")]
+    unsafe extern "system" {
+        fn DwmGetColorizationColor(farbe: *mut u32, deckend: *mut i32) -> i32;
+    }
+    let (mut farbe, mut deckend) = (0u32, 0i32);
+    if unsafe { DwmGetColorizationColor(&mut farbe, &mut deckend) } != 0 {
+        return None;
+    }
+    Some([(farbe >> 16) as u8, (farbe >> 8) as u8, farbe as u8])
+}
+
+/// Seconds since the last key press or mouse move anywhere on this PC.
+pub fn leerlauf() -> u32 {
+    #[repr(C)]
+    struct Eingabe {
+        groesse: u32,
+        zeit: u32,
+    }
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn GetLastInputInfo(e: *mut Eingabe) -> i32;
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetTickCount() -> u32;
+    }
+    let mut e = Eingabe { groesse: 8, zeit: 0 };
+    unsafe {
+        if GetLastInputInfo(&mut e) == 0 {
+            return 0;
+        }
+        GetTickCount().wrapping_sub(e.zeit) / 1000
+    }
 }

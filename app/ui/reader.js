@@ -40,7 +40,7 @@ leiste("rechts", merk("zeige_rechts") !== "0");
 const CC = "Claude-Code-Verlauf/";
 /** Folders of a document as shown in the tree; saved Claude Code sessions are filed by month. */
 function wegVon(d) {
-  if (d.pfad.startsWith(CC)) return ["Claude-Code-Gespräche", (d.geaendert || "").slice(0, 7) || "ohne Datum"];
+  if (d.pfad.startsWith(CC)) return [T("Claude-Code-Gespräche"), (d.geaendert || "").slice(0, 7) || T("ohne Datum")];
   const t = d.pfad.split("/").slice(0, -1);
   if (t[0] === "neurogram") t[0] = "Neurogram";
   return t;
@@ -67,7 +67,7 @@ const MONAT = /^\d{4}-\d{2}$/;
 function ordnerName(n) {
   if (!MONAT.test(n)) return n;
   const [j, m] = n.split("-");
-  return new Date(+j, +m - 1, 1).toLocaleDateString("de-DE", { month: "long", year: "numeric" });
+  return new Date(+j, +m - 1, 1).toLocaleDateString(SPRACHE, { month: "long", year: "numeric" });
 }
 function sortiert(dateien) {
   const d = [...dateien];
@@ -78,11 +78,13 @@ function sortiert(dateien) {
   else d.sort((a, b) => (b.genutzt || 0) - (a.genutzt || 0) || nameVon(a).localeCompare(nameVon(b), "de"));
   return d;
 }
+/** An area's colour as the style of an element (chats stay grey). */
+const farbStil = pfad => pfad.startsWith(CC) ? "" : "--f:" + farbe(bereichVon(pfad));
 function dateiEl(d, flach) {
   const chat = d.art !== "wissen";
   const zusatz = sortierung === "neu" || sortierung === "alt" || flach ? datum(d.geaendert) : sortierung === "oft" && d.genutzt ? d.genutzt + "×" : "";
-  const a = el("div.kn.datei" + (chat ? ".chat" : "") + (aktiverTab() && aktiverTab().id === d.id ? ".an" : ""), { title: d.pfad.startsWith(CC) ? d.titel : d.pfad, "data-id": d.id },
-    chat ? ico("chat", "art") : null, el("span", { text: nameVon(d) }), zusatz ? el("em", { text: zusatz }) : null);
+  const a = el("div.kn.datei.farbig" + (chat ? ".chat" : "") + (aktiverTab() && aktiverTab().id === d.id ? ".an" : ""), { title: d.pfad.startsWith(CC) ? d.titel : d.pfad, "data-id": d.id, style: chat ? "" : farbStil(d.pfad) },
+    chat ? ico("chat", "art") : el("i.fp"), el("span", { text: nameVon(d) }), zusatz ? el("em", { text: zusatz }) : null);
   a.onclick = e => oeffnen({ id: d.id }, { neuerTab: e.ctrlKey || e.metaKey });
   a.onauxclick = e => { if (e.button === 1) { e.preventDefault(); oeffnen({ id: d.id }, { neuerTab: true, imHintergrund: true }); } };
   return a;
@@ -97,7 +99,7 @@ function ordnerFuellen(k, ziel) {
     for (const d of dat.slice(gezeigt, gezeigt + 250)) ziel.append(dateiEl(d));
     gezeigt = Math.min(dat.length, gezeigt + 250);
     if (gezeigt < dat.length) {
-      const m = el("div.kn.mehr", { text: `${zahl(dat.length - gezeigt)} weitere zeigen` });
+      const m = el("div.kn.mehr", { text: T("{0} weitere zeigen", zahl(dat.length - gezeigt)) });
       m.onclick = () => { m.remove(); weiter(); };
       ziel.append(m);
     }
@@ -107,8 +109,8 @@ function ordnerFuellen(k, ziel) {
 function ordnerEl(k) {
   const auf = offen.has(k.pfad);
   const kinder = el("div.kinder");
-  const kopf = el("div.kn", { title: k.pfad.slice(0, -1) }, ico("chev", "chev"), el("span", { text: ordnerName(k.name) }), el("em", { text: zahl(k.zahl) }));
-  const box = el("div.ordner" + (auf ? ".auf" : ""), {}, kopf, kinder);
+  const kopf = el("div.kn", { title: k.pfad.slice(0, -1) }, ico("chev", "chev"), ico("folder", "art fo"), el("span", { text: ordnerName(k.name) }), el("em", { text: zahl(k.zahl) }));
+  const box = el("div.ordner.farbig" + (auf ? ".auf" : ""), { style: farbStil(k.pfad) }, kopf, kinder);
   const fuellen = () => { if (!kinder.dataset.voll) { kinder.dataset.voll = 1; ordnerFuellen(k, kinder); } };
   kopf.onclick = () => {
     const an = box.classList.toggle("auf");
@@ -122,16 +124,16 @@ function ordnerEl(k) {
 function baum() {
   const b = $("#baum"), f = $("#filter").value.trim().toLowerCase();
   b.replaceChildren();
-  $("#lkopf-text").textContent = liste.length ? `Dateien · ${zahl(liste.length)}` : "Dateien";
-  if (!liste.length) return b.append(el("div.leer-hinweis", { text: "Noch nichts eingelesen." }));
+  $("#lkopf-text").textContent = liste.length ? T("Dateien · {0}", zahl(liste.length)) : T("Dateien");
+  if (!liste.length) return b.append(el("div.leer-hinweis", { text: T("Noch nichts eingelesen.") }));
   if (f) {
     // typing filters by title and path: a flat list, best matches first
     const worte = f.split(/\s+/);
     const passend = liste.filter(d => { const t = (d.titel + " " + d.pfad).toLowerCase(); return worte.every(w => t.includes(w)); })
       .sort((a, c) => (nameVon(a).toLowerCase().startsWith(worte[0]) ? 0 : 1) - (nameVon(c).toLowerCase().startsWith(worte[0]) ? 0 : 1) || (a.art !== "wissen") - (c.art !== "wissen") || nameVon(a).localeCompare(nameVon(c), "de"));
-    if (!passend.length) return b.append(el("div.leer-hinweis", { text: "Kein Titel passt. Enter sucht im Inhalt." }));
+    if (!passend.length) return b.append(el("div.leer-hinweis", { text: T("Kein Titel passt. Enter sucht im Inhalt.") }));
     for (const d of passend.slice(0, 300)) b.append(dateiEl(d, true));
-    if (passend.length > 300) b.append(el("div.leer-hinweis", { text: `${zahl(passend.length - 300)} weitere. Mehr tippen, um einzugrenzen.` }));
+    if (passend.length > 300) b.append(el("div.leer-hinweis", { text: T("{0} weitere. Mehr tippen, um einzugrenzen.", zahl(passend.length - 300)) }));
     return;
   }
   ordnerFuellen(baumDaten(), b);
@@ -147,7 +149,7 @@ function imBaumZeigen(d) {
 }
 async function laden() {
   try { liste = await invoke("dokumente", { chats: mitChats, datei: DATEI }); }
-  catch (e) { liste = []; $("#baum").replaceChildren(el("div.leer-hinweis", { text: "Die Wissensdatei lässt sich nicht lesen: " + e })); return; }
+  catch (e) { liste = []; $("#baum").replaceChildren(el("div.leer-hinweis", { text: T("Die Wissensdatei lässt sich nicht lesen:") + " " + e })); return; }
   nachId = new Map(liste.map(d => [d.id, d]));
   farbenVerteilen(liste.filter(d => d.art === "wissen").map(d => bereichVon(d.pfad)));
   baum();
@@ -165,13 +167,13 @@ function menue(anker, punkte) {
   m.style.top = Math.min(r.bottom + 4, innerHeight - g.height - 6) + "px";
   setTimeout(() => addEventListener("mousedown", function zu(e) { if (!m.contains(e.target)) { m.remove(); removeEventListener("mousedown", zu); } }));
 }
-$("#k-sort").onclick = e => menue(e.currentTarget, [["Name (A bis Z)", "az"], ["Name (Z bis A)", "za"], ["Geändert (neu zuerst)", "neu"], ["Geändert (alt zuerst)", "alt"], ["Oft an die KI gegeben", "oft"]]
+$("#k-sort").onclick = e => menue(e.currentTarget, [[T("Name (A bis Z)"), "az"], [T("Name (Z bis A)"), "za"], [T("Geändert (neu zuerst)"), "neu"], [T("Geändert (alt zuerst)"), "alt"], [T("Oft an die KI gegeben"), "oft"]]
   .map(([t, w]) => [t, sortierung === w, () => { sortierung = w; merk("sort", w); baum(); }]));
 $("#k-zu").onclick = () => { offen.clear(); merk("offen", "[]"); baum(); };
 function chatsSetzen(an) {
   mitChats = an; merk("chats", an ? "1" : "0");
   $("#k-chats").classList.toggle("an", an);
-  $("#k-chats").title = an ? "Chats im Baum ausblenden" : "Chats im Baum zeigen";
+  $("#k-chats").title = an ? T("Chats im Baum ausblenden") : T("Chats im Baum zeigen");
   return laden();
 }
 $("#k-chats").onclick = () => chatsSetzen(!mitChats);
@@ -190,19 +192,19 @@ function tabsZeichnen() {
   const leisteEl = $("#tabs");
   leisteEl.replaceChildren();
   tabs.forEach((t, i) => {
-    const x = el("button.x", { title: "Tab schließen (Strg+W)" }, ico("x"));
+    const x = el("button.x", { title: T("Tab schließen (Strg+W)") }, ico("x"));
     x.onclick = e => { e.stopPropagation(); tabZu(i); };
-    const b = el("div.reiter" + (i === aktiv && ansicht === "lesen" ? ".an" : ""), { title: t.dok ? t.dok.pfad : "" }, el("span", { text: t.titel }), x);
+    const b = el("div.reiter.farbig" + (i === aktiv && ansicht === "lesen" ? ".an" : ""), { title: t.dok ? t.dok.pfad : "", style: t.dok && !t.dok.geteilt ? farbStil(t.dok.pfad) : "" }, t.dok ? el("i.fp") : null, el("span", { text: t.titel }), x);
     b.onclick = () => tabWaehlen(i);
     b.onauxclick = e => { if (e.button === 1) tabZu(i); };
     leisteEl.append(b);
   });
-  const plus = el("button.kb.tabplus", { title: "Neuer Tab (Strg+T)" }, ico("plus"));
+  const plus = el("button.kb.tabplus", { title: T("Neuer Tab (Strg+T)") }, ico("plus"));
   plus.onclick = () => { tabNeu(); schnellwahl(); };
   leisteEl.append(plus);
 }
 function tabNeu() {
-  tabs.push({ nr: ++tabZaehler, id: null, titel: "Neuer Tab", dok: null, zurueck: [], vor: [], oben: 0 });
+  tabs.push({ nr: ++tabZaehler, id: null, titel: T("Neuer Tab"), dok: null, zurueck: [], vor: [], oben: 0 });
   aktiv = tabs.length - 1;
   zeigeTab();
   return aktiverTab();
@@ -227,15 +229,22 @@ function zeigeTab(ziel) {
   $("#vor").disabled = !t.vor.length;
   const dok = $("#dok");
   if (!t.dok) {
-    dok.replaceChildren(el("div.leer-gross", { style: "min-height:50vh" }, ico("book"), "Links eine Notiz wählen", el("span", {}, el("kbd", { text: "Strg+O" }), " öffnet schnell nach Titel · ", el("kbd", { text: "Strg+K" }), " sucht im Inhalt")));
+    dok.replaceChildren(el("div.leer-gross", { style: "min-height:50vh" }, ico("book"), T("Links eine Notiz wählen"), el("span", {}, el("kbd", { text: T("Strg+O") }), " " + T("öffnet schnell nach Titel ·") + " ", el("kbd", { text: T("Strg+K") }), " " + T("sucht im Inhalt"))));
     $("#pfad").textContent = ""; info(null); fuss(null);
     $$("#baum .kn.datei.an").forEach(a => a.classList.remove("an"));
     return;
   }
   const d = t.dok;
   const teile = d.pfad.replace(/\.md$/i, "").replace(/^neurogram\//, "Neurogram/").split("/");
-  $("#pfad").replaceChildren(...teile.flatMap((x, i) => i === teile.length - 1 ? [el("b", { text: d.pfad.startsWith(CC) ? d.titel : x })] : [x, "  ›  "]));
+  $("#pfad").replaceChildren(...teile.flatMap((x, i) => i === teile.length - 1 ? [el("b", { text: d.pfad.startsWith(CC) ? d.titel : x })] : [i ? x : el("span.farbig", { text: x, style: d.geteilt ? "" : farbStil(d.pfad) }), "  ›  "]));
   dok.replaceChildren(mdRender(d.inhalt || "", (titel, e) => oeffnen({ titel }, { neuerTab: e && (e.ctrlKey || e.metaKey) })));
+  // a link carries the colour of the area it leads to; one without a target is marked as such
+  const nachTitel = new Map(liste.filter(x => x.art === "wissen").map(x => [nameVon(x).toLowerCase(), x]));
+  for (const a of $$("a.link:not(.fehlt)", dok)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(a.title)) continue;
+    const q = nachTitel.get(a.title.split("/").pop().toLowerCase());
+    if (q) { a.classList.add("farbig"); a.style.setProperty("--f", farbe(bereichVon(q.pfad))); } else if (!d.geteilt) a.classList.add("leer");
+  }
   if (!/^#\s/.test(d.inhalt || "")) dok.prepend(el("h1", { text: d.titel }));
   $("#v-lesen").scrollTop = ziel ? 0 : t.oben || 0;
   info(d); fuss(d);
@@ -257,9 +266,9 @@ async function oeffnen(was, opt = {}) {
       const r = await invoke("dienst", { pfad: "/lesen", daten: { nr: was.nr, umfang: "notiz", max_zeichen: 200000 } });
       const text = (r.text || "").replace(/^[^\n]*\n/, "");
       d = { id: 0, titel: was.titel, pfad: was.geteilt + "/" + (was.pfad || was.titel).replace(/^neurogram\//, ""), inhalt: text, geaendert: was.stand, rueck: [], verlauf: [], geteilt: was.geteilt };
-    } catch (x) { $("#suchzeit").textContent = "Der Server antwortet nicht: " + x; return; }
+    } catch (x) { $("#suchzeit").textContent = T("Der Server antwortet nicht:") + " " + x; return; }
   } else {
-    try { d = await invoke("dokument", { ...was, datei: DATEI }); } catch { return opt.still ? null : melden(was.titel ? `„${was.titel}“ gibt es im Gedächtnis nicht.` : "Diese Notiz gibt es nicht mehr."); }
+    try { d = await invoke("dokument", { ...was, datei: DATEI }); } catch { return opt.still ? null : melden(was.titel ? T("„{0}“ gibt es im Gedächtnis nicht.", was.titel) : T("Diese Notiz gibt es nicht mehr.")); }
   }
   // a chat that is not in the tree yet: show chats, so the open document can be found there
   if (d.art && d.art !== "wissen" && !mitChats && !DATEI) await chatsSetzen(true);
@@ -306,7 +315,7 @@ function markieren(wurzel, woerter) {
 }
 
 // --- right panel: this note ---------------------------------------------------------------------
-const ARTEN = { neu: "Neu angelegt", geaendert: "Ergänzt", karte: "Karte neu", zurueck: "Zurückgenommen", geloescht: "Gelöscht" };
+const ARTEN = { neu: T("Neu angelegt"), geaendert: T("Ergänzt"), karte: T("Karte neu"), zurueck: T("Zurückgenommen"), geloescht: T("Gelöscht") };
 let nahNetz = null;
 /** Titles this note links to, in the order they appear. */
 function ausgehend(text) {
@@ -321,7 +330,7 @@ function info(d) {
   const i = $("#info");
   if (nahNetz) { nahNetz.ende(); nahNetz = null; }
   i.replaceChildren();
-  if (!d) return i.append(el("span.leise", { style: "padding-top:8px", text: "Keine Notiz geöffnet." }));
+  if (!d) return i.append(el("span.leise", { style: "padding-top:8px", text: T("Keine Notiz geöffnet.") }));
   const titelZuDok = new Map(liste.filter(x => x.art === "wissen").map(x => [nameVon(x).toLowerCase(), x]));
   const hin = d.geteilt ? [] : ausgehend(d.inhalt);
   // the neighbourhood as a small graph: what links here, what this links to
@@ -332,26 +341,26 @@ function info(d) {
     for (const t of hin.slice(0, 24)) { const q = titelZuDok.get(t.toLowerCase()); if (q && !dabei.has(q.id)) { dabei.add(q.id); knoten.push({ id: "q" + q.id, name: nameVon(q), bereich: bereichVon(q.pfad), quelle: q.id }); kanten.push(["m", "q" + q.id]); } }
     if (knoten.length > 1) {
       const cv = el("canvas", { id: "nahnetz" });
-      i.append(el("h4", {}, "Umfeld", el("span", { text: `${knoten.length - 1} Nachbarn` })), cv);
+      i.append(el("h4", {}, T("Umfeld"), el("span", { text: T("{0} Nachbarn", knoten.length - 1) })), cv);
       requestAnimationFrame(() => { if (cv.isConnected) nahNetz = netzZeichnen(cv, { knoten, kanten }, { gewaehlt: "m", klein: true, beiKlick: k => k.quelle !== d.id && oeffnen({ id: k.quelle }) }); });
     }
   }
   const koepfe = $$("h2,h3,h4", $("#dok"));
   if (koepfe.length >= 2) {
-    i.append(el("h4", {}, "Gliederung", el("span", { text: koepfe.length })));
+    i.append(el("h4", {}, T("Gliederung"), el("span", { text: koepfe.length })));
     const nav = el("div.gliederung");
     for (const h of koepfe.slice(0, 120)) { const a = el("a.t" + h.tagName[1], { text: h.textContent, title: h.textContent }); a.onclick = () => zeigen(h); nav.append(a); }
     i.append(nav);
   }
   if (!d.geteilt) {
-    i.append(el("h4", {}, "Verlinkt von", el("span", { text: d.rueck.length })));
-    if (!d.rueck.length) i.append(el("span.leise", { text: "Keine Notiz zeigt hierher." }));
-    for (const r of d.rueck) { const a = el("a.link", { text: r.titel, title: r.titel }); a.onclick = e => oeffnen({ id: r.id }, { neuerTab: e.ctrlKey }); i.append(a); }
+    i.append(el("h4", {}, T("Verlinkt von"), el("span", { text: d.rueck.length })));
+    if (!d.rueck.length) i.append(el("span.leise", { text: T("Keine Notiz zeigt hierher.") }));
+    for (const r of d.rueck) { const q = nachId.get(r.id); const a = el("a.link.farbig", { text: r.titel, title: r.titel, style: q ? farbStil(q.pfad) : "" }); a.onclick = e => oeffnen({ id: r.id }, { neuerTab: e.ctrlKey }); i.append(a); }
     if (hin.length) {
-      i.append(el("h4", {}, "Verlinkt nach", el("span", { text: hin.length })));
+      i.append(el("h4", {}, T("Verlinkt nach"), el("span", { text: hin.length })));
       for (const t of hin.slice(0, 80)) {
         const q = titelZuDok.get(t.toLowerCase());
-        const a = el("a.link" + (q ? "" : ".tot"), { text: t, title: q ? q.pfad : "Diese Notiz gibt es nicht im Gedächtnis" });
+        const a = el("a.link.farbig" + (q ? "" : ".tot"), { text: t, title: q ? q.pfad : T("Diese Notiz gibt es nicht im Gedächtnis"), style: q ? farbStil(q.pfad) : "" });
         if (q) a.onclick = e => oeffnen({ id: q.id }, { neuerTab: e.ctrlKey });
         i.append(a);
       }
@@ -359,16 +368,17 @@ function info(d) {
   }
   const dl = el("dl");
   const zeile = (k, v) => v != null && v !== "" && dl.append(el("dt", { text: k }), el("dd", { text: v, title: v }));
-  if (d.geteilt) zeile("Geteilt von", d.geteilt);
-  zeile("Bereich", d.art && d.art !== "wissen" ? "Chat" : bereichVon(d.geteilt ? d.pfad.slice(d.geteilt.length + 1) : d.pfad));
-  zeile("Stand", datum(d.geaendert));
-  zeile("Eingelesen", datum(d.importiert));
-  zeile("Abschnitte", zahl(d.abschnitte));
-  if (!d.geteilt) zeile("An die KI", d.genutzt ? `${d.genutzt}×` + (d.zuletzt ? `, zuletzt ${datum(d.zuletzt)}` : "") : "noch nie");
-  if (d.pfad.startsWith("neurogram/")) zeile("Herkunft", "von Neurogram angelegt");
-  i.append(el("h4", { text: "Eigenschaften" }), dl);
+  if (d.geteilt) zeile(T("Geteilt von"), d.geteilt);
+  zeile(T("Bereich"), d.art && d.art !== "wissen" ? T("Chat") : bereichVon(d.geteilt ? d.pfad.slice(d.geteilt.length + 1) : d.pfad));
+  if (!d.geteilt && !(d.art && d.art !== "wissen") && dl.lastChild) { dl.lastChild.classList.add("farbig"); dl.lastChild.style.setProperty("--f", farbe(bereichVon(d.pfad))); }
+  zeile(T("Stand"), datum(d.geaendert));
+  zeile(T("Eingelesen"), datum(d.importiert));
+  zeile(T("Abschnitte"), zahl(d.abschnitte));
+  if (!d.geteilt) zeile(T("An die KI"), d.genutzt ? `${d.genutzt}×` + (d.zuletzt ? T(", zuletzt {0}", datum(d.zuletzt)) : "") : T("noch nie"));
+  if (d.pfad.startsWith("neurogram/")) zeile(T("Herkunft"), T("von Neurogram angelegt"));
+  i.append(el("h4", { text: T("Eigenschaften") }), dl);
   if (!d.geteilt && d.verlauf.length) {
-    i.append(el("h4", { text: "Verlauf" }));
+    i.append(el("h4", { text: T("Verlauf") }));
     const ul = el("ul.verlauf");
     for (const v of d.verlauf) ul.append(el("li", {}, el("b", { text: ARTEN[v.art] || v.art }), v.herkunft ? el("span.leise", { text: v.herkunft }) : null, el("em", { text: datum(v.zeit) })));
     i.append(ul);
@@ -376,12 +386,12 @@ function info(d) {
 }
 function fuss(d) {
   $("#f-links").style.color = "";
-  if (!d) { $("#f-links").textContent = DATEI ? "Fremde Wissensdatei, nur lesen" : ""; $("#f-woerter").textContent = $("#f-token").textContent = $("#f-claude").textContent = ""; return; }
+  if (!d) { $("#f-links").textContent = DATEI ? T("Fremde Wissensdatei, nur lesen") : ""; $("#f-woerter").textContent = $("#f-token").textContent = $("#f-claude").textContent = ""; return; }
   const text = d.inhalt || "";
-  $("#f-links").textContent = d.geteilt ? `Vom Server „${d.geteilt}“` : d.pfad.startsWith(CC) ? "Claude-Code-Gespräch" : d.pfad;
-  $("#f-woerter").textContent = `${zahl((text.match(/\S+/g) || []).length)} Wörter · ${zahl(text.length)} Zeichen`;
-  $("#f-token").textContent = `≈ ${zahl(Math.round(text.length / 4 / 10) * 10)} Token`;
-  $("#f-claude").textContent = d.geteilt ? "" : `${d.rueck.length} Rückverweise`;
+  $("#f-links").textContent = d.geteilt ? T("Vom Server „{0}“", d.geteilt) : d.pfad.startsWith(CC) ? T("Claude-Code-Gespräch") : d.pfad;
+  $("#f-woerter").textContent = T("{0} Wörter · {1} Zeichen", zahl((text.match(/\S+/g) || []).length), zahl(text.length));
+  $("#f-token").textContent = T("≈ {0} Token", zahl(Math.round(text.length / 4 / 10) * 10));
+  $("#f-claude").textContent = d.geteilt ? "" : T("{0} Rückverweise", d.rueck.length);
 }
 
 // --- search: the same search the assistant uses, with filters -----------------------------------
@@ -392,23 +402,23 @@ function bereicheFuellen() {
   const sel = $("#f-bereich");
   if (!sel) return;
   const namen = [...new Set(liste.filter(d => d.art === "wissen").map(d => d.pfad.split("/")[0]).filter(b => b && !b.endsWith(".md")))].sort((a, b) => a.localeCompare(b, "de"));
-  sel.replaceChildren(el("option", { value: "", text: "Alle Bereiche" }), ...namen.map(n => el("option", { value: n, text: n === "neurogram" ? "Neurogram (Gelerntes)" : n, selected: F.bereich === n })));
+  sel.replaceChildren(el("option", { value: "", text: T("Alle Bereiche") }), ...namen.map(n => el("option", { value: n, text: n === "neurogram" ? T("Neurogram (Gelerntes)") : n, selected: F.bereich === n })));
   if (!namen.includes(F.bereich)) F.bereich = "";
 }
 function filterBauen() {
   const f = $("#filterzeile");
-  if (DATEI) { f.append(el("span.leise.klein", { text: "Fremde Datei: Stichwortsuche ohne Modell." })); return; }
+  if (DATEI) { f.append(el("span.leise.klein", { text: T("Fremde Datei: Stichwortsuche ohne Modell.") })); return; }
   const neu = () => { filterMerken(); if (letzte) suchen(letzte); };
-  const sel = el("select.eingabe.klein", { id: "f-bereich", title: "Nur in diesem Ordner suchen" });
+  const sel = el("select.eingabe.klein", { id: "f-bereich", title: T("Nur in diesem Ordner suchen") });
   sel.onchange = () => { F.bereich = sel.value; neu(); };
   const gruppe = (titel, s, tipp) => el("div.fg", { title: tipp }, el("span", { text: titel }), s);
   f.append(
-    gruppe("Wo", sel),
-    gruppe("Quelle", segment([[false, "Notizen"], [true, "mit Chats"]], F.chats, v => { F.chats = v; neu(); })),
-    gruppe("Geändert", segment([["", "egal"], [7, "Woche"], [31, "Monat"], [365, "Jahr"]], F.zeit, v => { F.zeit = v; neu(); }), "Nur Notizen, die in diesem Zeitraum geändert wurden"),
-    gruppe("Art", segment([["gruendlich", "Gründlich"], ["schnell", "Schnell"], ["wort", "Wortlaut"]], F.art, v => { F.art = v; neu(); }),
-      "Gründlich: mit Nachsortierer, zeigt die Sicherheit. Schnell: ohne Nachsortierer. Wortlaut: nur die genauen Wörter."),
-    gruppe("Treffer", segment([[8, "8"], [20, "20"]], F.n, v => { F.n = v; neu(); })));
+    gruppe(T("Wo"), sel),
+    gruppe(T("Quelle"), segment([[false, T("Notizen")], [true, T("mit Chats")]], F.chats, v => { F.chats = v; neu(); })),
+    gruppe(T("Geändert"), segment([["", T("egal")], [7, T("Woche")], [31, T("Monat")], [365, T("Jahr")]], F.zeit, v => { F.zeit = v; neu(); }), T("Nur Notizen, die in diesem Zeitraum geändert wurden")),
+    gruppe(T("Art"), segment([["gruendlich", T("Gründlich")], ["schnell", T("Schnell")], ["wort", T("Wortlaut")]], F.art, v => { F.art = v; neu(); }),
+      T("Gründlich: mit Nachsortierer, zeigt die Sicherheit. Schnell: ohne Nachsortierer. Wortlaut: nur die genauen Wörter.")),
+    gruppe(T("Treffer"), segment([[8, "8"], [20, "20"]], F.n, v => { F.n = v; neu(); })));
 }
 function anfrage(frage, ab) {
   const d = { frage, n: F.n, chats: F.chats, max_zeichen: 500, ab };
@@ -422,21 +432,21 @@ async function suchen(frage, ab = 0) {
   modus("suche");
   letzte = frage;
   $("#frage").value = frage;
-  $("#suchtext").textContent = "Sucht …";
+  $("#suchtext").textContent = T("Sucht …");
   $("#suchzeit").textContent = "";
   $("#mehr").hidden = true;
   if (!ab) $("#treffer").replaceChildren();
   let r;
   try { r = DATEI ? await invoke("datei_suche", { datei: DATEI, frage }) : await invoke("dienst", { pfad: "/suche", daten: anfrage(frage, ab) }); }
-  catch (e) { $("#suchtext").textContent = "Der Hintergrund-Dienst antwortet nicht. In den Neurogram-Einstellungen starten."; return; }
+  catch (e) { $("#suchtext").textContent = T("Der Hintergrund-Dienst antwortet nicht. In den Neurogram-Einstellungen starten."); return; }
   const tr = (r.treffer || []).filter(t => !t.nur_titel);
   const alle = $$("#treffer .tr").length + tr.length;
   const zeichen = tr.slice(0, 3).reduce((s, t) => s + t.text.length + t.titel.length + 20, 0);
   const ganz = new Map(tr.slice(0, 3).map(t => [t.pfad, t.notiz_zeichen || 0]));
   const ganzT = Math.round([...ganz.values()].reduce((a, b) => a + b, 0) / 4);
   const s = $("#suchtext");
-  s.replaceChildren(!alle ? "Nichts gefunden. Weniger Filter oder andere Wörter versuchen." : DATEI ? `${alle} Stellen (Stichwortsuche in dieser Datei)`
-    : el("span", {}, el("b", { text: `${alle} Stellen` }), ab ? "" : ` · die ersten 3 kosten die KI ≈ ${zahl(Math.round(zeichen / 4))} Token` + (ganzT > zeichen / 4 * 1.5 ? `, die ganzen Notizen wären ≈ ${zahl(ganzT)}` : "")));
+  s.replaceChildren(!alle ? T("Nichts gefunden. Weniger Filter oder andere Wörter versuchen.") : DATEI ? T("{0} Stellen (Stichwortsuche in dieser Datei)", alle)
+    : el("span", {}, el("b", { text: T("{0} Stellen", alle) }), ab ? "" : " " + T("· die ersten 3 kosten die KI ≈ {0} Token", zahl(Math.round(zeichen / 4))) + (ganzT > zeichen / 4 * 1.5 ? T(", die ganzen Notizen wären ≈ {0}", zahl(ganzT)) : "")));
   $("#suchzeit").textContent = `${zahl(r.ms)} ms`;
   $("#mehr").hidden = !(r.weitere > 0) || !!DATEI;
   const woerter = frage.toLowerCase().split(/\s+/).map(w => w.replace(/[^\p{L}\p{N}-]/gu, "")).filter(w => w.length > 3);
@@ -448,15 +458,15 @@ async function suchen(frage, ab = 0) {
     // split() with a capture group: odd parts are the matches.
     if (re) rest.split(re).forEach((teil, k) => p.append(k % 2 ? el("mark", { text: teil }) : teil));
     else p.textContent = rest;
-    const chat = t.art === "chat", bereich = chat ? "Chat" : bereichVon(t.pfad || "");
+    const chat = t.art === "chat", bereich = chat ? T("Chat") : bereichVon(t.pfad || "");
     const proz = t.sicher > 0 ? Math.round(t.sicher * 100) : null;
     const box = el("div.tr", { tabindex: 0 },
       el("div.tk", {}, ico(chat ? "chat" : "file"), el("b", { text: t.titel }), t.ueberschrift ? el("span.leise.ellipse", { text: "› " + t.ueberschrift }) : null,
         el("span.wachs"),
-        t.geteilt ? el("span.marke-b.geteilt", { title: "Aus dem Wissen auf dem Server" }, ico("server"), t.geteilt) : null,
+        t.geteilt ? el("span.marke-b.geteilt", { title: T("Aus dem Wissen auf dem Server") }, ico("server"), t.geteilt) : null,
         el("span.marke-b", { style: `--f:${chat ? "var(--faint)" : farbe(bereich)}` }, el("i"), bereich),
         t.stand ? el("span.leise", { text: datum(t.stand) }) : null,
-        proz != null ? el("span.proz", { title: "So sicher ist der Nachsortierer, dass diese Stelle zur Frage passt." }, el("i.sicher", { style: `--w:${proz}%` }), `${proz} %`) : null),
+        proz != null ? el("span.proz", { title: T("So sicher ist der Nachsortierer, dass diese Stelle zur Frage passt.") }, el("i.sicher", { style: `--w:${proz}%` }), `${proz} %`) : null),
       p);
     const auf = e => oeffnen(t.geteilt ? { geteilt: t.geteilt, nr: t.id, titel: t.titel, pfad: t.pfad, stand: t.stand } : t.pfad ? { pfad: t.pfad } : { titel: t.titel },
       { ziel: { ueberschrift: t.ueberschrift, woerter }, neuerTab: e && (e.ctrlKey || e.metaKey) });
@@ -475,10 +485,10 @@ function modus(m) {
   $$("#tabs .reiter").forEach((b, i) => b.classList.toggle("an", m === "lesen" && i === aktiv));
   if (m === "grafik" && !$("#grafikrahmen")) {
     // the graph window itself, shown inside: one graph, the same everywhere
-    $("#v-grafik").prepend(el("iframe", { id: "grafikrahmen", src: "grafik.html?drin=1" + (DATEI ? "&datei=" + encodeURIComponent(DATEI) : ""), title: "Grafik" }));
+    $("#v-grafik").prepend(el("iframe", { id: "grafikrahmen", src: "grafik.html?drin=1" + (DATEI ? "&datei=" + encodeURIComponent(DATEI) : ""), title: T("Grafik") }));
   }
   $("#grafikrahmen")?.contentWindow?.postMessage({ neurogram: "ruhe", an: m !== "grafik" }, location.origin);
-  if (m !== "lesen") $("#pfad").textContent = m === "suche" ? "Suche" : "Grafik";
+  if (m !== "lesen") $("#pfad").textContent = m === "suche" ? T("Suche") : T("Grafik");
 }
 addEventListener("message", e => {
   if (e.origin !== location.origin || !e.data || e.data.neurogram !== "oeffnen") return;
@@ -503,7 +513,7 @@ let gross = +(merk("gross") || 0);
 const groesseSetzen = () => $("#dok").style.fontSize = GROESSEN[gross];
 $("#schrift").onclick = () => { gross = (gross + 1) % GROESSEN.length; merk("gross", gross); groesseSetzen(); };
 groesseSetzen();
-const LESE = [["Schmal", 640], ["Normal", 780], ["Breit", 980], ["Ganze Breite", 0]];
+const LESE = [[T("Schmal"), 640], [T("Normal"), 780], [T("Breit"), 980], [T("Ganze Breite"), 0]];
 let lese = +(merk("lese") ?? 1);
 const leseSetzen = () => { app.classList.toggle("voll", !LESE[lese][1]); if (LESE[lese][1]) app.style.setProperty("--lesebreite", LESE[lese][1] + "px"); };
 $("#breite").onclick = e => menue(e.currentTarget, LESE.map(([t], i) => [t, lese === i, () => { lese = i; merk("lese", i); leseSetzen(); }]));
@@ -513,7 +523,7 @@ leseSetzen();
 // --- quick switcher: open by title --------------------------------------------------------------
 function schnellwahl() {
   if ($(".schleier")) return;
-  const feld = el("input", { placeholder: "Notiz öffnen: Titel tippen", spellcheck: false });
+  const feld = el("input", { placeholder: T("Notiz öffnen: Titel tippen"), spellcheck: false });
   const box = el("div.liste");
   let wahl = 0, treffer = [];
   const zu = () => schleier.remove();
@@ -529,7 +539,7 @@ function schnellwahl() {
       : [...liste].filter(d => d.art === "wissen").sort((a, b) => (b.geaendert || "").localeCompare(a.geaendert || "")).slice(0, 12);
     wahl = Math.min(wahl, Math.max(0, treffer.length - 1));
     box.replaceChildren(...treffer.map((d, i) => { const z = el("div.z" + (i === wahl ? ".an" : ""), {}, ico(d.art === "wissen" ? "file" : "chat"), el("b", { text: nameVon(d) }), el("span", { text: wegVon(d).map(ordnerName).join(" › ") })); z.onclick = e => nehmen(i, e.ctrlKey); return z; }));
-    if (!treffer.length) box.append(el("div.z", {}, ico("search"), el("b", { text: "Kein Titel passt. Enter sucht im Inhalt." })));
+    if (!treffer.length) box.append(el("div.z", {}, ico("search"), el("b", { text: T("Kein Titel passt. Enter sucht im Inhalt.") })));
   };
   feld.oninput = () => { wahl = 0; zeichnen(); };
   feld.onkeydown = e => {
@@ -537,7 +547,7 @@ function schnellwahl() {
     if (e.key === "Enter") nehmen(wahl, e.ctrlKey);
     if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); wahl = (wahl + (e.key === "ArrowDown" ? 1 : treffer.length - 1)) % Math.max(1, treffer.length); zeichnen(); $(".z.an", box)?.scrollIntoView({ block: "nearest" }); }
   };
-  const schleier = el("div.schleier", {}, el("div.wahl", {}, feld, box, el("div.fuss", {}, el("span", {}, el("kbd", { text: "↑↓" }), " wählen"), el("span", {}, el("kbd", { text: "Enter" }), " öffnen"), el("span", {}, el("kbd", { text: "Strg+Enter" }), " in neuem Tab"), el("span", {}, el("kbd", { text: "Esc" }), " schließen"))));
+  const schleier = el("div.schleier", {}, el("div.wahl", {}, feld, box, el("div.fuss", {}, el("span", {}, el("kbd", { text: "↑↓" }), " " + T("wählen")), el("span", {}, el("kbd", { text: "Enter" }), " " + T("öffnen")), el("span", {}, el("kbd", { text: T("Strg+Enter") }), " " + T("in neuem Tab")), el("span", {}, el("kbd", { text: T("Esc") }), " " + T("schließen")))));
   schleier.onmousedown = e => { if (e.target === schleier) zu(); };
   document.body.append(schleier);
   zeichnen();

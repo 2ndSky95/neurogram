@@ -1,0 +1,978 @@
+# Italiano
+1	oggi
+2	ieri
+3	Gli ultimi 12 mesi
+4	Gli ultimi 30 giorni
+5	Per giorno
+6	Per mese
+7	Richieste
+8	Inserimento, consultazione, nucleo
+9	Consegnati
+10	token alla tua IA
+11	Risparmiati
+12	token · {0} % in meno rispetto alle note intere
+13	token rispetto alle note intere
+14	Appreso
+15	voci nuove e integrate
+16	Note
+17	nuove o modificate
+18	Chat
+19	consegnati
+20	risparmiati
+21	Nuovo in memoria
+22	appreso
+23	Il consumo viene contato a partire da questa versione. Appena la tua IA cerca, il grafico a sinistra si riempie.
+24	Preferenza
+25	Correzione
+26	Decisione
+27	Fatto
+28	Procedura
+29	Esperienza
+30	Compito
+31	L’apprendimento è spento. Si accende in «Apprendimento».
+32	Ancora nulla di appreso. Neurogram esamina le tue chat appena l’IA è a riposo.
+33	Scheda
+34	Nuovo
+35	Integrato
+36	Servizio non raggiungibile.
+37	In attesa
+38	Schede spente
+39	quando l’IA è a riposo
+40	Aggiornato
+41	Ancora nessuna area con 3 o più documenti.
+42	+ {0} da Neurogram
+43	dalla tua cartella
+44	conversazioni importate
+45	Sezioni
+46	solo parole chiave
+47	Collegamenti
+48	{0} cose riconosciute
+49	Oggi alla tua IA
+50	≈ {0} token consegnati
+51	ancora nessuna domanda
+52	Nucleo
+53	di {0} token per sessione
+54	spento
+55	Voci di Neurogram e della tua IA
+56	File della conoscenza
+57	un solo file, resta solo da te
+58	Il servizio in background non risponde. Avvialo in «Generale».
+59	Lettore
+60	Leggi, cerca e segui i collegamenti nella tua conoscenza
+61	Grafo
+62	Guarda la tua memoria crescere
+63	Appreso di recente
+64	Schede riassuntive
+65	Parsimonioso
+66	Pochi token, solo risultati sicuri.
+67	Equilibrato
+68	Lo standard: buoni risultati, poca zavorra.
+69	Approfondito
+70	Più passaggi, testi più lunghi.
+71	Massimo
+72	Quanta più conoscenza possibile per ogni domanda.
+73	fino a {0} passaggi · al massimo ≈ {1} token per messaggio
+74	Valori personali
+75	Hai regolato tu i dettagli.
+76	Prova: fai una domanda come la faresti alla tua IA
+77	Cerco …
+78	forse
+79	Il senso corrisponde, ma la ricerca non è sicura. L’IA riceve il passaggio come «forse pertinente».
+80	solo titolo
+81	L’IA vede solo questa riga e può recuperare il passaggio se serve.
+82	Chat
+83	Dal server
+84	senza riordinatore
+85	Niente di abbastanza sicuro. Per questa domanda all’IA non verrebbe inserito nulla.
+86	L’IA riceve
+87	≈ {0} token
+88	{0} {1} con testo
+89	passaggio
+90	passaggi
+91	, {0} come titolo
+92	Le note intere sarebbero
+93	se l’IA leggesse i file da sola
+94	≈ {0} token per questa domanda
+95	le note sono più corte dell’estratto
+96	Il servizio non risponde.
+97	spento
+98	Trovare
+99	Quanta conoscenza arriva alla tua IA e come si cerca. Le modifiche valgono subito.
+100	Per ogni messaggio (automatico)
+101	Passaggi per messaggio
+102	Tanti passaggi pertinenti Neurogram mette davanti a ogni tuo messaggio. 0 spegne l’inserimento.
+103	Lunghezza per passaggio
+104	Passaggi più lunghi danno più contesto, ma costano più token.
+105	corto
+106	medio
+107	lungo
+108	molto lungo
+109	Da quale sicurezza
+110	I risultati al di sotto non arrivano all’IA come risultati sicuri. Più alto significa meno ricordi, ma più pertinenti.
+111	tutto
+112	da {0}
+113	Probabilmente pertinente
+114	Se un passaggio corrisponde per senso ma la ricerca non è sicura: tralasciarlo, citarlo come riga di titolo o darlo con un testo breve. Standard: testo solo per il migliore, e solo se non c’è altro di sicuro.
+115	tralasciare
+116	il migliore con testo
+117	tutti con testo
+118	Inserire con parsimonia
+119	Solo i risultati sicuri arrivano come testo, i più deboli come riga di titolo. In una sessione nulla arriva due volte.
+120	Testo completo da sicurezza
+121	Vale con «Inserire con parsimonia»: al di sotto arriva solo la riga di titolo.
+122	Altri risultati come titolo
+123	Altri buoni risultati, una riga ciascuno. Non costa quasi nulla e l’IA sa cos’altro c’è.
+124	nessuno
+125	fino a {0} righe
+126	Prima i valori noti
+127	Se il messaggio chiede indirizzo, numero o versione di una cosa nota, il valore sta in una riga in cima.
+128	Saltare i messaggi brevi
+129	«Sì, continua» non ha bisogno di ricordi. Si cerca solo da tante parole in su.
+130	cercare sempre
+131	da {0} parole
+132	Quando l’IA consulta da sola
+133	Risultati per ricerca
+134	Tanti passaggi fornisce lo strumento «erinnern» quando l’IA non indica un numero.
+135	Lunghezza per risultato
+136	L’IA può recuperare ogni passaggio per intero con «lesen». Di solito bastano estratti brevi.
+137	Come si cerca
+138	Significato o parole esatte
+139	Le parole esatte colgono termini precisi come nomi e numeri. Il significato trova anche altre formulazioni.
+140	solo parole esatte
+141	solo significato
+142	più parole esatte
+143	più significato
+144	equilibrato
+145	Passaggi per nota
+146	Al massimo tanti passaggi dalla stessa nota. Meno porta più note diverse.
+147	Chat rispetto alle note
+148	Le note curate vincono sulle vecchie chat quando corrispondono in modo simile.
+149	uguale
+150	le chat contano {0}
+151	Preferire il nuovo
+152	Le note modificate nelle ultime settimane avanzano un po’.
+153	leggero
+154	netto
+155	forte
+156	Più usato in alto
+157	Ciò che l’IA riceve spesso avanza di qualche posto tra risultati simili.
+158	Tralasciare i doppioni
+159	I passaggi quasi uguali (ad es. la stessa regola in due note) arrivano una volta sola.
+160	Valori standard
+161	Valori da esperti
+162	Candidati per lista
+163	Tanti passaggi forniscono ciascuna la ricerca per parole e quella per significato, prima di mescolare. Standard 60.
+164	{0} passaggi
+165	Il riordinatore legge
+166	Tanti dei candidati mescolati il riordinatore legge con attenzione. Ogni 8 passaggi circa 0,1 s sulla scheda grafica. Standard 24.
+167	Note nel loro insieme
+168	Ogni nota ha una scheda (titolo, cartella, intestazioni, inizio). Tante delle note più pertinenti portano con sé i loro passaggi migliori. Standard 5.
+169	{0} note
+170	Peso della nota intera
+171	Se una nota nel suo insieme corrisponde alla domanda, i suoi passaggi contano di più. Al 100 % il passaggio della nota più pertinente conta il doppio. Standard 100 %.
+172	Includere le note collegate
+173	Le note a cui rimandano i risultati migliori si aggiungono come candidate. Standard 3.
+174	fino a {0}
+175	Ripristina
+176	Tutti i valori di questa pagina tornano allo stato di fabbrica.
+177	Salva
+178	Il servizio in background non risponde.
+179	di {0} token
+180	{0} {1} · ≈ {2} token
+181	riga
+182	righe
+183	Ancora vuoto. Appena Neurogram ha esaminato le tue chat o tu aggiungi una riga qui sotto, qui compare ciò che l’IA riceve.
+184	ad es. Rispondi in italiano e in breve.
+185	Rimuovi riga
+186	Nucleo salvato
+187	L’essenziale su di te. La tua IA lo riceve all’inizio di ogni sessione, senza cercarlo.
+188	Il nucleo è spento. Si accende in «Strumenti IA».
+189	Si riempie da solo
+190	Ciò che hai detto
+191	I tuoi desideri e le tue correzioni durevoli dalle chat, alla lettera. I singoli elementi si gestiscono in «Appreso».
+192	Mappa della memoria
+193	Quali aree esistono e cosa contengono. Così l’IA sa cosa può chiedere.
+194	Ultime modifiche
+195	Le note delle ultime due settimane, una riga ciascuna.
+196	Spazio
+197	Più spazio contiene di più, ma costa token in ogni sessione.
+198	token
+199	Le tue righe fisse (stanno sempre in cima)
+200	Questo riceve l’IA adesso
+201	Modificato
+202	Eliminato
+203	Annullato
+204	Annulla
+205	Questa voce deve stare nel nucleo che l’IA riceve a inizio sessione?
+206	Nucleo: automatico
+207	Nucleo: sempre
+208	Nucleo: mai
+209	Salvato
+210	alla lettera
+211	dedotto
+212	La tua frase, ripresa senza modifiche.
+213	Ricavato da un modello a partire dalla conversazione.
+214	Niente in questa selezione.
+215	Tutti {0}
+216	Preferenze
+217	Correzioni
+218	Decisioni
+219	Fatti
+220	Procedure
+221	Esperienze
+222	Compiti
+223	Schede
+224	Altro
+225	Cerca in ciò che è stato appreso
+226	Esamina le chat ora
+227	Cerca nelle tue ultime chat desideri e correzioni durevoli. Altrimenti parte da solo quando l’IA è a riposo.
+228	Esamino …
+229	Tutto ciò che Neurogram o la tua IA hanno inserito da soli. Annulla ripristina lo stato precedente.
+230	Ancora niente. Neurogram esamina le tue chat da solo appena l’IA è a riposo da un po’: riprende alla lettera i desideri durevoli («d’ora in poi sempre …») e le correzioni, senza alcuna IA. Con «Esamina le chat ora» parte subito.
+231	Collegato
+232	Trovato
+233	Non trovato
+234	Ricordi per ogni messaggio, nucleo a inizio sessione, strumenti per consultare e ricordare.
+235	Altri strumenti ({0}, non trovati qui)
+236	{0} collegato. Riavvialo una volta.
+237	{0} scollegato
+238	Mette da solo i ricordi pertinenti davanti a ogni messaggio e il nucleo all’inizio di ogni sessione. Per questo Neurogram registra due hook.
+239	Inserire automaticamente
+240	Scrive un breve paragrafo contrassegnato alla fine di {0}: quando lo strumento deve consultare e ricordare. Il tuo testo resta.
+241	Indicazione in {0}
+242	Collegare funziona comunque; la voce aspetta poi il programma.
+243	Copia
+244	Copiato
+245	Quali programmi usano la tua memoria. Tutti condividono la stessa conoscenza.
+246	Un altro strumento
+247	Qualsiasi strumento con MCP
+248	Copia questa voce nelle impostazioni MCP dello strumento. Su Linux e macOS si fa lo stesso con «ngr verbinden».
+249	Cosa ricevono gli strumenti
+250	Nucleo a inizio sessione
+251	L’essenziale su di te, una volta per sessione. Contenuto e spazio in «Nucleo».
+252	Ricordi per ogni messaggio
+253	Quanti passaggi, quanto lunghi e da quale sicurezza: in «Trovare».
+254	Apri Trovare
+255	Interfaccia
+256	Senza modello
+257	Salvato · il servizio si riavvia
+258	Non salvato:
+259	Scegli la cartella delle note
+260	Nessuna cartella scelta
+261	Modifica
+262	Scegli
+263	Cartella delle note
+264	Non viene più sincronizzata: il database è l’originale.
+265	File Markdown, ad es. un vault di Obsidian. Viene solo letta.
+266	Conversazioni di Claude Code
+267	Solo le tue domande e le risposte di Claude. Password e chiavi vengono rimosse prima.
+268	Riprendere la vecchia memoria
+269	Evita di ricalcolare tutto. Il vecchio file resta invariato.
+270	trovato
+271	Chiudi
+272	Torna alla cartella delle note
+273	Passa al database
+274	Scrive ogni nota come file Markdown in una cartella a tua scelta. Il file della conoscenza resta com’è.
+275	Esporta come Markdown
+276	Non possibile nell’anteprima
+277	Cartella per i file Markdown
+278	{0} note scritte
+279	Originale
+280	I tuoi file Markdown sono l’originale. Neurogram li legge ogni minuto e ci cerca dentro.
+281	Database
+282	Il file della conoscenza è l’originale. Claude legge, scrive e modifica direttamente lì, senza file.
+283	La cartella delle note non viene più sincronizzata. Resta lì invariata.
+284	Il passaggio non costa nulla e si può annullare. Prima viene spiegato cosa succede.
+285	Il servizio non risponde:
+286	{0} scelte · {1} a ogni inizio sessione
+287	niente scelto
+288	Sostituisci CLAUDE.md
+289	Non hai un CLAUDE.md. Non viene creato nulla.
+290	È già la breve istruzione di Neurogram.
+291	Esiste già un CLAUDE.md.old. Prima spostalo, poi questo passo funziona.
+292	La tua istruzione attuale viene rinominata in CLAUDE.md.old. Al suo posto arriva una breve istruzione in inglese che dice a Claude soltanto come usare Neurogram.
+293	Cosa deve continuare a sapere sempre Claude?
+294	Questo stava finora nel tuo CLAUDE.md. Le righe spuntate vanno nel nucleo e continuano a valere in ogni sessione. Le regole sulla cartella delle note non ti servono più.
+295	Passa ora
+296	Annulla
+297	Finora i tuoi file Markdown sono l’originale e il file della conoscenza solo il loro indice di ricerca. Dopo il passaggio è il contrario.
+298	1. Ultima sincronizzazione
+299	La cartella delle note viene letta ancora una volta. Poi tutte le {0} note stanno con il testo completo nel file della conoscenza.
+300	2. Il file della conoscenza diventa l’originale
+301	Da quel momento la cartella non viene più letta. Resta lì invariata; ciò che modifichi ancora lì non arriva più.
+302	3. Claude lavora direttamente nel database
+303	Con gli strumenti merken, aendern e loeschen. Fa risparmiare token: Claude non deve più leggere e riscrivere file interi.
+304	4. Tutto resta annullabile
+305	Ogni modifica sta in «Appreso» e si può annullare singolarmente. «Esporta come Markdown» ne rifà dei file in qualsiasi momento, e la strada per tornare alla cartella resta aperta.
+306	{0} note più vecchie non hanno ancora il testo completo. L’ultima sincronizzazione lo recupera.
+307	Passaggio in corso …
+308	Passaggio fatto · il servizio si riavvia
+309	Torna indietro
+310	La cartella delle note torna a essere l’originale e viene letta ogni minuto. Ciò che sta in un file vale di nuovo più del file della conoscenza.
+311	La cartella delle note non è raggiungibile
+312	Scrivi nella cartella {0} note modificate o nuove
+313	Senza cartella non si può riscrivere nulla.
+314	Queste note sono state modificate o create nel database. Senza spunta, alla prossima importazione vince il vecchio file e la modifica va persa. Con la spunta i file vengono sovrascritti.
+315	Database e cartella sono uguali. Non c’è nulla da scrivere.
+316	Recupera il tuo CLAUDE.md di prima
+317	CLAUDE.md.old torna a essere CLAUDE.md.
+318	Non esiste un CLAUDE.md.old. La breve istruzione di Neurogram viene rimossa.
+319	Il tuo CLAUDE.md non è di Neurogram. Resta com’è.
+320	Le note create da Neurogram stesso (Gemerkt, Übersicht) restano nel file della conoscenza.
+321	Ritorno in corso …
+322	Ritorno fatto · {0} file scritti
+323	Ritorno fatto
+324	Computer piccoli
+325	Portatile e PC da ufficio
+326	PC con scheda grafica
+327	Raspberry Pi 5, portatili più vecchi
+328	da 8 GB di RAM
+329	da 4 GB di memoria grafica o processore potente
+330	semplice
+331	solido
+332	buono
+333	molto buono
+334	eccellente
+335	Gira su questo PC. Così vanno anche i modelli grandi, ad es. Qwen3 Embedding 4B o 8B. Prima caricalo in Ollama.
+336	Gira su questo PC. Carica il modello in LM Studio e avvia lì il server.
+337	I modelli di NVIDIA (build.nvidia.com). Controlla la licenza di ogni modello: alcuni sono solo per uso privato.
+338	Fornitore francese, server in Europa.
+339	Fornitore di Berlino.
+340	Indirizzo proprio
+341	Qualsiasi indirizzo che risponde come OpenAI (di solito finisce in /v1).
+342	· {0} GB di memoria grafica
+343	Nessuna scheda grafica riconosciuta
+344	{0} GB di RAM
+345	Il tuo computer
+346	Qualità dei risultati
+347	{0} su 5, secondo le classifiche pubbliche per molte lingue
+348	Costa
+349	Risposta
+350	Download
+351	Versione per la scheda grafica
+352	versione più piccola per il processore
+353	In funzione
+354	Memoria grafica finché il modello è caricato
+355	RAM finché il modello è caricato
+356	Produttore
+357	· {0} mln
+358	{0} milioni di parametri{1}
+359	, {0} numeri per sezione
+360	Licenza: utilizzabile liberamente anche in azienda
+361	Licenza: solo per uso privato
+362	Dimensione
+363	Tipo
+364	Tabella di parole
+365	Rete neurale
+366	Modello proprio
+367	Attivo
+368	Consigliato
+369	Il miglior equilibrio tra qualità dei risultati, velocità e memoria.
+370	Dalla tua cartella dei modelli.
+371	Sempre presente
+372	Già scaricato
+373	Viene scaricato durante la configurazione
+374	Scarico …
+375	Sul disco ·
+376	Rimuovi
+377	Elimina solo i file del modello, non la tua conoscenza.
+378	Davvero?
+379	Non scaricato
+380	Scarica
+381	Configura
+382	Tramite un’interfaccia
+383	In uso · {0}
+384	Configurato · {0}
+385	Calcola un altro programma su questo PC o un fornitore in rete. Così girano anche i modelli più grandi.
+386	Nome del modello
+387	salvata · lasciando vuoto resta
+388	Chiave di accesso
+389	Resta su questo PC: testi e domande non lasciano il computer.
+390	I tuoi testi lasciano il computer: tutte le {0} sezioni vanno una volta a questo fornitore per il calcolo (circa {1} mln di token), poi ogni domanda. Password e chiavi sono rimosse prima.
+391	Recupera elenco
+392	Chiede all’indirizzo quali modelli offre.
+393	{0} modelli tra cui scegliere
+394	Verifica connessione
+395	Verifico …
+396	Risponde · {0} numeri per sezione · {1} ms
+397	Usa come modello di ricerca
+398	Prima verifica la connessione.
+399	Inviare i testi e passare?
+400	Fornitore
+401	Indirizzo
+402	Modello
+403	Viene salvata cifrata con il tuo account Windows. I programmi locali non ne hanno bisogno.
+404	Segnalare domanda e testo separatamente
+405	Alcuni fornitori (NVIDIA) vogliono sapere se arriva una domanda o un testo salvato.
+406	ng_…  (lo mostra il server quando crea l’accesso)
+407	Questo indirizzo non è cifrato ed è fuori dalla tua rete: chiave e domande potrebbero essere lette. Usa un indirizzo https.
+408	Il tuo server, la tua conoscenza: le domande vanno lì, e ciò che l’IA ricorda sta lì per tutti i tuoi dispositivi.
+409	Al server va solo la tua domanda. La tua conoscenza resta qui e non viene mai caricata.
+410	solo leggere
+411	leggere e scrivere
+412	{0} risponde · {1} note · puoi {2}
+413	Collega
+414	L’indirizzo del server, con la porta se non usa 80 o 443.
+415	Viene salvata cifrata con il tuo account Windows. Ogni persona riceve la propria.
+416	Server
+417	Una memoria su un server: per tutti i tuoi dispositivi, o come conoscenza condivisa per un team.
+418	I miei dispositivi
+419	Una sola conoscenza per PC, portatile e server. Ciò che l’IA ricorda vale ovunque.
+420	Team
+421	Conoscenza condivisa per più persone. Ognuno tiene la propria memoria e interroga anche quella comune.
+422	Scollega
+423	Scollegare davvero?
+424	· al momento non raggiungibile
+425	Pausa
+426	collegato
+427	Interrogare a ogni ricerca
+428	I risultati del server si aggiungono, contrassegnati come tali. Se il server cade, la tua ricerca continua normalmente.
+429	Risultati
+430	Ricordare lì
+431	Ciò che l’IA ricorda finisce sul server e vale su tutti i tuoi dispositivi. Se il server non è raggiungibile, lo ricorda questo dispositivo.
+432	L’IA può scrivere lì
+433	Solo se lo dici espressamente («ricordalo per tutti») e il tuo accesso può scrivere. Il privato resta da te.
+434	Carica le note
+435	Caricare davvero?
+436	Carico … può richiedere alcuni minuti
+437	{0} nuove o modificate · {1} già lì
+438	· {0} tralasciate
+439	Carica questo dispositivo
+440	Copia le tue note (non le chat) sul server, così gli altri tuoi dispositivi le trovano. I tuoi file qui restano come sono. Ripetere invia solo ciò che è cambiato.
+441	Modifica accesso
+442	Allestire un server proprio
+443	Con Docker
+444	Gira su qualsiasi computer con Docker: NAS, mini PC, server a noleggio, Raspberry Pi 5.
+445	Come programma
+446	Senza Docker: avvia il file ngr, su Linux, macOS o Windows.
+447	Accesso per un dispositivo o una persona
+448	Mostra una nuova chiave una sola volta. Ruoli: lesen (leggere), schreiben (scrivere), verwalten (amministrare).
+449	Guida completa
+450	Con modello per Docker, https e backup.
+451	Apri
+452	Riordinamento
+453	Un secondo modello rilegge i risultati migliori insieme alla domanda e porta avanti quelli davvero pertinenti. Stabilisce anche quanto è sicuro un risultato.
+454	Un secondo modello rilegge con attenzione i risultati migliori. +0,5 s e 1,1 GB.
+455	Scheda grafica
+456	{0} · circa 10× più veloce
+457	Nessuna adatta riconosciuta. Calcola il processore.
+458	non disponibile
+459	Tenere in memoria
+460	Dopo, il modello viene scaricato dalla memoria, che resta libera per altri programmi.
+461	Sempre
+462	5 min
+463	15 min
+464	1 ora
+465	Finché il modello è caricato, ogni risposta arriva subito. Dopo lo scaricamento la domanda successiva richiede qualche secondo in più.
+466	Scegli cartella
+467	Scegli la cartella del modello
+468	«{0}» acquisito
+469	Cartella con tokenizer.json e una rete ONNX, anche così come arriva da Hugging Face.
+470	Cartella dei modelli
+471	Mostra in tutte le pagine valori aggiuntivi per la regolazione fine. I valori standard vanno bene per la maggior parte.
+472	Claude Code non è stato trovato su questo PC. Le impostazioni valgono appena è installato.
+473	Collega a Claude Code
+474	Registra Neurogram nelle impostazioni utente di Claude Code. Spegnendo, la voce viene rimossa.
+475	Prima che l’IA legga il tuo messaggio, Neurogram cerca i passaggi pertinenti e li aggiunge.
+476	Solo i risultati sicuri arrivano come testo, i più deboli come riga di titolo. In una sessione nulla arriva due volte. L’IA recupera di più se serve.
+477	I fatti fissi più importanti su di te (pagina «Nucleo»). L’IA li riceve una volta, all’avvio di una sessione.
+478	Strumenti per l’IA
+479	L’IA può consultare da sola
+480	, recuperare più testo
+481	e ricordare qualcosa
+482	sempre incluso
+483	Spento
+484	IA a riposo da {0} min
+485	Claude Haiku legge la chat
+486	Il modello locale legge la chat
+487	Lo scrivano legge la chat
+488	Chat in Claude Code
+489	fino a {0} nuovi fatti
+490	Cartella «Neurogram › Gemerkt»
+491	Claude Haiku riassume
+492	Il modello locale riassume
+493	Lo scrivano riassume
+494	Area modificata
+495	Scheda di max {0} parole
+496	«Neurogram › Übersicht»
+497	Haiku (parsimonioso, consigliato)
+498	Sonnet (più approfondito)
+499	Modello Claude
+500	Funziona con il tuo abbonamento Claude tramite Claude Code, senza strumenti e senza accesso ai file. Consuma un po’ della tua quota di utilizzo.
+501	ad es. qwen2.5:7b
+502	Chiave salvata
+503	Chiave, se serve
+504	Solo per indirizzi che richiedono una chiave. Viene salvata cifrata.
+505	Modello linguistico dietro un indirizzo
+506	Ollama o LM Studio su questo PC, o qualsiasi fornitore che risponde come OpenAI. Ollama: 127.0.0.1:11434/v1 · LM Studio: 127.0.0.1:1234/v1
+507	Lavorare solo quando l’IA è a riposo
+508	Lo scrivano parte solo se all’IA non è stato chiesto nulla per questo tempo e non è in corso un’importazione. Ciò che resta indietro lo recupera la volta dopo, a qualunque ora sia acceso il PC.
+509	10 min
+510	30 min
+511	Impostazioni e versioni
+512	Percorsi, indirizzi, nomi
+513	Compiti aperti
+514	ore {0}
+515	fino a
+516	Quanto indietro esaminare
+517	Fin qui indietro Neurogram cerca nelle tue chat desideri e correzioni.
+518	giorni
+519	Fatti per chat
+520	Lo scrivano non inserisce più di tanti fatti da una conversazione.
+521	al massimo {0}
+522	Quanto leggere della chat
+523	Si legge partendo dalla fine. Di più coglie per intero le conversazioni lunghe, ma costa più quota.
+524	Saltare le chat brevi
+525	Le conversazioni molto brevi contengono raramente qualcosa di durevole.
+526	sotto 1.500
+527	sotto 5.000
+528	caratteri
+529	Chat al giorno
+530	Limita quante conversazioni vengono valutate al giorno. Il resto aspetta fino a domani.
+531	tutte
+532	Lingua delle voci
+533	In quale lingua vengono scritti fatti e schede.
+534	come la fonte
+535	Tedesco
+536	Inglese
+537	Aggiungere la data
+538	Ogni voce riceve «(Stand 19.12.2026)». Così l’IA vede quanto è vecchio un fatto. Vale anche quando l’IA ricorda qualcosa da sola.
+539	Orario di lavoro
+540	Lo scrivano lavora solo in questa fascia oraria. Stessa ora in entrambi significa: sempre.
+541	Schede: lunghezza
+542	Schede più corte fanno risparmiare token, quelle più lunghe riassumono meglio le aree grandi.
+543	parole
+544	Schede: punti elenco
+545	Una scheda riassuntiva ha al massimo tanti punti.
+546	Schede: da quante note
+547	Le aree più piccole non ricevono una scheda propria.
+548	Libertà del modello locale
+549	Bassa: sobrio e ogni volta uguale. Alta: formulazione più libera, ma meno affidabile.
+550	sobrio ({0})
+551	medio ({0})
+552	libero ({0})
+553	Questo deve ricordare Neurogram
+554	Quali tipi di fatti vengono ripresi dalle chat.
+555	Indicazione propria per l’apprendimento
+556	Una frase che viene data allo scrivano.
+557	ad es. Citare i clienti sempre con l’azienda
+558	Indicazione propria per le schede
+559	ad es. Citare prima la persona responsabile
+560	Ricordare desideri e correzioni
+561	Se in una chat dici come deve essere qualcosa d’ora in poi, o correggi l’IA, Neurogram riprende la tua frase alla lettera. Senza IA, senza account, senza costi.
+562	Imparare dalle chat con l’IA
+563	Uno scrivano legge ogni conversazione una volta e inserisce fatti nuovi e validi a lungo: decisioni, impostazioni, procedure. Parte solo dall’accensione; le chat più vecchie restano intatte.
+564	Quanto severo
+565	Severo: solo ciò che hai deciso o corretto espressamente. Generoso: anche scoperte e nessi utili.
+566	Severo
+567	Normale
+568	Generoso
+569	Scrivere schede riassuntive
+570	Se in un’area (ad es. «Progetti») è cambiato qualcosa, viene riscritto un breve riassunto. Le aree con meno di {0} documenti non ne ricevono.
+571	Tutto ciò che è stato appreso sta nella pagina «Appreso» e lì si può annullare singolarmente. Le tue note non vengono mai modificate.
+572	Lingua
+573	Come il sistema ({0})
+574	Benvenuto
+575	Una memoria per i tuoi strumenti IA
+576	Neurogram ricorda la tua conoscenza e a ogni domanda dà alla tua IA i passaggi pertinenti.
+577	La tua conoscenza
+578	Note, vecchie chat
+579	ordina, collega, trova
+580	Claude Code, Codex, Gemini …
+581	ricevono solo ciò che serve
+582	Locale
+583	Tutto resta su questo PC
+584	Leggere la conoscenza come in Obsidian
+585	Guardarla crescere
+586	Conoscenza
+587	Da dove viene la conoscenza?
+588	Neurogram legge soltanto. I tuoi file restano invariati.
+589	Niente scelto? Allora Neurogram parte vuoto e si riempie tramite la tua IA.
+590	Modello di ricerca
+591	Con cosa si deve cercare?
+592	Il modello di ricerca converte ogni sezione una volta in numeri. Si può cambiare in qualsiasi momento, anche con uno proprio.
+593	Cosa riceve l’IA?
+594	Più ricordi danno una visione migliore, ma costano token.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build e altri si collegano dopo in «Strumenti IA». Tutti condividono la stessa memoria.
+596	Apprendimento
+597	Neurogram deve imparare da solo?
+598	Serve uno scrivano che capisca il testo. Senza scrivano tutto resta com’è stato importato.
+599	Panoramica
+600	Ecco cosa succede ora
+601	Con «Configura» si parte. Poi la finestra si può chiudere, continua in background.
+602	Configurazione in corso
+603	Puoi chiudere la finestra. Neurogram continua a lavorare nell’area di notifica in basso a destra.
+604	Modello di ricerca {0} {1}
+605	verificare
+606	scaricare
+607	già presente
+608	Riordinatore {0}
+609	Creare il file della conoscenza
+610	{0} chat
+611	importare {0}
+612	il vecchio file resta
+613	Impostazioni utente di Claude Code
+614	Avviare all’accesso
+615	Avviare con Windows
+616	solo per il tuo account
+617	Da «App» in Windows si può rimuovere tutto. Le tue note restano intatte.
+618	Preparare il modello di ricerca
+619	Perché Neurogram possa cercare per significato, non solo per parole.
+620	Collegare Claude Code
+621	Da ora Claude riceve ricordi pertinenti.
+622	Avviare il servizio in background
+623	Carica il modello di ricerca e lo tiene pronto.
+624	Importare e capire la conoscenza
+625	Note e chat vengono divise in sezioni e convertite una volta. La prima volta dura di più.
+626	Versione
+627	Si parte
+628	Avanti
+629	Continua in background
+630	senza modello
+631	Aspetto il servizio in background …
+632	In corso …
+633	Errore, nuovo tentativo tra un minuto
+634	Parte tra poco …
+635	{0} sezioni
+636	Fatto
+637	Panoramica
+638	Fonti
+639	Ricerca
+640	Programma
+641	Sfondo animato
+642	Generale
+643	Converte ogni sezione una volta in numeri, perché la ricerca capisca il significato. Viene scaricato solo ciò che scegli; al cambio si ricalcola una volta.
+644	Esegui ora
+645	Neurogram integra la sua conoscenza da solo. Solo quando il PC è acceso e l’IA è a riposo.
+646	Importa ora
+647	Importazione avviata
+648	Apri nel Lettore
+649	Un file con tutta la conoscenza. Un doppio clic in Esplora file lo apre nel Lettore.
+650	Da dove viene la conoscenza e dove vive. I tuoi file vengono solo letti.
+651	Dove vive la tua conoscenza
+652	Come gira Neurogram.
+653	La lingua delle finestre e del menu. Ciò che l’IA riceve resta nella lingua delle tue note.
+654	Parte invisibile nell’area di notifica.
+655	Servizio in background
+656	Cerca, importa e tiene pronto il modello di ricerca.
+657	attivo
+658	Neurogram {0} · {1}
+659	per tutti gli utenti
+660	per il tuo account
+661	versione di sviluppo
+662	Apri cartella
+663	Avvia
+664	Il servizio si avvia …
+665	Servizio spento
+666	L’IA non riceve nulla
+667	Importazione
+668	Pronto
+669	· scaricato dalla memoria
+670	{0} di {1}
+671	{0} è caricato
+672	Errore
+673	senza data
+674	mostra altri {0}
+675	File · {0}
+676	File
+677	Ancora nulla di importato.
+678	Nessun titolo corrisponde. Invio cerca nel contenuto.
+679	Altri {0}. Scrivi di più per restringere.
+680	Il file della conoscenza non si può leggere:
+681	Nome (dalla A alla Z)
+682	Nome (dalla Z alla A)
+683	Modificato (prima i nuovi)
+684	Modificato (prima i vecchi)
+685	Dato spesso all’IA
+686	Nascondi le chat nell’albero
+687	Mostra le chat nell’albero
+688	Chiudi scheda (Ctrl+W)
+689	Nuova scheda (Ctrl+T)
+690	Nuova scheda
+691	Scegli una nota a sinistra
+692	Ctrl+O
+693	apre velocemente per titolo ·
+694	Ctrl+K
+695	cerca nel contenuto
+696	Il server non risponde:
+697	«{0}» non esiste nella memoria.
+698	Questa nota non esiste più.
+699	Creato
+700	Scheda nuova
+701	Nessuna nota aperta.
+702	Dintorni
+703	{0} vicini
+704	Struttura
+705	Collegato da
+706	Nessuna nota rimanda qui.
+707	Collega a
+708	Questa nota non esiste nella memoria
+709	Condiviso da
+710	Area
+711	Aggiornato al
+712	Importato
+713	All’IA
+714	, l’ultima volta {0}
+715	mai finora
+716	Provenienza
+717	creato da Neurogram
+718	Proprietà
+719	Cronologia
+720	File della conoscenza esterno, sola lettura
+721	Dal server «{0}»
+722	Conversazione di Claude Code
+723	{0} parole · {1} caratteri
+724	{0} rimandi
+725	Tutte le aree
+726	Neurogram (appreso)
+727	File esterno: ricerca per parole chiave senza modello.
+728	Cerca solo in questa cartella
+729	Dove
+730	Fonte
+731	con le chat
+732	indifferente
+733	Settimana
+734	Mese
+735	Anno
+736	Solo note modificate in questo periodo
+737	Veloce
+738	Parole esatte
+739	Approfondito: con riordinatore, mostra la sicurezza. Veloce: senza riordinatore. Parole esatte: solo le parole precise.
+740	Il servizio in background non risponde. Avvialo nelle impostazioni di Neurogram.
+741	Niente trovato. Prova meno filtri o altre parole.
+742	{0} passaggi (ricerca per parole chiave in questo file)
+743	· i primi 3 costano all’IA ≈ {0} token
+744	, le note intere sarebbero ≈ {0}
+745	Dalla conoscenza sul server
+746	Tanto è sicuro il riordinatore che questo passaggio corrisponde alla domanda.
+747	Stretto
+748	Largo
+749	Larghezza piena
+750	Apri nota: scrivi il titolo
+751	scegliere
+752	aprire
+753	Ctrl+Invio
+754	in una nuova scheda
+755	Esc
+756	chiudere
+757	Ancora vuoto
+758	acceso
+759	Impostazioni
+760	Riadatta la rete
+761	Impostazioni del grafo
+762	Chiudi finestra (Esc)
+763	Neurogram Grafo
+764	· schermo principale
+765	Principale
+766	Tutti gli schermi
+767	Rete sul desktop
+768	Il tuo sfondo resta visibile.
+769	Clicca uno schermo oppure
+771	Opacità
+772	Dimensione dei punti
+773	Magnete del mouse
+774	Un punto si inclina dolcemente verso il mouse.
+776	Neurogram
+777	Indietro
+778	Apri Lettore
+779	Apri Grafo
+780	Connessione …
+781	File (barra laterale sì e no)
+782	Ricerca come la fa Claude (Ctrl+K)
+783	Grafo (Ctrl+G)
+784	Apertura rapida (Ctrl+O)
+785	Apri le impostazioni di Neurogram
+786	Ordine
+787	Chiudi tutte le cartelle
+788	Filtra i titoli
+789	Trascinando cambia la larghezza, il doppio clic la ripristina
+790	Indietro (Alt+Sinistra)
+791	Avanti (Alt+Destra)
+792	Larghezza di lettura
+793	Cambia dimensione del carattere
+794	Barra destra sì e no
+795	Fai una domanda come la farebbe Claude
+796	Cerca
+797	La ricerca trova per significato, non solo per parole.
+798	Altri risultati
+799	Rotellina: zoom · Trascinare: spostare · Doppio clic: aprire
+800	Questa nota
+801	Esci
+802	Neurogram Impostazioni
+803	Neurogram Lettore
+804	{0} – Neurogram Lettore
+805	{0}: modello sconosciuto
+806	Questo modello è in uso in questo momento.
+807	destinazione sconosciuta
+808	Il servizio non si avvia. Dettagli in {0}
+809	non consentito
+810	Non è un file della conoscenza di Neurogram.
+811	Il tuttofare collaudato: capisce il significato, «salvataggio» trova anche «backup».
+812	oltre 100 lingue
+813	Ottimizzato per ritrovare passaggi di testo, stessa dimensione di BGE-M3.
+814	oltre 70 lingue
+815	Costruito per dispositivi con poca memoria e molto preciso per la sua dimensione.
+817	Grande la metà di BGE-M3 e quasi altrettanto preciso. Va bene accanto ad altri programmi.
+818	Pensato per le aziende: addestrato solo con dati il cui utilizzo è chiarito.
+819	12 lingue, anche il tedesco
+820	La piccola rete per computer deboli: capisce il significato e non richiede quasi memoria.
+821	oltre 90 lingue
+822	La versione piccola per le aziende, gira spedita anche senza scheda grafica.
+823	Consulta le parole invece di calcolare. Molto veloce, trova un po’ meno.
+824	meno di 0,1 s
+825	Addestrato a ritrovare passaggi di testo. Piccolo e veloce.
+826	solo inglese
+827	Il modello più piccolo, per computer molto deboli.
+828	Ricerca per parole chiave
+829	Trova solo passaggi con le stesse parole. Niente da scaricare.
+830	qualsiasi lingua
+831	Il riordinatore approfondito: legge insieme domanda e passaggio trovato.
+832	Grande la metà e circa due volte più veloce, un po’ meno approfondito.
+833	Scarico {0}: {1}
+834	La scheda grafica ha perso i modelli. Vengono ricaricati.
+835	Non è configurato nessun server per la conoscenza condivisa.
+836	La scrittura nella conoscenza condivisa è spenta nelle impostazioni.
+837	La cartella non esiste: {0}
+838	Al massimo 200 note alla volta.
+839	Non è configurato nessun server.
+840	La scrittura sul server è spenta. Prima accendi «L’IA può scrivere lì».
+841	Verifica dei file: {0} di {1} ({2} nuovi)
+842	File: {0} nuovi o modificati, {1} invariati, {2} rimossi
+843	Fatto in {0} s ({1} nuovi vettori)
+844	Comprensione delle sezioni: {0} di {1}
+845	L’interfaccia per il modello di ricerca non è pronta.
+846	Comprensione delle sezioni: gruppo fino a {0} token ({1} sezioni)
+847	Questa versione calcola solo sul processore.
+848	Scheda grafica non utilizzabile, uso il processore: {0}
+849	Il modello si aspetta l’ingresso «{0}», che Neurogram non conosce.
+850	Il modello non ha un’uscita.
+851	Nessuna interfaccia inserita.
+852	L’indirizzo deve iniziare con http:// o https://.
+853	Nessun modello inserito.
+854	La chiave di accesso salvata non si può leggere. Inseriscila di nuovo.
+855	{0} non è raggiungibile: {1}
+856	La risposta non è JSON. L’indirizzo è un’interfaccia compatibile con OpenAI (di solito finisce in /v1)?
+857	nessuna risposta
+858	La risposta non contiene vettori.
+859	L’interfaccia ha restituito {0} vettori per {1} testi.
+860	L’interfaccia ha restituito un vettore vuoto.
+861	Domanda e testo ricevono vettori di lunghezza diversa.
+862	Claude Code non trovato
+863	Claude Code non ha risposto dopo 15 minuti.
+864	nessun modello locale inserito
+865	Il modello linguistico in {0} non risponde: {1}
+866	{0} non si può leggere come JSON (commenti o un errore di battitura?). Per questo Neurogram non modifica il file.
+867	{0}: «mcp_servers» lì è un unico valore. Per questo Neurogram non modifica il file; aggiungi la voce a mano.
+868	{0}: «{1}» ha una forma inattesa. Per questo Neurogram non modifica il file.
+869	Neurogram non conosce questo strumento: {0}
+870	L’indirizzo del server deve iniziare con http:// o https://.
+871	Manca la chiave di accesso per il server. Inseriscila di nuovo nelle impostazioni.
+872	Il server non è raggiungibile ({0}).
+873	Il server risponde con l’errore {0}. L’indirizzo è giusto?
+874	Esiste già un CLAUDE.md.old. Prima guardalo e spostalo: {0}
+875	importato
+876	Strumenti IA
+877	Processore
+878	http://192.168.1.20:47800  oppure  https://conoscenza.esempio.it
+879	Impara da «{0}»
+880	Scrive la scheda riassuntiva «{0}»
+881	Errore: {0} Prossimo tentativo alle {1}.
+882	Aspetta che l’IA sia a riposo
+883	Aspetta la fascia oraria (dalle {0} alle {1})
+884	Al lavoro
+885	Tutto aggiornato
+886	Risveglio
+887	Quando il modello di ricerca entra in memoria. Con strumento di codice: appena Claude Code, Codex, Cursor e simili sono aperti, altrimenti alla prima domanda.
+888	All’avvio
+889	Con strumento di codice
+890	Alla prima domanda
+891	Restare sveglio finché uno strumento di codice è aperto
+892	Il tempo di riposo allora non lo scarica.
+893	Fare spazio ai giochi
+894	Se gira un gioco o un programma a schermo intero e l’IA non chiede nulla, Neurogram libera RAM e memoria grafica. Poi torna pronto da solo.
+895	blender, premiere
+896	Anche per questi programmi
+897	Nomi dei programmi, separati da virgole.
+898	Il servizio non è attivo.
+899	Caricato ({0}).
+900	Scaricato dalla memoria: {0}.
+901	Non caricato.
+902	Aperti: {0}.
+903	Libera ora
+904	La memoria è libera. La prossima domanda ricarica il modello.
+905	Memoria in uso
+906	Espandi barra laterale
+907	Comprimi barra laterale
+908	Aspetto
+909	Scuro, chiaro o come il tuo sistema. Vale per tutte le finestre.
+910	Scuro
+911	Chiaro
+912	Sistema
+913	{0} giorni
+914	{0} h
+915	{0} min
+916	Servizio
+917	Il servizio in background non è attivo.
+918	Importazione in corso.
+919	Attivo da {0} · versione {1}
+920	Senza modello: solo ricerca per parole chiave.
+921	{0} è caricato ({1}).
+922	{0} è scaricato dalla memoria: {1}. La memoria è libera.
+923	{0} è scaricato dalla memoria e si carica alla prossima domanda.
+924	Riordinatore
+925	Scaricato dalla memoria, si carica alla prossima domanda.
+926	L’apprendimento è spento.
+927	{0} non raggiungibile: {1}
+928	{0} è collegato.
+929	Auto
+930	Nuvola
+931	Cerchio
+932	Ampio
+933	Cervello
+934	Finestra: nuvola. Sfondo: ampio sugli schermi.
+935	Colorato
+936	Colore opposto
+937	Proprio
+938	Argento
+939	Ogni area ha il suo colore.
+940	Il colore principale del tuo sistema. Si abbina allo sfondo quando il sistema lo sceglie da solo.
+941	L’opposto del colore principale: risalta sullo sfondo.
+942	Tutte le aree in toni attorno al tuo colore.
+943	Quasi senza colore, si abbina a ogni immagine.
+944	Sfondo
+945	Come la finestra
+946	Lo sfondo riprende tutto da qui.
+947	Regola per
+948	Finestra
+949	Quando non sei al PC
+950	Dopo due minuti senza mouse e tastiera.
+951	Uguale
+952	Più chiaro
+953	Più scuro
+954	Forma
+955	Estensione
+956	Ruota dopo una modifica
+957	Nuvola e cerchio ruotano lentamente ancora un po’.
+958	Visualizzazione
+959	Luminosità
+960	Spessore linee
+961	Nomi
+962	Frecce
+963	Mostra dove porta un collegamento.
+964	Forze
+965	Verso il centro
+966	Repulsione
+967	Attrazione
+968	Lunghezza
+969	Colori
+970	Tonalità
+971	aspetto sconosciuto: {0}
+972	Modelli di ricerca scaricati dalla memoria ({0})
+973	Libera memoria
+974	tempo di riposo
+975	liberato a mano
+976	aspetta la prima domanda
+977	aspetta uno strumento di codice o la prima domanda
+978	un gioco gira a schermo intero
+979	un programma gira a schermo intero
+980	«{0}» è in esecuzione
