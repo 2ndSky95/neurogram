@@ -174,8 +174,10 @@
   .seite h1 { margin:0; }
   .seite .unter { margin:0; }
   .gruppe-opt { display:flex; flex-direction:column; gap:8px; }
-  .opt .steuer { display:flex; gap:8px; align-items:center; flex:none; }
-  .opt .ot { flex:1; min-width:0; }
+  /* a row with many controls: the text keeps its width, the controls move below it */
+  .opt { flex-wrap:wrap; }
+  .opt .steuer { display:flex; gap:8px; align-items:center; flex:0 1 auto; flex-wrap:wrap; justify-content:flex-end; margin-left:auto; max-width:100%; }
+  .opt .ot { flex:1 1 300px; min-width:0; }
   .opt.aus { opacity:.5; }
   .weg-box { padding:10px 14px; background:var(--sunk); border-radius:var(--r); display:flex; flex-direction:column; gap:6px; }
   .tab td.r { text-align:right; }

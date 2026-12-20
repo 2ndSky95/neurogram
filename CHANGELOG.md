@@ -2,6 +2,12 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.2](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.2) – 2026-12-20
+
+### Fixed
+
+- Settings rows with several buttons (for example *New version* once an update is found, or *Backup*) squeezed their text into a narrow column in a small window. The buttons now move below the text.
+
 ## [0.6.1](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.1) – 2026-12-20
 
 Neurogram 0.6.1 backs up the knowledge file by itself and keeps long standing rules in the core.
