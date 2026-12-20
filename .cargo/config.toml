@@ -1,0 +1,7 @@
+# macOS: the prebuilt ONNX Runtime (its CoreML part) asks for a symbol that lives in Apple's
+# compiler runtime ("___isPlatformVersionAtLeast"). Without this the link of ngr fails.
+[target.aarch64-apple-darwin]
+rustflags = ["-C", "link-arg=-fapple-link-rtlib"]
+
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "link-arg=-fapple-link-rtlib"]
