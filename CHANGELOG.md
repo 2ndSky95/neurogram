@@ -1,0 +1,127 @@
+# Changelog
+
+All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
+
+## [0.5.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.5.0) – 2026-12-20
+
+Neurogram 0.5.0 speaks 27 languages, gets a light mode, frees RAM and video memory for games and shows the memory in new shapes.
+
+### New
+
+**27 languages**
+- Deutsch, English, Français, Español, Italiano, Português (Brasil), Nederlands, Polski, Čeština, Svenska, Dansk, Norsk bokmål, Suomi, Türkçe, Русский, Українська, Ελληνικά, Magyar, Română, 日本語, 한국어, 简体中文, 繁體中文, Bahasa Indonesia, Tiếng Việt, हिन्दी, العربية.
+- The windows, the tray menu and the window titles follow the system language, English otherwise. Switch under *General*; open windows follow at once. Arabic runs right to left.
+- What the AI receives stays in the language of your notes.
+
+**Light mode**
+- Dark, light or follow the system, for every window.
+
+**Free memory and wake up smarter**
+- *Make room for games:* While a game or a full-screen program is running and the AI is not asking anything, Neurogram frees RAM and video memory and is ready again by itself afterwards. Further programs can be added by name.
+- The search model loads at start, together with the coding tool (Claude Code, Codex, Cursor and others) or with the first question, as you choose, and stays awake while a coding tool is open if you want.
+- *Free now* in the settings and *Free memory* in the tray menu.
+
+**Graph and live wallpaper**
+- Shapes: Auto, Cloud, Circle, Wide, Brain. Plus sliders for forces (towards the centre, repulsion, cohesion, link length), brightness, line width, names and arrows.
+- Colours: by area, the system accent colour, its complement, a colour of your own, silver.
+- The wallpaper takes everything from the window or gets values of its own.
+- Choose whether the network gets brighter, dimmer or stays the same while nobody is at the PC.
+
+**Windows**
+- Side bar with collapsible groups; in narrow windows only the icons remain.
+- The overview fits the window without scrolling.
+- A small network at the bottom left shows the state of service, search model, reranker and learning.
+- Reader: folders, links and surroundings are subtly tinted, matching light and dark.
+
+### Fixed
+- The live wallpaper grew brighter and brighter after long use.
+- The overview stayed empty when it was opened while the service was still starting.
+- "Background service: off" was shown although it was running.
+
+### Notes
+- The translations are machine-made and have not been checked by native speakers. Corrections are welcome: one file per language under `werkzeug/sprachen/`.
+- The installer is still German only.
+- Coding tools that run as `node` (Gemini CLI, for example) are not recognised by their program name when waking up.
+- The packages for Linux and macOS are built automatically and have seen little testing on real machines. The live wallpaper remains Windows only.
+
+## [0.4.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.4.0) – 2026-12-20
+
+Neurogram 0.4.0 turns the memory for Claude Code into a memory for all common AI coding tools, brings the app to Linux and macOS and lets the memory grow by itself.
+
+### New
+
+**For all AI tools**
+- New page *AI tools*: besides Claude Code it connects OpenAI Codex, Gemini CLI, Google Antigravity, Cursor, Grok Build, GitHub Copilot, VS Code, Windsurf / Devin, OpenCode, Kiro, Qwen Code and Claude Desktop with one switch. Any other tool with MCP gets an entry to copy.
+- Automatic recall in Codex and Gemini CLI as well (through their hooks). On the command line: `ngr verbinden`, `ngr trennen`.
+- In other tools' settings files Neurogram changes only its own entry, keeps the file's permissions and links, and leaves a file untouched that it cannot read safely.
+
+**Linux and macOS**
+- The app with its windows is now available as `.deb` and `.rpm` (x86_64, ARM64) and as a `.dmg` for macOS on Apple Silicon; the service additionally for macOS. The live wallpaper remains Windows only.
+
+**Server instead of team server**
+- A server can now be just for you: *My devices* keeps one memory for PC, laptop and server. What the AI remembers lands there; you upload the notes of a device with one click. *Team* stays as before.
+
+**The memory fills itself**
+- Neurogram takes over wishes and corrections from your conversations ("from now on …", "how many more times …") word for word, without AI, without an account and at no cost.
+- The core assembles itself: your lines, what you said, a map of the memory and the latest changes. Every part can be switched off, with a preview and a token count.
+- *Learned* shows for every entry whether it was taken literally from the source or inferred by an AI, and whether it belongs in the core.
+
+**Search and recall**
+- Better ranking: if a note as a whole fits the question, that counts too. Linked neighbours join as candidates.
+- Differently worded questions no longer come up empty: if a passage fits by meaning but the search is not certain, Neurogram names it as "possibly matching": the best one with a short text when nothing certain is there, further ones as a title line (adjustable down to "not at all").
+- Automatic recall now also works without a reranker and with keyword search only. Before, nothing arrived there.
+- Four levels (Economical, Balanced, Thorough, Maximum) instead of many sliders, plus expert values. The test question shows how many tokens the AI gets and how many the whole notes would have cost.
+- Measured with 103 test questions on a real memory of 97,000 sections: the right note arrives automatically for 96 instead of 79 questions (for 91 with text), at about 240 tokens per question. The whole notes would have cost about 4,700 tokens on average.
+- Weaker hits appear as a title line, known values (address, number) as one line at the very top, and long notes can be read as an outline.
+
+**Windows**
+- Overview with history per day or per month: requests, delivered and saved tokens, newly learned entries.
+- Reader rebuilt as a window of its own with its own icon: folder tree, tabs, quick switcher, backlinks, draggable side bars, graph view.
+- Search models are sorted by quality, and the active one is marked.
+- Graph window: a title bar that appears on hover and a close button next to the settings.
+
+### Fixed
+- When the graphics card loses the loaded models (driver update, sleep), the service reloads them itself. Before, every search failed afterwards until it was restarted.
+- Learning with Claude: error messages now arrive, and after a failure the helper pauses instead of restarting every minute.
+- An unreadable `settings.json` of Claude Code is no longer overwritten.
+- The graph in the reader stayed black. It now shows the same network as the graph window.
+- On the *Learned* page the title column was squeezed.
+- If the same note exists on the device and on your own server, a search returns it only once.
+
+### Notes
+- The connection is proven with Claude Code. The other tools are connected according to their documentation and have not yet been tested on real installations.
+- The packages for Linux and macOS are built automatically; on Linux the build checks that the app starts. They have seen little testing on real machines. The macOS package is not notarized by Apple (on first start: right-click → Open).
+
+## [0.3.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.3.0) – 2026-12-19
+
+### New
+
+- **More search models:** a catalogue with models from BAAI, Snowflake, Google, IBM, Microsoft and MinishLab, from weak machines (Raspberry Pi 5) up to a PC with a graphics card. Every row shows vendor, strength, size, language, license and whether the model fits your machine. Nothing is downloaded until you choose it.
+- **Providers as search model:** any OpenAI-compatible interface, with templates for Ollama, LM Studio, NVIDIA, Mistral, OpenAI, Google, Jina and Voyage. That way very large models run too.
+- **"Retrieval" page:** a test question and sliders for meaning versus wording, thoroughness, passages per note and preferring new content. Expert values can be shown and hidden.
+- **Reader:** search with filters, further hits, outline, sorting, font size.
+- **Database instead of Markdown:** if you want, the knowledge file becomes the original. Claude then changes notes directly (`aendern`, `loeschen`). Exporting as Markdown and switching back work at any time, and a window explains every step.
+- **Team server:** shared knowledge for several people with access keys and three roles. Runs as a binary (Linux x86_64 and ARM64, Windows) or with Docker. The app queries it with every search.
+- **Learning and overview cards:** strictness, amount, language, working hours and your own hints are adjustable.
+
+### Notes
+- The Linux files need glibc 2.39 or newer (Ubuntu 24.04, Debian 13). For everything else there is Docker.
+- An update from 0.2 keeps the knowledge file and the settings. Nothing has to be indexed again.
+
+## [0.2.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.2.0) – 2026-12-17
+
+### New
+
+- Three windows, each with its own entry in the start menu: **Neurogram Settings** (with an assistant on first start), **Neurogram Reader** (read only, like Obsidian) and **Neurogram Graph** (growth and use as a network).
+- Free choice of search model: BGE-M3, Potion Multilingual, no model, or a model of your own from a folder. Download and remove directly in the app.
+- Core: the most important knowledge comes along automatically at the start of every chat.
+- What is used often rises in rank.
+- Learning from chats and overview cards, with Claude or a local model (Ollama, LM Studio). Runs only while Claude is idle, not at night. Off by default; every change can be undone.
+
+Measured with 20 real questions: BGE-M3 20/20 in about 0.85 s, without a search model 11/20 in 0.1 s.
+
+## [0.1.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.1.0) – 2026-12-16
+
+First version, built quickly, to be improved.
+
+Installer for Windows (x64). Neurogram downloads the search models (about 2.3 GB) itself during setup.
