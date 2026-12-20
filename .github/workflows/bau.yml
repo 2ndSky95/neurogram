@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    paths: ['kern/**', 'app/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
+    paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
   workflow_dispatch:
 
 permissions:
