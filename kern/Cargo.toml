@@ -1,6 +1,6 @@
 [package]
 name = "neurogram-kern"
-version = "0.6.4"
+version = "0.6.5"
 edition = "2024"
 
 [lib]

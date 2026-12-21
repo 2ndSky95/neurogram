@@ -60,6 +60,8 @@ struct Info {
     geaendert: Option<String>,
     qid: i64,
     genutzt: i64,
+    /// Mostly links: comes after the notes it points to.
+    linkliste: bool,
 }
 
 /// All vectors in memory: one query is one pass over the matrix.
@@ -299,7 +301,25 @@ pub struct Anfrage<'a> {
     pub ohne_sortierer: bool,
     /// Up to this many further good hits as a title line only.
     pub titel_mehr: usize,
+    /// Characters of text for those further hits (0 = title line only).
+    pub titel_zeichen: usize,
 }
+
+/// A section that is mostly a list of links (generated "old chats" lists, link indexes): it
+/// names many topics, so it matches many questions, yet answers none of them.
+pub(crate) fn linkliste(text: &str) -> bool {
+    let zeilen: Vec<&str> = text.lines().map(str::trim).filter(|z| !z.is_empty() && !z.starts_with("<!--")).collect();
+    let mit_link = zeilen.iter().filter(|z| z.contains("[[")).count();
+    if mit_link < 3 || mit_link * 10 < zeilen.len() * 6 {
+        return false;
+    }
+    // what is left once the links are taken out: a real note still says something of its own
+    let ohne = LINK.replace_all(text, "");
+    let eigen = ohne.chars().filter(|c| c.is_alphabetic()).count();
+    eigen * 2 < text.chars().filter(|c| c.is_alphabetic()).count()
+}
+
+static LINK: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\[\[[^\]]*\]\]").unwrap());
 
 /// Days since a document date like 2026-12-19 (also with a time behind it).
 fn alter_tage(stand: &str) -> Option<f64> {
@@ -456,11 +476,13 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
                     geaendert: r.get(6)?,
                     qid: r.get(7)?,
                     genutzt: r.get(8)?,
+                    linkliste: false,
                 },
             ))
         })?;
         for z in zeilen {
-            let (id, i) = z?;
+            let (id, mut i) = z?;
+            i.linkliste = linkliste(&i.text);
             info.insert(id, i);
         }
     }
@@ -478,6 +500,9 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
         }
         if i.art != "wissen" {
             *p *= chats; // curated knowledge first
+        }
+        if i.linkliste {
+            *p *= 0.5;
         }
         if a.rang {
             *p += 0.002 * (1.0 + i.genutzt as f64).ln();
@@ -537,6 +562,13 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
                 s += (0.02 * (1.0 + i.genutzt as f64).ln()).min(0.08); // often handed to Claude: rises a little
             }
             s += 0.1 * frisch(i);
+            if i.linkliste {
+                // a list of links is at best a pointer: the note it points to should come first
+                s *= 0.4;
+                if let Some(x) = sicher.get_mut(&id) {
+                    *x *= 0.4;
+                }
+            }
             // chats after curated notes: with the default (0.8) always, with 1 not at all
             punkte.insert(id, s - if i.art != "wissen" { (1.0 - chats) * 5.0 } else { 0.0 });
         }
@@ -636,7 +668,9 @@ pub fn suchen(con: &Connection, idx: &Index, einb: Option<&Einbetter>, sort: Opt
             }
             let laenge = if vermutet { (a.max_zeichen / 2).max(160) } else { a.max_zeichen };
             let t = match bestes.get(&id) {
-                _ if nur_titel => String::new(),
+                _ if nur_titel && a.titel_zeichen == 0 => String::new(),
+                Some(&j) if nur_titel => text::um_stueck(&stuecke[&id], j, a.titel_zeichen),
+                None if nur_titel => text::ausschnitt(&i.text, a.frage, a.titel_zeichen),
                 Some(&j) => text::um_stueck(&stuecke[&id], j, laenge),
                 None => text::ausschnitt(&i.text, a.frage, laenge),
             };
@@ -711,6 +745,19 @@ fn kopf(t: &Treffer) -> String {
     if klammer.is_empty() { k } else { format!("{k} ({})", klammer.join(", ")) }
 }
 
+/// Most characters a further hit shows under its head line.
+pub const KURZ_ZEICHEN: usize = 180;
+
+/// A further hit: its head line, and its short text (if any) indented below it.
+fn mit_kurz(t: &Treffer) -> String {
+    let s = text::sauber(&t.text);
+    let mut s = s.split_whitespace().collect::<Vec<_>>().join(" ");
+    if s.chars().count() > KURZ_ZEICHEN {
+        s = format!("{}…", s.chars().take(KURZ_ZEICHEN).collect::<String>().trim_end());
+    }
+    if s.is_empty() { kopf(t) } else { format!("{}\n  {s}", kopf(t)) }
+}
+
 /// Compact text form for Claude: one head line per hit (number, source, date, confidence), then
 /// the snippet. Weak or already shown hits cost one line; Claude fetches them by number if needed.
 pub fn als_text(tr: &[Treffer], f: &Form) -> String {
@@ -727,8 +774,10 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
     let (mut vag, mut vag_kurz): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
     for t in tr {
         if t.vermutet {
-            if t.nur_titel || f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
+            if f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
                 vag_kurz.push(kopf(t));
+            } else if t.nur_titel {
+                vag_kurz.push(mit_kurz(t));
             } else {
                 let l = text::laenge(&t.text);
                 let rest = if t.ganz > l + 40 { format!(" [{l} von {} Zeichen]", t.ganz) } else { String::new() };
@@ -736,11 +785,11 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
                 mit_text.push(t.id);
             }
         } else if t.nur_titel {
-            kurz.push(kopf(t));
+            kurz.push(mit_kurz(t));
         } else if f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
             kurz.push(format!("{} · schon gezeigt", kopf(t)));
         } else if bewertet && t.sicher < f.stark && !voll.is_empty() {
-            kurz.push(kopf(t));
+            kurz.push(mit_kurz(t));
         } else {
             let s = text::sauber(&t.text);
             let l = text::laenge(&t.text);
@@ -754,14 +803,14 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
         if !aus.is_empty() {
             aus.push_str("\n\n");
         }
-        aus.push_str("Auch passend (nur Titel):\n");
+        aus.push_str(if kurz.iter().any(|k| k.contains('\n')) { "Auch passend (kurz):\n" } else { "Auch passend (nur Titel):\n" });
         aus.push_str(&kurz.join("\n"));
     }
     if !vag.is_empty() || !vag_kurz.is_empty() {
         if !aus.is_empty() {
             aus.push_str("\n\n");
         }
-        aus.push_str(if vag.is_empty() { "Vielleicht passend (nicht sicher, nur Titel):\n" } else { "Vielleicht passend (nicht sicher):\n" });
+        aus.push_str(if vag.is_empty() && !vag_kurz.iter().any(|k| k.contains('\n')) { "Vielleicht passend (nicht sicher, nur Titel):\n" } else { "Vielleicht passend (nicht sicher):\n" });
         aus.push_str(&vag.join("\n\n"));
         if !vag.is_empty() && !vag_kurz.is_empty() {
             aus.push_str("\n");
@@ -1033,6 +1082,27 @@ mod tests {
         let (t, mit) = als_text_mit(&[vag_text, vag_titel], &form);
         assert_eq!(t, "Vielleicht passend (nicht sicher):\n#3 Dach\nDie Rinne wird im Herbst gereinigt.\n#2 Keller");
         assert_eq!(mit, vec![3]);
+    }
+
+    #[test]
+    fn linklisten_erkennen() {
+        let liste = "Alle 4 Chats: [[Chats zu x]]\n- 02.09.2026 (umzug): [[Chats/A/2026-09-02 NVMe|NVMe]]\n- 29.08.2026 (umzug): [[Chats/A/2026-08-29 HDD|HDD]]\n- 20.08.2026 (umzug): [[Chats/B/2026-08-20 MS-A2|MS-A2]]\n<!-- /chats-auto -->";
+        assert!(linkliste(liste));
+        let notiz = "- 24TB-HDD am MS-A2 hängt per USB als /dev/sda, ext4 mit noatime gemountet auf /mnt/hdd24 [[msa2-speicher]]\n- SMART nur über smartctl -d sat, siehe [[msa2-migration]]\n- Boot-NVMe ist eine Kingston mit 1 TB, Backups laufen nachts [[Backups]]";
+        assert!(!linkliste(notiz), "a note with links but its own words is no list");
+        assert!(!linkliste("Kurzer Text ohne Links."));
+    }
+
+    #[test]
+    fn weitere_treffer_mit_kurztext() {
+        let form = Form { stark: 0.0, gezeigt: None, weitere: 0, hinweis: false };
+        let voll = treffer(1, "Heizung", "Die Therme wird im Oktober gewartet.", 0.8);
+        let kurz = Treffer { nur_titel: true, ..treffer(2, "Keller", &"Der Keller wird entfeuchtet. ".repeat(20), 0.4) };
+        let (t, mit) = als_text_mit(&[voll, kurz], &form);
+        assert!(t.contains("Auch passend (kurz):\n#2 Keller (40 %)\n  Der Keller wird entfeuchtet."), "{t}");
+        let zeile = t.lines().last().unwrap();
+        assert!(zeile.chars().count() <= KURZ_ZEICHEN + 3 && zeile.ends_with('…'), "{zeile}");
+        assert_eq!(mit, vec![1], "a short text does not count as shown");
     }
 
     #[test]

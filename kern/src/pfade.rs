@@ -385,7 +385,7 @@ pub struct Einstellungen {
     #[serde(default = "drei")]
     pub einblenden_min_woerter: u32,
     /// The search tool: hits and characters per hit when the assistant names no number.
-    #[serde(default = "drei")]
+    #[serde(default = "fuenf")]
     pub werkzeug_anzahl: u32,
     #[serde(default = "sechshundert")]
     pub werkzeug_zeichen: u32,
@@ -445,6 +445,9 @@ fn sortierer_standard() -> String {
 }
 fn drei() -> u32 {
     3
+}
+fn fuenf() -> u32 {
+    5
 }
 fn sechshundert() -> u32 {
     600

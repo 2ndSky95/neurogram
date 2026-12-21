@@ -2,6 +2,19 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.5](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.5) – 2026-12-21
+
+### Changed
+
+**More to go on from one search**
+- The search tool now hands over 5 hits with text by default instead of 3 (preset "Standard"; a value set in the window stays).
+- Further good hits no longer come as a bare title: each brings its first words (up to 180 characters) below its head line, so it is clear whether to fetch it with `lesen`.
+
+### Fixed
+
+- Sections that are mostly a list of links (like the generated "old chats" lists) no longer push the note they point to down the list. They match many questions but answer none, so they now come after real content.
+- The automatic memories no longer run on messages the assistant's app sends by itself (a background task finished, another session reports, CI news). Those repeated hits that had just been shown and cost tokens for nothing.
+
 ## [0.6.4](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.4) – 2026-12-20
 
 ### Fixed

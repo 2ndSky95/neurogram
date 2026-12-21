@@ -365,6 +365,8 @@ impl Dienst {
                     ohne_sortierer: d["schnell"].as_bool().unwrap_or(false),
                     // the assistant gets pointers to further hits; the window asks for them itself
                     titel_mehr: d["titel_mehr"].as_u64().map(|x| x as usize).unwrap_or(if von_claude { fein.titel_mehr.min(10) as usize } else { 0 }),
+                    // a few words of each further hit say more than its title, for little
+                    titel_zeichen: if von_claude { suche::KURZ_ZEICHEN } else { 0 },
                 };
                 // the team's server is asked at the same time; it must not slow the own search down
                 let pause = self.geteilt_aus.lock().unwrap().as_ref().is_some_and(|(t, _)| t.elapsed() < Duration::from_secs(60));

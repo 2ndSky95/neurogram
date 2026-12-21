@@ -46,6 +46,9 @@ pub fn einblenden(form: &str) {
 
 fn einblenden_text(ereignis: &Value) -> Option<String> {
     let frage = ereignis["prompt"].as_str().unwrap_or("").trim();
+    if von_der_app(frage) {
+        return None; // a background task finished: not a question of the user's
+    }
     let e = Einstellungen::laden();
     if e.einblenden_anzahl == 0 || frage.split_whitespace().count() < e.einblenden_min_woerter.max(1) as usize {
         return None; // "Ja, gern", "mach weiter": nothing to look up
@@ -62,6 +65,13 @@ fn einblenden_text(ereignis: &Value) -> Option<String> {
             None
         }
     }
+}
+
+/// Messages the assistant's app sends on its own (a background task finished, another session
+/// reports, CI news): they carry tool output, so a search on them only repeats what was just seen.
+fn von_der_app(frage: &str) -> bool {
+    const ZEICHEN: [&str; 5] = ["<task-notification", "<side-sessions-event", "<ci-monitor-event", "[SYSTEM NOTIFICATION", "<system-reminder"];
+    ZEICHEN.iter().any(|z| frage.starts_with(z))
 }
 
 /// SessionStart hook: the core (a few short facts) once at the start of every session.
@@ -101,7 +111,7 @@ fn werkzeug_liste() -> Value {
             "description": "Search the user's long-term memory (notes, rules, projects, earlier conversations). Returns the best snippets, each with a #number, source, date and confidence. Use before reading whole notes; get more text with lesen. Hits with a negative #number come from the user's server (their other devices or a team's shared memory); lesen and aendern take them the same way.",
             "inputSchema": {"type": "object", "properties": {
                 "frage": {"type": "string", "description": "What to look up, in plain words"},
-                "anzahl": {"type": "integer", "description": "Hits with text (default: the user's setting, usually 3); further good hits follow as title lines"},
+                "anzahl": {"type": "integer", "description": "Hits with text (default: the user's setting, usually 5); further good hits follow as a title line with a few words"},
                 "zeichen": {"type": "integer", "description": "Characters per hit (default: the user's setting, usually 600)"},
                 "ab": {"type": "integer", "default": 0, "description": "Skip this many hits (more results for the same question)"},
                 "mit_chats": {"type": "boolean", "default": false, "description": "Also search old chat archives and earlier conversations with coding assistants"}
@@ -535,5 +545,15 @@ mod tests {
         assert!(crate::regeln::ersetzen(&orte, "claude", true).is_err());
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md")).unwrap(), eigen);
         assert_eq!(std::fs::read_to_string(o.join("CLAUDE.md.old")).unwrap(), "älter");
+    }
+}
+
+#[cfg(test)]
+mod app_meldungen {
+    #[test]
+    fn meldungen_der_app_suchen_nichts() {
+        assert!(super::von_der_app("<task-notification>\n<task-id>x</task-id>"));
+        assert!(super::von_der_app("[SYSTEM NOTIFICATION - NOT USER INPUT]"));
+        assert!(!super::von_der_app("Wie richte ich das Backup ein?"));
     }
 }

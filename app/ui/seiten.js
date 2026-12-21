@@ -124,7 +124,7 @@ const STUFEN = [
     { einblenden_anzahl: 2, einblenden_zeichen: 300, einblenden_ab: 0.45, einblenden_sparsam: true, werkzeug_anzahl: 3, werkzeug_zeichen: 400 },
     { titel_mehr: 2, breite: 40, kandidaten: 12, je_notiz: 1, stark: 0.7, vermutet: "aus" }],
   ["ausgewogen", T("Ausgewogen"), T("Der Standard: gute Treffer, wenig Ballast."),
-    { einblenden_anzahl: 3, einblenden_zeichen: 600, einblenden_ab: 0.3, einblenden_sparsam: true, werkzeug_anzahl: 3, werkzeug_zeichen: 600 },
+    { einblenden_anzahl: 3, einblenden_zeichen: 600, einblenden_ab: 0.3, einblenden_sparsam: true, werkzeug_anzahl: 5, werkzeug_zeichen: 600 },
     { titel_mehr: 3, breite: 60, kandidaten: 24, je_notiz: 2, stark: 0.6, vermutet: "erster" }],
   ["gruendlich", T("Gründlich"), T("Mehr Stellen, längere Texte."),
     { einblenden_anzahl: 5, einblenden_zeichen: 900, einblenden_ab: 0.2, einblenden_sparsam: false, werkzeug_anzahl: 5, werkzeug_zeichen: 900 },
