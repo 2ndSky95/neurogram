@@ -104,6 +104,15 @@ jobs:
         run: cargo build --release --locked -p neurogram-kern
       - name: Selbsttests des Dienstes
         run: cargo test --release --locked -p neurogram-kern --lib
+      # Here ort only links DirectML.dll from its cache. The program's build script then copies the
+      # file onto its own link and fails with "used by another process": a real file avoids that.
+      - name: DirectML.dll als echte Datei
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cp -L target/release/DirectML.dll "$RUNNER_TEMP/DirectML.dll"
+          rm target/release/DirectML.dll
+          mv "$RUNNER_TEMP/DirectML.dll" target/release/DirectML.dll
       - name: Selbsttests des Programms
         if: ${{ !cancelled() }}
         run: cargo test --release --locked -p neurogram-app
