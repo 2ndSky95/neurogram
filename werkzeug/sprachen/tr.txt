@@ -1040,3 +1040,17 @@
 1043	Yedekleme başarısız: {0}
 1044	Claude Code bağlantısı geri yüklendi: {0}
 1045	Claude Code bağlantısı geri yüklenemedi: {0}
+1046	Henüz yedek yok
+1047	Bilgin bu bilgisayarda yalnızca tek bir dosyada duruyor. Bir klasör seç, en iyisi başka bir sürücüde ya da ağda olsun. Neurogram oraya her gün bir kopya bırakır.
+1048	Yedek ulaşmıyor
+1049	{0} klasörüne ulaşılamıyor. Sürücüyü tak ya da başka bir klasör seç.
+1050	Başka klasör seç
+1051	Henüz kopya yok
+1052	Klasör seçildi ama içinde henüz yedek yok.
+1053	Son yedek {0} günlük
+1054	Neurogram çalıştığı sürece günde bir kez yedek alır. Şimdi elle yedekle.
+1055	Bilgin hâlâ not klasöründe duruyor
+1056	Veritabanına geç. Böylece yapay zekân bilgisini doğrudan belleğe kaydeder ve orada değiştirir; dosya gerekmez, token da daha az harcanır. Klasör olduğu gibi kalır ve geri dönüş yolu açık kalır.
+1057	bilgi dosyasında
+1058	Kenar çubuğunu genişlet: sayfa adlarını göster
+1059	Kenar çubuğunu daralt: yalnızca simgeleri göster

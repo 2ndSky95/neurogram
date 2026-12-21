@@ -2,6 +2,19 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
+
+### New
+
+**What still needs you stands on top of the overview**
+- *No backup yet*: a highlighted notice with the button "Choose folder". The folder is picked and the first copy written in one go. The notice also comes back when the folder cannot be reached, when it holds no copy yet, or when the last copy is more than three days old.
+- *Your knowledge still lives in the notes folder*: a notice with the button "Switch to the database". Before, this switch was only found by those who looked for it on *Sources*.
+
+### Changed
+
+- Whoever starts with Neurogram alone, without a notes folder, works in the database from the start: the AI changes notes directly, and the switch is not offered at all.
+- The sidebar button is easier to see: framed, centred above the icons in the slim sidebar, with an arrow that shows which way it folds, and a tooltip that says what it does.
+
 ## [0.6.5](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.5) – 2026-12-21
 
 ### Changed

@@ -196,6 +196,13 @@ label.wahl > .wt { flex:1 1 240px; }
 .inhalt { flex:1; min-width:0; display:flex; }
 .bereich { display:none; flex:1; flex-direction:column; gap:10px; padding:18px 20px; overflow:auto; }
 .bereich.an { display:flex; }
+.aufgaben { display:flex; flex-direction:column; gap:8px; }
+.aufgabe { display:flex; gap:12px; align-items:center; flex-wrap:wrap; padding:12px 14px; background:var(--card); border:1px solid var(--bd); border-left:3px solid var(--acc); border-radius:8px; }
+.aufgabe.warnung { border-left-color:var(--amb); background:color-mix(in srgb,var(--amb) 7%,var(--card)); }
+.aufgabe.warnung .ico.gross { color:var(--amb); }
+.aufgabe .wachs { flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.aufgabe .wachs span { color:var(--dim); font-size:12px; line-height:1.45; }
+.aufgabe .a-knoepfe { display:flex; gap:6px; flex-wrap:wrap; margin-left:auto; }
 .kacheln { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
 .kachel { min-width:0; display:flex; flex-direction:column; padding:12px 14px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
 .kachel span { color:var(--dim); font-size:12px; }

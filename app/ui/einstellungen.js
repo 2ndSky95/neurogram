@@ -65,7 +65,7 @@ function wissenQuellen() {
       zahlNotiz.replaceChildren(el("b", { text: zahl(z.zahl) }), " " + T("Notizen"), el("br"), el("span", { text: groesse(z.mb) }));
     });
   };
-  notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: E.wissen_ort === "datenbank" ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
+  notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: inDatenbank() ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
 
   const chat = el("label.wahl" + (E.verlaeufe ? ".an" : ""));
   const h2 = el("input", { type: "checkbox", checked: !!E.verlaeufe });
@@ -97,9 +97,11 @@ function fensterchen(titel, inhalt, knoepfe) {
   return zu;
 }
 function schritt(icon, titel, text) { return el("div.dschritt", {}, ico(icon), el("div", {}, el("b", { text: titel }), el("span", { text }))); }
+/** The knowledge file is the original: switched over, or there never was a notes folder. */
+const inDatenbank = () => E.wissen_ort === "datenbank" || !E.notizen;
 function ortKarte() {
-  const db = E.wissen_ort === "datenbank";
-  const knopf = el("button.btn.klein" + (db ? "" : ".pri"), { text: db ? T("Zurück zum Notizen-Ordner") : T("Auf Datenbank umstellen") });
+  const db = inDatenbank();
+  const knopf = el("button.btn.klein" + (db ? "" : ".pri"), { text: db ? T("Zurück zum Notizen-Ordner") : T("Auf Datenbank umstellen"), hidden: !E.notizen });
   knopf.onclick = () => (db ? zurueckDialog() : umstiegDialog());
   const aus = el("button.btn.klein", { title: T("Schreibt jede Notiz als Markdown-Datei in einen Ordner deiner Wahl. Die Wissensdatei bleibt, wie sie ist.") }, ico("down"), T("Als Markdown ausgeben"));
   aus.onclick = async () => {
@@ -136,7 +138,7 @@ async function umstiegDialog() {
     los.disabled = ab.disabled = true; los.textContent = T("Stellt um …");
     try {
       await invoke("umstieg", { wahl: { ziel: "datenbank", claude_md: false } });
-      E.wissen_ort = "datenbank"; zu(); melde(T("Umgestellt · Dienst startet neu")); zeigeBereich("quellen");
+      E.wissen_ort = "datenbank"; zu(); melde(T("Umgestellt · Dienst startet neu")); zeigeBereich(aktiv === "uebersicht" ? "uebersicht" : "quellen");
       regelnDialog(true);
     } catch (e) { los.disabled = ab.disabled = false; los.textContent = T("Jetzt umstellen"); melde(TF(String(e)), true); }
   };
@@ -984,7 +986,9 @@ function navAnpassen() {
   const leiste = $(".leiste"), nav = $("#nav"), wahl = localStorage.ng_nav_schmal;
   const schmal = wahl ? wahl === "1" : innerWidth < NAV_SCHMAL_AB;
   leiste.classList.toggle("schmal", schmal);
-  $("#nav-knopf").title = schmal ? T("Seitenleiste ausklappen") : T("Seitenleiste einklappen");
+  const knopf = $("#nav-knopf");
+  knopf.title = schmal ? T("Seitenleiste ausklappen: Namen der Seiten zeigen") : T("Seitenleiste einklappen: nur Symbole zeigen");
+  knopf.setAttribute("aria-label", knopf.title);
   for (const b of $$("[data-t]", leiste)) b.title = schmal ? b.dataset.t : "";
   let zu = [];
   try { zu = JSON.parse(localStorage.ng_nav_zu || "[]"); } catch {}

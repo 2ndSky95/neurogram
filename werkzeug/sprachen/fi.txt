@@ -1040,3 +1040,17 @@
 1043	Varmuuskopiointi epäonnistui: {0}
 1044	Yhteys Claude Codeen palautettu: {0}
 1045	Yhteyttä Claude Codeen ei voitu palauttaa: {0}
+1046	Ei vielä varmuuskopiota
+1047	Tietosi ovat vain yhdessä tiedostossa tällä tietokoneella. Valitse kansio, mieluiten toiselta asemalta tai verkosta. Neurogram tallentaa sinne kopion joka päivä.
+1048	Varmuuskopio ei pääse perille
+1049	Kansio {0} ei ole tavoitettavissa. Liitä asema tai valitse toinen kansio.
+1050	Valitse toinen kansio
+1051	Ei vielä kopiota
+1052	Kansio on valittu, mutta siinä ei ole vielä varmuuskopiota.
+1053	Viimeisin varmuuskopio on {0} päivää vanha
+1054	Neurogram ottaa varmuuskopion kerran päivässä, kun se on käynnissä. Ota varmuuskopio nyt käsin.
+1055	Tietosi ovat vielä muistiinpanokansiossa
+1056	Siirry tietokantaan. Silloin tekoälysi tallentaa ja muuttaa tietonsa suoraan muistiin, ilman tiedostoja ja pienemmällä määrällä tokeneita. Kansio jää ennalleen, ja paluutie pysyy auki.
+1057	tietotiedostossa
+1058	Laajenna sivupalkki: näytä sivujen nimet
+1059	Pienennä sivupalkki: näytä vain kuvakkeet

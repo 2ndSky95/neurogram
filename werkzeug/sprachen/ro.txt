@@ -1040,3 +1040,17 @@
 1043	Copia de siguranță a eșuat: {0}
 1044	Conexiunea cu Claude Code a fost refăcută: {0}
 1045	Conexiunea cu Claude Code nu a putut fi refăcută: {0}
+1046	Încă nu există copie de siguranță
+1047	Cunoștințele tale se află doar într-un singur fișier pe acest PC. Alege un dosar, de preferat pe altă unitate sau în rețea. Neurogram pune acolo o copie în fiecare zi.
+1048	Copia de siguranță nu ajunge
+1049	Dosarul {0} nu este accesibil. Conectează unitatea sau alege alt dosar.
+1050	Alege alt dosar
+1051	Încă nu există copie
+1052	Dosarul este ales, dar nu conține încă nicio copie de siguranță.
+1053	Ultima copie de siguranță are {0} zile
+1054	Neurogram face o copie o dată pe zi, cât timp rulează. Fă acum o copie manual.
+1055	Cunoștințele tale se află încă în dosarul de notițe
+1056	Treci la baza de date. Atunci IA ta salvează și modifică cunoștințele direct în memorie, fără fișiere și cu mai puțini tokeni. Dosarul rămâne neschimbat, iar drumul înapoi rămâne deschis.
+1057	în fișierul de cunoștințe
+1058	Extinde bara laterală: arată numele paginilor
+1059	Restrânge bara laterală: arată doar pictogramele

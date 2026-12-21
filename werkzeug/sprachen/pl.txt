@@ -1040,3 +1040,17 @@
 1043	Kopia zapasowa nie powiodła się: {0}
 1044	Przywrócono połączenie z Claude Code: {0}
 1045	Nie udało się przywrócić połączenia z Claude Code: {0}
+1046	Brak kopii zapasowej
+1047	Twoja wiedza jest tylko w jednym pliku na tym komputerze. Wybierz folder, najlepiej na innym dysku lub w sieci. Neurogram zapisuje tam codziennie kopię.
+1048	Kopia zapasowa nie dociera
+1049	Folder {0} jest niedostępny. Podłącz dysk lub wybierz inny folder.
+1050	Wybierz inny folder
+1051	Brak kopii
+1052	Folder jest wybrany, ale nie ma w nim jeszcze kopii zapasowej.
+1053	Ostatnia kopia zapasowa ma {0} dni
+1054	Neurogram robi kopię raz dziennie, dopóki działa. Zrób kopię teraz ręcznie.
+1055	Twoja wiedza jest jeszcze w folderze notatek
+1056	Przejdź na bazę danych. Wtedy twoja AI zapisuje i zmienia wiedzę bezpośrednio w pamięci, bez plików i przy mniejszej liczbie tokenów. Folder zostaje bez zmian, a droga powrotna pozostaje otwarta.
+1057	w pliku wiedzy
+1058	Rozwiń pasek boczny: pokaż nazwy stron
+1059	Zwiń pasek boczny: pokaż tylko ikony

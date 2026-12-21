@@ -141,8 +141,9 @@
   @media (hover:hover) { .leiste nav button.gruppe:hover { background:none; color:var(--dim); } .leiste nav button.gruppe:hover .ico { opacity:1; } }
   .leiste nav button span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .marke > span { flex:1; }
-  .marke .icoknopf { width:24px; height:24px; border-color:transparent; color:var(--faint); }
-  .marke .icoknopf .ico { width:15px; height:15px; color:inherit; }
+  .marke .icoknopf { width:28px; height:28px; border-color:var(--bd); color:var(--dim); background:var(--card); }
+  .marke .icoknopf .ico { width:16px; height:16px; color:inherit; transition:transform .15s; }
+  @media (hover:hover) { .marke .icoknopf:hover { color:var(--acc); border-color:var(--acc-50); box-shadow:0 0 10px var(--acc-20); } }
   .oeffner button span { margin:0; font-size:inherit; color:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   /* the parts of the program as a small living net: one neuron each */
   .status { flex-direction:row; align-items:center; gap:6px; padding:6px 10px 6px 6px; }
@@ -161,7 +162,9 @@
   .leiste.schmal { width:52px; }
   .leiste.schmal .status { justify-content:center; padding:6px 0; }
   .leiste.schmal .neuro { width:48px; height:32px; }
-  .leiste.schmal .marke { flex-direction:column; padding:12px 0 6px; gap:6px; }
+  .leiste.schmal .marke { flex-direction:column; padding:12px 0 6px; gap:8px; align-items:center; }
+  .leiste.schmal .marke .icoknopf { width:36px; height:28px; }
+  .leiste.schmal .marke .icoknopf .ico { transform:scaleX(-1); }
   .leiste.schmal .marke > span, .leiste.schmal nav button > span, .leiste.schmal .leise-ico, .leiste.schmal .oeffner button span, .leiste.schmal .status .lage { display:none; }
   .leiste.schmal nav { padding:4px 8px; }
   .leiste.schmal nav button, .leiste.schmal .oeffner button { justify-content:center; padding:8px 0; position:relative; }
@@ -238,6 +241,8 @@
   .bild i.gelernt { background:var(--vio); }
   /* the overview fits the window: what is there shrinks or steps back, nothing scrolls */
   #b-uebersicht.an { display:grid; grid-template-columns:minmax(0, 1fr); grid-template-rows:auto minmax(206px, 1.4fr) auto minmax(0, 1fr); overflow:hidden; }
+  /* notices on top (backup, switch to the database) take one more row before the tiles */
+  #b-uebersicht.an:has(> .aufgaben) { grid-template-rows:auto auto minmax(206px, 1.4fr) auto minmax(0, 1fr); }
   #b-uebersicht > .hinweis { align-self:start; }
   #b-uebersicht .verlaufkarte { min-height:0; overflow:hidden; }
   #b-uebersicht .bilder { flex:1; min-height:0; }
@@ -361,7 +366,7 @@
 <!-- Afterwards: settings -->
 <div class="fenster" id="haupt" hidden>
   <aside class="leiste">
-    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg><span>Neurogram</span><button class="icoknopf" id="nav-knopf"><svg class="ico"><use href="#i-rechts"/></svg></button></div>
+    <div class="marke"><svg class="ico"><use href="#i-logo"/></svg><span>Neurogram</span><button class="icoknopf" id="nav-knopf"><svg class="ico"><use href="#i-leiste"/></svg></button></div>
     <nav id="nav"></nav>
     <div class="oeffner">
       <button id="o-reader"><svg class="ico"><use href="#i-book"/></svg><span>Reader öffnen</span></button>

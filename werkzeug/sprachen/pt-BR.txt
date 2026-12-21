@@ -1042,3 +1042,17 @@
 1043	Falha no backup: {0}
 1044	Conexão com o Claude Code restaurada: {0}
 1045	Não foi possível restaurar a conexão com o Claude Code: {0}
+1046	Ainda sem backup
+1047	Seu conhecimento está só em um único arquivo neste PC. Escolha uma pasta, de preferência em outra unidade ou na rede. O Neurogram guarda lá uma cópia todo dia.
+1048	O backup não chega
+1049	A pasta {0} não está acessível. Conecte a unidade ou escolha outra pasta.
+1050	Escolher outra pasta
+1051	Ainda sem cópia
+1052	A pasta está escolhida, mas ainda não há nenhum backup nela.
+1053	O último backup tem {0} dias
+1054	O Neurogram faz backup uma vez por dia, enquanto estiver em execução. Faça o backup agora, manualmente.
+1055	Seu conhecimento ainda está na pasta de notas
+1056	Mude para o banco de dados. Assim sua IA salva e altera o conhecimento direto na memória, sem arquivos e com menos tokens. A pasta fica como está e o caminho de volta continua aberto.
+1057	no arquivo de conhecimento
+1058	Expandir a barra lateral: mostrar os nomes das páginas
+1059	Recolher a barra lateral: mostrar só os ícones

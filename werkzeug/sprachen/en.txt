@@ -1042,3 +1042,17 @@
 1043	Backup failed: {0}
 1044	Connection to Claude Code restored: {0}
 1045	Connection to Claude Code could not be restored: {0}
+1046	No backup yet
+1047	Your knowledge lives in a single file on this PC. Choose a folder, ideally on another drive or on the network. Neurogram puts a copy there every day.
+1048	Backup is not arriving
+1049	The folder {0} can't be reached. Plug in the drive or choose another folder.
+1050	Choose another folder
+1051	No copy yet
+1052	The folder is chosen, but there is no backup in it yet.
+1053	Last backup is {0} days old
+1054	Neurogram backs up once a day while it is running. Back up by hand now.
+1055	Your knowledge is still in the notes folder
+1056	Switch to the database. Then your AI saves and changes its knowledge directly in memory, without files and with fewer tokens. The folder stays untouched, and the way back stays open.
+1057	in the knowledge file
+1058	Expand sidebar: show page names
+1059	Collapse sidebar: show icons only

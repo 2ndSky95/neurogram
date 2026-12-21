@@ -1040,3 +1040,17 @@
 1043	Záloha selhala: {0}
 1044	Propojení s Claude Code obnoveno: {0}
 1045	Propojení s Claude Code se nepodařilo obnovit: {0}
+1046	Zatím žádná záloha
+1047	Tvé znalosti jsou jen v jednom souboru na tomto PC. Vyber složku, nejlépe na jiném disku nebo v síti. Neurogram do ní každý den uloží kopii.
+1048	Záloha se nedostává do cíle
+1049	Složka {0} není dostupná. Připoj disk nebo vyber jinou složku.
+1050	Vybrat jinou složku
+1051	Zatím žádná kopie
+1052	Složka je vybraná, ale zatím v ní není žádná záloha.
+1053	Poslední záloha je stará {0} dní
+1054	Neurogram zálohuje jednou denně, dokud běží. Zálohuj teď ručně.
+1055	Tvé znalosti jsou stále ve složce poznámek
+1056	Přepni na databázi. Tvá AI pak ukládá a mění znalosti přímo v paměti, bez souborů a s menším počtem tokenů. Složka zůstane beze změny a cesta zpět zůstane otevřená.
+1057	v souboru znalostí
+1058	Rozbalit postranní panel: zobrazit názvy stránek
+1059	Sbalit postranní panel: zobrazit jen ikony

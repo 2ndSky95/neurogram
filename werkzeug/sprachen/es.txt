@@ -1042,3 +1042,17 @@
 1043	Falló la copia de seguridad: {0}
 1044	Conexión con Claude Code restablecida: {0}
 1045	No se pudo restablecer la conexión con Claude Code: {0}
+1046	Aún no hay copia de seguridad
+1047	Tu conocimiento está solo en un único archivo de este PC. Elige una carpeta, mejor en otra unidad o en la red. Neurogram deja allí una copia cada día.
+1048	La copia de seguridad no llega
+1049	La carpeta {0} no está disponible. Conecta la unidad o elige otra carpeta.
+1050	Elegir otra carpeta
+1051	Aún no hay copia
+1052	La carpeta está elegida, pero todavía no hay ninguna copia de seguridad en ella.
+1053	La última copia de seguridad tiene {0} días
+1054	Neurogram hace una copia una vez al día mientras está en marcha. Haz una copia ahora a mano.
+1055	Tu conocimiento sigue en la carpeta de notas
+1056	Cambia a la base de datos. Así tu IA guarda y modifica su conocimiento directamente en la memoria, sin archivos y con menos tokens. La carpeta se queda como está y la vuelta atrás sigue abierta.
+1057	en el archivo de conocimiento
+1058	Expandir la barra lateral: mostrar los nombres de las páginas
+1059	Contraer la barra lateral: mostrar solo los iconos

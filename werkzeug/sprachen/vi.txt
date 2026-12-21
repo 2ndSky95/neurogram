@@ -1040,3 +1040,17 @@
 1043	Sao lưu thất bại: {0}
 1044	Đã khôi phục kết nối với Claude Code: {0}
 1045	Không thể khôi phục kết nối với Claude Code: {0}
+1046	Chưa có bản sao lưu
+1047	Tri thức của bạn chỉ nằm trong một tệp duy nhất trên máy tính này. Hãy chọn một thư mục, tốt nhất ở ổ khác hoặc trên mạng. Neurogram đặt một bản sao vào đó mỗi ngày.
+1048	Bản sao lưu không đến được nơi lưu
+1049	Không truy cập được thư mục {0}. Hãy cắm ổ đĩa vào hoặc chọn thư mục khác.
+1050	Chọn thư mục khác
+1051	Chưa có bản sao
+1052	Đã chọn thư mục, nhưng bên trong chưa có bản sao lưu nào.
+1053	Bản sao lưu gần nhất đã {0} ngày tuổi
+1054	Neurogram sao lưu mỗi ngày một lần khi đang chạy. Hãy sao lưu thủ công ngay bây giờ.
+1055	Tri thức của bạn vẫn nằm trong thư mục ghi chú
+1056	Hãy chuyển sang cơ sở dữ liệu. Khi đó AI của bạn lưu và sửa tri thức trực tiếp trong bộ nhớ, không cần tệp và tốn ít token hơn. Thư mục được giữ nguyên, và đường quay lại vẫn mở.
+1057	trong tệp tri thức
+1058	Mở rộng thanh bên: hiện tên các trang
+1059	Thu gọn thanh bên: chỉ hiện biểu tượng

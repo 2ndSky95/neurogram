@@ -70,10 +70,53 @@ function verlaufKarte(v) {
 }
 const SORTE_NAME = { vorliebe: T("Vorliebe"), korrektur: T("Korrektur"), entscheidung: T("Entscheidung"), fakt: T("Fakt"), ablauf: T("Ablauf"), erlebnis: T("Erlebnis"), aufgabe: T("Aufgabe") };
 // true while the overview was built without an answer from the service: the next good status rebuilds it
+/** What still needs the user, at the top of the overview: a backup, and the switch to the
+ *  database. Nobody finds these by browsing the settings, so they stand where everyone looks. */
+async function aufgaben() {
+  const karten = [];
+  const karte = (art, icon, titel, text, ...knoepfe) => karten.push(el("div.aufgabe." + art, {}, ico(icon, "gross"),
+    el("div.wachs", {}, el("b", { text: titel }), el("span", { text })), el("div.a-knoepfe", {}, ...knoepfe)));
+  const knopf = (text, pri, tun) => { const b = el("button.btn.klein" + (pri ? ".pri" : ""), { text }); b.onclick = async () => { b.disabled = true; try { await tun(); } finally { b.disabled = false; } }; return b; };
+  const sichernJetzt = async () => {
+    melde(T("Sichert …"));
+    try { await invoke("sicherung_jetzt"); melde(T("Sicherung geschrieben")); } catch (e) { melde(TF(String(e)), true); }
+    zeigeBereich("uebersicht");
+  };
+  const ordnerWaehlen = async () => {
+    if (!TAURI) return melde(T("In der Vorschau nicht möglich"));
+    const p = await TAURI.dialog.open({ directory: true, title: T("Ordner für die Sicherung"), defaultPath: E.sicherung_ordner || undefined });
+    if (!p) return;
+    speichern({ sicherung_ordner: p });
+    await sichernJetzt();
+  };
+  if (!E.sicherung_ordner) {
+    karte("warnung", "lock", T("Noch keine Sicherung"),
+      T("Dein Wissen liegt nur in einer einzigen Datei auf diesem PC. Wähle einen Ordner, am besten auf einem anderen Laufwerk oder im Netzwerk. Neurogram legt dort jeden Tag eine Kopie ab."),
+      knopf(T("Ordner wählen"), true, ordnerWaehlen));
+  } else {
+    const st = await invoke("sicherung_stand").catch(() => null);
+    const tage = st?.letzte ? Math.floor((Date.now() - new Date(st.letzte.tag + "T12:00:00")) / 864e5) : null;
+    if (st && st.da === false) {
+      karte("warnung", "lock", T("Sicherung kommt nicht an"), T("Der Ordner {0} ist nicht erreichbar. Steck das Laufwerk an oder wähle einen anderen Ordner.", E.sicherung_ordner),
+        knopf(T("Anderen Ordner wählen"), false, ordnerWaehlen), knopf(T("Jetzt sichern"), true, sichernJetzt));
+    } else if (st && !st.letzte) {
+      karte("warnung", "lock", T("Noch keine Kopie"), T("Der Ordner ist gewählt, aber es liegt noch keine Sicherung darin."), knopf(T("Jetzt sichern"), true, sichernJetzt));
+    } else if (tage != null && tage > 3) {
+      karte("warnung", "lock", T("Letzte Sicherung ist {0} Tage alt", tage), T("Neurogram sichert einmal am Tag, solange es läuft. Sichere jetzt von Hand."), knopf(T("Jetzt sichern"), true, sichernJetzt));
+    }
+  }
+  if (!inDatenbank()) {
+    karte("umstieg", "db", T("Dein Wissen liegt noch im Notizen-Ordner"),
+      T("Stell auf die Datenbank um. Dann speichert und ändert deine KI ihr Wissen direkt im Gedächtnis, ohne Dateien und mit weniger Token. Der Ordner bleibt unverändert liegen, und der Weg zurück bleibt offen."),
+      knopf(T("Auf Datenbank umstellen"), true, umstiegDialog));
+  }
+  return karten.length ? el("div.aufgaben", {}, ...karten) : null;
+}
+
 let uebersichtLuecke = false;
 async function uebersichtSeite() {
-  const [g, k, v, kern] = await Promise.all([
-    invoke("gelernt").catch(() => []), frag("/karten").catch(() => null), frag("/verlauf", { tage: 400 }).catch(() => null), frag("/kern").catch(() => null)]);
+  const [g, k, v, kern, auf] = await Promise.all([
+    invoke("gelernt").catch(() => []), frag("/karten").catch(() => null), frag("/verlauf", { tage: 400 }).catch(() => null), frag("/kern").catch(() => null), aufgaben()]);
   uebersichtLuecke = !k || !v;
   const s = S || {};
   const kachel = (a, b, c, wohin) => {
@@ -102,8 +145,9 @@ async function uebersichtSeite() {
   // a list without room for one row steps back instead of showing a cut-off card
   new ResizeObserver(() => unten.classList.toggle("weg", unten.clientHeight < 74)).observe(unten);
   return [
+    auf,
     el("div.kacheln", {},
-      kachel(T("Notizen"), zahl(s.quellen?.wissen), s.eigene ? T("+ {0} von Neurogram", zahl(s.eigene)) : T("aus deinem Ordner"), "quellen"),
+      kachel(T("Notizen"), zahl(s.quellen?.wissen), s.eigene ? T("+ {0} von Neurogram", zahl(s.eigene)) : inDatenbank() ? T("in der Wissensdatei") : T("aus deinem Ordner"), "quellen"),
       kachel(T("Chats"), zahl(s.quellen?.chat), T("eingelesene Gespräche"), "quellen"),
       kachel(T("Abschnitte"), zahl(s.abschnitte), E.suchmodell ? mName(E.suchmodell) : T("nur Stichwörter"), "modelle"),
       kachel(T("Verbindungen"), zahl(s.verbindungen), T("{0} Dinge erkannt", zahl(s.dinge))),

@@ -1040,3 +1040,17 @@
 1043	Säkerhetskopieringen misslyckades: {0}
 1044	Anslutningen till Claude Code återställd: {0}
 1045	Anslutningen till Claude Code kunde inte återställas: {0}
+1046	Ingen säkerhetskopia ännu
+1047	Din kunskap ligger bara i en enda fil på den här datorn. Välj en mapp, helst på en annan enhet eller i nätverket. Neurogram lägger en kopia där varje dag.
+1048	Säkerhetskopian når inte fram
+1049	Mappen {0} går inte att nå. Anslut enheten eller välj en annan mapp.
+1050	Välj en annan mapp
+1051	Ingen kopia ännu
+1052	Mappen är vald, men det ligger ännu ingen säkerhetskopia i den.
+1053	Senaste säkerhetskopian är {0} dagar gammal
+1054	Neurogram säkerhetskopierar en gång om dagen så länge det körs. Säkerhetskopiera nu för hand.
+1055	Din kunskap ligger ännu i anteckningsmappen
+1056	Byt till databasen. Då sparar och ändrar din AI sin kunskap direkt i minnet, utan filer och med färre token. Mappen ligger kvar oförändrad, och vägen tillbaka förblir öppen.
+1057	i kunskapsfilen
+1058	Fäll ut sidofältet: visa sidornas namn
+1059	Fäll in sidofältet: visa bara symboler

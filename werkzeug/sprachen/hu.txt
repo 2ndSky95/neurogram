@@ -1040,3 +1040,17 @@
 1043	A biztonsági mentés nem sikerült: {0}
 1044	A Claude Code kapcsolata helyreállítva: {0}
 1045	A Claude Code kapcsolatát nem sikerült helyreállítani: {0}
+1046	Még nincs biztonsági mentés
+1047	A tudásod csak egyetlen fájlban van ezen a gépen. Válassz egy mappát, lehetőleg másik meghajtón vagy a hálózaton. A Neurogram minden nap odamásol egy példányt.
+1048	A biztonsági mentés nem ér célba
+1049	A(z) {0} mappa nem érhető el. Csatlakoztasd a meghajtót, vagy válassz másik mappát.
+1050	Másik mappa választása
+1051	Még nincs másolat
+1052	A mappa ki van választva, de még nincs benne biztonsági mentés.
+1053	Az utolsó biztonsági mentés {0} napos
+1054	A Neurogram naponta egyszer menti az adatokat, amíg fut. Mentsd most kézzel.
+1055	A tudásod még a jegyzetmappában van
+1056	Válts adatbázisra. Ekkor az MI-d közvetlenül a memóriában tárolja és módosítja a tudását, fájlok nélkül és kevesebb tokennel. A mappa változatlanul marad, és a visszaút nyitva marad.
+1057	a tudásfájlban
+1058	Oldalsáv kibontása: az oldalak nevének mutatása
+1059	Oldalsáv összecsukása: csak az ikonok mutatása

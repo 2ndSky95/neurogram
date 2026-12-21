@@ -1040,3 +1040,17 @@
 1043	Back-up mislukt: {0}
 1044	Verbinding met Claude Code hersteld: {0}
 1045	Verbinding met Claude Code kon niet worden hersteld: {0}
+1046	Nog geen back-up
+1047	Je kennis staat maar in één bestand op deze pc. Kies een map, het liefst op een andere schijf of in het netwerk. Neurogram zet daar elke dag een kopie neer.
+1048	Back-up komt niet aan
+1049	De map {0} is niet bereikbaar. Sluit de schijf aan of kies een andere map.
+1050	Andere map kiezen
+1051	Nog geen kopie
+1052	De map is gekozen, maar er staat nog geen back-up in.
+1053	Laatste back-up is {0} dagen oud
+1054	Neurogram maakt één keer per dag een back-up, zolang het draait. Maak nu met de hand een back-up.
+1055	Je kennis staat nog in de notitiemap
+1056	Stap over op de database. Dan slaat je AI zijn kennis direct in het geheugen op en wijzigt die daar, zonder bestanden en met minder tokens. De map blijft ongewijzigd staan en de weg terug blijft open.
+1057	in het kennisbestand
+1058	Zijbalk uitklappen: namen van de pagina’s tonen
+1059	Zijbalk inklappen: alleen symbolen tonen

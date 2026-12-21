@@ -1040,3 +1040,17 @@
 1043	Pencadangan gagal: {0}
 1044	Koneksi ke Claude Code dipulihkan: {0}
 1045	Koneksi ke Claude Code tidak dapat dipulihkan: {0}
+1046	Belum ada cadangan
+1047	Pengetahuanmu hanya ada di satu berkas di PC ini. Pilih folder, sebaiknya di drive lain atau di jaringan. Neurogram menaruh salinan di sana setiap hari.
+1048	Cadangan tidak sampai
+1049	Folder {0} tidak dapat dijangkau. Colokkan drive atau pilih folder lain.
+1050	Pilih folder lain
+1051	Belum ada salinan
+1052	Folder sudah dipilih, tetapi belum ada cadangan di dalamnya.
+1053	Cadangan terakhir berumur {0} hari
+1054	Neurogram mencadangkan sekali sehari selama berjalan. Cadangkan sekarang secara manual.
+1055	Pengetahuanmu masih ada di folder catatan
+1056	Beralih ke basis data. Dengan begitu AI-mu menyimpan dan mengubah pengetahuannya langsung di memori, tanpa berkas dan dengan lebih sedikit token. Folder tetap seperti semula, dan jalan kembali tetap terbuka.
+1057	di berkas pengetahuan
+1058	Bentangkan bilah sisi: tampilkan nama halaman
+1059	Ciutkan bilah sisi: tampilkan ikon saja

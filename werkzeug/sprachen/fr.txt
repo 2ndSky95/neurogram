@@ -1042,3 +1042,17 @@
 1043	Échec de la sauvegarde : {0}
 1044	Connexion à Claude Code rétablie : {0}
 1045	Impossible de rétablir la connexion à Claude Code : {0}
+1046	Pas encore de sauvegarde
+1047	Tes connaissances ne se trouvent que dans un seul fichier sur ce PC. Choisis un dossier, de préférence sur un autre disque ou sur le réseau. Neurogram y dépose une copie chaque jour.
+1048	La sauvegarde n’arrive pas
+1049	Le dossier {0} est inaccessible. Branche le disque ou choisis un autre dossier.
+1050	Choisir un autre dossier
+1051	Pas encore de copie
+1052	Le dossier est choisi, mais il ne contient encore aucune sauvegarde.
+1053	La dernière sauvegarde date de {0} jours
+1054	Neurogram sauvegarde une fois par jour, tant qu’il tourne. Sauvegarde maintenant à la main.
+1055	Tes connaissances sont encore dans le dossier de notes
+1056	Passe à la base de données. Ton IA enregistre et modifie alors ses connaissances directement dans la mémoire, sans fichiers et avec moins de jetons. Le dossier reste inchangé, et le retour en arrière reste possible.
+1057	dans le fichier de connaissances
+1058	Déplier le volet : afficher les noms des pages
+1059	Replier le volet : afficher seulement les icônes

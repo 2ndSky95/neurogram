@@ -516,9 +516,10 @@ impl Einstellungen {
         self.modelle.clone().unwrap_or_else(modelle_standard)
     }
 
-    /// The knowledge file is the original; the notes folder is no longer read.
+    /// The knowledge file is the original; the notes folder is no longer read. Without a notes
+    /// folder there is nothing else it could be: whoever starts with Neurogram alone is there.
     pub fn in_datenbank(&self) -> bool {
-        self.wissen_ort == "datenbank"
+        self.wissen_ort == "datenbank" || self.notizen.is_none()
     }
 
     /// The search model as shown to the user.
