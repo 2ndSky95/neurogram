@@ -182,6 +182,9 @@ const STUFEN = [
     { titel_mehr: 8, breite: 200, kandidaten: 64, je_notiz: 3, stark: 0.5, vermutet: "text" }],
 ];
 const stufeAktiv = () => (STUFEN.find(([, , , e, s]) => Object.entries(e).every(([k, w]) => E[k] === w) && Object.entries(s).every(([k, w]) => E.suche[k] === w)) || [])[0];
+/** What a click on the icon next to the clock opens. On Linux the panel opens the menu and tells the program of no click. */
+const symbolWahl = () => L.system === "linux" ? null : opt(T("Klick auf das Symbol neben der Uhr"), T("Das kleine Symbol zeigt, dass Neurogram läuft. Wähle, was sich beim Anklicken öffnet: die Einstellungen, der Reader zum Lesen deines Wissens oder die Grafik mit allen Verbindungen."),
+  segment([["haupt", T("Einstellungen")], ["reader", T("Reader")], ["grafik", T("Grafik")]], E.symbol_klick, v => speichern({ symbol_klick: v })));
 /** Rough cost of one message with these values, in tokens: texts, their headers, title lines. */
 const stufeKosten = (e, s) => tok(e.einblenden_anzahl * (e.einblenden_zeichen * (e.einblenden_sparsam ? 0.7 : 0.85) + 90) + (s.titel_mehr + (s.vermutet === "titel" || s.vermutet === "erster" ? 3 : 0)) * 60);
 function stufenWahl(nachher = () => zeigeBereich("finden")) {
@@ -251,8 +254,8 @@ function findenSeite() {
       opt(T("Kurze Nachrichten auslassen"), T("„Ja, mach weiter“ braucht keine Erinnerungen. Erst ab so vielen Wörtern wird gesucht."), er("einblenden_min_woerter", 1, 8, 1, v => v <= 1 ? T("immer suchen") : T("ab {0} Wörtern", v)))),
     zwischen(T("Wenn die KI selbst nachschlägt")),
     el("div.kompakt", {},
-      opt(T("Treffer je Suche"), T("So viele Stellen liefert das Werkzeug „erinnern“, wenn die KI keine Zahl nennt."), er("werkzeug_anzahl", 1, 12, 1, stellen)),
-      opt(T("Länge je Treffer"), T("Die KI kann jede Stelle mit „lesen“ ganz holen. Kurze Auszüge reichen meist."), es("werkzeug_zeichen", [[400, T("kurz")], [600, T("mittel")], [900, T("lang")], [1500, T("sehr lang")]]))),
+      opt(T("Treffer je Suche"), T("So viele Stellen liefert das Werkzeug „recall“, wenn die KI keine Zahl nennt."), er("werkzeug_anzahl", 1, 12, 1, stellen)),
+      opt(T("Länge je Treffer"), T("Die KI kann jede Stelle mit „read“ ganz holen. Kurze Auszüge reichen meist."), es("werkzeug_zeichen", [[400, T("kurz")], [600, T("mittel")], [900, T("lang")], [1500, T("sehr lang")]]))),
     zwischen(T("Wie gesucht wird")),
     el("div.kompakt", {},
       opt(T("Bedeutung oder Wortlaut"), T("Wortlaut trifft genaue Begriffe wie Namen und Nummern. Bedeutung findet auch andere Formulierungen."),
@@ -319,15 +322,20 @@ async function kernSeite() {
     speichernKnopf.disabled = true; melde(T("Kern gespeichert")); zeigen();
   };
   zeigen();
+  // counted each time it was handed over; characters, so the tokens are an estimate
+  const v = await frag("/verlauf", { tage: 29 }).catch(() => null);
+  const gab = v && v.verbrauch.filter(x => x.art === "kern").reduce((s, x) => ({ n: s.n + x.anfragen, z: s.z + x.zeichen }), { n: 0, z: 0 });
   return [
-    kopf(T("Kern"), T("Das Wichtigste über dich. Deine KI bekommt es zu Beginn jeder Sitzung, ohne danach zu suchen."), zaehler, balken),
+    kopf(T("Kern"), T("Das Wichtigste über dich. Deine KI bekommt es zu Beginn jeder Sitzung und liest es mit, deshalb verbraucht es dort jedes Mal Token."), zaehler, balken),
+    gab ? hinweis("info", T("In den letzten 30 Tagen {0}-mal mitgegeben, zusammen ungefähr {1} Token.", zahl(gab.n), zahl(tok(gab.z)))) : null,
+    seitenHinweis("learn", T("Den Kern stellt dein Rechner selbst zusammen, ohne KI. Neues dafür sammelt „Lernen“."), "lernen", T("Lernen")),
     E.kern_an ? null : hinweis("info", T("Der Kern ist ausgeschaltet. Einschalten unter „KI-Werkzeuge“.")),
     zwischen(T("Deine festen Zeilen (stehen immer ganz oben)")),
     box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
     zwischen(T("Das bekommt die KI gerade")),
     vorschau,
     erweitert("kern", [T("Füllt sich selbst"), T("Platz"), T("Regeln übernehmen")], el("div.kompakt", {},
-      schalterTeil("kern_gelernt", T("Was du gesagt hast"), T("Deine dauerhaften Wünsche und Korrekturen aus den Chats, wörtlich. Einzelnes steuerst du unter „Gelernt“.")),
+      schalterTeil("kern_gelernt", T("Gemerkte Wünsche und Korrekturen"), T("Gibt deiner KI mit, was „Lernen“ gesammelt hat. Ausgeschaltet bleibt es gespeichert und auffindbar, kommt aber nicht mehr von selbst mit. Einzelnes steuerst du unter „Gelernt“.")),
       schalterTeil("kern_karte", T("Landkarte des Gedächtnisses"), T("Welche Bereiche es gibt und was darin liegt. So weiß die KI, wonach sie fragen kann.")),
       schalterTeil("kern_neu", T("Zuletzt geändert"), T("Die Notizen der letzten zwei Wochen, als eine Zeile.")),
       opt(T("Platz"), T("Mehr Platz fasst mehr, kostet aber in jeder Sitzung Token."), segment([[500, "500"], [1500, "1.500"], [3000, "3.000"], [6000, "6.000"]], E.kern_token, v => { speichern({ kern_token: v }); setTimeout(zeigen, 500); }), el("span.leise.klein", { text: T("Token") })), regelnZeile())),
@@ -430,7 +438,7 @@ async function werkzeugeSeite() {
     box,
     erweitert("werkzeuge", [T("Ein anderes Werkzeug"), T("Kern zu Sitzungsbeginn"), T("Regeln übernehmen")],
     el("div.karte.wzandere", {}, el("div", {}, el("b", { text: T("Jedes Werkzeug mit MCP") }),
-      el("span.leise", { text: T("Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr verbinden“.") })),
+      el("span.leise", { text: T("Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr connect“.") })),
       el("pre", { text: r.schnipsel }), kopie),
     zwischen(T("Was die Werkzeuge bekommen")),
     el("div.kompakt", {},

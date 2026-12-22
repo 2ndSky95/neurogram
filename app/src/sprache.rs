@@ -87,7 +87,8 @@ pub fn start_skript() -> String {
     let wahl = serde_json::to_string(&e.sprache).unwrap_or_else(|_| "\"auto\"".into());
     let system = serde_json::to_string(&kern::sprache::system()).unwrap_or_else(|_| "\"en\"".into());
     let thema = serde_json::to_string(&e.thema).unwrap_or_else(|_| "\"dunkel\"".into());
-    format!("window.NG_SPRACHE={wahl};window.NG_SYSTEM={system};window.NG_THEMA={thema};")
+    let design = serde_json::to_string(&e.design).unwrap_or_else(|_| "\"neurogram\"".into());
+    format!("window.NG_SPRACHE={wahl};window.NG_SYSTEM={system};window.NG_THEMA={thema};window.NG_DESIGN={design};")
 }
 
 /// Menu texts and the titles of the open windows in the current language.

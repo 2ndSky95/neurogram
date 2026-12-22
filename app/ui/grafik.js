@@ -47,7 +47,7 @@
   // of the system, its opposite, or a hue of your own), or nearly colourless. The accent colour
   // follows the desktop picture when the system picks it, so the network suits the picture
   // without ever reading it.
-  let akzentTon = 200, LICHT = !WAND && istHell();
+  let akzentTon = 200, LICHT = !WAND && istHell(), tief = lookFarbe("--tief");
   const NAH = [0, 14, -14, 27, -27, 40, -40];
   function tonNr(i) {
     const basis = OPT.farbe === "eigen" ? OPT.ton : OPT.farbe === "akzent" ? akzentTon : OPT.farbe === "gegen" ? akzentTon + 180 : OPT.farbe === "silber" ? 212 : null;
@@ -778,7 +778,7 @@
     if (WAND) standbild = key;
   }
   function hintergrund() {
-    ctx.fillStyle = LICHT ? "#d6dadf" : "#05070a";
+    ctx.fillStyle = tief;
     ctx.fillRect(0, 0, B, H);
     ctx.fillStyle = schleier;
     ctx.fillRect(0, 0, B, H);
@@ -1491,11 +1491,12 @@
   function optGeaendert() { const alt = { ...OPT }; optLaden(); optAnwenden(alt); }
   addEventListener("storage", e => { if (e.key === "grafik_opt" || e.key === "grafik_opt_wand" || e.key === "grafik_gleich") optGeaendert(); });
   cv.style.opacity = OPT.deck / 100;
-  // light or dark look (the window; the wallpaper always draws as light on whatever lies behind)
+  // design and light or dark look (the window; the wallpaper always draws as light on whatever lies behind)
   addEventListener("thema", () => {
     const neu = !WAND && istHell();
-    if (neu === LICHT) return;
-    LICHT = neu;
+    const grund = lookFarbe("--tief");
+    if (neu === LICHT && grund === tief) return;
+    LICHT = neu; tief = grund;
     farbenNeu(); groesse();
   });
   // the accent colour of the system, asked now and then (it changes with the desktop picture)

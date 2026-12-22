@@ -6,16 +6,21 @@ use anyhow::{Result, bail};
 use kern::{anbinden, claude, client, db, dienst, einlesen, pfade::Einstellungen, suche};
 use serde_json::json;
 
-const HILFE: &str = "ngr dienst | einblenden | kern | werkzeuge | einlesen [--neu] | suche <frage> | status | beenden
-ngr einstellen notizen=<ordner|aus> modelle=<ordner> verlaeufe=ja|nein grafikkarte=ja|nein
-ngr uebernehmen <alte datenbank>   (Vektoren übernehmen)
-ngr modell <name> [--prozessor] [--holen]   (ein Modell laden und prüfen; --holen lädt es vorher aus dem Katalog)
-ngr server [--port 47800] [--adresse 0.0.0.0] [--name Zuhause]   (ein Gedächtnis fürs Netzwerk: für die eigenen Geräte oder ein Team)
-ngr zugang neu <name> lesen|schreiben|verwalten | liste | weg <name>   (Zugänge zum Server)
-ngr claude ein|aus                 (Hook und Werkzeuge in Claude Code)
-ngr verbinden                      (zeigt, welche KI-Werkzeuge Neurogram kennt und welche verbunden sind)
-ngr verbinden <werkzeug> [--hooks] [--hinweis]   (Codex, Gemini CLI, Cursor, Antigravity, Grok Build …)
-ngr trennen <werkzeug>             (nimmt den Eintrag wieder heraus)\nngr aufraeumen                     (vor dem Deinstallieren)";
+const HILFE: &str = "ngr service | index [--full] | search <question> | status | stop
+ngr set notes=<folder|off> models=<folder> history=yes|no gpu=yes|no
+ngr import-vectors <old database>   (take over vectors)
+ngr catalog                         (names of all models that can be downloaded)
+ngr model <name> [--cpu] [--download]   (load and check a model; --download fetches it from the catalogue first)
+ngr learning-model <name> [--download] [file]   (load a learning model and try it on a conversation)
+ngr server [--port 47800] [--address 0.0.0.0] [--name Home] [--data <folder>]   (one memory for the network: for your own devices or a team)
+ngr access add <name> read|write|manage | list | remove <name>   (access keys of the server)
+ngr claude on|off                   (hook and tools in Claude Code)
+ngr connect                         (shows which AI tools Neurogram knows and which are connected)
+ngr connect <tool> [--hooks] [--note]   (Codex, Gemini CLI, Cursor, Antigravity, Grok Build …)
+ngr disconnect <tool>               (takes the entry out again)
+ngr cleanup                         (before uninstalling)
+ngr inject | core | mcp | health    (called by the AI tools and by Docker)
+The earlier German commands still work.";
 
 /// Remembers whether the user wants Claude Code connected: the service puts a lost wiring
 /// back only while this is on, so disconnecting must turn it off.
@@ -29,7 +34,13 @@ fn wunsch_claude(an: bool) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    let a: Vec<String> = std::env::args().skip(1).collect();
+    // the commands have English names; inside they keep their earlier German ones
+    let a: Vec<String> = kern::befehle::nach_innen(std::env::args().skip(1).collect());
+    // --data: the data folder as an argument, for starters that cannot set NEUROGRAM_DATEN (Windows tasks)
+    if let Some(p) = a.iter().position(|x| x == "--daten" && a[0] != "suche").and_then(|i| a.get(i + 1)) {
+        // SAFETY: set before any other thread exists.
+        unsafe { std::env::set_var("NEUROGRAM_DATEN", p) };
+    }
     let befehl = a.first().map(String::as_str).unwrap_or("");
     match befehl {
         "dienst" => dienst::starten(),
@@ -55,21 +66,44 @@ fn main() -> Result<()> {
             }
             Ok(())
         }
+        "lernmodell" => {
+            let mut e = Einstellungen::laden();
+            let Some(name) = a.get(1) else {
+                for m in kern::lernmodell::KATALOG {
+                    println!("{:<12} {} MB{}", m.name, m.laden_mb, if kern::lernmodell::da(&e.modelle(), m.name) { "  downloaded" } else { "" });
+                }
+                return Ok(());
+            };
+            if a.iter().any(|x| x == "--holen") {
+                kern::lernmodell::holen(&e.modelle(), name, &|_, _| {})?;
+            }
+            if let Some(datei) = a[2..].iter().find(|x| !x.starts_with("--")) {
+                e.lern_modell = name.clone();
+                let t = Instant::now();
+                let r = kern::helfer::probe(&e, &std::fs::read_to_string(datei)?);
+                if let Ok(l) = &r {
+                    println!("{}\n({:?}, {} tokens read, {} written, {} MB graphics memory)", l.text, t.elapsed(), l.ein, l.aus, kern::lernmodell::grafik_mb());
+                }
+                kern::lernmodell::beenden();
+                r?;
+            }
+            Ok(())
+        }
         "zugang" => {
             match (a.get(1).map(String::as_str), a.get(2)) {
                 (Some("neu"), Some(name)) => {
                     let rolle = a.get(3).map(String::as_str).unwrap_or("lesen");
                     let t = kern::server::neu(name, rolle)?;
-                    println!("Zugang „{name}“ ({rolle}). Der Schlüssel wird nur jetzt gezeigt:\n\n    {t}\n");
+                    println!("Access “{name}” ({}). The key is shown only now:\n\n    {t}\n", kern::befehle::rolle_aussen(rolle));
                 }
-                (Some("weg"), Some(name)) => println!("{}", if kern::server::weg(name)? { "Zugang entfernt." } else { "Diesen Zugang gibt es nicht." }),
+                (Some("weg"), Some(name)) => println!("{}", if kern::server::weg(name)? { "Access removed." } else { "There is no such access." }),
                 _ => {
                     let l = kern::server::liste();
                     if l.is_empty() {
-                        println!("Noch keine Zugänge. Anlegen: ngr zugang neu <name> lesen|schreiben|verwalten");
+                        println!("No access yet. Create one: ngr access add <name> read|write|manage");
                     }
                     for z in l {
-                        println!("{:<24} {:<10} seit {}", z.name, z.rolle, z.angelegt);
+                        println!("{:<24} {:<10} since {}", z.name, kern::befehle::rolle_aussen(&z.rolle), z.angelegt);
                     }
                 }
             }
@@ -119,9 +153,9 @@ fn main() -> Result<()> {
                 let geladen = t.elapsed();
                 let t = Instant::now();
                 let s = n.bewerten(&texte.iter().map(|x| (frage.to_string(), x.clone())).collect::<Vec<_>>())?;
-                println!("{name}: Nachsortierer auf {}, geladen in {geladen:.1?}, Antwort in {:.0?}\npassend {:.3}, unpassend {:.3}", n.geraet, t.elapsed(), s[0], s[1]);
+                println!("{name}: reranker on {}, loaded in {geladen:.1?}, answer in {:.0?}\nmatching {:.3}, not matching {:.3}", n.geraet, t.elapsed(), s[0], s[1]);
                 if s[0] <= s[1] {
-                    anyhow::bail!("{name} hält den passenden Text nicht für besser als den unpassenden.");
+                    anyhow::bail!("{name} does not rate the matching text above the other one.");
                 }
             } else {
                 let m = kern::modell::Einbetter::laden(&ordner, gpu)?;
@@ -131,9 +165,9 @@ fn main() -> Result<()> {
                 let dauer = t.elapsed();
                 let v = m.einbetten(&texte)?;
                 let nah = |x: &[f32]| q.iter().zip(x).map(|(a, b)| a * b).sum::<f32>();
-                println!("{name}: {} Zahlen auf {}, geladen in {geladen:.1?}, Frage in {dauer:.0?}\npassend {:.3}, unpassend {:.3}", q.len(), m.geraet(), nah(&v[0]), nah(&v[1]));
+                println!("{name}: {} numbers on {}, loaded in {geladen:.1?}, question in {dauer:.0?}\nmatching {:.3}, not matching {:.3}", q.len(), m.geraet(), nah(&v[0]), nah(&v[1]));
                 if nah(&v[0]) <= nah(&v[1]) + 0.02 {
-                    anyhow::bail!("{name} unterscheidet passend und unpassend nicht deutlich genug.");
+                    anyhow::bail!("{name} does not tell matching from not matching clearly enough.");
                 }
             }
             Ok(())
@@ -142,7 +176,7 @@ fn main() -> Result<()> {
             let frage = a[1..].join(" ");
             let t = Instant::now();
             let r = client::anfrage("/suche", &json!({"frage": frage, "n": 3}), Duration::from_secs(60))?;
-            println!("{}\n({} ms im Dienst, {:?} gesamt)", r["text"].as_str().unwrap_or(""), r["ms"], t.elapsed());
+            println!("{}\n({} ms in the service, {:?} in total)", r["text"].as_str().unwrap_or(""), r["ms"], t.elapsed());
             Ok(())
         }
         "status" => {
@@ -156,7 +190,7 @@ fn main() -> Result<()> {
         "einstellen" => {
             let mut e = Einstellungen::laden();
             for kv in &a[1..] {
-                let Some((k, v)) = kv.split_once('=') else { bail!("{kv}: erwartet name=wert") };
+                let Some((k, v)) = kv.split_once('=') else { bail!("{kv}: expected name=value") };
                 let ja = matches!(v, "ja" | "an" | "1" | "true");
                 match k {
                     "notizen" => e.notizen = (v != "aus").then(|| PathBuf::from(v)),
@@ -165,7 +199,7 @@ fn main() -> Result<()> {
                     "verlaeufe" => e.verlaeufe = ja,
                     "grafikkarte" => e.grafikkarte = ja,
                     "einblenden_ab" => e.einblenden_ab = v.parse()?,
-                    _ => bail!("unbekannt: {k}"),
+                    _ => bail!("unknown setting: {k}"),
                 }
             }
             e.speichern()?;
@@ -176,7 +210,7 @@ fn main() -> Result<()> {
             let e = Einstellungen::laden();
             let con = db::oeffnen(&e.datenbank())?;
             let n = db::vektoren_uebernehmen(&con, &PathBuf::from(&a[1]), suche::MODELL_ID)?;
-            println!("{n} Vektoren übernommen");
+            println!("{n} vectors taken over");
             Ok(())
         }
         "aufraeumen" => {
@@ -200,7 +234,7 @@ fn main() -> Result<()> {
                 Some("claude") if befehl == "verbinden" => {
                     wunsch_claude(true)?;
                     claude::hook_eintragen()?;
-                    println!("Claude Code: Hooks eingetragen, Werkzeuge: {}", claude::werkzeuge_eintragen()?);
+                    println!("Claude Code: hooks entered, tools: {}", claude::werkzeuge_eintragen()?);
                 }
                 Some("claude") => {
                     wunsch_claude(false)?;
@@ -210,18 +244,18 @@ fn main() -> Result<()> {
                 Some(id) => {
                     let hat = |x: &str| a.iter().any(|y| y == x);
                     anbinden::setzen(&orte, id, befehl == "verbinden", hat("--hooks"), hat("--hinweis"))?;
-                    println!("{}", if befehl == "verbinden" { "Verbunden. Das Werkzeug einmal neu starten." } else { "Getrennt." });
+                    println!("{}", if befehl == "verbinden" { "Connected. Restart the tool once." } else { "Disconnected." });
                     if anbinden::hooks_warten(&orte, id) {
-                        println!("Codex fragt beim nächsten Start nach den neuen Hooks („Hooks need review“). Erst nach der Freigabe blendet Neurogram dort von selbst ein.");
+                        println!("At its next start Codex asks about the new hooks (“Hooks need review”). Only after you approve them does Neurogram add memories there by itself.");
                     }
                 }
                 None => {
-                    println!("{:<16} {:<20} {:<12} {}", "Kürzel", "Werkzeug", "Stand", "Datei");
+                    println!("{:<16} {:<20} {:<12} {}", "Id", "Tool", "State", "File");
                     for w in anbinden::stand(&orte).as_array().into_iter().flatten() {
-                        let s = if w["verbunden"] == true { "verbunden" } else if w["da"] == true { "gefunden" } else { "-" };
+                        let s = if w["verbunden"] == true { "connected" } else if w["da"] == true { "found" } else { "-" };
                         println!("{:<16} {:<20} {:<12} {}", w["id"].as_str().unwrap_or(""), w["name"].as_str().unwrap_or(""), s, w["datei"].as_str().unwrap_or(""));
                     }
-                    println!("\nFür ein anderes Werkzeug mit MCP:\n{}", anbinden::schnipsel());
+                    println!("\nFor another tool with MCP:\n{}", anbinden::schnipsel());
                 }
             }
             Ok(())
@@ -234,7 +268,7 @@ fn main() -> Result<()> {
             } else {
                 wunsch_claude(true)?;
                 claude::hook_eintragen()?;
-                println!("Werkzeuge eingetragen: {}", claude::werkzeuge_eintragen()?);
+                println!("Tools entered: {}", claude::werkzeuge_eintragen()?);
             }
             Ok(())
         }

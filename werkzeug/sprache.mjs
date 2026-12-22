@@ -17,8 +17,8 @@ import { fileURLToPath } from "node:url";
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UI = path.join(WURZEL, "app", "ui");
 const ORT = path.join(WURZEL, "werkzeug", "sprachen");
-const SEITEN = ["gemeinsam.js", "seiten.js", "einrichtung.js", "einstellungen.js", "reader.js", "grafik.js", "netz.js", "md.js"];
-const HTML = ["index.html", "reader.html", "grafik.html"];
+const SEITEN = ["gemeinsam.js", "seiten.js", "probleme.js", "speicher.js", "spielhinweis.js", "einrichtung.js", "einstellungen.js", "reader.js", "grafik.js", "netz.js", "md.js"];
+const HTML = ["index.html", "reader.html", "grafik.html", "spielhinweis.html"];
 
 // ---------- a small tokenizer: enough JavaScript to find texts safely ----------
 const WORT = /[A-Za-z_$\u00c0-\uffff][\w$\u00c0-\uffff]*/y;
@@ -225,13 +225,13 @@ function schluesselAusRust(rs, datei) {
       .replace(/\{[^{}]*\}/g, () => `{${nr++}}`).replace(/\u0001/g, "{").replace(/\u0002/g, "}");
     if (fuerMenschen(t.replace(/\{\d+\}/g, "")) && /[a-zäöüß]{3}/.test(t)) aus.push(t);
   };
-  if (datei === "katalog.rs") for (const m of rs.matchAll(/\b(?:text|bauweise|sprache|antwort):\s*"((?:[^"\\]|\\.)*)"/g)) nimm(m[1]);
+  if (["katalog.rs", "lernmodell.rs"].includes(datei)) for (const m of rs.matchAll(/\b(?:text|bauweise|sprache|antwort):\s*"((?:[^"\\]|\\.)*)"/g)) nimm(m[1]);
   // the writer's status line: status(d, "…") and both arms of status(d, if x { "…" } else { "…" })
   for (const m of rs.matchAll(/\bstatus\(\s*\w+\s*,([^;]*);/g)) for (const t of m[1].matchAll(/"((?:[^"\\]|\\.)+)"/g)) nimm(t[1]);
   for (const m of rs.matchAll(/\b(?:melden|bail!|anyhow!|Err|context|with_context|fehler)\(\s*(?:\|\|\s*)?(?:&?format!\(\s*)?"((?:[^"\\]|\\.)*)"/g)) nimm(m[1]);
   return aus;
 }
-const RUST = ["app/src/main.rs", "app/src/aktuell.rs", ...["regeln", "sichern", "katalog", "dienst", "einlesen", "modell", "fern", "helfer", "client", "anbinden", "pfade", "server", "claude"].map(n => `kern/src/${n}.rs`)];
+const RUST = ["app/src/main.rs", "app/src/aktuell.rs", ...["regeln", "sichern", "katalog", "dienst", "einlesen", "modell", "fern", "helfer", "lernmodell", "client", "anbinden", "pfade", "server", "claude"].map(n => `kern/src/${n}.rs`)];
 const entwerten = t => t.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&nbsp;/g, "\u00a0");
 const platzhalter = t => (t.match(/\{\d+\}/g) || []).sort().join("");
 

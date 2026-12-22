@@ -21,5 +21,5 @@ ENV NEUROGRAM_DATEN=/daten \
     NEUROGRAM_NAME=Team
 VOLUME /daten
 EXPOSE 47800
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10m CMD ["ngr", "gesund"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10m CMD ["ngr", "health"]
 CMD ["ngr", "server"]

@@ -292,7 +292,7 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
     let mut eigen = Vec::new();
     let zeilen: Vec<String> = con.prepare("SELECT text FROM kern ORDER BY nr, id")?.query_map([], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
     rest = fuellen(&mut eigen, zeilen, rest);
-    teile.push(Teil { name: "eigen", titel: "Eigene Zeilen", zeilen: eigen });
+    teile.push(Teil { name: "eigen", titel: "The user's own lines", zeilen: eigen });
 
     // 2. what the user said should last: pinned first, then wishes and corrections, newest first
     let mut gelernt = Vec::new();
@@ -315,7 +315,7 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
         let uebrig = fuellen(&mut gelernt, zeilen, anteil);
         rest -= anteil - uebrig;
     }
-    teile.push(Teil { name: "gelernt", titel: "Vom Nutzer gesagt (gilt weiter)", zeilen: gelernt });
+    teile.push(Teil { name: "gelernt", titel: "Said by the user (still valid)", zeilen: gelernt });
 
     // 3. a map of the memory: which areas there are and their most important notes
     let mut karte = Vec::new();
@@ -349,7 +349,7 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
         let uebrig = fuellen(&mut karte, zeilen, anteil);
         rest -= anteil - uebrig;
     }
-    teile.push(Teil { name: "karte", titel: "Landkarte des Gedächtnisses (Einzelheiten mit erinnern holen)", zeilen: karte });
+    teile.push(Teil { name: "karte", titel: "Map of the memory (details with recall)", zeilen: karte });
 
     // 4. what changed in the last two weeks
     let mut neu = Vec::new();
@@ -366,7 +366,7 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
             .collect();
         fuellen(&mut neu, zeilen, (gesamt * 12 / 100).min(rest));
     }
-    teile.push(Teil { name: "neu", titel: "Zuletzt geändert", zeilen: neu });
+    teile.push(Teil { name: "neu", titel: "Recently changed", zeilen: neu });
     Ok(teile)
 }
 

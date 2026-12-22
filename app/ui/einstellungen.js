@@ -33,6 +33,12 @@ function opt(titel, text, ...steuer) {
 const feldSchalter = (k, nachher) => schalter(!!E[k], v => { speichern({ [k]: v }); nachher && nachher(v); });
 const feldSegment = (k, wahlen, nachher) => segment(wahlen, E[k], v => { speichern({ [k]: v }); nachher && nachher(v); });
 function hinweis(icon, text) { return el("div.hinweis", {}, ico(icon), el("span", {}, text)); }
+/** A hint with a button to the page it talks about. */
+function seitenHinweis(icon, text, seite, name) {
+  const b = el("button.btn.klein", {}, name + " ", ico("arrow"));
+  b.onclick = () => zeigeBereich(seite);
+  return el("div.hinweis", {}, ico(icon), el("span.wachs", {}, text), b);
+}
 function weg(schritte, aus) {
   const w = el("div.weg" + (aus ? ".aus" : ""));
   schritte.forEach((s, i) => { if (i) w.append(ico("arrow")); w.append(el("b", { text: s })); });
@@ -139,7 +145,7 @@ async function umstiegDialog() {
     el("p.dtext", { text: T("Bisher sind deine Markdown-Dateien das Original und die Wissensdatei nur ihr Suchregister. Nach dem Umstellen ist es umgekehrt.") }),
     schritt("refresh", T("1. Letzter Abgleich"), T("Der Notizen-Ordner wird noch einmal gelesen. Dann stehen alle {0} Notizen mit vollem Text in der Wissensdatei.", zahl(st.notizen))),
     schritt("db", T("2. Die Wissensdatei wird das Original"), T("Der Ordner wird ab dann nicht mehr gelesen. Er bleibt unverändert liegen; was du dort noch änderst, kommt nicht mehr an.")),
-    schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen merken, aendern und loeschen. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
+    schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen remember, change und delete. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
     schritt("undo", T("4. Alles bleibt rücknehmbar"), T("Jede Änderung steht unter „Gelernt“ und lässt sich einzeln zurücknehmen. „Als Markdown ausgeben“ macht jederzeit wieder Dateien daraus, und der Weg zurück zum Ordner bleibt offen.")),
     st.ohne_text ? hinweis("info", T("{0} ältere Notizen haben noch keinen Volltext. Der letzte Abgleich holt ihn nach.", zahl(st.ohne_text))) : null,
     E.sicherung_ordner ? null : hinweis("info", T("Neues Wissen liegt danach nur noch in der Wissensdatei. Richte vorher unter „Allgemein“ die Sicherung ein.")),
@@ -518,7 +524,7 @@ function serverSeite() {
     return { name: a.name, adresse: adr.value.trim().replace(/\/+$/, ""), suchen: a.suchen, schreiben: a.schreiben, art: a.art, anzahl: a.anzahl,
       schluessel: neu ? await invoke("schluessel_schuetzen", { klar: neu }) : (a.schluessel || "") };
   };
-  const ROLLE = { lesen: T("nur lesen"), schreiben: T("lesen und schreiben"), verwalten: "verwalten" };
+  const ROLLE = { lesen: T("nur lesen"), schreiben: T("lesen und schreiben"), verwalten: T("alles verwalten") };
   // what was typed when the check passed, and the server as it was checked (its key protected once)
   const getippt = () => JSON.stringify([adr.value.trim(), key.value.trim()]);
   let geprueft = null, gepruefter = null;
@@ -597,8 +603,8 @@ function serverSeite() {
   teile.push(erweitert("server", [T("Eigenen Server aufsetzen")],
     el("div.gruppe-opt.aufsetzen", {},
       opt(T("Mit Docker"), T("Läuft auf jedem Rechner mit Docker: NAS, Mini-PC, Mietserver, Raspberry Pi 5."), befehl("docker compose up -d")),
-      opt(T("Als Programm"), T("Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows."), befehl("ngr server --name Zuhause")),
-      opt(T("Zugang für ein Gerät oder eine Person"), T("Zeigt einen neuen Schlüssel genau einmal. Rollen: lesen, schreiben, verwalten."), befehl("ngr zugang neu laptop schreiben")),
+      opt(T("Als Programm"), T("Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows."), befehl("ngr server --name Home")),
+      opt(T("Zugang für ein Gerät oder eine Person"), T("Zeigt einen neuen Schlüssel genau einmal. Rollen: read (lesen), write (schreiben), manage (verwalten)."), befehl("ngr access add laptop write")),
       opt(T("Ganze Anleitung"), T("Mit Vorlage für Docker, https und Sicherung."), (() => { const b = el("button.btn.klein", {}, ico("ext"), T("Öffnen")); b.onclick = () => invoke("ordner_oeffnen", { pfad: ANLEITUNG }); return b; })()))));
   return teile;
 }
@@ -637,8 +643,6 @@ function modellOptionen() {
     const wecken = opt(T("Aufwecken"), T("Wann das Suchmodell in den Speicher kommt. Mit Coding-Tool: sobald Claude Code, Codex, Cursor und Co. offen sind, sonst bei der ersten Frage."),
       feldSegment("modell_laden", [["start", T("Beim Start")], ["werkzeug", T("Mit Coding-Tool")], ["bedarf", T("Bei erster Frage")]]));
     const wach = opt(T("Wach bleiben, solange ein Coding-Tool offen ist"), T("Die Ruhezeit entlädt dann nicht."), feldSchalter("halten_werkzeug"));
-    const spiel = opt(T("Platz machen für Spiele"), T("Läuft ein Spiel oder ein Programm im Vollbild und die KI fragt nichts, gibt Neurogram Arbeits- und Grafikspeicher frei. Danach ist es von selbst wieder bereit."),
-      feldSchalter("frei_vollbild"));
     const prog = el("input.eingabe", { value: E.frei_programme || "", placeholder: T("blender, premiere"), style: "width:230px", spellcheck: false });
     prog.onchange = () => speichern({ frei_programme: prog.value.trim() });
     const auch = opt(T("Auch für diese Programme"), T("Namen der Programme, mit Komma getrennt."), prog);
@@ -648,10 +652,9 @@ function modellOptionen() {
     const frei = opt(T("Speicher"), lage(), fb);
     fb.onclick = async () => {
       fb.disabled = true;
-      try {
-        await invoke("speicher_frei"); melde(T("Der Speicher ist frei. Die nächste Frage lädt das Modell wieder."));
-        await statusHolen(); $(".ot span", frei).textContent = lage();
-      } catch (e) { melde(TF(String(e)), true); }
+      await grafikFreigeben();
+      $(".ot span", frei).textContent = lage();
+      fb.disabled = !S || !!S.aus || !S.geladen;
     };
     const b = el("button.btn.klein", {}, ico("plus"), T("Ordner wählen"));
     b.onclick = async () => {
@@ -662,7 +665,7 @@ function modellOptionen() {
       catch (e) { melde(TF(String(e)), true); }
     };
     const eigen = opt(T("Eigenes Modell"), T("Ordner mit tokenizer.json und einem ONNX-Netz, auch so, wie er von Hugging Face kommt."), b);
-    g.append(wecken, halten, wach, spiel, auch, frei, eigen,
+    g.append(wecken, halten, wach, auch, frei, eigen,
       el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Modelle-Ordner") }), el("span.pfad.ellipse", { text: L.modelle_ordner, title: L.modelle_ordner })), el("div.steuer", {}, ordnerKnopf(L.modelle_ordner))));
   }
   return g;
@@ -689,16 +692,135 @@ const feinRegler = (k, min, max, schritt, zeige) => regler(E.suche[k], min, max,
 const proz = v => Math.round(v * 100) + " %";
 // --- learning and condensing -----------------------------------------------------------------
 function schreiberWahl(k) {
-  return feldSegment(k, [["aus", T("Aus")], ["claude", "Claude", !L.claude_da], ["lokal", T("Eigenes Modell")]], () => { schreiberBox && schreiberFelder(); wegeNeu(); });
+  const nehmen = v => { speichern({ [k]: v }); schreiberBox && schreiberFelder(); wegeNeu(); kostenZeigen(); };
+  const s = segment([["aus", T("Aus")], ["claude", "Claude", !L.claude_da], ["eigen", T("Auf diesem PC")], ["lokal", T("Eigene Adresse")]], E[k], v => {
+    if (v !== "claude" || E[k] === "claude") return nehmen(v);
+    // nothing uses the user's quota before they were told what for and how much: until then the old choice stands
+    $$("button", s).forEach(b => b.classList.toggle("an", b.dataset.w === E[k]));
+    claudeFrage(k, () => { $$("button", s).forEach(b => b.classList.toggle("an", b.dataset.w === "claude")); nehmen("claude"); });
+  });
+  return s;
+}
+/** What the writer used so far and would use, from the service; null = no answer. */
+let kosten = null, kostenZeilen = {}, bilanzBox = null, laufBox = null, alleLaeufe = false;
+async function kostenHolen() {
+  try { kosten = await invoke("dienst", { pfad: "/lernkosten", daten: {} }); } catch { kosten = null; }
+}
+const rund = n => zahl(n >= 10000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100);
+/** The expected use of learning ("lernen") or of the cards ("verdichten") through Claude, in words. */
+function kostenSatz(k) {
+  const v = kosten && kosten.vorschau;
+  if (!v) return T("Der Hintergrund-Dienst antwortet nicht.");
+  if (k === "verdichten") return v.karten ? T("Gerade warten {0} Bereiche: ungefähr {1} Token, später bei jeder Änderung wieder.", zahl(v.karten), rund(v.karten_token)) : T("Gerade wartet kein Bereich. Jede neue Übersicht braucht höchstens etwa {0} Token.", rund(9000));
+  return T("Ungefähr {0} Token je Chat, höchstens etwa {1}.", rund(v.chats ? v.je_chat : v.hoechstens), rund(v.hoechstens))
+    + (v.chats ? " " + T("In den letzten 30 Tagen hattest du {0} Chats, das wären ungefähr {1} Token gewesen.", zahl(v.chats), rund(v.token)) : "");
+}
+function kostenZeigen() {
+  for (const [k, z] of Object.entries(kostenZeilen)) z.textContent = E[k] === "aus" ? T("Ausgeschaltet: verbraucht nichts.")
+    : E[k] === "claude" ? T("Verbraucht dein Claude-Kontingent.") + " " + kostenSatz(k) : T("Verbraucht kein Claude-Kontingent.");
+  if (bilanzBox) bilanzBox.replaceChildren(...bilanzTeile());
+  if (laufBox) laufBox.replaceChildren(...laufTeile());
+}
+const tokenZahl = (n, gemessen) => (gemessen ? "" : "≈ ") + zahl(n);
+function bilanzTeile() {
+  return [[T("Heute"), "heute"], [T("Letzte 30 Tage"), "monat"], [T("Insgesamt"), "gesamt"]].map(([name, k]) => {
+    const s = kosten && (kosten[k].find(x => x.wer === "claude") || { laeufe: 0, ein: 0, aus: 0, eintraege: 0, gemessen: true });
+    return el("div", {}, el("span", { text: name }), el("b", { text: s ? T("{0} Token", tokenZahl(s.ein + s.aus, s.gemessen)) : "–" }), el("em", { text: s ? T("Läufe: {0} · Einträge: {1}", zahl(s.laeufe), zahl(s.eintraege)) : "" }));
+  });
+}
+/** Every run with what it read and wrote, newest first. */
+function laufTeile() {
+  if (!kosten) return [hinweis("info", T("Der Hintergrund-Dienst antwortet nicht."))];
+  const alle = kosten.laeufe, teile = [];
+  if (!alle.length) teile.push(el("span.leise.klein", { text: T("Noch kein Lauf. Jeder Lauf erscheint hier mit Zeit, Modell und Token.") }));
+  for (const x of alleLaeufe ? alle : alle.slice(0, 5)) {
+    const zeit = new Date(x.zeit), wann = zeit.toLocaleDateString(SPRACHE) + " " + zeit.toLocaleTimeString(SPRACHE, { hour: "2-digit", minute: "2-digit" });
+    teile.push(el("div.lauf" + (x.fehler ? ".fehler" : ""), {},
+      el("div.lt", {}, el("b.ellipse", { text: (x.art === "karte" ? T("Karte") : T("Chat")) + ": " + x.titel, title: x.titel }),
+        el("span", { text: [wann, x.wer === "claude" ? "Claude" : T("Eigenes Modell"), x.modell].filter(Boolean).join(" · ") }),
+        x.fehler ? el("span.rot", { text: TF(x.fehler) }) : el("span", { text: x.eintraege ? T("Neue Einträge: {0}", zahl(x.eintraege)) : T("Nichts Neues gefunden") })),
+      el("div.lz", {}, el("b", { text: T("{0} Token", tokenZahl(x.ein + x.aus, x.gemessen)) }),
+        el("span", { text: T("gelesen {0} · geschrieben {1}", tokenZahl(x.ein, x.gemessen), tokenZahl(x.aus, x.gemessen)) }),
+        x.cache ? el("span", { text: T("vom Gelesenen {0} aus dem Zwischenspeicher", zahl(x.cache)) }) : null)));
+  }
+  if (alle.length > 5 && !alleLaeufe) {
+    const mehr = el("button.btn.klein", { text: T("Die letzten {0} Läufe zeigen", zahl(alle.length)) });
+    mehr.onclick = () => { alleLaeufe = true; kostenZeigen(); };
+    teile.push(el("div.zeile", {}, mehr));
+  }
+  const eigen = kosten.gesamt.filter(x => x.wer !== "claude");
+  if (eigen.length) teile.push(el("span.leise.klein", { text: T("Eigenes Modell: insgesamt {0} Token, nicht von Claude.", tokenZahl(eigen.reduce((n, x) => n + x.ein + x.aus, 0), eigen.every(x => x.gemessen))) }));
+  teile.push(hinweis("info", T("Gezählt wird nach jedem Lauf von Claude Code oder dem eigenen Modell selbst. Steht „≈“ davor, fehlte die Zählung und die Zahl ist geschätzt. Läufe vor dieser Version sind nicht erfasst. Wie viel Prozent deines Kontingents das sind, hängt von deinem Abo ab.")));
+  return teile;
+}
+/** Before Claude works in the background for the first time: what it does, what it uses, how to keep an eye on it. */
+async function claudeFrage(k, ja) {
+  await kostenHolen();
+  const an = el("button.btn.pri", { text: T("Einschalten") }), ab = el("button.btn", { text: T("Abbrechen") });
+  const zu = fensterchen(T("Claude im Hintergrund arbeiten lassen?"), [
+    schritt("info", T("Was passiert"), k === "lernen" ? T("Ist ein Chat in Claude Code zu Ende, liest Claude ihn noch einmal und schreibt höchstens {0} Fakten auf. Der Text geht dafür über dein Konto an Claude.", E.schreiber.fakten)
+      : T("Claude liest Titel, Überschriften und Anfänge der Notizen eines Bereichs und schreibt eine Übersicht. Der Text geht dafür über dein Konto an Claude.")),
+    schritt("chip", T("Was es verbraucht"), kostenSatz(k) + " " + T("Das zählt zu demselben Kontingent, mit dem du selbst arbeitest.")),
+    schritt("undo", T("Wie du es im Blick behältst"), T("Jeder Lauf steht danach mit seinen Token auf der Seite „Lernen“. Dort begrenzt du unter „Erweitert“ die Chats je Tag und schaltest es jederzeit wieder aus.")),
+  ], [ab, an]);
+  ab.onclick = zu;
+  an.onclick = () => { zu(); ja(); };
+  an.focus();
 }
 let schreiberBox = null, wegLernen = null, wegKarten = null;
 function wegeNeu() {
   if (!wegLernen) return;
   const r = T("KI {0} Min. ruhig", E.ruhe_min);
-  const s = E.lernen === "claude" ? T("Claude Haiku liest den Chat") : E.lernen === "lokal" ? T("Lokales Modell liest den Chat") : T("Schreiber liest den Chat");
+  const s = E.lernen === "claude" ? T("Claude Haiku liest den Chat") : ["lokal", "eigen"].includes(E.lernen) ? T("Lokales Modell liest den Chat") : T("Schreiber liest den Chat");
   wegLernen.replaceWith(wegLernen = weg([T("Chat in Claude Code"), r, s, T("bis zu {0} neue Fakten", E.schreiber.fakten), T("Ordner „Neurogram › Gemerkt“")], E.lernen === "aus"));
-  const s2 = E.verdichten === "claude" ? T("Claude Haiku fasst zusammen") : E.verdichten === "lokal" ? T("Lokales Modell fasst zusammen") : T("Schreiber fasst zusammen");
+  const s2 = E.verdichten === "claude" ? T("Claude Haiku fasst zusammen") : ["lokal", "eigen"].includes(E.verdichten) ? T("Lokales Modell fasst zusammen") : T("Schreiber fasst zusammen");
   wegKarten.replaceWith(wegKarten = weg([T("Bereich geändert"), r, s2, T("Karte mit max. {0} Wörtern", E.schreiber.karte_woerter), T("„Neurogram › Übersicht“")], E.verdichten === "aus"));
+}
+// --- the learning model Neurogram runs itself ---------------------------------------------------
+let lernLaedt = null, lernBox = null;
+function lernmodellWahl() {
+  lernBox = el("div.mliste");
+  lernmodellZeilen();
+  const karte = E.grafikkarte && (L.grafikkarten.length > 0 || L.system === "macos");
+  return el("div.gruppe-opt", {},
+    el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Lernmodell") }),
+      el("span", { text: T("Läuft auf diesem Rechner, ohne Claude-Token. Deine Chats verlassen ihn dabei nicht. Speicher belegt es nur, während es lernt.") + (karte ? "" : " " + T("Ohne Grafikkarte rechnet der Prozessor, ein langes Gespräch dauert dann viele Minuten.")) }))),
+    lernBox);
+}
+function lernmodellZeilen() {
+  if (!lernBox) return;
+  const wert = (a, w) => el("div", {}, el("span", { text: a }), el("b", { text: w }));
+  lernBox.replaceChildren(...L.lernmodelle.map(m => {
+    const an = m.da && E.lern_modell === m.name, unten = el("div.ms");
+    const radio = el("input", { type: "radio", name: "lernmodell", checked: an, disabled: !!lernLaedt });
+    // not on disk yet: download first, switch afterwards
+    radio.onchange = () => m.da ? lernmodellNehmen(m.name) : lernmodellLaden(m.name);
+    if (lernLaedt === m.name) unten.append(el("span.zustand", { text: T("Lädt …") }), el("div.leistebalken.wachs", {}, el("i", { style: "width:0%" })));
+    else if (!m.da) {
+      const b = el("button.btn.klein", { disabled: !!lernLaedt }, ico("down"), T("Laden"));
+      b.onclick = e => { e.preventDefault(); lernmodellLaden(m.name); };
+      unten.append(b);
+    } else if (!an) {
+      const weg = el("button.btn.klein.leer", { text: T("Entfernen") });
+      weg.onclick = async e => {
+        e.preventDefault();
+        if (!weg.dataset.sicher) { weg.dataset.sicher = 1; weg.textContent = T("Wirklich?"); return; }
+        try { await invoke("lernmodell_loeschen", { name: m.name }); L = await invoke("lage"); lernmodellZeilen(); } catch (x) { melde(TF(String(x)), true); }
+      };
+      unten.append(weg);
+    }
+    return el("label.mz" + (an ? ".an" : ""), { "data-n": m.name, "data-g": "lernmodell" }, radio,
+      el("div.mt", {}, el("div.mk", {}, el("b", { text: m.titel }), el("span.marke-klein.aktiv", { text: T("Aktiv") }), L.lern_vorschlag === m.name ? el("span.marke-klein", { text: T("Empfohlen") }) : null)),
+      el("div.mw.zwei", {}, wert(T("Download"), groesse(m.laden_mb)), wert(T("Im Betrieb"), "≈ " + groesse(m.speicher_mb))), unten,
+      el("div.mu", {}, el("span.mb", { text: TF(m.text) }), el("div.tags", {}, tag(m.hersteller, "wer", T("Hersteller")), tag(m.lizenz, "", T("Lizenz: auch in Firmen frei nutzbar")))));
+  }));
+}
+function lernmodellNehmen(n) { speichern({ lern_modell: n }); lernmodellZeilen(); }
+function lernmodellLaden(n) {
+  if (lernLaedt) return;
+  lernLaedt = n;
+  invoke("lernmodell_laden", { name: n });
+  lernmodellZeilen();
 }
 function schreiberFelder() {
   const g = schreiberBox;
@@ -708,8 +830,9 @@ function schreiberFelder() {
     const sel = el("select.eingabe");
     for (const [w, t] of [["haiku", T("Haiku (sparsam, empfohlen)")], ["sonnet", T("Sonnet (gründlicher)")]]) sel.append(el("option", { value: w, text: t, selected: E.helfer_claude === w }));
     sel.onchange = () => speichern({ helfer_claude: sel.value });
-    g.append(opt(T("Claude-Modell"), T("Läuft über dein Claude-Abo mit Claude Code, ohne Werkzeuge und ohne Zugriff auf Dateien. Verbraucht etwas von deinem Nutzungs-Kontingent."), sel));
+    g.append(opt(T("Claude-Modell"), T("Läuft über dein Claude-Abo mit Claude Code, ohne Werkzeuge und ohne Zugriff auf Dateien. Sonnet belastet das Kontingent stärker als Haiku."), sel));
   }
+  if (braucht.includes("eigen")) g.append(lernmodellWahl());
   if (braucht.includes("lokal")) {
     const adr = el("input.eingabe", { value: E.lokal_adresse, style: "width:230px", spellcheck: false });
     adr.onchange = () => speichern({ lokal_adresse: adr.value.trim() });
@@ -725,7 +848,10 @@ function schreiberFelder() {
   }
 }
 /** Saves fine values of the writer; the helper reads them fresh, no restart. */
-function feinLernen(teil) { speichern({ schreiber: Object.assign({}, E.schreiber, teil) }); wegeNeu(); }
+function feinLernen(teil) {
+  speichern({ schreiber: Object.assign({}, E.schreiber, teil) }); wegeNeu();
+  setTimeout(() => kostenHolen().then(kostenZeigen), 500);
+}
 const lernSegment = (k, wahlen) => segment(wahlen, E.schreiber[k], v => feinLernen({ [k]: v }));
 function lernText(k, platzhalter) {
   const f = el("input.eingabe.breit", { value: E.schreiber[k], placeholder: platzhalter, maxlength: 300 });
@@ -769,7 +895,7 @@ function lernenProfi() {
       lernSegment("karte_woerter", [[100, "100"], [180, "180"], [300, "300"], [450, "450"]]), el("span.leise.klein", { text: T("Wörter") })),
     opt(T("Karten: Stichpunkte"), T("So viele Punkte hat eine Übersichtskarte höchstens."), lernSegment("karte_punkte", [[5, "5"], [8, "8"], [12, "12"]])),
     opt(T("Karten: ab wie vielen Notizen"), T("Kleinere Bereiche bekommen keine eigene Karte."), lernSegment("karte_ab", [[2, "2"], [3, "3"], [5, "5"], [10, "10"]])));
-  if (E.lernen === "lokal" || E.verdichten === "lokal") {
+  if ([E.lernen, E.verdichten].some(w => w === "lokal" || w === "eigen")) {
     a.append(opt(T("Freiheit des lokalen Modells"), T("Niedrig: nüchtern und jedes Mal gleich. Hoch: freier formuliert, aber weniger verlässlich."),
       regler(E.schreiber.temperatur, 0, 1, 0.1, v => v <= 0.2 ? T("nüchtern ({0})", v) : v <= 0.6 ? T("mittel ({0})", v) : T("frei ({0})", v), v => feinLernen({ temperatur: v }))));
   }
@@ -779,14 +905,19 @@ function lernenProfi() {
     opt(T("Eigener Hinweis für Karten"), "", lernText("karte_hinweis", T("z. B. Zuständige Person zuerst nennen"))));
   return g;
 }
+/** A description with the line that says what this choice uses. */
+function mitKosten(k, text) {
+  kostenZeilen[k] = el("b.kosten");
+  return el("span", {}, text, kostenZeilen[k]);
+}
 function lernenOptionen() {
   const g = el("div.gruppe-opt");
   wegLernen = el("div"); wegKarten = el("div");
-  g.append(opt(T("Wünsche und Korrekturen merken"), T("Sagst du in einem Chat, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Ohne KI, ohne Konto, ohne Kosten."), feldSchalter("merksaetze")));
-  g.append(opt(T("Mit KI aus Chats lernen"), T("Ein Schreiber liest jedes Gespräch einmal und trägt neue, dauerhaft gültige Fakten ein: Entscheidungen, Einstellungen, Abläufe. Startet erst ab dem Einschalten; ältere Chats bleiben unberührt."), schreiberWahl("lernen")));
+  g.append(opt(T("Wünsche und Korrekturen merken"), T("Sagst du in einem Chat, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das macht dein Rechner allein: ohne KI, 0 Token."), feldSchalter("merksaetze")));
+  g.append(opt(T("Mit KI aus Chats lernen"), mitKosten("lernen", T("Claude oder ein eigenes Modell liest jeden neuen Chat aus Claude Code einmal im Hintergrund und trägt dauerhaft gültige Fakten ein. Chats von vor dem Einschalten bleiben unberührt.")), schreiberWahl("lernen")));
   const streng = opt(T("Wie streng"), T("Streng: nur, was du ausdrücklich entschieden oder korrigiert hast. Großzügig: auch nützliche Erkenntnisse und Zusammenhänge."),
     lernSegment("strenge", [["streng", T("Streng")], ["normal", T("Normal")], ["grosszuegig", T("Großzügig")]]));
-  g.append(opt(T("Übersichtskarten schreiben"), T("Hat sich in einem Bereich (z. B. „Projekte“) etwas geändert, wird eine kurze Übersicht dazu neu geschrieben. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab), schreiberWahl("verdichten")));
+  g.append(opt(T("Übersichtskarten schreiben"), mitKosten("verdichten", T("Ändert sich in einem Bereich (z. B. „Projekte“) etwas, schreibt Claude oder ein eigenes Modell im Hintergrund eine kurze Übersicht dazu neu. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab)), schreiberWahl("verdichten")));
   schreiberBox = el("div.gruppe-opt");
   g.append(schreiberBox);
   schreiberFelder();
@@ -878,6 +1009,7 @@ async function zeigeBereich(id) {
   $("#bereiche").replaceChildren(sek);
   const bau = BAU[id];
   if (bau) sek.append(...(await bau()).filter(Boolean));
+  problemZeigen();
 }
 const BAU = {
   uebersicht: uebersichtSeite,
@@ -889,7 +1021,8 @@ const BAU = {
   werkzeuge: werkzeugeSeite,
   kern: kernSeite,
   lernen: async () => {
-    const k = await invoke("dienst", { pfad: "/karten", daten: {} }).catch(() => null);
+    const [k] = await Promise.all([invoke("dienst", { pfad: "/karten", daten: {} }).catch(() => null), kostenHolen()]);
+    alleLaeufe = false;
     const jetzt = el("button.btn.klein", {}, ico("play"), T("Jetzt ausführen"));
     jetzt.disabled = E.lernen === "aus" && E.verdichten === "aus";
     jetzt.onclick = async () => {
@@ -897,13 +1030,19 @@ const BAU = {
       try { const r = await invoke("dienst", { pfad: "/helfer", daten: {} }); melde(r.text || T("Fertig")); } catch (e) { melde(TF(String(e)), true); }
       zeigeBereich("lernen");
     };
+    // what went wrong stands in its own box at the top of the page (probleme.js)
     const roh = k ? k.helfer || "" : "";
-    const text = TF(roh);
-    const fehler = /^Fehler/i.test(roh);
-    const st = el("span.leise.klein.ellipse", { text: fehler ? "" : text, style: "max-width:300px", title: text });
+    const text = /^Fehler/i.test(roh) ? "" : TF(roh);
+    const st = el("span.leise.klein.ellipse", { text, style: "max-width:300px", title: text });
     jetzt.disabled = false;
-    return [kopf(T("Lernen"), T("Neurogram ergänzt sein Wissen selbst. Nur wenn der PC an ist und die KI ruht."), st, jetzt),
-      fehler ? el("div.hinweis.warn", {}, ico("info"), el("span", { text })) : null, lernenOptionen()];
+    bilanzBox = el("div.bilanz"); laufBox = el("div.laeufe");
+    const optionen = lernenOptionen();
+    kostenZeigen();
+    return [kopf(T("Lernen"), T("Was sich Neurogram aus deinen Chats merkt, wer das erledigt und wie viel es verbraucht."), st, jetzt),
+      zwischen(T("Vom Claude-Kontingent verbraucht")), bilanzBox,
+      zwischen(T("Was gelernt wird")), optionen,
+      seitenHinweis("core", T("„Lernen“ sammelt neues Wissen. Der „Kern“ ist etwas anderes: Er gibt deiner KI zu Beginn jeder Sitzung das Wichtigste davon mit."), "kern", T("Kern")),
+      zwischen(T("Jeder Lauf einzeln")), laufBox];
   },
   gelernt: gelerntSeite,
   server: serverSeite,
@@ -932,16 +1071,49 @@ const BAU = {
       opt(T("Sprache"), T("Die Sprache der Fenster und des Menüs. Was die KI bekommt, bleibt in der Sprache deiner Notizen."), sprachWahl()),
       opt(T("Aussehen"), T("Dunkel, hell oder wie dein System. Gilt für alle Fenster."), segment([["dunkel", T("Dunkel")], ["hell", T("Hell")], ["auto", T("System")]], THEMAWAHL, w => { E.thema = w; themaSetzen(w); })),
       opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
+      symbolWahl(),
       // the service only needs attention while it is off
       steht ? dienst : null,
       opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
+      ...spieleZeilen(),
       ...updateZeilen(),
       sicherung),
+    designWahl(),
     erweitert("allgemein", [steht ? null : T("Hintergrund-Dienst"), E.sicherung_ordner ? T("Kopien behalten") : null].filter(Boolean),
       el("div.kompakt", {}, steht ? null : dienst, behalten)),
     ];
   },
 };
+/** The designs as small previews, drawn in their own colours and in the dark or light look that is on. */
+function designWahl() {
+  const texte = {
+    neurogram: ["Neurogram", T("Klar und ruhig")],
+    nordlicht: [T("Nordlicht"), T("Grün und Violett am Nachthimmel")],
+    papier: [T("Papier"), T("Warm, Titel in Buchschrift")],
+    neon: ["Neon", T("Kräftig und leuchtend")],
+    kirschbluete: [T("Kirschblüte"), T("Weich und rund")],
+    kontrast: [T("Kontrast"), T("Besonders gut lesbar")],
+  };
+  const wahl = el("div.designwahl", { role: "radiogroup" });
+  for (const d of DESIGNS) {
+    const vorschau = el("div.dv", {}, el("i", {}, el("b"), el("b"), el("b")), el("div", {}, el("strong", { text: "Aa" }), el("span", {}, el("b"), el("em"))));
+    vorschau.dataset.design = d;
+    const b = el("button", { type: "button", role: "radio" }, vorschau, el("div.dn", {}, el("b", { text: texte[d][0] }), el("span", { text: texte[d][1] })));
+    b.dataset.d = d;
+    b.onclick = () => { E.design = d; designSetzen(d); };
+    wahl.append(b);
+  }
+  const zeigen = () => $$("button", wahl).forEach(b => {
+    b.classList.toggle("an", b.dataset.d === DESIGN);
+    b.setAttribute("aria-checked", b.dataset.d === DESIGN);
+    b.firstChild.dataset.thema = istHell() ? "hell" : "dunkel";
+  });
+  zeigen();
+  // follows every change, also one made in another window, until the page is left
+  const folgen = () => { if (wahl.isConnected) zeigen(); else removeEventListener("thema", folgen); };
+  addEventListener("thema", folgen);
+  return el("div.designs", {}, el("div.ot", {}, el("b", { text: T("Design") }), el("span", { text: T("Farben und Formen aller Fenster. Jedes Design gibt es dunkel und hell.") })), wahl);
+}
 /** The daily copy of the knowledge file: folder, how many copies are kept, and "now". */
 function sicherungZeilen() {
   const text = el("span.leise");
@@ -1021,12 +1193,15 @@ function dienstKnopf() { const b = el("button.btn.klein", { id: "dienst-knopf", 
 
 async function statusHolen() {
   S = await invoke("status").catch(() => ({ aus: true }));
+  problemeNeu();
   if (S.aus) lageText = [T("Dienst aus"), T("Die KI bekommt nichts")];
   else if (S.fortschritt && S.fortschritt.laeuft) {
     const f = S.fortschritt;
     lageText = [T("Liest ein"), f.gesamt ? `${Math.round(f.fertig / f.gesamt * 100)} % · ${TF(f.text).split(/[:：]/)[0]}` : TF(f.text)];
   } else lageText = [T("Bereit"), S.suchmodell ? mName(S.suchmodell) + (S.geladen ? " · " + TF(S.geraet) : " " + T("· entladen")) : T("nur Stichwörter")];
   teileZeigen();
+  speicherZeigen();
+  problemZeigen();
   // the overview may have been built while the service was still starting: keep its numbers live
   if (!S.aus) for (const [k, v] of [[T("Notizen"), S.quellen?.wissen], [T("Chats"), S.quellen?.chat], [T("Abschnitte"), S.abschnitte], [T("Verbindungen"), S.verbindungen]]) {
     const b = $(`.kachel[data-k="${k}"] b`);
@@ -1049,16 +1224,18 @@ const RUHIG = matchMedia("(prefers-reduced-motion: reduce)");
 const svgEl = (tag, attr = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v); return e; };
 let neuro = new Map(), neuroBaender = [], neuroUeber = null, lageText = ["", ""], neuroZuletzt = 0;
 function lageZeigen() {
-  const box = $("#status .lage"), n = neuroUeber && neuro.get(neuroUeber);
-  $("b", box).textContent = n ? n.name : lageText[0];
-  $("span", box).textContent = n ? n.text : lageText[1];
+  const box = $("#status .lage"), n = neuroUeber && neuro.get(neuroUeber), p = PROBLEME[0];
+  const [oben, unten] = n ? [n.name, n.text] : p ? [p.titel, p.warten ? T("Geht von selbst weiter") : T("Hier beheben")] : lageText;
+  $("b", box).textContent = oben;
+  $("span", box).textContent = unten;
   box.title = n ? n.text : "";
 }
 function teileZeigen() {
   const dauer = s => s >= 86400 ? T("{0} Tagen", Math.floor(s / 86400)) : s >= 3600 ? T("{0} h", Math.floor(s / 3600)) : T("{0} min", Math.max(1, Math.floor(s / 60)));
   const liest = S.fortschritt && S.fortschritt.laeuft;
+  const problem = id => PROBLEME.find(p => p.id === id);
   const teile = [];
-  teile.push(S.aus ? ["dienst", "allgemein", T("Dienst"), "aus", T("Der Hintergrund-Dienst läuft nicht.")]
+  teile.push(S.aus ? ["dienst", "allgemein", T("Dienst"), problem("dienst") ? "rot" : "aus", T("Der Hintergrund-Dienst läuft nicht.")]
     : ["dienst", "allgemein", T("Dienst"), liest ? "arbeitet" : "ok", liest ? T("Liest gerade ein.") : T("Läuft seit {0} · Version {1}", dauer(S.laeuft_seit_s || 0), S.version || "")]);
   if (!S.aus) {
     const name = S.suchmodell ? mName(S.suchmodell) : "";
@@ -1069,7 +1246,7 @@ function teileZeigen() {
       : ["modell", "modelle", T("Modell"), "aus", T("{0} ist entladen und lädt bei der nächsten Frage.", name)]);
     if (S.suchmodell && E.nachsortieren) teile.push(["sortierer", "modelle", T("Nachsortierer"), S.nachsortierer ? "ok" : "aus", S.nachsortierer ? T("Geladen ({0}).", TF(S.nachsortierer)) : T("Entladen, lädt bei der nächsten Frage.")]);
     const lernt = E.lernen !== "aus" || E.verdichten !== "aus" || E.merksaetze !== false;
-    teile.push(["lernen", "lernen", T("Lernen"), !lernt ? "aus" : /^Fehler/i.test(S.helfer || "") ? "rot" : S.helfer_laeuft ? "arbeitet" : "ok", !lernt ? T("Lernen ist aus.") : TF(S.helfer || "Alles aktuell")]);
+    teile.push(["lernen", "lernen", T("Lernen"), !lernt ? "aus" : problem("lernen") ? (problem("lernen").warten ? "wartet" : "rot") : S.helfer_laeuft ? "arbeitet" : "ok", !lernt ? T("Lernen ist aus.") : problem("lernen") ? problem("lernen").titel : TF(S.helfer || "Alles aktuell")]);
     if (S.geteilt) teile.push(["server", "server", T("Server"), S.geteilt.fehler ? "rot" : "ok", S.geteilt.fehler ? T("{0} nicht erreichbar: {1}", S.geteilt.name, TF(S.geteilt.fehler)) : T("{0} ist verbunden.", S.geteilt.name)]);
   }
   const netz = $("#teile");
@@ -1082,8 +1259,9 @@ function teileZeigen() {
       const g = svgEl("g", { tabindex: 0, role: "button" }), titel = svgEl("title"), kreis = svgEl("circle", { class: "k", r });
       g.append(titel, svgEl("circle", { class: "fl", r: r + 4.5 }), kreis);
       const rein = () => { neuroUeber = id; lageZeigen(); }, raus = () => { if (neuroUeber === id) { neuroUeber = null; lageZeigen(); } };
-      g.addEventListener("click", () => zeigeBereich(wohin));
-      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zeigeBereich(wohin); } });
+      const hin = e => { e.preventDefault(); e.stopPropagation(); const p = PROBLEME.find(p => p.id === id); p ? zumProblem(p) : zeigeBereich(wohin); };
+      g.addEventListener("click", hin);
+      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") hin(e); });
       g.addEventListener("pointerenter", rein); g.addEventListener("focus", rein);
       g.addEventListener("pointerleave", raus); g.addEventListener("blur", raus);
       punkte.append(g);
@@ -1129,6 +1307,16 @@ hoeren("fortschritt", p => {
     const i = $(`.mz[data-n="${laedt}"] .leistebalken i`) || $(".leistebalken.wachs i");
     if (i && p.gesamt) i.style.width = Math.round(p.fertig / p.gesamt * 100) + "%";
   }
+  if (p.schritt === "lernmodell" && lernBox && p.gesamt) {
+    // the window was closed and opened again while it loads
+    if (lernLaedt !== p.text) { lernLaedt = p.text; lernmodellZeilen(); }
+    const i = $(".leistebalken i", lernBox);
+    if (i) i.style.width = Math.round(p.fertig / p.gesamt * 100) + "%";
+  }
+  if (p.schritt === "lernmodell_fertig") {
+    lernLaedt = null;
+    invoke("lage").then(l => { L = l; lernmodellNehmen(p.text); });
+  }
   if (p.schritt === "modell_fertig") {
     laedt = null;
     const f = nachLaden; nachLaden = null;
@@ -1138,7 +1326,8 @@ hoeren("fortschritt", p => {
 hoeren("fehler", t => {
   // the tutorial shows it on its page, where a message at the edge would cover the button
   if (imAssistent && lage === "laeuft") return einrichtungFehler(t);
-  melde(t, true);
+  melde(TF(t), true);
+  if (lernLaedt) { lernLaedt = null; lernmodellZeilen(); }
   if (laedt) { laedt = null; nachLaden = null; if (aktiv === "modelle") zeigeBereich("modelle"); }
 });
 
@@ -1150,5 +1339,6 @@ hoeren("fehler", t => {
     try { if (localStorage.getItem("ng_sprache") !== E.sprache) { localStorage.setItem("ng_sprache", E.sprache); location.reload(); return; } } catch { /* stay as we are */ }
   }
   if (TAURI && E.thema && E.thema !== THEMAWAHL) { THEMAWAHL = E.thema; try { localStorage.ng_thema = E.thema; } catch {} themaAnwenden(); }
+  if (TAURI && E.design && E.design !== DESIGN) { try { localStorage.ng_design = E.design; } catch {} designAnwenden(E.design); }
   if (E.eingerichtet) haupt(); else assistent();
 })();

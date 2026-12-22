@@ -19,7 +19,7 @@ static WORT3: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"[\wäöüÄÖÜß.
 
 #[derive(Serialize, Clone, Debug, serde::Deserialize)]
 pub struct Treffer {
-    /// Section number: Claude can fetch the whole section or note with it (tool `lesen`).
+    /// Section number: Claude can fetch the whole section or note with it (tool `read`).
     pub id: i64,
     /// Characters of the whole section (the snippet in `text` may be shorter).
     pub ganz: usize,
@@ -733,7 +733,7 @@ fn kopf(t: &Treffer) -> String {
     if t.art != "wissen" {
         klammer.push("Chat".into());
     } else if t.pfad.starts_with(crate::db::EIGEN) {
-        klammer.push("gemerkt".into());
+        klammer.push("remembered".into());
     }
     if let Some(s) = t.stand.as_deref().filter(|s| !s.is_empty()) {
         klammer.push(s.chars().take(10).collect());
@@ -780,20 +780,20 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
                 vag_kurz.push(mit_kurz(t));
             } else {
                 let l = text::laenge(&t.text);
-                let rest = if t.ganz > l + 40 { format!(" [{l} von {} Zeichen]", t.ganz) } else { String::new() };
+                let rest = if t.ganz > l + 40 { format!(" [{l} of {} characters]", t.ganz) } else { String::new() };
                 vag.push(format!("{}{rest}\n{}", kopf(t), text::sauber(&t.text)));
                 mit_text.push(t.id);
             }
         } else if t.nur_titel {
             kurz.push(mit_kurz(t));
         } else if f.gezeigt.is_some_and(|g| g.contains(&t.id)) {
-            kurz.push(format!("{} · schon gezeigt", kopf(t)));
+            kurz.push(format!("{} · already shown", kopf(t)));
         } else if bewertet && t.sicher < f.stark && !voll.is_empty() {
             kurz.push(mit_kurz(t));
         } else {
             let s = text::sauber(&t.text);
             let l = text::laenge(&t.text);
-            let rest = if t.ganz > l + 40 { format!(" [{l} von {} Zeichen]", t.ganz) } else { String::new() };
+            let rest = if t.ganz > l + 40 { format!(" [{l} of {} characters]", t.ganz) } else { String::new() };
             voll.push(format!("{}{rest}\n{s}", kopf(t)));
             mit_text.push(t.id);
         }
@@ -803,14 +803,14 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
         if !aus.is_empty() {
             aus.push_str("\n\n");
         }
-        aus.push_str(if kurz.iter().any(|k| k.contains('\n')) { "Auch passend (kurz):\n" } else { "Auch passend (nur Titel):\n" });
+        aus.push_str(if kurz.iter().any(|k| k.contains('\n')) { "Also relevant (short):\n" } else { "Also relevant (titles only):\n" });
         aus.push_str(&kurz.join("\n"));
     }
     if !vag.is_empty() || !vag_kurz.is_empty() {
         if !aus.is_empty() {
             aus.push_str("\n\n");
         }
-        aus.push_str(if vag.is_empty() && !vag_kurz.iter().any(|k| k.contains('\n')) { "Vielleicht passend (nicht sicher, nur Titel):\n" } else { "Vielleicht passend (nicht sicher):\n" });
+        aus.push_str(if vag.is_empty() && !vag_kurz.iter().any(|k| k.contains('\n')) { "Possibly relevant (not certain, titles only):\n" } else { "Possibly relevant (not certain):\n" });
         aus.push_str(&vag.join("\n\n"));
         if !vag.is_empty() && !vag_kurz.is_empty() {
             aus.push_str("\n");
@@ -820,9 +820,9 @@ pub fn als_text_mit(tr: &[Treffer], f: &Form) -> (String, Vec<i64>) {
     if f.hinweis && !tr.is_empty() {
         aus.push_str("\n\n");
         if f.weitere > 0 {
-            aus.push_str(&format!("{} weitere Treffer: erinnern mit ab={}. ", f.weitere, tr.iter().filter(|t| !t.nur_titel).count()));
+            aus.push_str(&format!("{} more hits: recall with offset={}. ", f.weitere, tr.iter().filter(|t| !t.nur_titel).count()));
         }
-        aus.push_str("Mehr Text: lesen(nr) = ganzer Abschnitt, umfang \"umfeld\", \"notiz\" oder \"gliederung\" (Überschriften einer langen Notiz mit ihren Nummern).");
+        aus.push_str("More text: read(number) = whole section, scope \"context\", \"note\" or \"outline\" (headings of a long note with their numbers).");
     }
     (aus, mit_text)
 }
@@ -902,11 +902,11 @@ pub fn lesen(con: &Connection, nr: i64, umfang: &str, max_zeichen: usize) -> Res
             }
         }
         let gesamt: i64 = zeilen.iter().map(|z| z.2).sum();
-        let mut t = format!("{titel} ({pfad}, {gesamt} Zeichen) – Gliederung:\n");
+        let mut t = format!("{titel} ({pfad}, {gesamt} characters) – outline:\n");
         for (id, u, l) in zeilen.iter().take(120) {
-            t.push_str(&format!("#{id} {} ({l} Zeichen)\n", if u.is_empty() { "(Anfang)" } else { u }));
+            t.push_str(&format!("#{id} {} ({l} characters)\n", if u.is_empty() { "(beginning)" } else { u }));
         }
-        t.push_str("Einen Teil holen: lesen(nr) mit der #Nummer.");
+        t.push_str("Fetch one part: read(number) with its #number.");
         return Ok(Some((pfad, t)));
     }
     let mut kopf = titel.clone();
@@ -940,7 +940,7 @@ pub fn lesen(con: &Connection, nr: i64, umfang: &str, max_zeichen: usize) -> Res
     let ganz = text::laenge(&koerper);
     let mut t = text::sauber(&koerper);
     if ganz > max_zeichen {
-        t = format!("{} …\n[gekürzt: {max_zeichen} von {ganz} Zeichen. Mit umfang=gliederung die Teile ansehen und einzeln lesen.]", text::anfang(&t, max_zeichen));
+        t = format!("{} …\n[shortened: {max_zeichen} of {ganz} characters. See the parts with scope=outline and read them one by one.]", text::anfang(&t, max_zeichen));
     }
     Ok(Some((pfad.clone(), format!("{kopf} ({}{})\n{t}", pfad, stand.map(|s| format!(", {}", s.chars().take(10).collect::<String>())).unwrap_or_default()))))
 }
@@ -991,18 +991,18 @@ pub fn bauteil(con: &Connection, name: &str) -> Result<serde_json::Value> {
     }
     let mut aus = serde_json::Map::new();
     if let Some((id, n)) = d {
-        aus.insert("ding".into(), n.into());
+        aus.insert("thing".into(), n.into());
         let mut st = con.prepare("SELECT DISTINCT eigenschaft || ' ' || wert FROM bauteile WHERE ding_id=?1 AND gueltig_bis IS NULL ORDER BY 1")?;
         let werte: Vec<String> = st.query_map([id], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
-        aus.insert("werte".into(), werte.into());
+        aus.insert("values".into(), werte.into());
         let mut st = con.prepare("SELECT alias FROM aliase WHERE ding_id=?1")?;
         let al: Vec<String> = st.query_map([id], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
-        aus.insert("stichwoerter".into(), al.into());
+        aus.insert("terms".into(), al.into());
     }
     let wert = LXC_VORN.replace(name.trim(), "").into_owned();
     let mut st = con.prepare("SELECT DISTINCT d.name FROM bauteile b JOIN dinge d ON d.id=b.ding_id WHERE b.wert=?1 ORDER BY 1 LIMIT 15")?;
     let wo: Vec<String> = st.query_map([wert], |r| r.get(0))?.collect::<rusqlite::Result<_>>()?;
-    aus.insert("wo_vorkommt".into(), wo.into());
+    aus.insert("found_in".into(), wo.into());
     Ok(aus.into())
 }
 
@@ -1017,14 +1017,14 @@ pub fn verbindungen(con: &Connection, name: &str) -> Result<serde_json::Value> {
     let liste = |sql: &str| -> Result<Vec<serde_json::Value>> {
         let mut st = con.prepare(sql)?;
         let v = st
-            .query_map([id], |r| Ok(serde_json::json!({"name": r.get::<_, String>(0)?, "art": r.get::<_, String>(1)?})))?
+            .query_map([id], |r| Ok(serde_json::json!({"name": r.get::<_, String>(0)?, "kind": r.get::<_, String>(1)?})))?
             .collect::<rusqlite::Result<_>>()?;
         Ok(v)
     };
     Ok(serde_json::json!({
-        "ding": n,
-        "zeigt_auf": liste("SELECT DISTINCT d.name, v.art FROM verbindungen v JOIN dinge d ON d.id=v.nach WHERE v.von=?1 AND v.gueltig_bis IS NULL")?,
-        "wird_verlinkt_von": liste("SELECT DISTINCT d.name, v.art FROM verbindungen v JOIN dinge d ON d.id=v.von WHERE v.nach=?1 AND v.gueltig_bis IS NULL")?,
+        "thing": n,
+        "links_to": liste("SELECT DISTINCT d.name, v.art FROM verbindungen v JOIN dinge d ON d.id=v.nach WHERE v.von=?1 AND v.gueltig_bis IS NULL")?,
+        "linked_from": liste("SELECT DISTINCT d.name, v.art FROM verbindungen v JOIN dinge d ON d.id=v.von WHERE v.nach=?1 AND v.gueltig_bis IS NULL")?,
     }))
 }
 
@@ -1075,12 +1075,12 @@ mod tests {
 
         let (t, mit) = als_text_mit(&[sicher.clone(), vag_titel.clone()], &form);
         assert!(t.starts_with("#1 Heizung (80 %)\nDie Therme"), "{t}");
-        assert!(t.ends_with("Vielleicht passend (nicht sicher, nur Titel):\n#2 Keller"), "{t}");
+        assert!(t.ends_with("Possibly relevant (not certain, titles only):\n#2 Keller"), "{t}");
         assert_eq!(mit, vec![1]);
 
         // nothing sure at all: the uncertain ones still come, clearly marked
         let (t, mit) = als_text_mit(&[vag_text, vag_titel], &form);
-        assert_eq!(t, "Vielleicht passend (nicht sicher):\n#3 Dach\nDie Rinne wird im Herbst gereinigt.\n#2 Keller");
+        assert_eq!(t, "Possibly relevant (not certain):\n#3 Dach\nDie Rinne wird im Herbst gereinigt.\n#2 Keller");
         assert_eq!(mit, vec![3]);
     }
 
@@ -1099,7 +1099,7 @@ mod tests {
         let voll = treffer(1, "Heizung", "Die Therme wird im Oktober gewartet.", 0.8);
         let kurz = Treffer { nur_titel: true, ..treffer(2, "Keller", &"Der Keller wird entfeuchtet. ".repeat(20), 0.4) };
         let (t, mit) = als_text_mit(&[voll, kurz], &form);
-        assert!(t.contains("Auch passend (kurz):\n#2 Keller (40 %)\n  Der Keller wird entfeuchtet."), "{t}");
+        assert!(t.contains("Also relevant (short):\n#2 Keller (40 %)\n  Der Keller wird entfeuchtet."), "{t}");
         let zeile = t.lines().last().unwrap();
         assert!(zeile.chars().count() <= KURZ_ZEICHEN + 3 && zeile.ends_with('…'), "{zeile}");
         assert_eq!(mit, vec![1], "a short text does not count as shown");

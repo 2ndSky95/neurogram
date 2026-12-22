@@ -1,0 +1,149 @@
+/* The designs to choose from under "General". Each one brings its colours for the dark and the light look, its
+   roundness and, where it has one, its own lettering. The standard design is basis.css itself and carries no name
+   on the page. The same rules colour the small previews in the settings (.dv), so a preview never shows anything
+   but the real thing. A new design: its two blocks here, a line in DESIGNS (gemeinsam.js) and its two texts. */
+
+/* What is derived from a colour has to be derived again wherever a design is set. */
+[data-design] {
+  --acc-10:color-mix(in srgb,var(--acc) 10%,transparent);
+  --acc-20:color-mix(in srgb,var(--acc) 20%,transparent);
+  --acc-30:color-mix(in srgb,var(--acc) 30%,transparent);
+  --acc-50:color-mix(in srgb,var(--acc) 50%,transparent);
+  --r2:8px; --grund:none; --titel:var(--ui);
+}
+
+/* ---------- Northern lights: night sky, green and violet glow ---------- */
+[data-design="nordlicht"] {
+  --bg:#08161c; --panel:#0b1e26; --card:rgba(140,230,220,.055); --card2:rgba(140,230,220,.12);
+  --bd:rgba(140,230,220,.13); --bd2:rgba(140,230,220,.26); --sunk:rgba(0,8,12,.36);
+  --tx:#e2f3f0; --dim:#8fb3b3; --faint:#668b8c;
+  --acc:#3fe0b0; --acc-ink:#04211a; --ok:#8be36b; --amb:#f2bd55; --red:#ff7d7d; --vio:#a596ff;
+  --band:#061116; --schwebe:#0e252e; --rolle:rgba(140,230,220,.16); --rolle2:rgba(140,230,220,.28); --knauf:#cfe6e2; --tief:#030c11;
+  --r:10px; --r2:14px;
+  --grund:radial-gradient(90% 60% at 88% -8%, rgba(63,224,176,.24), transparent 70%), radial-gradient(80% 55% at 35% -14%, rgba(124,104,255,.26), transparent 70%);
+}
+[data-design="nordlicht"][data-thema="hell"] {
+  --bg:#e0eeee; --panel:#cfe4e4; --card:rgba(255,255,255,.5); --card2:rgba(255,255,255,.82);
+  --bd:rgba(10,60,64,.15); --bd2:rgba(10,60,64,.3); --sunk:rgba(10,60,64,.07);
+  --tx:#0f2a2e; --dim:#3f6065; --faint:#5b7b80;
+  --acc:#08705a; --acc-ink:#fff; --ok:#357a18; --amb:#8f5c00; --red:#bd2f2f; --vio:#5f45c4;
+  --band:#c0d9d9; --schwebe:#eef7f6; --rolle:rgba(10,60,64,.18); --rolle2:rgba(10,60,64,.32); --knauf:#fff; --tief:#dceaea;
+  --grund:radial-gradient(90% 60% at 88% -8%, rgba(20,170,130,.26), transparent 70%), radial-gradient(80% 55% at 35% -14%, rgba(124,104,255,.2), transparent 70%);
+}
+
+/* ---------- Paper: warm, book lettering, hardly rounded ---------- */
+[data-design="papier"] {
+  --bg:#211b16; --panel:#2a221b; --card:rgba(255,226,190,.05); --card2:rgba(255,226,190,.11);
+  --bd:rgba(255,226,190,.13); --bd2:rgba(255,226,190,.25); --sunk:rgba(0,0,0,.24);
+  --tx:#f0e6d8; --dim:#b8a896; --faint:#8f806f;
+  --acc:#e59a5c; --acc-ink:#2a1505; --ok:#a3bf6b; --amb:#e8c04a; --red:#f0806c; --vio:#c79ad0;
+  --band:#1a1511; --schwebe:#30271f; --rolle:rgba(255,226,190,.15); --rolle2:rgba(255,226,190,.27); --knauf:#e6dac9; --tief:#17120e;
+  --r:3px; --r2:4px;
+  --titel:Georgia,Cambria,"Noto Serif","DejaVu Serif",serif;
+}
+[data-design="papier"][data-thema="hell"] {
+  --bg:#f5eddd; --panel:#eae0ca; --card:rgba(255,253,247,.72); --card2:#fffdf7;
+  --bd:rgba(84,58,26,.18); --bd2:rgba(84,58,26,.34); --sunk:rgba(84,58,26,.07);
+  --tx:#33271b; --dim:#69573f; --faint:#857158;
+  --acc:#a23f1c; --acc-ink:#fff; --ok:#4c701a; --amb:#8f5c00; --red:#b52a2a; --vio:#7d4287;
+  --band:#ddd0b6; --schwebe:#fbf5e8; --rolle:rgba(84,58,26,.2); --rolle2:rgba(84,58,26,.34); --knauf:#fff; --tief:#f1e8d6;
+}
+
+/* ---------- Neon: violet night, pink light ---------- */
+[data-design="neon"] {
+  --bg:#120a24; --panel:#1a0e33; --card:rgba(190,120,255,.075); --card2:rgba(190,120,255,.17);
+  --bd:rgba(190,120,255,.22); --bd2:rgba(190,120,255,.42); --sunk:rgba(5,0,18,.42);
+  --tx:#f4ecff; --dim:#b3a0d8; --faint:#8a77b4;
+  --acc:#ff4fd0; --acc-ink:#2b0020; --ok:#3ef0c0; --amb:#ffc93c; --red:#ff6f7d; --vio:#6fd8ff;
+  --band:#0d0719; --schwebe:#22123f; --rolle:rgba(190,120,255,.22); --rolle2:rgba(190,120,255,.4); --knauf:#e4d6fb; --tief:#090414;
+  --r:7px; --r2:10px;
+  --grund:linear-gradient(200deg, rgba(255,79,208,.17), transparent 42%), linear-gradient(20deg, rgba(70,130,255,.17), transparent 46%);
+}
+[data-design="neon"][data-thema="hell"] {
+  --bg:#eee4fa; --panel:#e0d1f4; --card:rgba(255,255,255,.52); --card2:rgba(255,255,255,.84);
+  --bd:rgba(80,20,140,.17); --bd2:rgba(80,20,140,.34); --sunk:rgba(80,20,140,.07);
+  --tx:#26103f; --dim:#5c4482; --faint:#7a639e;
+  --acc:#b0108a; --acc-ink:#fff; --ok:#08704f; --amb:#8c5800; --red:#bd2440; --vio:#1f62b8;
+  --band:#d3c1ec; --schwebe:#f7f1fd; --rolle:rgba(80,20,140,.2); --rolle2:rgba(80,20,140,.34); --knauf:#fff; --tief:#e9def6;
+  --grund:linear-gradient(200deg, rgba(255,79,208,.2), transparent 42%), linear-gradient(20deg, rgba(70,130,255,.18), transparent 46%);
+}
+
+/* ---------- Cherry blossom: soft and round ---------- */
+[data-design="kirschbluete"] {
+  --bg:#2a2024; --panel:#34272c; --card:rgba(255,205,218,.065); --card2:rgba(255,205,218,.14);
+  --bd:rgba(255,205,218,.12); --bd2:rgba(255,205,218,.25); --sunk:rgba(20,6,12,.28);
+  --tx:#f8eaee; --dim:#c4a9b2; --faint:#9a808a;
+  --acc:#ffa3b8; --acc-ink:#3d101d; --ok:#8fd6a4; --amb:#f3c46c; --red:#ff8a80; --vio:#cdb0ff;
+  --band:#22191d; --schwebe:#3b2d33; --rolle:rgba(255,205,218,.17); --rolle2:rgba(255,205,218,.3); --knauf:#f2dfe4; --tief:#1c1418;
+  --r:14px; --r2:18px;
+}
+[data-design="kirschbluete"][data-thema="hell"] {
+  --bg:#fcf0f3; --panel:#f7e0e6; --card:rgba(255,255,255,.75); --card2:#fff;
+  --bd:rgba(140,50,80,.14); --bd2:rgba(140,50,80,.28); --sunk:rgba(140,50,80,.06);
+  --tx:#3b1d27; --dim:#785460; --faint:#94707c;
+  --acc:#b8375c; --acc-ink:#fff; --ok:#2a7748; --amb:#925c00; --red:#bf2f2b; --vio:#7a48b8;
+  --band:#efd0d9; --schwebe:#fff7f9; --rolle:rgba(140,50,80,.18); --rolle2:rgba(140,50,80,.32); --knauf:#fff; --tief:#f8e8ec;
+}
+
+/* ---------- Contrast: easiest to read ---------- */
+[data-design="kontrast"] {
+  --bg:#000; --panel:#000; --card:#0c0c0c; --card2:#262626;
+  --bd:#6e6e6e; --bd2:#a8a8a8; --sunk:#000;
+  --tx:#fff; --dim:#dcdcdc; --faint:#b8b8b8;
+  --acc:#ffd60a; --acc-ink:#000; --ok:#4dff9a; --amb:#ffae42; --red:#ff8f8f; --vio:#d3b8ff;
+  --band:#000; --schwebe:#0c0c0c; --rolle:#8a8a8a; --rolle2:#c4c4c4; --knauf:#fff; --tief:#000;
+  --r:4px; --r2:5px;
+}
+[data-design="kontrast"][data-thema="hell"] {
+  --bg:#fff; --panel:#fff; --card:#fff; --card2:#e6e6e6;
+  --bd:#767676; --bd2:#4a4a4a; --sunk:#f4f4f4;
+  --tx:#000; --dim:#2e2e2e; --faint:#4f4f4f;
+  --acc:#0036b0; --acc-ink:#fff; --ok:#005c2c; --amb:#6e4400; --red:#a80000; --vio:#4c1d95;
+  --band:#fff; --schwebe:#fff; --rolle:#767676; --rolle2:#4a4a4a; --knauf:#fff; --tief:#fff;
+}
+
+/* ---------- what a design changes beyond colours ---------- */
+:root[data-design] body { background:var(--grund), var(--bg); }
+:root[data-design] :is(h1, h2, .marke, .dok h3, .dok h4) { font-family:var(--titel); }
+:root[data-design] :is(.opt, .karte, .kachel, .kz, .tr, .modell, .mz, .wahl, .stufe, .wz, .kteil, .ort, .ortseite, .knoten, .aufgabe, .dialog, .fernform, .dblock,
+  .fakten div, .ablauf li, .mehr > summary, .grosse-oeffner button, .bilanz > div) { border-radius:var(--r2); }
+
+/* neon: what is chosen glows */
+:root[data-design="neon"]:not([data-thema="hell"]) :is(.btn.pri, .schalter.an, .leiste nav button.an, .mz.an, .stufe.an, .designwahl button.an) { box-shadow:0 0 16px var(--acc-30); }
+:root[data-design="neon"]:not([data-thema="hell"]) .marke .ico { filter:drop-shadow(0 0 6px var(--acc)); }
+
+/* cherry blossom: buttons are pills */
+:root[data-design="kirschbluete"] :is(.btn, .segment, .segment button, .umschalter, .umschalter button, .chip, .tag, .tag2, .marke-klein, .zahl) { border-radius:99px; }
+
+/* contrast: the chosen entry has a border, not only a tint, and links are underlined */
+:root[data-design="kontrast"] :is(.leiste nav button.an, .segment button.an) { box-shadow:inset 0 0 0 2px var(--acc); }
+:root[data-design="kontrast"] .dok .link { text-decoration:underline; }
+:root[data-design="kontrast"] :is(button, input, select, textarea, summary, [tabindex]):focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+
+/* the graph window: its glass panes follow the design (the background --tief is set in grafik.html) */
+:root[data-design] :is(#zieh, #zahnrad:not(:hover), #fzu:not(:hover)) { background:color-mix(in srgb, var(--schwebe) 72%, transparent); border-color:var(--bd2); color:var(--dim); }
+:root[data-design] .menue { background:color-mix(in srgb, var(--schwebe) 96%, transparent); border-color:var(--bd2); }
+:root[data-design] .feld { background:color-mix(in srgb, var(--schwebe) 93%, transparent); border-color:var(--bd2); }
+
+/* ---------- choosing, under "General" ---------- */
+.designs { display:flex; flex-direction:column; gap:10px; padding:12px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
+:root[data-design] .designs { border-radius:var(--r2); }
+/* six in a row, or two rows of three: never one alone */
+.designwahl { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:10px; }
+@media (max-width:1080px) { .designwahl { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+.designwahl button { display:flex; flex-direction:column; gap:7px; min-width:0; padding:6px 6px 8px; background:none; border:1px solid var(--bd); border-radius:var(--r); color:var(--tx); font:inherit; text-align:start; cursor:pointer; transition:border-color .15s, background .15s; }
+.designwahl button.an { border-color:var(--acc); background:var(--acc-10); box-shadow:0 0 0 1px var(--acc); }
+.designwahl button:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+@media (hover:hover) { .designwahl button:not(.an):hover { border-color:var(--acc-50); } }
+.designwahl .dn { display:flex; flex-direction:column; padding:0 4px; min-width:0; }
+.designwahl .dn span { font-size:12px; color:var(--dim); }
+/* the preview: a tiny window drawn in the colours of its own design */
+.dv { height:74px; display:flex; overflow:hidden; border:1px solid var(--bd2); border-radius:min(var(--r2), 10px); background:var(--grund), var(--bg); color:var(--tx); }
+.dv > i { width:27%; flex:none; background:var(--panel); border-inline-end:1px solid var(--bd); display:flex; flex-direction:column; gap:5px; padding:9px 6px; }
+.dv > i b { height:4px; border-radius:2px; background:var(--faint); }
+.dv > i b:first-child { background:var(--acc); width:70%; }
+.dv > div { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; padding:6px 8px; }
+.dv strong { font:600 13px/1.2 var(--titel); }
+.dv > div > span { flex:1; display:flex; align-items:center; justify-content:space-between; gap:6px; padding:0 7px; background:var(--card); border:1px solid var(--bd); border-radius:min(var(--r2), 10px); }
+.dv > div > span b { height:4px; width:45%; border-radius:2px; background:var(--dim); }
+.dv > div > span em { height:10px; width:22px; border-radius:min(var(--r), 5px); background:var(--acc); }

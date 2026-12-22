@@ -13,7 +13,7 @@
   <a href="https://github.com/2ndSky95/neurogram/releases/latest"><img src="https://img.shields.io/github/v/release/2ndSky95/neurogram?label=version&color=6f42c1" alt="Aktuelle Version"></a>
   <a href="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml"><img src="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml/badge.svg" alt="Bau"></a>
   <img src="https://img.shields.io/badge/programm-Windows%20%7C%20Linux%20%7C%20macOS-0078d4" alt="Windows, Linux, macOS">
-  <img src="https://img.shields.io/badge/server-Docker%20%7C%20Linux%20%7C%20ARM64-e95420" alt="Server: Docker, Linux, ARM64">
+  <img src="https://img.shields.io/badge/server-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Docker-e95420" alt="Server: Windows, Linux, macOS, Docker">
   <img src="https://img.shields.io/badge/sprachen-27-1f9d8a" alt="27 Sprachen">
   <img src="https://img.shields.io/badge/lizenz-MIT-2ea44f" alt="Lizenz MIT">
 </p>
@@ -88,7 +88,7 @@ Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum
 | **Linux x86_64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.rpm) |
 | **Linux ARM64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.rpm) |
 | **macOS (Apple Silicon)** | [.dmg](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-macos-arm64.dmg) |
-| **Server** | [Docker](#mit-docker) oder als Programm für [Linux x86_64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-x86_64.tar.gz), [Linux ARM64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-aarch64.tar.gz) und [macOS](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-macos-arm64.tar.gz) |
+| **Server** (ein Gedächtnis für mehrere Geräte oder ein Team) | Windows: [Setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) · Linux und Mac: [eine Zeile](#server-einrichten) · [Docker](#mit-docker) |
 
 Voraussetzungen, Speicherorte und Deinstallation stehen unter [Installation](#installation). Was sich geändert hat, steht bei den [Versionen](https://github.com/2ndSky95/neurogram/releases) und in der [Änderungsliste](CHANGELOG.md) (englisch).
 
@@ -115,22 +115,19 @@ Installiere Neurogram, ein Langzeitgedächtnis für Claude Code, auf diesem Wind
 </details>
 
 <details>
-<summary><b>Server auf einem Linux-Rechner mit Docker einrichten</b></summary>
+<summary><b>Server auf einem Linux-Rechner oder Mac einrichten</b></summary>
 
 ```text
 Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine Geräte oder mein Team).
 
-1. Prüfe, ob Docker und Docker Compose vorhanden sind. Fehlt etwas, sag es mir und
-   installiere nichts ungefragt.
-2. Klone https://github.com/2ndSky95/neurogram nach /opt/neurogram und starte dort
-   "docker compose up -d --build".
-3. Warte, bis "docker compose ps" den Zustand "healthy" zeigt.
-4. Lies mit "docker compose logs neurogram" den ersten Zugangsschlüssel (beginnt mit ng_)
-   und zeig ihn mir genau einmal. Er gehört der Verwaltung.
-5. Frag mich, welche Geräte oder Personen Zugang bekommen sollen, und lege je einen eigenen an:
-   docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
-6. Nenne mir die Adresse für Einstellungen → Erweitert → Server (http://<IP>:47800) und weise mich
-   darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
+1. Lies https://github.com/2ndSky95/neurogram/blob/main/server/installieren.sh und sag mir kurz, was es tut.
+2. Sag mir dann diese Zeile, damit ich sie selbst im Terminal ausführe
+   (sie fragt nach meinem Passwort und zeigt am Ende Adresse und Schlüssel):
+   curl -fsSL https://raw.githubusercontent.com/2ndSky95/neurogram/main/server/installieren.sh | sudo bash
+3. Prüfe danach mit "curl http://127.0.0.1:47800/gesund", ob der Server läuft.
+4. Erklär mir, wie ich mit "sudo neurogram-server" für jedes Gerät und jeden Kollegen
+   einen eigenen Schlüssel anlege.
+5. Weise mich darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
 
 </details>
@@ -147,7 +144,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 - **Läuft durch:** Verliert die Grafikkarte die Modelle (Treiber-Update, Ruhezustand), lädt der Dienst sie selbst neu, notfalls auf dem Prozessor.
 - **Bekannte Werte zuerst:** Fragt die Nachricht nach Adresse, Nummer oder Version eines bekannten Dings, steht der Wert als eine Zeile ganz oben.
 - **Wählbare Suchmodelle:** Katalog mit Modellen mehrerer Hersteller für schwache und starke Rechner, dazu jede OpenAI-kompatible Schnittstelle (Ollama, LM Studio, NVIDIA, Mistral, OpenAI und andere). Siehe [Suchmodelle](#suchmodelle).
-- **MCP-Werkzeuge:** `erinnern`, `lesen` (ein Treffer oder eine ganze Notiz über ihren Namen, auch nur die Gliederung einer langen Notiz), `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`.
+- **MCP-Werkzeuge:** `recall` (suchen), `read` (ein Treffer oder eine ganze Notiz über ihren Namen, auch nur die Gliederung einer langen Notiz), `remember` (merken), `change` (ändern), `delete` (löschen), `facts` (was über ein Gerät oder einen Wert bekannt ist), `connections` (Verbindungen), `reindex` (neu einlesen). Bis 0.6.6 hatten sie deutsche Namen (`erinnern`, `lesen`, `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`); Aufrufe damit funktionieren weiter.
 
 **Wissen**
 
@@ -156,7 +153,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 - **Datenbank statt Markdown:** Auf Wunsch wird die Wissensdatei zum Original. Die KI schreibt dann direkt hinein. Siehe [unten](#wissen-in-der-datenbank-statt-in-markdown).
 - **Lernt von selbst, ohne KI:** Sagst du in einem Gespräch, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das kostet keine Token und braucht kein Konto.
 - **Kern, der sich selbst füllt:** Zu Beginn jeder Sitzung bekommt die KI das Wichtigste: deine festen Zeilen, deine Wünsche und Korrekturen, eine Landkarte des Gedächtnisses und was sich zuletzt geändert hat. Jeder Teil lässt sich abschalten, der Platz ist begrenzt.
-- **Lernen mit KI (optional):** Ein Schreiber (Claude oder ein eigenes Modell) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar.
+- **Lernen mit KI (optional):** Ein Schreiber (Claude oder ein Modell auf dem eigenen Rechner) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar. Ab Werk aus. Das Modell für den eigenen Rechner (Qwen 3.5 mit 4 oder 9 Milliarden Parametern, 2,7 oder 5,7 GB, Apache 2.0) lädt Neurogram selbst und startet es mit [llama.cpp](https://github.com/ggml-org/llama.cpp), nur solange es lernt; Token braucht es keine. Mit Claude verbraucht es Kontingent: Vor dem Einschalten steht da, wie viel ungefähr, danach jeder Lauf mit seinen Token.
 - **Verlauf:** Die Übersicht zeigt pro Tag oder pro Monat, wie oft gesucht wurde, wie viele Token geliefert und gegenüber ganzen Notizen gespart wurden und was neu ins Gedächtnis kam.
 - **Schutz sensibler Daten:** Passwörter, Schlüssel und Token werden beim Einlesen entfernt.
 - **Alles rücknehmbar:** Was die KI oder Neurogram eingetragen, geändert oder gelöscht hat, steht unter „Gelernt" und lässt sich zurücknehmen.
@@ -178,9 +175,10 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 - **27 Sprachen:** Die Fenster folgen der Sprache des Systems, sonst Englisch, und lassen sich umstellen. Die Übersetzungen sind maschinell erstellt; Korrekturen sind willkommen (`werkzeug/sprachen/`).
 - **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
+- **Designs:** Neurogram, Nordlicht, Papier, Neon, Kirschblüte und Kontrast, jedes dunkel und hell.
 - **Sicherung:** Unter *Allgemein* wählst du einen Ordner, und Neurogram schreibt einmal am Tag eine vollständige, geprüfte Kopie der Wissensdatei hinein, während es weiterläuft. Die neuesten 1 bis 7 Kopien bleiben. Lege den Ordner dorthin, wo deine eigene Datensicherung ihn mitnimmt.
 - **Updates:** Neurogram fragt einmal am Tag bei GitHub nach einer neuen Version und zeigt sie unter *Allgemein*. Unter Windows lädt ein Klick den Installer, prüft ihn gegen die Prüfsumme der Version und installiert ihn. Abschaltbar.
-- **Macht Platz:** Läuft ein Spiel oder ein Vollbild-Programm und die KI fragt nichts, gibt Neurogram Arbeitsspeicher und Grafikspeicher frei. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.
+- **Macht Platz:** Neurogram zeigt, wie viel Grafikspeicher es belegt, und gibt ihn auf Klick frei. Läuft ein Spiel (auch im Fenster) oder ein Vollbild-Programm und die KI fragt nichts, macht es von selbst Platz. Ist beim Spielstart noch ein KI-Werkzeug offen, erinnert ein kurzer Hinweis daran (abschaltbar). Anzeige, Spiele-Erkennung und Hinweis gibt es unter Windows. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.
 
 ## Suchmodelle
 
@@ -226,7 +224,7 @@ Bei einem Cloud-Anbieter gehen alle Abschnitte einmal zum Umrechnen dorthin, dan
 
 ## KI-Werkzeuge
 
-Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf dem Rechner findet, und verbindet sie mit einem Schalter. Auf Linux und macOS geht dasselbe mit `ngr verbinden`. Neurogram ändert in den Dateien der Werkzeuge nur den eigenen Eintrag und nimmt ihn beim Trennen wieder heraus.
+Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf dem Rechner findet, und verbindet sie mit einem Schalter. Auf Linux und macOS geht dasselbe mit `ngr connect`. Neurogram ändert in den Dateien der Werkzeuge nur den eigenen Eintrag und nimmt ihn beim Trennen wieder heraus.
 
 | Werkzeug | Werkzeuge (MCP) | Automatisches Einblenden | Eintrag in |
 |---|---|---|---|
@@ -239,9 +237,9 @@ Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf 
 | GitHub Copilot (Befehlszeile und Agenten in VS Code) | ja | – | `~/.copilot/mcp-config.json` |
 | OpenCode | ja | – | `~/.config/opencode/opencode.json` (neues und älteres Format) |
 | VS Code (eigene Datei), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
-| Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr verbinden` |
+| Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr connect` |
 
-Ohne automatisches Einblenden schlägt die KI selbst nach (`erinnern`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
+Ohne automatisches Einblenden schlägt die KI selbst nach (`recall`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
 
 Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihrer Dokumentation angebunden (Stand Dezember 2026) und noch nicht an echten Installationen erprobt; Rückmeldungen sind willkommen.
 
@@ -279,8 +277,8 @@ An jeder [Version](https://github.com/2ndSky95/neurogram/releases) hängen Paket
 
 ```bash
 sudo apt install ./Neurogram-linux-x86_64.deb     # Fedora: sudo dnf install ./Neurogram-linux-x86_64.rpm
-ngr verbinden                                     # zeigt die gefundenen KI-Werkzeuge
-ngr verbinden claude                              # oder codex, gemini, cursor …
+ngr connect                                     # zeigt die gefundenen KI-Werkzeuge
+ngr connect claude                              # oder codex, gemini, cursor …
 ```
 
 - Das macOS-Paket ist nicht bei Apple beglaubigt. Beim ersten Start: Rechtsklick auf das Programm → *Öffnen*.
@@ -299,6 +297,43 @@ Der Server ist derselbe Dienst wie im Programm, nur übers Netz erreichbar und m
 | Eigene Notizen | mit einem Klick hochladen (*Notizen hochladen*) | werden nie hochgeladen |
 
 Treffer vom Server sind als solche markiert. Fällt er aus, läuft die eigene Suche normal weiter, und Gemerktes bleibt auf dem Gerät.
+
+### Server einrichten
+
+Der Server läuft auf einem Rechner, der eingeschaltet bleibt: ein Büro-PC, ein Mac mini, ein Raspberry Pi oder ein richtiger Server. Alle anderen brauchen nur das normale Programm.
+
+**Windows 10, 11 und Windows Server:** [Neurogram-Server-Setup.exe](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) herunterladen und doppelklicken. Das Setup ist nicht signiert; meldet Windows deshalb „Der Computer wurde durch Windows geschützt“, auf *Weitere Informationen → Trotzdem ausführen* klicken.
+
+**Linux und Mac (Apple-Chip):** Terminal öffnen, diese Zeile einfügen und das Passwort des Rechners eingeben:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/2ndSky95/neurogram/main/server/installieren.sh | sudo bash
+```
+
+Am Ende stehen die **Adresse** und dein **Schlüssel** da. Beides im Programm unter *Einstellungen → Erweitert → Server* eintragen, fertig. Der Server startet ab jetzt mit dem Rechner von selbst.
+
+**Kollegen und weitere Geräte dazunehmen:** Jeder bekommt einen eigenen Schlüssel. Dafür gibt es auf dem Server ein kleines Menü:
+
+| | Menü öffnen | Aktualisieren | Entfernen |
+|---|---|---|---|
+| Windows | Startmenü → *Neurogram-Server verwalten* | neues Setup ausführen | *Windows-Einstellungen → Apps* |
+| Linux und Mac | `sudo neurogram-server` | im Menü | im Menü |
+
+Wissen und Zugänge bleiben beim Aktualisieren und beim Entfernen erhalten.
+
+<details>
+<summary>Was dabei eingerichtet wird</summary>
+
+| | Windows | Linux | macOS |
+|---|---|---|---|
+| Programm | `C:\Program Files\Neurogram-Server` | `/usr/local/libexec/neurogram-server` | `/usr/local/libexec/neurogram-server` |
+| Daten (nur für Verwalter lesbar) | `C:\ProgramData\Neurogram-Server` | `/var/lib/neurogram` | `/usr/local/var/neurogram` |
+| Startet als | Aufgabe `Neurogram-Server`, Konto LocalService | systemd-Dienst `neurogram-server`, eigener Benutzer | launchd-Dienst, eigener Benutzer |
+| Firewall | offen nur für private Netze | ufw und firewalld: offen nur für private Netze | für dieses Programm offen |
+
+Auf Linux-Systemen mit glibc älter als 2.39 (Ubuntu 22.04, Debian 12) richtet dieselbe Zeile den Server in Docker ein. Beim ersten Einrichten auf Linux und Mac lassen sich Name, Port und Suchmodell mitgeben: `… | sudo NEUROGRAM_NAME=Büro NEUROGRAM_PORT=47900 bash`.
+
+</details>
 
 ### Mit Docker
 
@@ -319,51 +354,25 @@ Einstellungen stehen in [`compose.yaml`](compose.yaml):
 
 Alle Daten liegen im Volume `neurogram-daten` (Wissensdatei, Zugänge, Suchmodell, Protokoll).
 
-### Als Programm
+### Von Hand
 
-Fertige Dateien für Linux (x86_64 und ARM64, zum Beispiel Raspberry Pi 5) und macOS (Apple Silicon) hängen an jeder [Version](https://github.com/2ndSky95/neurogram/releases). Die Linux-Dateien brauchen glibc 2.39 oder neuer (Ubuntu 24.04, Debian 13, aktuelles Raspberry Pi OS); auf älteren Systemen Docker nehmen.
-
-```bash
-tar xzf ngr-linux-x86_64.tar.gz
-NEUROGRAM_DATEN=/var/lib/neurogram ./ngr server --name Zuhause
-```
-
-Unter Windows genügt `ngr.exe server --name Zuhause` aus dem Programmordner.
-
-<details>
-<summary>Beispiel für einen systemd-Dienst</summary>
-
-```ini
-[Unit]
-Description=Neurogram-Server
-After=network-online.target
-
-[Service]
-User=neurogram
-Environment=NEUROGRAM_DATEN=/var/lib/neurogram
-ExecStart=/usr/local/bin/ngr server --name Zuhause
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-</details>
+Die Dateien `ngr-….tar.gz` für Linux und macOS hängen an jeder [Version](https://github.com/2ndSky95/neurogram/releases): entpacken und `NEUROGRAM_DATEN=<ordner> ./ngr server --name Zuhause` starten. Unter Windows geht dasselbe mit der `ngr.exe` aus dem Programmordner.
 
 ### Zugänge und Rollen
 
-Jedes Gerät und jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck.
+Jedes Gerät und jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck. Am einfachsten geht es über das Menü, auf Linux und Mac auch direkt:
 
 ```bash
-ngr zugang neu laptop schreiben    # mit Docker: docker compose exec neurogram ngr zugang …
-ngr zugang liste
-ngr zugang weg laptop
+sudo neurogram-server neu laptop schreiben    # mit Docker: docker compose exec neurogram ngr access add laptop write
+sudo neurogram-server liste
+sudo neurogram-server weg laptop
 ```
 
 | Rolle | Darf |
 |---|---|
-| `lesen` | suchen und lesen |
-| `schreiben` | zusätzlich Notizen anlegen, ändern, löschen und von einem Gerät hochladen |
-| `verwalten` | zusätzlich Kernregeln setzen, neu einlesen, Einträge zurücknehmen |
+| `read` (lesen) | suchen und lesen |
+| `write` (schreiben) | zusätzlich Notizen anlegen, ändern, löschen und von einem Gerät hochladen |
+| `manage` (verwalten) | zusätzlich Kernregeln setzen, neu einlesen, Einträge zurücknehmen |
 
 Wer etwas geschrieben hat, legt der Server anhand des Schlüssels fest, nicht die Anfrage.
 
@@ -383,7 +392,7 @@ wissen.example.de {
 
 ### Sicherung
 
-Zu sichern ist der Datenordner (`/daten` im Container). Für eine saubere Kopie den Server kurz anhalten: `docker compose stop`, Ordner kopieren, `docker compose start`.
+Zu sichern ist der Datenordner (siehe *Was dabei eingerichtet wird*, mit Docker `/daten` im Container). Für eine saubere Kopie den Server vorher kurz anhalten, mit Docker zum Beispiel `docker compose stop`, Ordner kopieren, `docker compose start`.
 
 ## Wissen in der Datenbank statt in Markdown
 
@@ -392,7 +401,7 @@ Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Ein
 | | Notiz-Ordner (Standard) | Datenbank |
 |---|---|---|
 | Original | die Markdown-Dateien | die Wissensdatei `.ng` |
-| Claude schreibt | nur eigene Notizen | jede Notiz, direkt und gezielt (`aendern`) |
+| Claude schreibt | nur eigene Notizen | jede Notiz, direkt und gezielt (`change`) |
 | Token beim Schreiben | ganze Datei lesen und schreiben | nur die geänderte Stelle |
 | Markdown-Dateien | werden laufend eingelesen | bleiben unberührt liegen, werden nicht mehr gelesen |
 
@@ -404,19 +413,21 @@ Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Ein
 
 ## Befehlszeile
 
+Bis Version 0.6.6 hießen die Befehle deutsch (`ngr verbinden`, `ngr zugang neu` …). Sie funktionieren weiter.
+
 ```text
-ngr status                           Zustand des Dienstes
-ngr suche "frage"                    Suche testen
-ngr einlesen [--neu]                 Einlesen anstoßen (--neu: komplett neu)
-ngr einstellen notizen=D:\Notizen    Einstellung ändern
-ngr modell <name> [--holen]          Ein Suchmodell laden und prüfen
-ngr katalog                          Namen aller ladbaren Modelle
-ngr verbinden [werkzeug] [--hooks] [--hinweis]    KI-Werkzeuge zeigen oder eines verbinden
-ngr trennen <werkzeug>               Eintrag wieder herausnehmen
-ngr claude ein|aus                   Claude-Code-Anbindung an- oder abmelden
-ngr server [--port 47800] [--name Zuhause]    Server starten
-ngr zugang neu <name> <rolle> | liste | weg <name>
-ngr beenden                          Dienst und Fenster beenden
+ngr status                                       Zustand des Dienstes
+ngr search "frage"                               Suche testen
+ngr index [--full]                               Einlesen anstoßen (--full: komplett neu)
+ngr set notes=D:\Notizen                         Einstellung ändern
+ngr model <name> [--download]                    Ein Suchmodell laden und prüfen
+ngr catalog                                      Namen aller ladbaren Modelle
+ngr connect [werkzeug] [--hooks] [--note]        KI-Werkzeuge zeigen oder eines verbinden
+ngr disconnect <werkzeug>                        Eintrag wieder herausnehmen
+ngr claude on|off                                Claude-Code-Anbindung an- oder abmelden
+ngr server [--port 47800] [--name Zuhause] [--data <ordner>]   Server starten
+ngr access add <name> <rolle> | list | remove <name>
+ngr stop                                         Dienst und Fenster beenden
 ```
 
 ## Leistung
@@ -425,7 +436,7 @@ ngr beenden                          Dienst und Fenster beenden
 
 | Kennzahl | 0.2 | 0.6.6 |
 |---|---|---|
-| Token je Suche mit `erinnern` | im Mittel 300 (166–416) | im Mittel 521 (347–739) |
+| Token je Suche mit `recall` | im Mittel 300 (166–416) | im Mittel 521 (347–739) |
 | Treffer mit Text je Suche (Standard) | 3 | 5, dazu bis zu 3 kurze |
 | Genaue Antwort im gelieferten Text, 20 Fragen | 14 / 20 | 19 / 20 |
 | Dasselbe ohne Suchmodell (nur Wortsuche) | 13 / 20 | 14 / 20 |
@@ -478,6 +489,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 | `kern/` | Dienst, Suche, Einlesen, Server, Anbindung der KI-Werkzeuge (`ngr`) |
 | `app/` | Fenster (Tauri): Einstellungen, Reader, Grafik, Live-Hintergrund |
 | `setup-huelle/` | Oberfläche des Installers |
+| `server/` | Einrichten des Servers: Skript für Linux und macOS, Setup für Windows |
 | `werkzeug/` | Modell-Export, Server-Selbsttest, Leistungsmessung, Bau-Helfer für Linux und macOS |
 
 ## Datenschutz
@@ -486,7 +498,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 - **Online-Suchmodell** (nur wenn gewählt): Texte und Fragen gehen an den gewählten Anbieter.
 - **Server** (nur wenn verbunden): Fragen gehen an den eigenen Server. Als *Team* wird das eigene Wissen nie hochgeladen, und geschrieben wird dort nur auf ausdrücklichen Wunsch. Als *Meine Geräte* landet Gemerktes dort; Notizen nur, wenn man sie hochlädt.
 - **KI-Werkzeuge:** Neurogram trägt in deren Einstellungen nur den eigenen Eintrag ein und lässt eine Datei unberührt, die es nicht sicher lesen kann.
-- **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude-Konto des Benutzers oder ein eigenes Modell.
+- **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude-Konto des Benutzers, ein Modell, das Neurogram auf diesem Rechner startet, oder eine selbst gewählte Adresse.
 - Zugangsschlüssel werden unter Windows mit dem Windows-Konto verschlüsselt gespeichert, auf Linux und macOS in der eigenen Einstellungsdatei.
 - **Updates** (abschaltbar unter *Allgemein*): Einmal am Tag fragt Neurogram bei `api.github.com` nach der neuesten Version. Übertragen werden nur Name und Version des Programms; GitHub sieht dabei wie bei jedem Download deine IP-Adresse. Installiert wird nichts ohne Klick.
 - Der Desktop-Hintergrund zeigt keine Notiznamen oder Inhalte.

@@ -8,6 +8,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod aktuell;
+mod spiel;
 mod sprache;
 #[cfg(windows)]
 mod wand;
@@ -217,6 +218,29 @@ fn modell_laden(app: AppHandle, name: String) {
     });
 }
 
+/// Fetches a learning model and the program that runs it.
+#[tauri::command(async)]
+fn lernmodell_laden(app: AppHandle, name: String) {
+    std::thread::spawn(move || {
+        let zeigen = |fertig: u64, gesamt: u64| melden(&app, "lernmodell", &name, fertig, gesamt);
+        match kern::lernmodell::holen(&Einstellungen::laden().modelle(), &name, &zeigen) {
+            Ok(()) => melden(&app, "lernmodell_fertig", &name, 1, 1),
+            Err(x) => {
+                let _ = app.emit("fehler", x.to_string());
+            }
+        }
+    });
+}
+
+#[tauri::command(async)]
+fn lernmodell_loeschen(name: String) -> Result<(), String> {
+    let e = Einstellungen::laden();
+    if e.lern_modell == name && [&e.lernen, &e.verdichten].iter().any(|w| *w == kern::lernmodell::EIGEN) {
+        return Err("Dieses Modell ist gerade in Benutzung.".into());
+    }
+    kern::lernmodell::loeschen(&e.modelle(), &name).map_err(f)
+}
+
 /// Takes over an own model folder (tokenizer.json + model.onnx or model.safetensors).
 #[tauri::command(async)]
 fn modell_eigen(pfad: String) -> Result<String, String> {
@@ -411,6 +435,8 @@ fn lage() -> Value {
         "datenbank_mb": std::fs::metadata(e.datenbank()).map(|m| m.len() / 1_000_000).ok(),
         "modelle_ordner": e.modelle(),
         "modelle": modelle_liste(&e),
+        "lernmodelle": kern::lernmodell::liste(&e.modelle()),
+        "lern_vorschlag": kern::lernmodell::vorschlag(rechner().karten.first().filter(|_| e.grafikkarte).map_or(0, |k| k.1)),
         "grafikkarten": grafikkarten(),
         "grafikspeicher_mb": rechner().karten.first().map(|k| k.1).filter(|m| *m > 0),
         "arbeitsspeicher_mb": Some(rechner().ram_mb).filter(|m| *m > 0),
@@ -444,9 +470,9 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 25] = [
+const DIENST_FELDER: [&str; 26] = [
     "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
-    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lokal_adresse", "lokal_modell", "ruhe_min",
+    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
 fn dienst_neu() {
@@ -512,6 +538,17 @@ fn thema_setzen(app: AppHandle, thema: String) -> Result<(), String> {
         rahmen_thema(w, &thema);
     }
     let _ = app.emit("thema", &thema);
+    Ok(())
+}
+
+/// The design of the windows. Open windows follow at once; one the pages do not know shows as the standard.
+#[tauri::command]
+fn design_setzen(app: AppHandle, design: String) -> Result<(), String> {
+    if design.is_empty() || design.len() > 32 || !design.bytes().all(|b| b.is_ascii_lowercase()) {
+        return Err(format!("unknown design: {design}"));
+    }
+    uebernehmen(&json!({ "design": design })).map_err(f)?;
+    let _ = app.emit("design", &design);
     Ok(())
 }
 
@@ -760,10 +797,16 @@ fn status() -> Value {
 #[tauri::command(async)]
 async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
     // every path the windows call has to stand here; a test in the core compares both sides
-    if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen", "/verlauf", "/kern", "/merksatz", "/hochladen"].contains(&pfad.as_str()) {
+    if !["/suche", "/karten", "/lernkosten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen", "/verlauf", "/kern", "/merksatz", "/hochladen"].contains(&pfad.as_str()) {
         return Err("nicht erlaubt".into());
     }
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?
+}
+
+/// Signs in to Claude Code in the browser; answers when that is done or given up.
+#[tauri::command(async)]
+async fn claude_anmelden() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| kern::claude::anmelden().map_err(f)).await.map_err(f)?
 }
 
 #[tauri::command(async)]
@@ -1278,9 +1321,9 @@ fn main() {
         // every page learns the chosen and the system's language before its own scripts run
         .plugin(tauri::plugin::Builder::<tauri::Wry>::new("ngsprache").js_init_script(sprache::start_skript()).build())
         .invoke_handler(tauri::generate_handler![
-            lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
-            dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
+            lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
+            dienst_starten, claude_anmelden, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
         ])
         .setup(move |app| {
             sprache::laden(app.handle());
@@ -1313,6 +1356,7 @@ fn main() {
                     std::thread::sleep(Duration::from_secs(24 * 3600));
                 }
             });
+            spiel::beobachten(app.handle());
             app.manage(wand::Wand::default());
             *app.state::<wand::Wand>().schalter.lock().unwrap() = Some(wand_an.clone());
             let menue = if cfg!(windows) { Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &frei, &ende])? } else { Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &frei, &ende])? };
@@ -1339,7 +1383,7 @@ fn main() {
                 })
                 .on_tray_icon_event(|t, ev| {
                     if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = ev {
-                        fenster(t.app_handle(), "reader");
+                        fenster_oeffnen(t.app_handle().clone(), Einstellungen::laden().symbol_fenster().into());
                     }
                 })
                 .build(app)?;

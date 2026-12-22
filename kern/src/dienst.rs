@@ -108,6 +108,13 @@ fn geraet_verloren(f: &anyhow::Error) -> bool {
     ["887A", "DmlExecutionProvider", "DXGI_ERROR", "device removed", "device hung"].iter().any(|m| t.contains(m))
 }
 
+/// The graphics card's memory, with what the learning model holds in its own process.
+fn speicher() -> Option<crate::grafikspeicher::Stand> {
+    let mut s = crate::grafikspeicher::lesen()?;
+    s.eigen_mb = (s.eigen_mb + crate::lernmodell::grafik_mb()).min(s.gesamt_mb);
+    Some(s)
+}
+
 /// Adds one request to today's usage. Never fails the request it counts.
 fn zaehlen(con: &Connection, art: &str, treffer: usize, zeichen: usize, ganz: usize) {
     let _ = con.execute(
@@ -128,6 +135,8 @@ impl Dienst {
         if g.is_none() {
             match Einbetter::fuer(&self.e) {
                 Ok(Some(e)) => {
+                    // it works again: an earlier failure is over
+                    *self.modell_fehler.lock().unwrap() = None;
                     *self.geraet_zuletzt.lock().unwrap() = e.geraet().to_string();
                     *g = Some(Arc::new(e));
                     *self.ruht.lock().unwrap() = None;
@@ -147,6 +156,16 @@ impl Dienst {
     /// a model that was put to rest to free memory.
     fn einbetter_wach(&self) -> Option<Arc<Einbetter>> {
         self.einb.lock().unwrap().clone()
+    }
+
+    /// Seconds since an assistant last asked something; None while none has since the start.
+    fn ki_vor_s(&self) -> Option<u64> {
+        let z = *self.claude_zuletzt.lock().unwrap();
+        (z > self.start).then(|| z.elapsed().as_secs())
+    }
+
+    fn geladen(&self) -> bool {
+        self.einb.lock().unwrap().is_some() || self.sort.lock().unwrap().is_some()
     }
 
     /// Gives the models' memory back; the next request loads them again.
@@ -269,6 +288,11 @@ impl Dienst {
         Ok(t)
     }
 
+    /// A game or a program the user named that needs the memory right now.
+    pub fn im_weg(&self) -> Option<String> {
+        self.umfeld.lock().unwrap().im_weg.clone()
+    }
+
     pub fn importiert_gerade(&self) -> bool {
         self.fortschritt.lock().unwrap().laeuft
     }
@@ -295,6 +319,9 @@ impl Dienst {
             "geladen": einb.is_some(),
             "ruht": self.ruht.lock().unwrap().as_ref().map(|r| r.text()),
             "umfeld": *self.umfeld.lock().unwrap(),
+            "speicher": speicher(),
+            "lernmodell": crate::lernmodell::laeuft(),
+            "ki_vor_s": self.ki_vor_s(),
             "helfer_laeuft": self.helfer_laeuft.load(Ordering::Relaxed),
             "nachsortierer": self.sort.lock().unwrap().as_ref().map(|s| s.geraet),
             "datenbank": self.db,
@@ -313,6 +340,7 @@ impl Dienst {
             "letzter_import": letzter,
             "fortschritt": *self.fortschritt.lock().unwrap(),
             "helfer": *self.helfer_text.lock().unwrap(),
+            "helfer_fehler": helfer::fehler(),
             "einblenden_ab": self.e.einblenden_ab,
         }))
     }
@@ -339,6 +367,12 @@ impl Dienst {
         let s = |k: &str| d[k].as_str().unwrap_or("").to_string();
         match pfad {
             "/status" => self.status(),
+            // what the program asks for in the background: no look into the database
+            "/umfeld" => Ok(json!({
+                "umfeld": *self.umfeld.lock().unwrap(),
+                "geladen": self.geladen(),
+                "speicher": speicher(),
+            })),
             "/suche" => {
                 let t = Instant::now();
                 *self.benutzt.lock().unwrap() = Instant::now();
@@ -488,10 +522,10 @@ impl Dienst {
                     (Some(nr), _) => nr,
                     (None, Some(name)) => match suche::nummer_zu(&self.lesen.lock().unwrap(), name)? {
                         Ok(Some(nr)) => nr,
-                        Ok(None) => return Ok(json!({"text": format!("Keine Notiz heißt so: {name}. Bitte mit erinnern suchen.")})),
-                        Err(viele) => return Ok(json!({"text": format!("Mehrere Notizen heißen so, bitte den ganzen Pfad nennen:\n{}", viele.join("\n"))})),
+                        Ok(None) => return Ok(json!({"text": format!("No note has this name: {name}. Please search with recall.")})),
+                        Err(viele) => return Ok(json!({"text": format!("Several notes have this name, please give the whole path:\n{}", viele.join("\n"))})),
                     },
-                    (None, None) => return Err(anyhow!("nr fehlt")),
+                    (None, None) => return Err(anyhow!("Which note? Please give number (the #number of a hit) or path.")),
                 };
                 if nr < 0 {
                     return self.weiter("/lesen", d, false);
@@ -512,7 +546,7 @@ impl Dienst {
                         zaehlen(&con, "lesen", 1, text.chars().count(), (ganz as usize).max(text.chars().count()));
                         Ok(json!({"text": text}))
                     }
-                    None => Ok(json!({"text": "Diesen Abschnitt gibt es nicht mehr (die Notiz wurde geändert). Bitte neu suchen."})),
+                    None => Ok(json!({"text": "This section no longer exists (the note was changed). Please search again."})),
                 }
             }
             "/fein" => {
@@ -586,7 +620,11 @@ impl Dienst {
             "/server_pruefen" => {
                 // the window tests the address and token it is setting up
                 let s: pfade::Geteilt = serde_json::from_value(d["server"].clone())?;
-                crate::server::fragen(&s, "/status", &json!({}), Duration::from_secs(8))
+                let r = crate::server::fragen(&s, "/status", &json!({}), Duration::from_secs(8))?;
+                if self.geteilt().is_some_and(|g| g.adresse == s.adresse) {
+                    *self.geteilt_aus.lock().unwrap() = None; // it answers again
+                }
+                Ok(r)
             }
             "/aendern" => {
                 *self.claude_zuletzt.lock().unwrap() = Instant::now();
@@ -740,8 +778,16 @@ impl Dienst {
             }
             "/helfer" => {
                 let w = self.clone();
-                std::thread::spawn(move || helfer::ein_schritt(&w, true));
+                w.helfer_laeuft.store(true, Ordering::Relaxed);
+                std::thread::spawn(move || {
+                    helfer::ein_schritt(&w, true);
+                    w.helfer_laeuft.store(false, Ordering::Relaxed);
+                });
                 Ok(json!({"ok": true}))
+            }
+            "/lernkosten" => {
+                // a connection of its own: going through a month of conversations must not hold up the search
+                helfer::kosten(&crate::db::oeffnen(&self.db)?, &Einstellungen::laden().schreiber)
             }
             "/karten" => {
                 let con = self.lesen.lock().unwrap();
@@ -766,7 +812,10 @@ impl Dienst {
                 pfade::melden(&format!("Sicherung geschrieben: {}", datei.display()));
                 Ok(crate::sichern::stand(Some(&ordner)))
             }
-            "/freigeben" => Ok(json!({"frei": self.entladen(Ruht::Hand)})),
+            "/freigeben" => {
+                let lernt = crate::lernmodell::freigeben();
+                Ok(json!({"frei": self.entladen(Ruht::Hand) || lernt}))
+            }
             "/beenden" => {
                 self.beenden.store(true, Ordering::SeqCst);
                 Ok(json!({"ok": true}))
@@ -880,7 +929,11 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             *w.umfeld.lock().unwrap() = u.clone();
             let werkzeug = !u.werkzeuge.is_empty();
             let still = w.benutzt.lock().unwrap().elapsed();
-            let geladen = w.einb.lock().unwrap().is_some() || w.sort.lock().unwrap().is_some();
+            let geladen = w.geladen();
+            // learning can wait, whatever is in the way cannot
+            if u.im_weg.is_some() && crate::lernmodell::beenden() {
+                pfade::melden("Lernmodell beendet, um Platz zu machen");
+            }
             if geladen {
                 if w.importiert_gerade() {
                     // reading in needs the model: leave it
@@ -912,6 +965,26 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             werkzeug_vorher = werkzeug;
         }
     });
+    // The MCP tools got English names after 0.6.6: carried over once, right at the start, before
+    // an assistant asks again for what was already allowed. Tests with their own data folder
+    // touch no real files unless they point both folders somewhere else.
+    if std::env::var_os("NEUROGRAM_DATEN").is_none() || (std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() && std::env::var_os("NEUROGRAM_HEIM").is_some()) {
+        std::thread::spawn(|| {
+            let fertig = pfade::daten().join("werkzeugnamen.txt");
+            if fertig.exists() {
+                return;
+            }
+            let mut fehler = crate::claude::namen_nachziehen();
+            fehler.extend(crate::anbinden::namen_nachziehen(&crate::anbinden::Orte::echt()));
+            for f in &fehler {
+                pfade::melden(&format!("Werkzeugnamen: {f}"));
+            }
+            // what failed is tried again at the next start
+            if fehler.is_empty() {
+                let _ = std::fs::write(&fertig, "The MCP tools have English names now; permissions were carried over once.\n");
+            }
+        });
+    }
     // Wiring: once set up and while the user wants Claude Code connected, look every two minutes whether our
     // hooks and tools are still entered there, and put them back if not. (A running Claude
     // app can write an older copy of its settings over them.) Never from a test folder,
@@ -993,6 +1066,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                 let _ = anf.respond(tiny_http::Response::from_string(antwort.to_string()).with_header(h).with_status_code(code));
                 if d.beenden.load(Ordering::SeqCst) {
                     s.unblock();
+                    crate::lernmodell::beenden();
                     let _ = std::fs::remove_file(adresse_datei());
                     std::process::exit(0);
                 }

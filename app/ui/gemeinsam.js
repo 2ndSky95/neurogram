@@ -49,6 +49,28 @@ function themaSetzen(wahl) {
   if (TAURI) invoke("thema_setzen", { thema: wahl }).catch(() => {});
 }
 
+// ---------- design ----------
+// Colours, roundness and lettering of all windows (designs.css), each for the dark and the light look.
+// "neurogram" is the standard: basis.css alone, so the page then carries no name.
+const DESIGNS = ["neurogram", "nordlicht", "papier", "neon", "kirschbluete", "kontrast"];
+let DESIGN = new URLSearchParams(location.search).get("design") || (() => { try { return localStorage.ng_design; } catch { return null; } })() || window.NG_DESIGN || "neurogram";
+function designAnwenden(wahl) {
+  DESIGN = DESIGNS.includes(wahl) ? wahl : "neurogram";
+  if (DESIGN === "neurogram") delete document.documentElement.dataset.design;
+  else document.documentElement.dataset.design = DESIGN;
+  dispatchEvent(new Event("thema"));   // whatever draws on a canvas reads its colours again
+}
+designAnwenden(DESIGN);
+addEventListener("storage", e => { if (e.key === "ng_design" && e.newValue) designAnwenden(e.newValue); });
+hoeren("design", d => { try { localStorage.ng_design = d; } catch {} designAnwenden(d); });
+function designSetzen(wahl) {
+  try { localStorage.ng_design = wahl; } catch {}
+  designAnwenden(wahl);
+  if (TAURI) invoke("design_setzen", { design: wahl }).catch(() => {});
+}
+/** A colour of the current look for drawing on a canvas. */
+const lookFarbe = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
 // ---------- language ----------
 // The texts in the code are German and serve as keys. sprachen/quelle.js lists them, sprachen/<code>.js holds
 // the same list in another language. Missing entries fall back to English, then to the German text.
@@ -168,6 +190,8 @@ function ico(name, kl = "") {
 }
 const zahl = n => n == null ? "–" : Number(n).toLocaleString(SPRACHE);
 const groesse = mb => mb == null ? "–" : mb >= 1000 ? (mb / 1000).toLocaleString(SPRACHE, { maximumFractionDigits: 1 }) + " GB" : Math.round(mb) + " MB";
+/** Graphics memory, counted the way it is printed on the box: 1 GB = 1024 MB. */
+const grafikGroesse = mb => mb < 1000 ? groesse(mb) : (mb / 1024).toLocaleString(SPRACHE, { maximumFractionDigits: mb < 10000 ? 1 : 0 }) + " GB";
 function datum(s) {
   if (!s) return "";
   const d = new Date(s.length <= 10 ? s + "T12:00:00" : s);

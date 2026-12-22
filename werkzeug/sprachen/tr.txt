@@ -131,9 +131,9 @@
 131	{0} sözcükten itibaren
 132	Yapay zeka kendi başvurduğunda
 133	Arama başına sonuç
-134	Yapay zeka sayı belirtmediğinde “erinnern” aracı bu kadar yer verir.
+134	Yapay zeka sayı belirtmediğinde “recall” aracı bu kadar yer verir.
 135	Sonuç başına uzunluk
-136	Yapay zeka her yeri “lesen” ile tümüyle getirebilir. Kısa alıntılar çoğunlukla yeter.
+136	Yapay zeka her yeri “read” ile tümüyle getirebilir. Kısa alıntılar çoğunlukla yeter.
 137	Nasıl aranır
 138	Anlam mı, ifade mi
 139	İfade, adlar ve numaralar gibi tam terimleri yakalar. Anlam, farklı söyleyişleri de bulur.
@@ -245,7 +245,7 @@
 245	Belleğini hangi programlar kullanıyor. Hepsi aynı bilgiyi paylaşır.
 246	Başka bir araç
 247	MCP destekli her araç
-248	Bu kaydı aracın MCP ayarlarına kopyala. Linux ve macOS’ta aynı işi “ngr verbinden” yapar.
+248	Bu kaydı aracın MCP ayarlarına kopyala. Linux ve macOS’ta aynı işi “ngr connect” yapar.
 249	Araçlar ne alır
 250	Oturum başında çekirdek
 251	Seninle ilgili en önemli şeyler, oturum başına bir kez. İçerik ve yer “Çekirdek” bölümünde.
@@ -283,7 +283,15 @@
 283	Not klasörü artık eşitlenmiyor. Değişmeden yerinde duruyor.
 284	Geçiş hiçbir şeye mal olmaz ve geri alınabilir. Önce ne olacağı açıklanır.
 285	Hizmet yanıt vermiyor:
+286	{0} seçildi · her oturum başında {1}
 287	hiçbir şey seçilmedi
+288	CLAUDE.md’yi değiştir
+289	CLAUDE.md dosyan yok. Hiçbir şey oluşturulmaz.
+290	Zaten Neurogram’ın kısa yönergesi.
+291	Zaten bir CLAUDE.md.old var. Önce onu kaldır, sonra bu adım çalışır.
+292	Şimdiki yönergenin adı CLAUDE.md.old olur. Yerine, Claude’a yalnızca Neurogram’ı nasıl kullanacağını söyleyen kısa bir İngilizce yönerge gelir.
+293	Claude neyi her zaman bilmeye devam etsin?
+294	Bunlar şimdiye kadar CLAUDE.md dosyanda duruyordu. İşaretli satırlar çekirdeğe girer ve her oturumda geçerli kalır. Not klasörüyle ilgili kurallara artık ihtiyacın yok.
 295	Şimdi geç
 296	İptal
 297	Şimdiye kadar asıl kaynak Markdown dosyaların, bilgi dosyası ise yalnızca onların arama diziniydi. Geçişten sonra durum tersine döner.
@@ -292,7 +300,7 @@
 300	2. Bilgi dosyası asıl kaynak olur
 301	Klasör o andan itibaren okunmaz. Değişmeden yerinde kalır; orada yapacağın değişiklikler artık ulaşmaz.
 302	3. Claude doğrudan veritabanında çalışır
-303	merken, aendern ve loeschen araçlarıyla. Bu token kazandırır: Claude artık bütün dosyaları okuyup geri yazmak zorunda kalmaz.
+303	remember, change ve delete araçlarıyla. Bu token kazandırır: Claude artık bütün dosyaları okuyup geri yazmak zorunda kalmaz.
 304	4. Her şey geri alınabilir
 305	Her değişiklik “Öğrenilen” bölümünde durur ve tek tek geri alınabilir. “Markdown olarak dışa aktar” istediğin zaman yeniden dosya üretir; klasöre dönüş yolu da açık kalır.
 306	{0} eski notun henüz tam metni yok. Son eşitleme onu getirir.
@@ -437,7 +445,7 @@
 445	Program olarak
 446	Docker olmadan: ngr dosyasını Linux, macOS veya Windows’ta başlat.
 447	Bir cihaz veya kişi için erişim
-448	Yeni anahtarı tam olarak bir kez gösterir. Roller: lesen (okuma), schreiben (yazma), verwalten (yönetme).
+448	Yeni anahtarı tam olarak bir kez gösterir. Roller: read (okuma), write (yazma), manage (yönetme).
 449	Kılavuzun tamamı
 450	Docker, https ve yedekleme için şablonla birlikte.
 451	Aç
@@ -460,8 +468,18 @@
 468	“{0}” devralındı
 469	İçinde tokenizer.json ve bir ONNX ağı olan klasör; Hugging Face’ten geldiği haliyle de olur.
 470	Model klasörü
+471	Tüm sayfalarda ince ayar için ek değerler gösterir. Varsayılan değerler çoğu kişiye uyar.
 472	Claude Code bu bilgisayarda bulunamadı. Ayarlar, kurulur kurulmaz geçerli olur.
 473	Claude Code ile bağla
+474	Neurogram’ı Claude Code kullanıcı ayarlarına ekler. Kapatınca kayıt yeniden kaldırılır.
+475	Yapay zeka iletini okumadan önce Neurogram uygun yerleri arar ve ekler.
+476	Yalnızca kesin sonuçlar metin olarak gelir, zayıflar başlık satırı olarak. Bir oturumda hiçbir şey iki kez gelmez. Yapay zeka gerekirse daha fazlasını getirir.
+477	Seninle ilgili en önemli kalıcı olgular (“Çekirdek” sayfası). Yapay zeka bunları oturum başlarken bir kez alır.
+478	Yapay zeka için araçlar
+479	Yapay zeka kendi başvurabilir
+480	, daha fazla metin getirebilir
+481	ve bir şey hatırlayabilir
+482	her zaman dahil
 483	Kapalı
 484	Yapay zeka {0} dk sakin
 485	Claude Haiku sohbeti okur
@@ -554,12 +572,35 @@
 572	Dil
 573	Sistemle aynı ({0})
 574	Hoş geldin
+575	Yapay zeka araçların için bir bellek
+576	Neurogram bilgini hatırlar ve her soruda yapay zekana uygun yerleri verir.
 577	Senin bilgin
 578	Notlar, eski sohbetler
+579	düzenler, bağlar, bulur
+580	Claude Code, Codex, Gemini …
+581	yalnızca uygun olanı alır
+582	Yerel
+583	Her şey bu bilgisayarda kalır
+584	Bilgiyi Obsidian’daki gibi oku
+585	Nasıl büyüdüğünü izle
+586	Bilgi
+587	Bilgi nereden geliyor?
+588	Neurogram yalnızca okur. Dosyaların değişmeden kalır.
+589	Hiçbir şey seçmedin mi? O zaman Neurogram boş başlar ve yapay zekan aracılığıyla dolar.
 590	Arama modeli
+591	Neyle aransın?
+592	Arama modeli her bölümü bir kez sayılara çevirir. Sonradan her zaman değiştirilebilir, kendi modelinle de.
+593	Yapay zeka ne alır?
+594	Daha çok anı daha iyi genel bakış sağlar ama token harcar.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build ve diğerlerini sonradan “Yapay zeka araçları” bölümünden bağlarsın. Hepsi aynı belleği paylaşır.
 596	Öğrenme
+597	Neurogram kendi başına öğrensin mi?
+598	Bunun için metni anlayan bir yazman gerekir. Yazman olmadan her şey içe aktarıldığı gibi kalır.
 599	Genel bakış
 600	Şimdi şunlar olacak
+601	“Kur” ile başlar. Sonra pencere kapatılabilir; arka planda devam eder.
+602	Kuruluyor
+603	Pencereyi kapatabilirsin. Neurogram sağ alttaki bildirim alanında çalışmayı sürdürür.
 604	Arama modeli {0}: {1}
 605	denetle
 606	indir
@@ -578,9 +619,14 @@
 619	Neurogram yalnızca sözcüklere göre değil, anlama göre arayabilsin diye.
 620	Claude Code’u bağla
 621	Claude bundan sonra uygun anıları alır.
+622	Arka plan hizmetini başlat
+623	Arama modelini yükler ve hazır tutar.
+624	Bilgiyi içe aktar ve anla
+625	Notlar ve sohbetler bölümlere ayrılır ve bir kez hesaplanır. İlk seferde en uzun sürer.
 626	Sürüm
 627	Başlayalım
 628	İleri
+629	Arka planda devam et
 630	modelsiz
 631	Arka plan hizmeti bekleniyor …
 632	Sürüyor …
@@ -591,6 +637,7 @@
 637	Genel bakış
 638	Kaynaklar
 639	Arama
+640	Program
 641	Canlı arka plan
 642	Genel
 643	Arama anlamı kavrasın diye her bölümü bir kez sayılara çevirir. Yalnızca seçtiğin şey indirilir; değiştirince bir kez yeniden hesaplanır.
@@ -821,6 +868,7 @@
 871	Sunucunun erişim anahtarı eksik. Ayarlardan yeniden gir.
 872	Sunucuya ulaşılamıyor ({0}).
 873	Sunucu {0} hatasıyla yanıt veriyor. Adres doğru mu?
+874	Zaten bir CLAUDE.md.old var. Önce ona bak ve kaldır: {0}
 875	içe aktarıldı
 876	Yapay zeka araçları
 877	İşlemci
@@ -852,6 +900,8 @@
 903	Şimdi boşalt
 904	Bellek boş. Bir sonraki soru modeli yeniden yükler.
 905	Bellek
+906	Kenar çubuğunu genişlet
+907	Kenar çubuğunu daralt
 908	Görünüm
 909	Koyu, açık veya sistemin gibi. Tüm pencereler için geçerli.
 910	Koyu
@@ -1004,6 +1054,23 @@
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
 1060	Gelişmiş
+1201	Grafik belleği
+1202	Neurogram şu anda hiç kullanmıyor.
+1203	Neurogram {0} kullanıyor.
+1204	{0} için yer açıldı.
+1205	Oyun sırasında bildirim
+1206	Bir oyun başlattığında Claude veya başka bir yapay zekâ aracı hâlâ açıksa bir kez kısaca görünür.
+1207	{0} hâlâ arka planda çalışıyor.
+1208	Neurogram bunun için {0} grafik belleğini hazır tutuyor.
+1209	Yapay zekâ bir şey sorarsa Neurogram kısa süreliğine grafik belleğini geri alır.
+1210	Bir daha gösterme
+1211	Şu anda oynuyorsun: {0}
+1212	Yapay zekâ bitirene kadar bekle
+1213	Yine de boşalt
+1214	Yapay zekân şu anda Neurogram ile çalışıyor
+1215	Grafik belleğini yine de boşaltabilirsin, hiçbir şey kaybolmaz. Ancak yapay zekânın bir sonraki sorusunda Neurogram arama modelini yeniden yükler: O yanıt birkaç saniye daha uzun sürer ve bellek yeniden dolar.
+1216	Beklersen, yapay zekâ {0} dakika boyunca bir şey sormadığında Neurogram belleği kendiliğinden boşaltır.
+1217	Yapay zekâ boşta kalınca boşaltılacak.
 2001	Yedeklemem ne zaman çalışıyor?
 2002	Bilgisayar
 2003	Yedekleme: her gün saat 3’te harici diske.
@@ -1108,3 +1175,108 @@
 2103	Yeniden dene
 2104	Neurogram’ı aç
 2105	Arama modeli indirilemedi. Sebep çoğunlukla internettir. Yeniden dene ya da geri dönüp “{0}” seçeneğini seç.
+2201	Saatin yanındaki simgeye tıklama
+2202	Küçük simge, Neurogram’ın çalıştığını gösterir. Tıklayınca neyin açılacağını seç: Ayarlar, bilgini okumak için Okuyucu ya da tüm bağlantıları gösteren Grafik.
+3001	Tasarım
+3002	Tüm pencerelerin renkleri ve biçimleri. Her tasarımın koyu ve açık hali vardır.
+3003	Sade ve sakin
+3004	Kuzey ışıkları
+3005	Gece göğünde yeşil ve mor
+3006	Kâğıt
+3007	Sıcak, başlıklar kitap yazısıyla
+3008	Canlı ve parlak
+3009	Kiraz çiçeği
+3010	Yumuşak ve yuvarlak
+3011	Kontrast
+3012	Okuması özellikle kolay
+4001	Senin hakkındaki en önemli şeyler. Yapay zekân bunları her oturumun başında alır ve okur, bu yüzden orada her seferinde token harcar.
+4002	Son 30 günde {0} kez verildi, toplam yaklaşık {1} token.
+4003	Çekirdeği bilgisayarın kendisi oluşturur, yapay zekâ olmadan. Onun için yeni şeyleri “Öğrenme” toplar.
+4004	Hatırlanan istekler ve düzeltmeler
+4005	“Öğrenme”nin topladıklarını yapay zekâna verir. Kapalıyken hepsi kayıtlı ve bulunabilir kalır, ama artık kendiliğinden verilmez. Tek tek kayıtları “Öğrenilen” altında yönetirsin.
+4006	Şu anda {0} alan bekliyor: yaklaşık {1} token, sonra her değişiklikte yeniden.
+4007	Şu anda bekleyen alan yok. Her yeni özet en fazla yaklaşık {0} token gerektirir.
+4008	Sohbet başına yaklaşık {0} token, en fazla yaklaşık {1}.
+4009	Son 30 günde {0} sohbetin oldu, bu yaklaşık {1} token ederdi.
+4010	Kapalı: hiçbir şey harcamaz.
+4011	Claude kotanı harcar.
+4012	Claude kotanı harcamaz.
+4013	Bugün
+4014	Son 30 gün
+4015	Toplam
+4016	{0} token
+4017	Çalışma: {0} · Kayıt: {1}
+4018	Henüz çalışma yok. Her çalışma burada saati, modeli ve tokenleriyle görünür.
+4019	Yeni kayıtlar: {0}
+4020	Yeni bir şey bulunamadı
+4021	okunan {0} · yazılan {1}
+4022	okunanın {0} kadarı önbellekten
+4023	Son {0} çalışmayı göster
+4024	Kendi modelin: toplam {0} token, Claude’dan değil.
+4025	Her çalışmadan sonra Claude Code ya da kendi modelin kendisi sayar. Önünde “≈” varsa sayım eksiktir ve sayı tahminidir. Bu sürümden önceki çalışmalar dahil değildir. Bunun kotanın yüzde kaçı olduğu aboneliğine bağlıdır.
+4026	Aç
+4027	Claude arka planda çalışsın mı?
+4028	Ne olur
+4029	Claude Code’da bir sohbet bitince Claude onu bir kez daha okur ve en fazla {0} bilgi yazar. Bunun için metin senin hesabın üzerinden Claude’a gider.
+4030	Claude bir alandaki notların adlarını, başlıklarını ve ilk satırlarını okur ve bir özet yazar. Bunun için metin senin hesabın üzerinden Claude’a gider.
+4031	Ne harcar
+4032	Bu, senin çalışırken kullandığın kotadan sayılır.
+4033	Nasıl takip edersin
+4034	Sonrasında her çalışma, tokenleriyle birlikte “Öğrenme” sayfasında yer alır. Orada “Gelişmiş” altında günlük sohbet sayısını sınırlar ve istediğin zaman yeniden kapatırsın.
+4035	Claude aboneliğinle Claude Code üzerinden çalışır, araç kullanmaz ve dosyalara erişmez. Sonnet kotayı Haiku’dan daha çok yükler.
+4036	Bir sohbette bir şeyin bundan sonra nasıl olması gerektiğini söylersen ya da yapay zekâyı düzeltirsen, Neurogram cümleni kelimesi kelimesine alır. Bunu bilgisayarın tek başına yapar: yapay zekâ yok, 0 token.
+4037	Claude ya da kendi modelin, Claude Code’daki her yeni sohbeti arka planda bir kez okur ve kalıcı olarak geçerli bilgileri kaydeder. Açmadan önceki sohbetlere dokunulmaz.
+4038	Bir alanda (örn. “Projeler”) bir şey değişirse, Claude ya da kendi modelin arka planda kısa bir özeti yeniden yazar. {0} belgeden az olan alanlar özet almaz.
+4039	Neurogram sohbetlerinden neyi hatırlıyor, bunu kim yapıyor ve ne kadar harcıyor.
+4040	Claude kotasından harcanan
+4041	Neler öğrenilir
+4042	“Öğrenme” yeni bilgi toplar. “Çekirdek” başka bir şeydir: her oturumun başında bunun en önemli kısmını yapay zekâna verir.
+4043	Her çalışma tek tek
+5001	Bu bilgisayarda
+5002	Öğrenme modeli
+5003	Bu bilgisayarda, Claude token’ı harcamadan çalışır. Sohbetlerin dışarı çıkmaz. Yalnızca öğrenirken bellek kullanır.
+5004	Ekran kartı yoksa hesabı işlemci yapar; uzun bir sohbet o zaman dakikalarca sürer.
+5005	Öğrenme modeli henüz indirilmedi.
+5007	Çoğu bilgisayar için iyi bir orta yol.
+5008	En titizi. Büyük ekran kartı olan bilgisayarlar için.
+5009	İndirme başarısız oldu: {0}
+5010	İndirme yarıda kesildi. Bir sonraki deneme kaldığı yerden devam eder.
+5011	Sağlama toplamı uyuşmuyor. Dosya silindi.
+5012	Paket açılamadı: {0}
+5013	Zaten bir öğrenme modeli indiriliyor.
+5014	Bu sistem için öğrenme modeli yok.
+5015	Öğrenme modeli başlamıyor: {0}
+5016	Öğrenme modeli için “Microsoft Visual C++ Redistributable” (x64) eksik. Microsoft’tan ücretsiz indirilebilir.
+5017	Öğrenme modeli yanıt vermiyor: {0}
+5018	Bellek boşaltmak için öğrenme yarıda kesildi.
+6001	Arka plan hizmeti çalışmıyor
+6002	O olmadan yapay zekân bellekten hiçbir şey almaz ve yeni hiçbir şey okunmaz.
+6003	Hizmeti başlat
+6004	Arama modeli yüklenmiyor
+6005	O zamana kadar Neurogram yalnızca aynı sözcükleri arar.
+6006	İndir
+6007	Yeniden dene
+6008	Deneniyor …
+6009	{0} erişilebilir değil
+6010	Bu bilgisayardaki arama normal şekilde sürüyor. Sunucunun çalıştığını ve aşağıdaki adres ile anahtarın doğru olduğunu denetle.
+6011	Yeniden bağlan
+6012	Claude Code'da oturum açılmamış
+6013	Neurogram öğrenmek için bu bilgisayardaki Claude Code'u kullanır ve orada oturum açılmamış. Claude uygulamasındaki oturum bunun için geçerli değildir. “Şimdi oturum aç” tarayıcını açar, orada bir kez onaylarsın.
+6014	Şimdi oturum aç
+6015	Tarayıcı bekleniyor …
+6016	Claude kotası doldu
+6017	Bir şey yapman gerekmiyor. Neurogram kendiliğinden yeniden dener.
+6018	Claude Code bulunamadı
+6019	Öğrenmek için Neurogram'ın bu bilgisayarda Claude Code'a ihtiyacı var. Onu yükle ya da aşağıda öğrenmeyi “Kapalı” veya “Bu bilgisayarda” olarak ayarla.
+6020	Dil modelin yanıt vermiyor
+6021	Programının çalıştığını ve aşağıdaki adres ile modelin doğru olduğunu denetle.
+6022	Öğrenme şu anda çalışmıyor
+6023	Düzeltildi
+6024	Oturum açma sayfası tarayıcıda zaten açık.
+6025	Kendiliğinden sürer
+6026	Buradan düzelt
+6027	Oturum açma tamamlanmadı.
+6028	Claude Code ileti vermeden durdu.
+6029	Claude Code bildiriyor
+6030	Claude Code şu anda oturumu denetleyemedi. Neurogram daha sonra yeniden dener.
+7001	her şeyi yönetme

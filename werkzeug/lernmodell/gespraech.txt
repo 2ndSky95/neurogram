@@ -1,0 +1,21 @@
+Benutzer: Guten Morgen! Ich will heute den Bilder-Server für die Werkstatt fertig machen. Ist es bei dir auch so kalt?
+
+KI: Guten Morgen! Kälte spüre ich nicht, aber los geht's. Womit fangen wir an?
+
+Benutzer: Mit der Datenbank. Wir hatten SQLite, aber das reicht nicht mehr. Wir nehmen ab jetzt PostgreSQL 17, das ist entschieden.
+
+KI: Gut. Ich schreibe die Verbindung um. Soll der Server auf Port 8080 laufen?
+
+Benutzer: Nein, nicht 8080, da läuft schon die Kasse. Nimm immer 9310 für den Bilder-Server.
+
+KI: Verstanden, Port 9310. Ich habe die Konfiguration angepasst. Der erste Test schlägt noch fehl, weil ein Komma fehlt. Ich behebe das.
+
+Benutzer: Okay. Und bitte schreib mir Antworten kürzer, ohne die langen Einleitungen. Das nervt mich jedes Mal.
+
+KI: Mache ich. Das Komma ist korrigiert, der Test läuft durch.
+
+Benutzer: Super. Die Bilder liegen übrigens unter D:\Werkstatt\Bilder, und die Sicherung davon macht Frau Petersen jeden Freitag auf die externe Platte.
+
+KI: Notiert. Soll ich noch die Vorschaubilder einbauen?
+
+Benutzer: Heute nicht mehr, ich muss gleich zum Zahnarzt. Bis morgen!

@@ -801,13 +801,13 @@ pub fn notiz_finden(con: &Connection, pfad: &str, nr: Option<i64>, titel: &str) 
     } else if !titel.trim().is_empty() {
         zeile("SELECT pfad, titel, art, inhalt FROM quellen WHERE titel=?1 COLLATE NOCASE AND art='wissen' ORDER BY pfad LIMIT 1", &titel.trim())?
     } else {
-        anyhow::bail!("Welche Notiz? Bitte nr (die #Nummer eines Treffers) oder titel angeben.");
+        anyhow::bail!("Which note? Please give number (the #number of a hit) or title.");
     };
-    let Some((pfad, titel, art, inhalt)) = fund else { anyhow::bail!("Diese Notiz gibt es nicht. Bitte mit erinnern suchen und die #Nummer nehmen.") };
+    let Some((pfad, titel, art, inhalt)) = fund else { anyhow::bail!("This note does not exist. Please search with recall and use the #number.") };
     if art != "wissen" {
-        anyhow::bail!("„{titel}“ ist ein Gespräch und kann nicht geändert werden.");
+        anyhow::bail!("“{titel}” is a conversation and cannot be changed.");
     }
-    let Some(inhalt) = inhalt else { anyhow::bail!("„{titel}“ hat keinen gespeicherten Volltext. Bitte einmal neu einlesen.") };
+    let Some(inhalt) = inhalt else { anyhow::bail!("“{titel}” has no stored full text. Please run reindex once.") };
     Ok((pfad, titel, inhalt))
 }
 
@@ -817,7 +817,7 @@ fn schreibbar(e: &Einstellungen, pfad: &str, titel: &str) -> Result<()> {
     if pfad.starts_with(EIGEN) || e.in_datenbank() {
         return Ok(());
     }
-    anyhow::bail!("„{titel}“ liegt im Notizen-Ordner ({pfad}) und wird von dort gelesen. Bitte die Datei ändern, oder mit merken einen Fakt dazu festhalten.")
+    anyhow::bail!("“{titel}” lies in the notes folder ({pfad}) and is read from there. Please edit the file, or keep a fact about it with remember.")
 }
 
 /// Claude changes a note: `alt` (must occur exactly once) becomes `neu`; an empty `alt` appends.
@@ -826,14 +826,14 @@ pub fn aendern(con: &Connection, e: &Einstellungen, pfad: &str, nr: Option<i64>,
     schreibbar(e, &pfad, &titel)?;
     let text = if alt.is_empty() {
         if neu.trim().is_empty() {
-            anyhow::bail!("Nichts zu ändern: alt und neu sind leer.");
+            anyhow::bail!("Nothing to change: old_text and new_text are empty.");
         }
         format!("{}\n\n{}", inhalt.trim_end(), neu.trim())
     } else {
         match inhalt.matches(alt).count() {
-            0 => anyhow::bail!("Der Text aus alt steht so nicht in „{titel}“. Bitte die Stelle mit lesen holen und genau übernehmen."),
+            0 => anyhow::bail!("The text from old_text does not occur in “{titel}”. Please fetch the passage with read and copy it exactly."),
             1 => inhalt.replacen(alt, neu, 1),
-            n => anyhow::bail!("Der Text aus alt steht {n}-mal in „{titel}“. Bitte mehr Umgebung mitgeben, damit die Stelle eindeutig ist."),
+            n => anyhow::bail!("The text from old_text occurs {n} times in “{titel}”. Please include more of the surrounding text so that the passage is unique."),
         }
     };
     eigen_setzen(con, &pfad, &titel, Some(&text), "geaendert", herkunft)?;

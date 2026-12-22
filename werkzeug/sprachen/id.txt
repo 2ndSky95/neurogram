@@ -131,9 +131,9 @@
 131	mulai {0} kata
 132	Saat AI mencari sendiri
 133	Hasil per pencarian
-134	Sebanyak ini kutipan yang diberikan alat “erinnern” bila AI tidak menyebut jumlah.
+134	Sebanyak ini kutipan yang diberikan alat “recall” bila AI tidak menyebut jumlah.
 135	Panjang per hasil
-136	AI dapat mengambil setiap kutipan secara utuh dengan “lesen”. Cuplikan pendek biasanya cukup.
+136	AI dapat mengambil setiap kutipan secara utuh dengan “read”. Cuplikan pendek biasanya cukup.
 137	Cara mencari
 138	Makna atau bunyi kata
 139	Bunyi kata mengenai istilah persis seperti nama dan nomor. Makna juga menemukan rumusan lain.
@@ -245,7 +245,7 @@
 245	Program mana yang memakai memorimu. Semuanya berbagi pengetahuan yang sama.
 246	Alat lain
 247	Alat apa pun dengan MCP
-248	Salin entri ini ke pengaturan MCP alat tersebut. Di Linux dan macOS, “ngr verbinden” melakukan hal yang sama.
+248	Salin entri ini ke pengaturan MCP alat tersebut. Di Linux dan macOS, “ngr connect” melakukan hal yang sama.
 249	Yang diterima alat
 250	Inti di awal sesi
 251	Hal terpenting tentangmu, sekali per sesi. Isi dan ruang di “Inti”.
@@ -283,7 +283,15 @@
 283	Folder catatan tidak lagi disinkronkan. Folder itu tetap ada tanpa berubah.
 284	Peralihan tidak memakan biaya dan bisa dibatalkan. Lebih dulu dijelaskan apa yang terjadi.
 285	Layanan tidak merespons:
+286	{0} dipilih · {1} di awal setiap sesi
 287	tidak ada yang dipilih
+288	Ganti CLAUDE.md
+289	Kamu tidak punya CLAUDE.md. Tidak ada yang dibuat.
+290	Sudah berupa petunjuk singkat dari Neurogram.
+291	Sudah ada CLAUDE.md.old. Singkirkan dulu, baru langkah ini bisa jalan.
+292	Petunjukmu selama ini diganti namanya menjadi CLAUDE.md.old. Sebagai gantinya ada petunjuk singkat berbahasa Inggris yang hanya memberi tahu Claude cara memakai Neurogram.
+293	Apa yang tetap harus selalu diketahui Claude?
+294	Inilah isi CLAUDE.md-mu selama ini. Baris yang dicentang masuk ke inti dan tetap berlaku di setiap sesi. Aturan tentang folder catatan tidak kamu perlukan lagi.
 295	Beralih sekarang
 296	Batal
 297	Selama ini berkas Markdown-mu adalah aslinya dan berkas pengetahuan hanya indeks pencariannya. Setelah beralih, keadaannya terbalik.
@@ -292,7 +300,7 @@
 300	2. Berkas pengetahuan menjadi aslinya
 301	Sejak saat itu folder tidak lagi dibaca. Folder itu tetap ada tanpa berubah; yang masih kamu ubah di sana tidak lagi sampai.
 302	3. Claude bekerja langsung di basis data
-303	Dengan alat merken, aendern, dan loeschen. Ini menghemat token: Claude tidak perlu lagi membaca dan menulis ulang berkas utuh.
+303	Dengan alat remember, change, dan delete. Ini menghemat token: Claude tidak perlu lagi membaca dan menulis ulang berkas utuh.
 304	4. Semuanya bisa dibatalkan
 305	Setiap perubahan ada di “Dipelajari” dan bisa dibatalkan satu per satu. “Ekspor sebagai Markdown” kapan saja membuatnya menjadi berkas lagi, dan jalan kembali ke folder tetap terbuka.
 306	{0} catatan lama belum punya teks penuh. Sinkronisasi terakhir akan mengambilnya.
@@ -437,7 +445,7 @@
 445	Sebagai program
 446	Tanpa Docker: jalankan berkas ngr di Linux, macOS, atau Windows.
 447	Akses untuk satu perangkat atau satu orang
-448	Menampilkan kunci baru tepat satu kali. Peran: lesen (membaca), schreiben (menulis), verwalten (mengelola).
+448	Menampilkan kunci baru tepat satu kali. Peran: read (membaca), write (menulis), manage (mengelola).
 449	Panduan lengkap
 450	Dengan templat untuk Docker, https, dan pencadangan.
 451	Buka
@@ -460,8 +468,18 @@
 468	“{0}” diambil alih
 469	Folder berisi tokenizer.json dan jaringan ONNX, juga dalam bentuk aslinya dari Hugging Face.
 470	Folder model
+471	Menampilkan nilai tambahan untuk penyetelan halus di semua halaman. Nilai bawaan cocok untuk kebanyakan orang.
 472	Claude Code tidak ditemukan di PC ini. Pengaturan berlaku begitu ia terpasang.
 473	Hubungkan dengan Claude Code
+474	Mendaftarkan Neurogram di pengaturan pengguna Claude Code. Mematikannya menghapus lagi entri itu.
+475	Sebelum AI membaca pesanmu, Neurogram mencari kutipan yang cocok dan menyertakannya.
+476	Hanya hasil pasti yang datang sebagai teks, yang lebih lemah sebagai baris judul. Dalam satu sesi tidak ada yang datang dua kali. AI mengambil lebih banyak bila perlu.
+477	Fakta tetap terpenting tentangmu (halaman “Inti”). AI menerimanya sekali, saat sesi dimulai.
+478	Alat untuk AI
+479	AI bisa mencari sendiri
+480	, mengambil lebih banyak teks
+481	, dan mengingat sesuatu
+482	selalu ikut
 483	Mati
 484	AI tenang selama {0} mnt
 485	Claude Haiku membaca obrolan
@@ -554,12 +572,35 @@
 572	Bahasa
 573	Seperti sistem ({0})
 574	Selamat datang
+575	Memori untuk alat AI-mu
+576	Neurogram mengingat pengetahuanmu dan memberi AI-mu kutipan yang cocok pada setiap pertanyaan.
 577	Pengetahuanmu
 578	Catatan, obrolan lama
+579	menata, menghubungkan, menemukan
+580	Claude Code, Codex, Gemini …
+581	hanya menerima yang cocok
+582	Lokal
+583	Semuanya tetap di PC ini
+584	Baca pengetahuan seperti di Obsidian
+585	Lihat bagaimana ia tumbuh
+586	Pengetahuan
+587	Dari mana pengetahuan berasal?
+588	Neurogram hanya membaca. Berkasmu tetap tidak berubah.
+589	Tidak memilih apa pun? Maka Neurogram mulai kosong dan terisi lewat AI-mu.
 590	Model pencarian
+591	Mencari dengan apa?
+592	Model pencarian mengubah setiap bagian menjadi angka satu kali. Bisa diganti kapan saja nanti, juga dengan model sendiri.
+593	Apa yang diterima AI?
+594	Lebih banyak ingatan memberi gambaran lebih baik, tetapi memakai token.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build, dan lainnya kamu hubungkan setelahnya di “Alat AI”. Semuanya berbagi memori yang sama.
 596	Pembelajaran
+597	Perlukah Neurogram belajar sendiri?
+598	Untuk itu dibutuhkan juru tulis yang memahami teks. Tanpa juru tulis, semuanya tetap seperti saat dimuat.
 599	Gambaran umum
 600	Inilah yang terjadi sekarang
+601	“Siapkan” memulainya. Setelah itu jendela boleh ditutup; prosesnya berlanjut di latar belakang.
+602	Sedang disiapkan
+603	Kamu boleh menutup jendela. Neurogram terus bekerja di area notifikasi kanan bawah.
 604	Model pencarian {0}: {1}
 605	periksa
 606	unduh
@@ -578,9 +619,14 @@
 619	Agar Neurogram bisa mencari menurut makna, bukan hanya menurut kata.
 620	Hubungkan Claude Code
 621	Mulai sekarang Claude menerima ingatan yang cocok.
+622	Jalankan layanan latar belakang
+623	Memuat model pencarian dan membuatnya tetap siap.
+624	Muat dan pahami pengetahuan
+625	Catatan dan obrolan dipecah menjadi bagian dan dihitung satu kali. Paling lama pada kali pertama.
 626	Versi
 627	Ayo mulai
 628	Lanjut
+629	Lanjutkan di latar belakang
 630	tanpa model
 631	Menunggu layanan latar belakang …
 632	Berjalan …
@@ -591,6 +637,7 @@
 637	Ringkasan
 638	Sumber
 639	Pencarian
+640	Program
 641	Latar hidup
 642	Umum
 643	Mengubah setiap bagian menjadi angka satu kali agar pencarian memahami makna. Hanya yang kamu pilih yang diunduh; saat berganti, semuanya dihitung ulang satu kali.
@@ -821,6 +868,7 @@
 871	Kunci akses untuk server tidak ada. Masukkan lagi di pengaturan.
 872	Server tidak dapat dijangkau ({0}).
 873	Server menjawab dengan galat {0}. Apakah alamatnya benar?
+874	Sudah ada CLAUDE.md.old. Lihat dulu lalu singkirkan: {0}
 875	dimuat
 876	Alat AI
 877	Prosesor
@@ -852,6 +900,8 @@
 903	Bebaskan sekarang
 904	Memori sudah bebas. Pertanyaan berikutnya memuat lagi modelnya.
 905	Memori
+906	Bentangkan bilah sisi
+907	Ciutkan bilah sisi
 908	Tampilan
 909	Gelap, terang, atau seperti sistemmu. Berlaku untuk semua jendela.
 910	Gelap
@@ -1004,6 +1054,23 @@
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
 1060	Lanjutan
+1201	Memori grafis
+1202	Neurogram sedang tidak memakai apa pun.
+1203	Neurogram memakai {0}.
+1204	Ruang dikosongkan untuk {0}.
+1205	Pemberitahuan saat bermain
+1206	Muncul sekali sebentar saat kamu memulai game dan Claude atau alat AI lain masih terbuka.
+1207	{0} masih berjalan di latar belakang.
+1208	Neurogram menyiapkan {0} memori grafis untuk itu.
+1209	Jika AI bertanya sesuatu, Neurogram memakai lagi memori grafis sebentar.
+1210	Jangan tampilkan lagi
+1211	Kamu sedang bermain {0}
+1212	Tunggu sampai AI selesai
+1213	Tetap kosongkan
+1214	AI kamu sedang bekerja dengan Neurogram
+1215	Kamu tetap bisa mengosongkan memori grafis, tidak ada yang hilang. Namun pada pertanyaan AI berikutnya, Neurogram memuat model pencarian lagi: jawaban itu butuh beberapa detik lebih lama dan memori terpakai lagi.
+1216	Jika kamu menunggu, Neurogram mengosongkannya sendiri setelah AI tidak bertanya apa pun selama {0} menit.
+1217	Dikosongkan setelah AI diam.
 2001	Kapan cadanganku berjalan?
 2002	Komputer
 2003	Cadangan: setiap hari pukul 3 ke disk eksternal.
@@ -1108,3 +1175,108 @@
 2103	Coba lagi
 2104	Buka Neurogram
 2105	Model pencarian tidak bisa diunduh. Biasanya penyebabnya internet. Coba lagi, atau kembali dan pilih “{0}”.
+2201	Klik ikon di samping jam
+2202	Ikon kecil itu menunjukkan bahwa Neurogram sedang berjalan. Pilih apa yang terbuka saat diklik: Pengaturan, Pembaca untuk membaca pengetahuanmu, atau Graf dengan semua hubungan.
+3001	Desain
+3002	Warna dan bentuk semua jendela. Setiap desain tersedia dalam versi gelap dan terang.
+3003	Jernih dan tenang
+3004	Aurora utara
+3005	Hijau dan ungu di langit malam
+3006	Kertas
+3007	Hangat, judul dengan huruf buku
+3008	Kuat dan bercahaya
+3009	Bunga sakura
+3010	Lembut dan membulat
+3011	Kontras
+3012	Sangat mudah dibaca
+4001	Hal terpenting tentang kamu. AI-mu menerimanya di awal setiap sesi dan membacanya, jadi token terpakai di sana setiap kali.
+4002	Diberikan {0} kali dalam 30 hari terakhir, total sekitar {1} token.
+4003	Inti disusun sendiri oleh komputermu, tanpa AI. Hal baru untuknya dikumpulkan oleh “Pembelajaran”.
+4004	Keinginan dan koreksi yang diingat
+4005	Memberi AI-mu apa yang dikumpulkan “Pembelajaran”. Jika dimatikan, semuanya tetap tersimpan dan bisa ditemukan, tetapi tidak lagi ikut dengan sendirinya. Tiap entri kamu atur di “Dipelajari”.
+4006	{0} bidang sedang menunggu: sekitar {1} token, lalu lagi setiap ada perubahan.
+4007	Saat ini tidak ada bidang yang menunggu. Setiap ringkasan baru butuh paling banyak sekitar {0} token.
+4008	Sekitar {0} token per obrolan, paling banyak sekitar {1}.
+4009	Dalam 30 hari terakhir kamu punya {0} obrolan, itu akan menjadi sekitar {1} token.
+4010	Mati: tidak memakai apa pun.
+4011	Memakai kuota Claude-mu.
+4012	Tidak memakai kuota Claude-mu.
+4013	Hari ini
+4014	30 hari terakhir
+4015	Total
+4016	{0} token
+4017	Proses: {0} · Entri: {1}
+4018	Belum ada proses. Setiap proses muncul di sini dengan waktu, model, dan token.
+4019	Entri baru: {0}
+4020	Tidak ada hal baru
+4021	dibaca {0} · ditulis {1}
+4022	dari yang dibaca, {0} dari cache
+4023	Tampilkan {0} proses terakhir
+4024	Model sendiri: total {0} token, bukan dari Claude.
+4025	Setelah setiap proses, Claude Code atau model sendiri menghitungnya sendiri. Jika ada “≈” di depan, hitungannya tidak ada dan angkanya perkiraan. Proses sebelum versi ini tidak tercatat. Berapa persen dari kuotamu, itu bergantung pada langgananmu.
+4026	Nyalakan
+4027	Biarkan Claude bekerja di latar belakang?
+4028	Apa yang terjadi
+4029	Saat obrolan di Claude Code selesai, Claude membacanya sekali lagi dan mencatat paling banyak {0} fakta. Untuk itu teks dikirim ke Claude lewat akunmu.
+4030	Claude membaca judul, subjudul, dan bagian awal catatan di suatu bidang lalu menulis ringkasan. Untuk itu teks dikirim ke Claude lewat akunmu.
+4031	Berapa yang dipakai
+4032	Ini dihitung ke kuota yang sama dengan yang kamu pakai bekerja.
+4033	Cara memantaunya
+4034	Setelah itu setiap proses tercantum dengan tokennya di halaman “Pembelajaran”. Di sana kamu membatasi obrolan per hari di “Lanjutan” dan bisa mematikannya kapan saja.
+4035	Berjalan dengan langganan Claude-mu lewat Claude Code, tanpa alat dan tanpa akses ke file. Sonnet lebih membebani kuota daripada Haiku.
+4036	Jika kamu mengatakan dalam obrolan bagaimana sesuatu harus dilakukan mulai sekarang, atau mengoreksi AI, Neurogram mengambil kalimatmu kata demi kata. Komputermu melakukannya sendiri: tanpa AI, 0 token.
+4037	Claude atau model sendiri membaca setiap obrolan baru dari Claude Code satu kali di latar belakang dan mencatat fakta yang berlaku lama. Obrolan sebelum dinyalakan tidak disentuh.
+4038	Jika ada yang berubah di suatu bidang (mis. “Proyek”), Claude atau model sendiri menulis ulang ringkasan singkatnya di latar belakang. Bidang dengan kurang dari {0} dokumen tidak mendapatkannya.
+4039	Apa yang diingat Neurogram dari obrolanmu, siapa yang mengerjakannya, dan berapa yang dipakai.
+4040	Terpakai dari kuota Claude
+4041	Apa yang dipelajari
+4042	“Pembelajaran” mengumpulkan pengetahuan baru. “Inti” berbeda: ia memberi AI-mu bagian terpentingnya di awal setiap sesi.
+4043	Setiap proses satu per satu
+5001	Di komputer ini
+5002	Model belajar
+5003	Berjalan di komputer ini, tanpa token Claude. Obrolanmu tidak keluar dari sini. Memori hanya terpakai selama model belajar.
+5004	Tanpa kartu grafis, prosesor yang menghitung, sehingga percakapan panjang butuh banyak menit.
+5005	Model belajar belum diunduh.
+5007	Jalan tengah yang baik untuk kebanyakan komputer.
+5008	Paling teliti. Untuk komputer dengan kartu grafis besar.
+5009	Unduhan gagal: {0}
+5010	Unduhan terputus. Percobaan berikutnya melanjutkan dari sana.
+5011	Checksum tidak cocok. Berkas telah dihapus.
+5012	Gagal mengekstrak: {0}
+5013	Model belajar sudah sedang diunduh.
+5014	Tidak ada model belajar untuk sistem ini.
+5015	Model belajar tidak dapat dimulai: {0}
+5016	Model belajar memerlukan “Microsoft Visual C++ Redistributable” (x64). Tersedia gratis dari Microsoft.
+5017	Model belajar tidak menjawab: {0}
+5018	Pembelajaran dihentikan sementara untuk membebaskan memori.
+6001	Layanan latar belakang tidak berjalan
+6002	Tanpanya, AI kamu tidak mendapat apa pun dari memori dan tidak ada yang baru dibaca.
+6003	Mulai layanan
+6004	Model pencarian tidak dapat dimuat
+6005	Sampai saat itu Neurogram hanya mencari kata yang sama.
+6006	Unduh
+6007	Coba lagi
+6008	Mencoba …
+6009	{0} tidak dapat dijangkau
+6010	Pencarian di PC ini tetap berjalan seperti biasa. Periksa apakah server berjalan dan apakah alamat serta kunci di bawah benar.
+6011	Hubungkan lagi
+6012	Claude Code belum masuk akun
+6013	Untuk belajar, Neurogram memakai Claude Code di PC ini, dan akunnya belum masuk. Masuk di aplikasi Claude tidak berlaku untuk ini. “Masuk sekarang” membuka browser, di sana kamu mengonfirmasi satu kali.
+6014	Masuk sekarang
+6015	Menunggu browser …
+6016	Kuota Claude habis
+6017	Kamu tidak perlu melakukan apa pun. Neurogram akan mencoba lagi sendiri.
+6018	Claude Code tidak ditemukan
+6019	Untuk belajar, Neurogram memerlukan Claude Code di PC ini. Pasang dulu, atau atur pembelajaran di bawah ke “Mati” atau “Di komputer ini”.
+6020	Model bahasamu tidak menjawab
+6021	Periksa apakah programnya berjalan dan apakah alamat serta model di bawah benar.
+6022	Pembelajaran sedang tidak berfungsi
+6023	Teratasi
+6024	Halaman masuk sudah terbuka di browser.
+6025	Berlanjut dengan sendirinya
+6026	Perbaiki di sini
+6027	Proses masuk tidak diselesaikan.
+6028	Claude Code berhenti tanpa pesan.
+6029	Claude Code melaporkan
+6030	Claude Code tidak dapat memeriksa status masuk saat ini. Neurogram akan mencoba lagi nanti.
+7001	mengelola semuanya

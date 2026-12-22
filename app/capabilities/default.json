@@ -1,6 +1,6 @@
 {
   "identifier": "default",
-  "windows": ["haupt", "reader", "grafik", "wand*"],
+  "windows": ["haupt", "reader", "grafik", "wand*", "spielhinweis"],
   "permissions": [
     "core:default",
     "dialog:allow-open",

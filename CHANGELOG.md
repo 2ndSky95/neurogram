@@ -6,12 +6,53 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### New
 
+**Graphics memory at a glance, and out of the way while you play** (Windows)
+- The side bar shows on every page how much memory the graphics card has and how much of it Neurogram holds, with a button to free it at once. If an AI asked something in the last five minutes, Neurogram asks first: free it anyway, or let Neurogram do it once the AI is quiet.
+- Games are found in a window and borderless too, by the folder they were installed to (Steam, Epic, GOG, Riot, Xbox, EA, Ubisoft, Rockstar) or by Windows' own list. Before, only a game in exclusive full screen counted; a borderless one waited ten minutes. The memory is freed once the AI has asked nothing for two minutes.
+- A small note when a game starts while Claude or another AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
+
+**The server is set up in one step**
+- Windows and Windows Server: `Neurogram-Server-Setup.exe`, attached to every version from now on. Double-click it; the last page shows the address and the key to enter in the app. The server runs without anyone being signed in and starts with Windows.
+- Linux and Mac (Apple chip): one line in the terminal does the same. Older Linux systems get the server in Docker by themselves.
+- A small menu (`sudo neurogram-server`, on Windows in the start menu) adds colleagues and devices, shows who has access, and updates the server. Knowledge and access keys stay when updating and removing.
+
 **The first start is a tutorial**
 - Nine short steps in plain words, in all 27 languages: what Neurogram does, shown with an example to click through (the same question without and with Neurogram); what it may read; which search model suits this computer; what the AI gets; what runs in the background and what it takes; how to switch Neurogram off.
 - *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
 - After the setup a last page says what to try first, opens Reader and Graph, and shows how far the reading is.
 
+**A learning model of your own, without Claude tokens**
+- *Learning* has a new choice, "On this computer": Neurogram fetches a language model once and runs it itself. No tokens, no account, no other program to set up, and the chats do not leave the computer. Two sizes of Qwen 3.5 (Apache 2.0) with 2.7 and 5.7 GB; the one that suits the computer is marked.
+- It is in memory only while it learns. When a game starts it stops at once and goes on later with the same chat, the button that frees the memory stops it too, and the graphics memory gauge counts it.
+- The model runs with llama.cpp, for graphics cards of every maker or on the processor. Both downloads are checked against fixed checksums, and a broken download continues where it stopped.
+- Learning with AI stays off until you switch it on. The former choice "Own model" (Ollama, LM Studio or a provider) is now called "Custom address".
+
+**Learning shows what it uses**
+- Every run of learning and of the overview cards is logged with the tokens Claude Code reports for it (read, written, from the cache), the model, the time and the number of new entries. Runs that failed are logged too. *Learning* shows them one by one, with sums for today, the last 30 days and in total. A number that had to be estimated has "≈" in front. Runs before this version are not included.
+- Before Claude is switched on for learning or for the cards, a window says what happens, that the text goes to Claude, and about how many tokens it takes, worked out from your own conversations of the last 30 days.
+- *Learning* and *Core* explain what each of them does and how they differ. *Core* shows how often it was handed over in the last 30 days and about how many tokens that was. "What you said" is now called "Remembered wishes and corrections".
+
+**Designs to choose from**
+- Under *General* there are five new designs next to the usual one: *Northern lights*, *Paper*, *Neon*, *Cherry blossom* and *Contrast*. They change colours, roundness and, for *Paper*, the lettering of the headings, in the settings, the reader and the graph. Each comes in dark and light and shows a small preview. Nothing changes until you pick one.
+
+**A problem at the bottom left leads to its solution**
+- When something is wrong (Claude Code not signed in, own language model, search model, server or background service not answering), the line at the bottom left says so. A click opens the right page, where a highlighted box explains it and offers the button that helps, such as *Sign in now*. The box goes away by itself once it works again.
+- A used-up Claude plan is shown in yellow, not red: it passes by itself.
+
 ### Changed
+
+**New installations free the memory while no AI tool is in use**
+- The search model is loaded once a coding tool is open and leaves the memory 15 minutes after the last question when none is. Before, it stayed loaded all the time. Existing installations and servers keep their setting.
+- *Make room for games* moved from *Search model* to *General*.
+
+**The tools have English names**
+- The MCP tools an assistant shows are now called `recall`, `read`, `remember`, `change`, `delete`, `facts`, `connections` and `reindex` (before: `erinnern`, `lesen`, `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`). Their arguments and what they answer are English too. Calls with the earlier names and arguments still work.
+- At the first start after the update Neurogram carries over once what you had allowed or forbidden for the earlier names: in Claude Code (your settings and the private `settings.local.json` of your projects), Codex, Gemini CLI, Cursor, Kiro and the other tools that keep such lists in a file. The earlier entries stay. Its own notes in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md` name the new tools.
+- Where an assistant keeps its permissions elsewhere (Claude Desktop, VS Code, "always allow" in Gemini CLI) or in a project's shared settings file, it asks once more.
+
+**The commands have English names**
+- `ngr connect`, `disconnect`, `index`, `search`, `set`, `model`, `catalog`, `access`, `claude on|off` and `stop` replace the German ones, with English switches and output. The roles of the server's access keys are shown as `read`, `write` and `manage`. The earlier commands, switches and roles still work, and every key that was handed out stays valid.
+- The first access of a new server is called `admin` (before: `verwaltung`).
 
 **The settings window shows less at once**
 - The side bar has five pages (*Overview*, *Sources*, *Learned*, *AI tools*, *General*) instead of eleven. *Retrieval*, *Learning*, *Core*, *Search model*, *Server* and *Live wallpaper* are in the group "Advanced", folded until you open it.
@@ -23,14 +64,21 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 **Autostart is off for new installations**
 - New installations no longer start with the computer by themselves. The switch is on the page *Your computer* of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
 
+**A click on the icon next to the clock opens the settings**
+- Before, it opened the Reader. Choose settings, Reader or Graph in the setup (*Your computer*) or under *General*. On Linux a click opens the menu, as before.
+
 **The setup asks less**
 - The setup suggests three choices for the search instead of the whole catalogue, which is one click away. A computer too weak for BGE-M3 starts with a smaller model. The finer settings for the AI and for learning are only in the settings now, with the same defaults.
 - If the setup fails (for example without internet), it says what to do and can be tried again or changed on the spot. Before, the window had to be reopened.
 
 ### Fixed
 
+- Learning with AI switched off and on again also read the conversations from the time in between, and reading everything in afresh made old conversations count as new. Both used tokens nobody expected. Now only conversations that went on after switching it on are read.
 - The setup no longer starts over when its last button is pressed while the search model is still downloading.
 - A notes folder chosen during the setup shows its number of notes in the overview.
+- "Claude Code is not signed in" no longer appears for a used-up plan or a short network problem, and it goes away soon after signing in instead of after up to six hours (on a Mac: with *Try again*).
+- An error of the search model or the server no longer stays on show after it is solved.
+- On a Mac, Claude Code installed with Homebrew is found.
 - Opening the settings window directly on *Search model* showed an empty page.
 - Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
 - Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.

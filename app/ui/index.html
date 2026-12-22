@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Neurogram Einstellungen</title>
 <link rel="stylesheet" href="basis.css">
+<link rel="stylesheet" href="designs.css">
 <link rel="stylesheet" href="einrichtung.css">
 <style>
   /* model list: one dense row per model; values and state wrap below the name when narrow */
@@ -19,6 +20,8 @@
   .mz .mb { color:var(--dim); font-size:12px; }
   .sprache { font-size:11px; color:var(--dim); border:1px solid var(--bd2); border-radius:5px; padding:1px 6px; }
   .mz .mw { display:grid; grid-template-columns:128px 74px 62px 66px; gap:2px 14px; flex:none; }
+  .mz .mw.zwei { grid-template-columns:repeat(2, minmax(66px, max-content)); }
+  .mz .mw.zwei span { white-space:nowrap; }
   .mz .mw div { display:flex; flex-direction:column; font-size:12px; min-width:0; }
   .mz .mw span { color:var(--faint); font-size:11px; }
   .mz .mw b { font-weight:500; white-space:nowrap; }
@@ -172,6 +175,20 @@
   .neuro .nz.rot .k { fill:var(--red); filter:drop-shadow(0 0 3px var(--red)); }
   .neuro .nz.aus .k { fill:var(--panel); stroke:var(--faint); stroke-width:1.1; filter:none; }
   .neuro .nz.ueber .k, .neuro .nz:focus-visible .k { stroke:var(--tx); stroke-width:1; }
+  .neuro .nz.wartet .k { fill:var(--amb); filter:none; }
+  /* something is wrong: the line names it and leads to the place where it can be put right */
+  .status.problem { cursor:pointer; background:color-mix(in srgb, var(--red) 11%, transparent); box-shadow:inset 0 2px 0 var(--red); }
+  .status.problem.warten { background:color-mix(in srgb, var(--amb) 9%, transparent); box-shadow:inset 0 2px 0 var(--amb); }
+  .status.problem .lage b, .status.problem .lage span { white-space:normal; line-height:1.3; }
+  .status .lage:focus-visible { outline:2px solid var(--acc); outline-offset:2px; border-radius:4px; }
+  .aufgabe.stoerung { border-color:color-mix(in srgb, var(--red) 45%, var(--bd)); border-left-color:var(--red); background:color-mix(in srgb, var(--red) 8%, var(--card)); }
+  .aufgabe.stoerung .ico.gross { color:var(--red); }
+  .aufgabe .wachs span { overflow-wrap:anywhere; }
+  .betroffen { border-radius:8px; box-shadow:0 0 0 1px var(--red); }
+  .aufgabe.zeigen { animation:zeigen .9s ease-out 2; }
+  @keyframes zeigen { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--red) 60%, transparent); } 100% { box-shadow:0 0 0 12px transparent; } }
+  .aufgabe.warnung.zeigen { animation:none; }
+  @media (prefers-reduced-motion:reduce) { .aufgabe.zeigen { animation:none; } }
   .leiste.schmal { width:52px; }
   .leiste.schmal .status { justify-content:center; padding:6px 0; }
   .leiste.schmal .neuro { width:48px; height:32px; }
@@ -190,6 +207,18 @@
     .oeffner button span { display:none; }
     .leiste.schmal .oeffner { flex-direction:column; }
   }
+  /* graphics memory: what the card has and what Neurogram holds of it */
+  .gspeicher { display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--dim); }
+  .gspeicher .gs-kopf { display:flex; gap:6px; align-items:center; background:none; border:0; padding:0; color:var(--tx); font:inherit; font-size:12px; text-align:start; cursor:pointer; }
+  .gspeicher .gs-kopf span { flex:1; min-width:0; }
+  .gspeicher .gs-kopf em { font-style:normal; color:var(--dim); white-space:nowrap; }
+  .gspeicher .gs-kopf .ico { width:14px; height:14px; color:var(--dim); }
+  .gspeicher .leistebalken { height:5px; }
+  .gspeicher .btn { align-self:stretch; display:flex; gap:6px; align-items:center; justify-content:center; }
+  .leiste.schmal .platz { padding:8px; }
+  .leiste.schmal .gs-kopf { justify-content:center; }
+  .leiste.schmal .gs-kopf span, .leiste.schmal .gs-kopf em, .leiste.schmal .gs-text, .leiste.schmal .gspeicher .btn span { display:none; }
+  @media (max-height:600px) { .gs-text { display:none; } }
   .leiste nav .leise-ico { width:13px; height:13px; color:var(--faint); }
   .seite h1 { margin:0; }
   .seite .unter { margin:0; }
@@ -319,6 +348,16 @@
   .bilanz em { font-style:normal; font-size:11px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bilanz .gut { border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
   .bilanz .gut b { color:var(--ok); }
+  /* learning: what each choice uses, and every run */
+  .kosten { display:block; white-space:normal; margin-top:4px; font-weight:600; color:var(--tx); }
+  .opt:has(.kosten) .ot { flex-basis:440px; }
+  .laeufe { display:flex; flex-direction:column; gap:6px; }
+  .lauf { display:flex; flex-wrap:wrap; gap:4px 14px; padding:8px 12px; background:var(--card); border:1px solid var(--bd); border-radius:var(--r); }
+  .lauf > div { display:flex; flex-direction:column; min-width:0; }
+  .lauf .lt { flex:1 1 260px; }
+  .lauf .lz { text-align:end; margin-inline-start:auto; }
+  .lauf span { font-size:12px; color:var(--dim); }
+  .lauf span.rot { color:var(--red); }
   .pt.titel { opacity:.7; }
   .mz .marke-klein.aktiv { display:none; }
   .mz.an .marke-klein.aktiv { display:inline-block; }
@@ -403,6 +442,8 @@
 <script src="gemeinsam.js"></script>
 <script src="probe.js"></script>
 <script src="seiten.js"></script>
+<script src="speicher.js"></script>
+<script src="probleme.js"></script>
 <script src="einrichtung.js"></script>
 <script src="einstellungen.js"></script>
 </body>

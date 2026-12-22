@@ -7,7 +7,7 @@
 //! No fixed night time: a step runs only when Claude has not asked anything for the chosen
 //! quiet time and no import runs. What is left when the PC is switched off is done next time.
 //! The writer is Claude (claude -p, small model) or a local model behind an OpenAI-style API
-//! (Ollama, LM Studio). Every change is logged in `gelernt` and can be taken back.
+//! (Ollama, LM Studio) or the one Neurogram runs itself (`lernmodell`). Every change is logged in `gelernt` and can be taken back.
 use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
@@ -19,7 +19,11 @@ use serde_json::{Value, json};
 use crate::db::EIGEN;
 use crate::dienst::Dienst;
 use crate::einlesen::{self, VERLAUF_PRAEFIX};
+use crate::lernmodell;
 use crate::pfade::{self, Einstellungen, Feinlernen};
+
+/// Between the instruction and the text it is about.
+const TRENNER: &str = "\n\n---\n";
 
 const KARTEN_BEREICH: &str = "Übersicht";
 
@@ -93,17 +97,38 @@ fn status(d: &Dienst, t: &str) {
     *d.helfer_text.lock().unwrap() = t.to_string();
 }
 
+const NICHT_ANGEMELDET: &str = "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.";
+const KONTINGENT: &str = "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.";
+const NICHT_GEFUNDEN: &str = "Claude Code nicht gefunden";
+
+/// What kind of trouble a message of the writer is: the window offers the matching way out.
+fn fehler_art(text: &str) -> &'static str {
+    match text {
+        NICHT_ANGEMELDET => "anmelden",
+        KONTINGENT => "kontingent",
+        NICHT_GEFUNDEN => "fehlt",
+        t if t.starts_with("Das Sprachmodell unter") || t == "kein lokales Modell eingetragen" => "lokal",
+        _ => "sonst",
+    }
+}
+
 /// What the Claude program printed when it failed, as a message the user can act on.
 /// It reports some errors on its normal output and leaves the error channel empty.
 pub fn cli_fehler(aus: &[u8], fehler: &[u8]) -> String {
     let t = format!("{} {}", String::from_utf8_lossy(fehler).trim(), String::from_utf8_lossy(aus).trim());
     let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
     let klein = t.to_lowercase();
-    if klein.contains("not logged in") || klein.contains("/login") || klein.contains("oauth") || klein.contains("authentication") || klein.contains("invalid api key") {
-        return "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.".into();
+    let eins = |z: &[&str]| z.iter().any(|z| klein.contains(z));
+    // the limits come first: such a message may also name /login as a way to another account
+    if eins(&["usage limit", "rate limit", "limit reached", "you've hit your", "quota"]) {
+        return KONTINGENT.into();
     }
-    if klein.contains("usage limit") || klein.contains("rate limit") || klein.contains("limit reached") || klein.contains("quota") {
-        return "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.".into();
+    // passes by itself and says nothing about being signed in
+    if eins(&["temporary network issue", "is refreshing it"]) {
+        return "Claude Code konnte die Anmeldung gerade nicht prüfen. Neurogram versucht es später wieder.".into();
+    }
+    if eins(&["not logged in", "/login", "login expired", "login reached its time limit", "failed to authenticate", "oauth", "authentication", "invalid api key"]) {
+        return NICHT_ANGEMELDET.into();
     }
     if t.is_empty() {
         return "Claude Code hat ohne Meldung abgebrochen.".into();
@@ -111,17 +136,157 @@ pub fn cli_fehler(aus: &[u8], fehler: &[u8]) -> String {
     format!("Claude Code meldet: {}", t.chars().take(300).collect::<String>())
 }
 
-/// One question to the chosen writer, answer as text.
-pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
+/// One run of the writer: its answer and what it used.
+#[derive(Default, Debug, Clone, PartialEq)]
+pub struct Lauf {
+    pub text: String,
+    /// The model that answered, as the writer names it.
+    pub modell: String,
+    /// All input tokens; `cache` is the part of them that came from the cache.
+    pub ein: u64,
+    pub cache: u64,
+    pub aus: u64,
+    /// Counted by the writer itself, not estimated from the length.
+    pub gemessen: bool,
+    /// The run failed, but may have used tokens all the same.
+    pub fehler: Option<String>,
+}
+
+/// About four characters make a token; only used where the writer reports nothing.
+fn geschaetzt(zeichen: usize) -> u64 {
+    zeichen.div_ceil(4) as u64
+}
+
+/// The answer of `claude -p --output-format json`. None = not that format.
+fn claude_antwort(roh: &str, modell: &str, frage: usize) -> Option<Lauf> {
+    let v: Value = serde_json::from_str(roh.trim()).ok()?;
+    let text = v["result"].as_str().unwrap_or("").trim().to_string();
+    if v["type"].as_str() != Some("result") {
+        return None;
+    }
+    let mut l = Lauf { modell: modell.into(), ..Default::default() };
+    // per model, with everything Claude Code asked on the side; older versions only have `usage`
+    let je = v["modelUsage"].as_object().filter(|m| !m.is_empty());
+    let mut meiste = 0;
+    for (name, u) in je.into_iter().flatten() {
+        let z = |k: &str| u[k].as_u64().unwrap_or(0);
+        let ein = z("inputTokens") + z("cacheReadInputTokens") + z("cacheCreationInputTokens");
+        l.ein += ein;
+        l.cache += z("cacheReadInputTokens");
+        l.aus += z("outputTokens");
+        if ein + z("outputTokens") > meiste {
+            meiste = ein + z("outputTokens");
+            l.modell = name.clone();
+        }
+    }
+    if je.is_none() {
+        let z = |k: &str| v["usage"][k].as_u64().unwrap_or(0);
+        l.ein = z("input_tokens") + z("cache_read_input_tokens") + z("cache_creation_input_tokens");
+        l.cache = z("cache_read_input_tokens");
+        l.aus = z("output_tokens");
+    }
+    l.gemessen = je.is_some() || v["usage"].is_object();
+    if v["is_error"].as_bool() == Some(true) || v["result"].as_str().is_none() {
+        l.fehler = Some(cli_fehler(if text.is_empty() { v["subtype"].as_str().unwrap_or("") } else { &text }.as_bytes(), b""));
+    } else if l.ein + l.aus == 0 {
+        // an answer without any tokens cannot be: the count is missing
+        (l.ein, l.aus, l.gemessen) = (geschaetzt(frage), geschaetzt(text.chars().count()), false);
+    }
+    l.text = text;
+    Some(l)
+}
+
+/// Writes one run into the log the user sees on the page "Lernen".
+fn lauf_notieren(con: &Connection, art: &str, titel: &str, wer: &str, l: &Lauf, eintraege: usize) -> Result<()> {
+    con.execute(
+        "INSERT INTO schreiber_laeufe(zeit, art, titel, wer, modell, ein, cache, aus, gemessen, eintraege, fehler) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+        params![jetzt(), art, titel, wer, l.modell, l.ein as i64, l.cache as i64, l.aus as i64, l.gemessen, eintraege as i64, l.fehler],
+    )?;
+    Ok(())
+}
+
+/// One run with its entry in the log, written before anything is done with the answer: whatever
+/// goes wrong afterwards, the tokens are used and must show up. Returns the entry's number too.
+fn protokolliert(con: &Connection, e: &Einstellungen, wer: &str, art: &str, titel: &str, frage: &str) -> Result<(i64, String)> {
+    let l = schreiben(e, wer, frage)?;
+    lauf_notieren(con, art, titel, wer, &l, 0)?;
+    let nr = con.last_insert_rowid();
+    match l.fehler {
+        Some(f) => bail!("{f}"),
+        None => Ok((nr, l.text)),
+    }
+}
+
+/// What learning used so far, run by run, and what it would use with the current values.
+pub fn kosten(con: &Connection, f: &Feinlernen) -> Result<Value> {
+    let heute = jetzt()[..10].to_string();
+    let monat = (chrono::Local::now() - chrono::Duration::days(29)).format("%Y-%m-%d").to_string();
+    // only what Claude used counts against the user's quota: every sum names its writer
+    let summe = |ab: &str| -> Result<Vec<Value>> {
+        let mut st = con.prepare(
+            "SELECT wer, count(*), sum(ein), sum(cache), sum(aus), sum(eintraege), sum(fehler IS NOT NULL), min(gemessen)
+             FROM schreiber_laeufe WHERE zeit >= ?1 GROUP BY wer ORDER BY wer",
+        )?;
+        let v = st
+            .query_map([ab], |r| {
+                Ok(json!({"wer": r.get::<_, String>(0)?, "laeufe": r.get::<_, i64>(1)?, "ein": r.get::<_, i64>(2)?, "cache": r.get::<_, i64>(3)?,
+                    "aus": r.get::<_, i64>(4)?, "eintraege": r.get::<_, i64>(5)?, "fehler": r.get::<_, i64>(6)?, "gemessen": r.get::<_, i64>(7)? == 1}))
+            })?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(v)
+    };
+    let mut st = con.prepare("SELECT zeit, art, titel, wer, modell, ein, cache, aus, gemessen, eintraege, fehler FROM schreiber_laeufe ORDER BY id DESC LIMIT 200")?;
+    let laeufe: Vec<Value> = st
+        .query_map([], |r| {
+            Ok(json!({"zeit": r.get::<_, String>(0)?, "art": r.get::<_, String>(1)?, "titel": r.get::<_, String>(2)?, "wer": r.get::<_, String>(3)?,
+                "modell": r.get::<_, String>(4)?, "ein": r.get::<_, i64>(5)?, "cache": r.get::<_, i64>(6)?, "aus": r.get::<_, i64>(7)?,
+                "gemessen": r.get::<_, i64>(8)? == 1, "eintraege": r.get::<_, i64>(9)?, "fehler": r.get::<_, Option<String>>(10)?}))
+        })?
+        .collect::<rusqlite::Result<_>>()?;
+
+    // the user's own conversations of the last 30 days, as learning would have read them
+    let ab = chrono::Local::now().timestamp() - 30 * 86_400;
+    let (chats, zeichen): (i64, i64) = con.query_row(
+        "SELECT count(*), coalesce(sum(min(length(inhalt), ?1)), 0) FROM quellen
+         WHERE pfad LIKE ?2 AND inhalt IS NOT NULL AND coalesce(mtime, 0) >= ?3 AND length(inhalt) >= ?4",
+        params![lesen_zeichen(f) as i64, format!("{VERLAUF_PRAEFIX}%"), ab, f.min_zeichen],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    let rahmen = geschaetzt(lernen_prompt(f).chars().count() + ANWEISUNG.len());
+    let antwort = f.fakten.clamp(1, 15) as u64 * 80;
+    let gelesen = if f.je_tag > 0 { chats.min(f.je_tag as i64 * 30) } else { chats };
+    let je_chat = if chats > 0 { geschaetzt((zeichen / chats) as usize) + rahmen + antwort } else { 0 };
+    let (mut karten, mut karten_token) = (0, 0);
+    for (b, _, _) in wartende_bereiche(con)? {
+        karten += 1;
+        karten_token += geschaetzt(bereich_text(con, &b)?.chars().count() + karte_prompt(f).chars().count() + ANWEISUNG.len()) + f.karte_woerter.clamp(60, 600) as u64 * 2;
+    }
+    Ok(json!({
+        "heute": summe(&heute)?, "monat": summe(&monat)?, "gesamt": summe("")?, "laeufe": laeufe,
+        "vorschau": {"chats": gelesen, "je_chat": je_chat, "token": gelesen as u64 * je_chat,
+            "hoechstens": geschaetzt(lesen_zeichen(f)) + rahmen + antwort, "karten": karten, "karten_token": karten_token},
+    }))
+}
+
+const ANWEISUNG: &str = "You are a careful note-taking assistant. Follow the instructions exactly.";
+
+fn lesen_zeichen(f: &Feinlernen) -> usize {
+    f.lesen_zeichen.clamp(4_000, 400_000) as usize
+}
+
+/// One question to the chosen writer. Err = it never got to work; a run that failed on the way
+/// comes back as `Lauf` with `fehler`, because it may have used tokens.
+pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
+    let laenge = frage.chars().count();
     match art {
         "claude" => {
-            let cli = crate::claude::claude_cli().ok_or_else(|| anyhow!("Claude Code nicht gefunden"))?;
+            let cli = crate::claude::claude_cli().ok_or_else(|| anyhow!(NICHT_GEFUNDEN))?;
             let ordner = pfade::helfer_ordner();
             std::fs::create_dir_all(&ordner)?;
             let mut c = std::process::Command::new(cli);
-            c.args(["-p", "--model", &e.helfer_claude, "--output-format", "text", "--tools", "", "--no-session-persistence"])
+            c.args(["-p", "--model", &e.helfer_claude, "--output-format", "json", "--tools", "", "--no-session-persistence"])
                 .args(["--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands"])
-                .args(["--system-prompt", "You are a careful note-taking assistant. Follow the instructions exactly."])
+                .args(["--system-prompt", ANWEISUNG])
                 .current_dir(&ordner)
                 .env("NEUROGRAM_AUS", "1")
                 .stdin(std::process::Stdio::piped())
@@ -156,15 +321,29 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
                 if std::time::Instant::now() > bis {
                     let _ = k.kill();
                     let _ = k.wait();
-                    bail!("Claude Code hat nach 15 Minuten nicht geantwortet.");
+                    let spaet = anyhow!("Claude Code hat nach 15 Minuten nicht geantwortet.");
+                    return Ok(Lauf {
+                        modell: e.helfer_claude.clone(),
+                        ein: geschaetzt(laenge + ANWEISUNG.len()),
+                        fehler: Some(spaet.to_string()),
+                        ..Default::default()
+                    });
                 }
                 std::thread::sleep(Duration::from_millis(200));
             };
             let (aus, fehler) = (aus.join().unwrap_or_default(), fehler.join().unwrap_or_default());
+            let roh = String::from_utf8_lossy(&aus);
+            if let Some(mut l) = claude_antwort(&roh, &e.helfer_claude, laenge + ANWEISUNG.len()) {
+                if !ende.success() && l.fehler.is_none() {
+                    l.fehler = Some(cli_fehler(b"", &fehler));
+                }
+                return Ok(l);
+            }
             if !ende.success() {
                 bail!("{}", cli_fehler(&aus, &fehler));
             }
-            Ok(String::from_utf8_lossy(&aus).trim().to_string())
+            let text = roh.trim().to_string();
+            Ok(Lauf { modell: e.helfer_claude.clone(), ein: geschaetzt(laenge + ANWEISUNG.len()), aus: geschaetzt(text.chars().count()), text, ..Default::default() })
         }
         "lokal" => {
             if e.lokal_modell.is_empty() {
@@ -179,7 +358,27 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
             }
             let mut r = anfrage.send(anf.to_string()).map_err(|f| anyhow!("Das Sprachmodell unter {} antwortet nicht: {f}", e.lokal_adresse))?;
             let v: Value = serde_json::from_str(&r.body_mut().read_to_string()?)?;
-            Ok(v["choices"][0]["message"]["content"].as_str().unwrap_or("").trim().to_string())
+            let text = v["choices"][0]["message"]["content"].as_str().unwrap_or("").trim().to_string();
+            let z = |k: &str| v["usage"][k].as_u64().unwrap_or(0);
+            let (ein, aus) = (z("prompt_tokens"), z("completion_tokens"));
+            let gemessen = ein > 0;
+            Ok(Lauf {
+                modell: e.lokal_modell.clone(),
+                cache: v["usage"]["prompt_tokens_details"]["cached_tokens"].as_u64().unwrap_or(0),
+                ein: if gemessen { ein } else { geschaetzt(laenge) },
+                aus: if gemessen { aus } else { geschaetzt(text.chars().count()) },
+                text,
+                gemessen,
+                fehler: None,
+            })
+        }
+        lernmodell::EIGEN => {
+            let (anweisung, text) = frage.split_once(TRENNER).unwrap_or(("", frage));
+            // the facts come as a list; an overview card is plain text
+            let form = anweisung.contains("JSON array").then(|| lernmodell::fakten_form(e.schreiber.fakten.clamp(1, 15)));
+            let a = lernmodell::schreiben(e, anweisung, text, form.as_ref())?;
+            let modell = lernmodell::eintrag(&e.lern_modell).map_or(e.lern_modell.as_str(), |m| m.titel).to_string();
+            Ok(Lauf { text: a.text, modell, ein: a.ein, aus: a.aus, cache: 0, gemessen: a.ein > 0, fehler: None })
         }
         _ => bail!("Helfer aus"),
     }
@@ -194,20 +393,34 @@ fn ende(s: &str, n: usize) -> &str {
     &s[i..]
 }
 
-/// Next finished conversation that was not yet looked at (only those after learning was switched on).
+/// Remembers when learning was switched on, and forgets it when it is switched off: conversations
+/// from the time in between must not be read (and paid for) after the next switching on.
+fn lernen_ab_pflegen(con: &Connection, an: bool) -> Result<()> {
+    if an {
+        con.execute("INSERT OR IGNORE INTO meta VALUES ('lernen_ab', ?1)", [jetzt()])?;
+    } else {
+        con.execute("DELETE FROM meta WHERE schluessel='lernen_ab'", [])?;
+    }
+    Ok(())
+}
+
+/// Next finished conversation that was not yet looked at. Only those that went on after learning
+/// was switched on: reading everything in afresh gives old ones a new import time, so the time of
+/// the conversation's own file counts as well.
 fn naechster_chat(con: &Connection) -> Result<Option<(String, String, String)>> {
-    let ab: String = match con.query_row("SELECT wert FROM meta WHERE schluessel='lernen_ab'", [], |r| r.get(0)).optional()? {
-        Some(a) => a,
-        None => {
-            con.execute("INSERT OR REPLACE INTO meta VALUES ('lernen_ab', ?1)", [jetzt()])?;
-            return Ok(None);
-        }
+    let Some(ab) = con.query_row("SELECT wert FROM meta WHERE schluessel='lernen_ab'", [], |r| r.get::<_, String>(0)).optional()? else {
+        return Ok(None);
     };
+    let ab_datei = chrono::NaiveDateTime::parse_from_str(&ab, "%Y-%m-%dT%H:%M:%S")
+        .ok()
+        .and_then(|t| t.and_local_timezone(chrono::Local).earliest())
+        .map(|t| t.timestamp())
+        .unwrap_or(0);
     Ok(con
         .query_row(
             "SELECT pfad, titel, inhalt FROM quellen WHERE pfad LIKE ?1 AND importiert >= ?2 AND inhalt IS NOT NULL
-             AND pfad NOT IN (SELECT pfad FROM ausgewertet) ORDER BY importiert LIMIT 1",
-            params![format!("{VERLAUF_PRAEFIX}%"), ab],
+             AND coalesce(mtime, 0) >= ?3 AND pfad NOT IN (SELECT pfad FROM ausgewertet) ORDER BY importiert LIMIT 1",
+            params![format!("{VERLAUF_PRAEFIX}%"), ab, ab_datei],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )
         .optional()?)
@@ -229,24 +442,33 @@ fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
         return Ok(true);
     }
     status(d, &format!("Lernt aus „{titel}“"));
-    let antwort = schreiben(e, &e.lernen, &format!("{}\n\n---\n{}", lernen_prompt(f), ende(&inhalt, f.lesen_zeichen.clamp(4_000, 400_000) as usize)))?;
+    let (lauf, antwort) = protokolliert(&con, e, &e.lernen, "lernen", &titel, &format!("{}{TRENNER}{}", lernen_prompt(f), ende(&inhalt, lesen_zeichen(f))))?;
     let start = antwort.find('[').unwrap_or(0);
     let ende_i = antwort.rfind(']').map(|i| i + 1).unwrap_or(antwort.len());
     let fakten: Vec<Value> = serde_json::from_str(&antwort[start..ende_i]).unwrap_or_default();
     let herkunft = format!("Chat: {titel}");
     d.schreiben(|con| {
+        let mut n = 0;
         for k in fakten.iter().take(f.fakten.clamp(1, 15) as usize) {
             let (t, b, x) = (k["titel"].as_str().unwrap_or(""), k["bereich"].as_str().unwrap_or(""), k["text"].as_str().unwrap_or(""));
             if !t.is_empty() && !x.is_empty() {
                 let (p, _) = einlesen::merken(con, t, &gestempelt(f, x), b, &herkunft)?;
                 // written by a model from the conversation: marked as inferred, not as a quote
                 crate::merk::eintragen(con, &p, k["art"].as_str().unwrap_or("fakt"), k["wichtig"].as_i64().unwrap_or(2), "gefolgert", &pfad, x, &jetzt())?;
+                n += 1;
             }
         }
+        con.execute("UPDATE schreiber_laeufe SET eintraege=?1 WHERE id=?2", params![n, lauf])?;
         con.execute("INSERT OR REPLACE INTO ausgewertet VALUES (?1, ?2)", params![pfad, jetzt()])?;
         Ok(())
     })?;
     Ok(true)
+}
+
+/// What the learning model makes of a conversation, without keeping anything (`ngr lernmodell`).
+pub fn probe(e: &Einstellungen, gespraech: &str) -> Result<Lauf> {
+    let f = &e.schreiber;
+    schreiben(e, lernmodell::EIGEN, &format!("{}{TRENNER}{}", lernen_prompt(f), ende(gespraech, lesen_zeichen(f))))
 }
 
 /// The fact with the date it was learned, when the user wants that.
@@ -291,11 +513,9 @@ pub fn wartende_bereiche(con: &Connection) -> Result<Vec<(String, String, usize)
     Ok(aus)
 }
 
-fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
-    let con = crate::db::oeffnen(&d.db)?;
-    let Some((b, fp, _)) = wartende_bereiche(&con)?.into_iter().next() else { return Ok(false) };
-    status(d, &format!("Schreibt Übersichtskarte „{b}“"));
-    let muster = if b.contains('/') { b.clone() } else { format!("{b}/%") };
+/// What the writer reads for an area's card: title, headings and first lines of its documents.
+fn bereich_text(con: &Connection, b: &str) -> Result<String> {
+    let muster = if b.contains('/') { b.to_string() } else { format!("{b}/%") };
     let mut st = con.prepare(
         "SELECT q.titel, group_concat(coalesce(a.ueberschrift,''), ' · '), substr(min(CASE WHEN a.nr=0 THEN a.text END), 1, 200)
          FROM quellen q JOIN abschnitte a ON a.quelle_id=q.id WHERE q.art='wissen' AND (q.pfad LIKE ?1 OR q.pfad LIKE ?2)
@@ -312,7 +532,15 @@ fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
         }
         text.push_str(&zeile);
     }
-    let karte = schreiben(e, &e.verdichten, &format!("{}\n\n---\n{text}", karte_prompt(&e.schreiber)))?;
+    Ok(text)
+}
+
+fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
+    let con = crate::db::oeffnen(&d.db)?;
+    let Some((b, fp, _)) = wartende_bereiche(&con)?.into_iter().next() else { return Ok(false) };
+    status(d, &format!("Schreibt Übersichtskarte „{b}“"));
+    let text = bereich_text(&con, &b)?;
+    let (lauf, karte) = protokolliert(&con, e, &e.verdichten, "karte", &b, &format!("{}{TRENNER}{text}", karte_prompt(&e.schreiber)))?;
     if karte.trim().is_empty() {
         bail!("leere Karte");
     }
@@ -320,6 +548,7 @@ fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
     d.schreiben(|con| {
         einlesen::eigen_setzen(con, &einlesen::eigen_pfad(KARTEN_BEREICH, &b), &format!("Übersicht: {b}"), Some(&inhalt), "karte", "Verdichten")?;
         con.execute("INSERT OR REPLACE INTO karten VALUES (?1, ?2, ?3)", params![b, fp, jetzt()])?;
+        con.execute("UPDATE schreiber_laeufe SET eintraege=1 WHERE id=?1", [lauf])?;
         Ok(())
     })?;
     Ok(true)
@@ -331,8 +560,21 @@ struct Pause {
     bis: Option<std::time::Instant>,
     fehler: u32,
     text: String,
+    seit: Option<std::time::SystemTime>,
 }
-static PAUSE: std::sync::Mutex<Pause> = std::sync::Mutex::new(Pause { bis: None, fehler: 0, text: String::new() });
+static PAUSE: std::sync::Mutex<Pause> = std::sync::Mutex::new(Pause { bis: None, fehler: 0, text: String::new(), seit: None });
+
+/// The writer's trouble that still stands, until a step succeeds. The status line alone does not
+/// tell: it goes on to "waits until the AI is quiet" while nothing has been solved.
+pub fn fehler() -> Option<Value> {
+    let p = PAUSE.lock().unwrap();
+    (!p.text.is_empty()).then(|| json!({"text": p.text, "art": fehler_art(&p.text)}))
+}
+
+/// Signed in since the failure? Then waiting for hours would only keep an old message on show.
+fn neu_angemeldet(p: &Pause) -> bool {
+    p.text == NICHT_ANGEMELDET && p.seit.zip(crate::claude::anmeldung_zeit()).is_some_and(|(seit, neu)| neu > seit)
+}
 
 /// Minutes to wait after the n-th failure in a row.
 pub fn wartezeit_min(fehler: u32) -> u64 {
@@ -343,6 +585,51 @@ pub fn wartezeit_min(fehler: u32) -> u64 {
         4 => 180,
         _ => 360,
     }
+}
+
+/// Stops the learning model at the end of a step unless there is probably more to do.
+struct Halten(bool);
+impl Drop for Halten {
+    fn drop(&mut self) {
+        if !self.0 {
+            lernmodell::beenden();
+        }
+    }
+}
+
+/// Ok(None) = the learning model may start; otherwise what it waits for, or why it can not.
+fn eigen_bereit(d: &Dienst) -> Result<Option<String>> {
+    let (modelle, name) = (d.e.modelle(), &d.e.lern_modell);
+    // after an update of Neurogram the program may be a newer one: fetch it, the model stays
+    if lernmodell::programm_fehlt(&modelle, name) {
+        lernmodell::holen(&modelle, name, &|_, _| {})?;
+    }
+    if !lernmodell::da(&modelle, name) {
+        return Ok(Some("Das Lernmodell ist noch nicht geladen.".into()));
+    }
+    if let Some(grund) = d.im_weg() {
+        return Ok(Some(format!("Wartet: {grund}")));
+    }
+    Ok(lernmodell::ruht().then(|| "Wartet: von Hand freigegeben".into()))
+}
+
+/// A step failed: say so, and wait longer each time before the next try.
+fn gescheitert(d: &Dienst, sofort: bool, text: &str) {
+    let mut p = PAUSE.lock().unwrap();
+    // the log gets the error once, not once a minute
+    if p.text != text {
+        pfade::melden(&format!("Helfer: {text}"));
+    }
+    // trying again by hand does not make the pauses longer
+    if !sofort || p.fehler == 0 {
+        p.fehler += 1;
+    }
+    let min = wartezeit_min(p.fehler);
+    p.bis = Some(std::time::Instant::now() + Duration::from_secs(60 * min));
+    p.text = text.into();
+    p.seit = Some(std::time::SystemTime::now());
+    let um = chrono::Local::now() + chrono::Duration::minutes(min as i64);
+    status(d, &format!("Fehler: {text} Nächster Versuch um {} Uhr.", um.format("%H:%M")));
 }
 
 /// One step of work if the moment is right (or `jetzt`: on request from the window).
@@ -357,15 +644,41 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
             Err(f) => pfade::melden(&format!("Merksätze: {f}")),
         }
     }
+    if let Err(f) = crate::db::oeffnen(&d.db).and_then(|con| lernen_ab_pflegen(&con, d.e.lernen != "aus")) {
+        pfade::melden(&format!("Helfer: {f}"));
+    }
     if d.e.lernen == "aus" && d.e.verdichten == "aus" {
         status(d, "");
         return;
     }
     if !sofort {
-        let p = PAUSE.lock().unwrap();
+        let mut p = PAUSE.lock().unwrap();
+        if neu_angemeldet(&p) {
+            *p = Pause { bis: None, fehler: 0, text: String::new(), seit: None };
+        }
         if let Some(bis) = p.bis.filter(|b| *b > std::time::Instant::now()) {
             let um = chrono::Local::now() + chrono::Duration::seconds(bis.duration_since(std::time::Instant::now()).as_secs() as i64);
             status(d, &format!("Fehler: {} Nächster Versuch um {} Uhr.", p.text, um.format("%H:%M")));
+            return;
+        }
+    }
+    let eigen = d.e.lernen == lernmodell::EIGEN || d.e.verdichten == lernmodell::EIGEN;
+    // whatever ends this step early also ends the model: it holds memory only while it works
+    let mut halten = Halten(false);
+    // why the learning model can not work right now; the other writer is not held up by that
+    let mut ohne_eigen = None;
+    if eigen {
+        if sofort {
+            lernmodell::wecken();
+        }
+        let allein = [&d.e.lernen, &d.e.verdichten].iter().all(|w| *w == lernmodell::EIGEN || *w == "aus");
+        ohne_eigen = match eigen_bereit(d) {
+            Ok(grund) => grund,
+            Err(f) if allein => return gescheitert(d, sofort, &f.to_string()),
+            Err(f) => Some(f.to_string()),
+        };
+        if let Some(grund) = ohne_eigen.as_ref().filter(|_| allein) {
+            status(d, grund);
             return;
         }
     }
@@ -377,6 +690,13 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     // the fine values fresh from the file: the window changes them without a restart
     let mut e = d.e.clone();
     e.schreiber = Einstellungen::laden().schreiber;
+    if ohne_eigen.is_some() {
+        for w in [&mut e.lernen, &mut e.verdichten] {
+            if w == lernmodell::EIGEN {
+                *w = "aus".into();
+            }
+        }
+    }
     let (von, bis) = (e.schreiber.von_uhr.min(24), e.schreiber.bis_uhr.min(24));
     if !sofort && von != bis {
         let h = chrono::Timelike::hour(&chrono::Local::now());
@@ -393,25 +713,15 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     if matches!(erg, Ok(false)) && e.verdichten != "aus" {
         erg = verdichten(d, &e);
     }
-    let mut p = PAUSE.lock().unwrap();
     match erg {
         Ok(arbeit) => {
-            *p = Pause { bis: None, fehler: 0, text: String::new() };
+            *PAUSE.lock().unwrap() = Pause { bis: None, fehler: 0, text: String::new(), seit: None };
+            halten.0 = arbeit;
             status(d, if arbeit { "Arbeitet" } else { "Alles aktuell" });
         }
-        Err(f) => {
-            let text = f.to_string();
-            // the log gets the error once, not once a minute
-            if p.text != text {
-                pfade::melden(&format!("Helfer: {text}"));
-            }
-            p.fehler += 1;
-            let min = wartezeit_min(p.fehler);
-            p.bis = Some(std::time::Instant::now() + Duration::from_secs(60 * min));
-            p.text = text.clone();
-            let um = chrono::Local::now() + chrono::Duration::minutes(min as i64);
-            status(d, &format!("Fehler: {text} Nächster Versuch um {} Uhr.", um.format("%H:%M")));
-        }
+        // stopped on purpose, nothing is lost: the same conversation comes again
+        Err(f) if f.to_string() == lernmodell::UNTERBROCHEN => status(d, lernmodell::UNTERBROCHEN),
+        Err(f) => gescheitert(d, sofort, &f.to_string()),
     }
 }
 
@@ -428,6 +738,20 @@ mod tests {
     }
 
     #[test]
+    fn meldungen_werden_richtig_zugeordnet() {
+        let art = |t: &str| fehler_art(&cli_fehler(t.as_bytes(), b""));
+        for t in ["Not logged in · Please run /login", "Login expired · Please run /login", "Login reached its time limit · Please run /login", "API Error: 401 Invalid authentication credentials"] {
+            assert_eq!(art(t), "anmelden", "{t}");
+        }
+        // a used-up plan and a network hiccup are no reason to sign in again
+        for t in ["You've hit your session limit · resets 3pm · /login to switch accounts", "Usage limit reached"] {
+            assert_eq!(art(t), "kontingent", "{t}");
+        }
+        assert_eq!(art("Authentication error · This may be a temporary network issue"), "sonst");
+        assert_eq!(fehler_art("Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: x"), "lokal");
+    }
+
+    #[test]
     fn leerer_abbruch_hat_einen_text() {
         assert!(!cli_fehler(b"", b"  ").is_empty());
         assert!(cli_fehler(b"", b"boom").contains("boom"));
@@ -439,5 +763,112 @@ mod tests {
         assert!(wartezeit_min(2) > wartezeit_min(1));
         assert!(wartezeit_min(3) > wartezeit_min(2));
         assert_eq!(wartezeit_min(9), 360);
+    }
+
+    fn speicher() -> (std::path::PathBuf, Connection) {
+        static NR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let p = std::env::temp_dir().join(format!("ng-helfer-{}-{}.ng", std::process::id(), NR.fetch_add(1, std::sync::atomic::Ordering::SeqCst)));
+        let _ = std::fs::remove_file(&p);
+        let con = crate::db::oeffnen(&p).unwrap();
+        (p, con)
+    }
+
+    fn chat(con: &Connection, name: &str, zeichen: usize, vor_s: i64) {
+        con.execute(
+            "INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert, mtime, inhalt) VALUES (?1,'chat',?2,?2,'2026-01-01',?3,?4,?5)",
+            params![format!("{VERLAUF_PRAEFIX}{name}"), name, jetzt(), chrono::Local::now().timestamp() - vor_s, "ä".repeat(zeichen)],
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn verbrauch_wie_claude_ihn_meldet() {
+        let l = claude_antwort(
+            r#"{"type":"result","is_error":false,"result":" [] ","usage":{"input_tokens":1,"output_tokens":1},
+            "modelUsage":{"claude-haiku-x":{"inputTokens":900,"outputTokens":120,"cacheReadInputTokens":300,"cacheCreationInputTokens":50},"klein":{"inputTokens":10,"outputTokens":5}}}"#,
+            "haiku",
+            4000,
+        )
+        .unwrap();
+        assert_eq!((l.text.as_str(), l.modell.as_str(), l.ein, l.cache, l.aus, l.gemessen), ("[]", "claude-haiku-x", 1260, 300, 125, true));
+        assert!(l.fehler.is_none());
+        // older versions: only the sum
+        let l = claude_antwort(r#"{"type":"result","result":"x","usage":{"input_tokens":7,"cache_read_input_tokens":3,"output_tokens":2}}"#, "haiku", 40).unwrap();
+        assert_eq!((l.ein, l.cache, l.aus, l.gemessen, l.modell.as_str()), (10, 3, 2, true, "haiku"));
+        // no count at all: estimated and marked as such
+        let l = claude_antwort(r#"{"type":"result","result":"abcd"}"#, "haiku", 40).unwrap();
+        assert_eq!((l.ein, l.aus, l.gemessen), (10, 1, false));
+        assert!(claude_antwort("[]", "haiku", 1).is_none());
+        assert!(claude_antwort("einfach Text", "haiku", 1).is_none());
+    }
+
+    #[test]
+    fn fehlgeschlagener_lauf_behaelt_seinen_verbrauch() {
+        let l = claude_antwort(r#"{"type":"result","is_error":true,"result":"Not logged in","usage":{"input_tokens":0,"output_tokens":0},"modelUsage":{}}"#, "haiku", 40).unwrap();
+        assert!(l.fehler.as_deref().unwrap().contains("nicht angemeldet"));
+        assert_eq!(l.ein + l.aus, 0);
+        let l = claude_antwort(r#"{"type":"result","is_error":true,"subtype":"error_max_turns","usage":{"input_tokens":500,"output_tokens":20}}"#, "haiku", 40).unwrap();
+        assert!(l.fehler.is_some());
+        assert_eq!((l.ein, l.aus), (500, 20));
+    }
+
+    #[test]
+    fn protokoll_und_summen() {
+        let (p, con) = speicher();
+        let l = Lauf { modell: "m".into(), ein: 1000, cache: 200, aus: 50, gemessen: true, ..Default::default() };
+        lauf_notieren(&con, "lernen", "Chat A", "claude", &l, 3).unwrap();
+        lauf_notieren(&con, "karte", "Projekte", "claude", &Lauf { fehler: Some("kaputt".into()), ..l.clone() }, 0).unwrap();
+        lauf_notieren(&con, "lernen", "Chat B", "lokal", &Lauf { gemessen: false, ..l }, 1).unwrap();
+        let k = kosten(&con, &Feinlernen::default()).unwrap();
+        // the local model never mixes with what Claude used
+        assert_eq!(k["gesamt"][0], json!({"wer": "claude", "laeufe": 2, "ein": 2000, "cache": 400, "aus": 100, "eintraege": 3, "fehler": 1, "gemessen": true}));
+        assert_eq!(k["gesamt"][1]["wer"], "lokal");
+        assert_eq!(k["gesamt"][1]["gemessen"], false);
+        assert_eq!(k["heute"], k["gesamt"]);
+        assert_eq!(k["laeufe"].as_array().unwrap().len(), 3);
+        assert_eq!(k["laeufe"][0]["titel"], "Chat B");
+        drop(con);
+        let _ = std::fs::remove_file(p);
+    }
+
+    #[test]
+    fn vorschau_rechnet_mit_den_eigenen_chats() {
+        let (p, con) = speicher();
+        chat(&con, "kurz", 4_000, 60);
+        chat(&con, "lang", 100_000, 60);
+        chat(&con, "alt", 100_000, 40 * 86_400);
+        let f = Feinlernen::default();
+        let k = kosten(&con, &f).unwrap();
+        assert_eq!(k["vorschau"]["chats"], 2);
+        let je = k["vorschau"]["je_chat"].as_u64().unwrap();
+        // (4,000 + 40,000 read characters) / 2 / 4, plus the instruction and the answer
+        assert!((5_500..7_000).contains(&je), "{je}");
+        assert_eq!(k["vorschau"]["token"].as_u64().unwrap(), 2 * je);
+        assert!(k["vorschau"]["hoechstens"].as_u64().unwrap() > 10_000);
+        let k = kosten(&con, &Feinlernen { min_zeichen: 5_000, ..f }).unwrap();
+        assert_eq!(k["vorschau"]["chats"], 1);
+        drop(con);
+        let _ = std::fs::remove_file(p);
+    }
+
+    #[test]
+    fn aus_und_wieder_an_liest_nichts_nach() {
+        let (p, con) = speicher();
+        lernen_ab_pflegen(&con, true).unwrap();
+        con.execute("UPDATE meta SET wert='2020-01-01T00:00:00' WHERE schluessel='lernen_ab'", []).unwrap();
+        lernen_ab_pflegen(&con, true).unwrap(); // stays while it is on
+        chat(&con, "a", 100, 3600);
+        assert!(naechster_chat(&con).unwrap().is_some());
+        lernen_ab_pflegen(&con, false).unwrap();
+        assert!(naechster_chat(&con).unwrap().is_none());
+        lernen_ab_pflegen(&con, true).unwrap();
+        // the conversation is an hour old, only its import is new
+        con.execute("UPDATE quellen SET importiert='2099-01-01T00:00:00'", []).unwrap();
+        assert!(naechster_chat(&con).unwrap().is_none());
+        chat(&con, "b", 100, -5);
+        con.execute("UPDATE quellen SET importiert='2099-01-01T00:00:00'", []).unwrap();
+        assert_eq!(naechster_chat(&con).unwrap().unwrap().1, "b");
+        drop(con);
+        let _ = std::fs::remove_file(p);
     }
 }

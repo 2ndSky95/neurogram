@@ -303,6 +303,9 @@ pub struct Einstellungen {
     /// this field was written means yes, as it always did.
     #[serde(default = "ja")]
     pub autostart: bool,
+    /// What a click on the icon next to the clock opens: "haupt" (settings), "reader" or "grafik".
+    #[serde(default = "haupt")]
+    pub symbol_klick: String,
     /// Folder for the daily copy of the knowledge file. None = no backup.
     #[serde(default)]
     pub sicherung_ordner: Option<PathBuf>,
@@ -318,6 +321,9 @@ pub struct Einstellungen {
     /// Look of the windows: "dunkel", "hell" or "auto" (follows the system).
     #[serde(default = "dunkel")]
     pub thema: String,
+    /// Design of the windows (colours, shapes, lettering); the names are in app/ui/gemeinsam.js.
+    #[serde(default = "design_standard")]
+    pub design: String,
     /// Use the graphics card if one works.
     #[serde(default = "ja")]
     pub grafikkarte: bool,
@@ -359,11 +365,11 @@ pub struct Einstellungen {
     #[serde(default)]
     pub server: Option<Geteilt>,
     /// Minutes the models stay loaded without requests; 0 = always.
-    #[serde(default)]
+    #[serde(default = "fuenfzehn")]
     pub modell_halten_min: u32,
     /// When the models come into memory: "start" (with the service), "werkzeug" (once a coding
     /// tool is open, else with the first request) or "bedarf" (with the first request).
-    #[serde(default = "beim_start")]
+    #[serde(default = "mit_werkzeug")]
     pub modell_laden: String,
     /// The quiet time does not unload while a coding tool is open.
     #[serde(default = "ja")]
@@ -371,6 +377,9 @@ pub struct Einstellungen {
     /// Give memory back while a game or another program runs in full screen and nothing is asked.
     #[serde(default = "ja")]
     pub frei_vollbild: bool,
+    /// Say so, once per game, when a coding tool is still open while a game runs.
+    #[serde(default = "ja")]
+    pub spiel_hinweis: bool,
     /// Program names (comma separated) that get the memory too while they run.
     #[serde(default)]
     pub frei_programme: String,
@@ -411,7 +420,8 @@ pub struct Einstellungen {
     /// Often-used documents rank a little higher.
     #[serde(default = "ja")]
     pub rang_nutzung: bool,
-    /// Who writes learned facts and overview cards: "aus", "claude" or "lokal".
+    /// Who writes learned facts and overview cards: "aus", "claude", "eigen" (a model
+    /// Neurogram runs itself, `lern_modell`) or "lokal" (an address).
     #[serde(default = "aus")]
     pub lernen: String,
     #[serde(default = "aus")]
@@ -419,6 +429,9 @@ pub struct Einstellungen {
     /// Claude model for the helper (claude -p --model ...).
     #[serde(default = "haiku")]
     pub helfer_claude: String,
+    /// The model for "eigen", a name from `lernmodell::KATALOG`.
+    #[serde(default = "lern_modell_standard")]
+    pub lern_modell: String,
     /// Local writer: OpenAI-compatible address (Ollama, LM Studio) and model name.
     #[serde(default = "lokal_adresse_standard")]
     pub lokal_adresse: String,
@@ -432,8 +445,14 @@ pub struct Einstellungen {
     pub ruhe_min: u32,
 }
 
-fn beim_start() -> String {
-    "start".into()
+fn design_standard() -> String {
+    "neurogram".into()
+}
+fn mit_werkzeug() -> String {
+    "werkzeug".into()
+}
+fn fuenfzehn() -> u32 {
+    15
 }
 
 fn ort_standard() -> String {
@@ -466,8 +485,14 @@ fn auto() -> String {
 fn dunkel() -> String {
     "dunkel".into()
 }
+fn haupt() -> String {
+    "haupt".into()
+}
 fn haiku() -> String {
     "haiku".into()
+}
+fn lern_modell_standard() -> String {
+    "qwen3.5-4b".into()
 }
 fn lokal_adresse_standard() -> String {
     "http://127.0.0.1:11434/v1".into()
@@ -532,6 +557,15 @@ impl Einstellungen {
     /// folder there is nothing else it could be: whoever starts with Neurogram alone is there.
     pub fn in_datenbank(&self) -> bool {
         self.wissen_ort == "datenbank" || self.notizen.is_none()
+    }
+
+    /// The window a click on the icon next to the clock opens. Before the setup is done there is
+    /// only the tutorial, which lives in the settings window.
+    pub fn symbol_fenster(&self) -> &str {
+        match self.symbol_klick.as_str() {
+            w @ ("reader" | "grafik") if self.eingerichtet => w,
+            _ => "haupt",
+        }
     }
 
     /// The search model as shown to the user.
@@ -622,6 +656,20 @@ mod tests {
             assert_eq!(Einstellungen::aus_datei(&datei).autostart, an, "{inhalt}");
         }
         let _ = std::fs::remove_dir_all(&ordner);
+    }
+
+    #[test]
+    fn klick_auf_das_symbol() {
+        for (inhalt, fenster) in [
+            (r#"{"eingerichtet": true}"#, "haupt"),
+            (r#"{"eingerichtet": true, "symbol_klick": "reader"}"#, "reader"),
+            (r#"{"eingerichtet": true, "symbol_klick": "grafik"}"#, "grafik"),
+            (r#"{"eingerichtet": true, "symbol_klick": "etwas"}"#, "haupt"),
+            (r#"{"eingerichtet": false, "symbol_klick": "reader"}"#, "haupt"),
+        ] {
+            let e: Einstellungen = serde_json::from_str(inhalt).unwrap();
+            assert_eq!(e.symbol_fenster(), fenster, "{inhalt}");
+        }
     }
 
     #[test]
