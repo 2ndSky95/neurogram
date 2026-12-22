@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 
 use crate::{client, pfade};
 
-/// The word after `ngr dienst` that marks the start outside. If even that one is redirected it
+/// The last word of a command that marks the start outside. If even that one is redirected it
 /// must not start another: that would never end.
 pub const DRAUSSEN: &str = "draussen";
 
@@ -60,10 +60,16 @@ pub fn verdeckung_loesen() -> bool {
     private_kopie(&client::adresse_datei()).is_some_and(|p| std::fs::remove_file(p).is_ok())
 }
 
-/// Starts `ngr dienst` outside the redirection.
+/// Takes a private copy away that hides what became of the real file. True = there was one.
+pub fn kopie_loesen(datei: &Path) -> bool {
+    cfg!(windows) && private_kopie(datei).is_some_and(|p| std::fs::remove_file(p).is_ok())
+}
+
+/// Runs an `ngr` command outside the redirection, without waiting for it. The command gets
+/// `DRAUSSEN` as its last word.
 #[cfg(windows)]
-pub fn draussen_starten() -> anyhow::Result<()> {
-    per_wmi(&format!("dienst {DRAUSSEN}"))
+pub fn draussen_rufen(befehl: &str) -> anyhow::Result<()> {
+    per_wmi(&format!("{befehl} {DRAUSSEN}"))
 }
 
 /// Starts this program again through Windows' own process service (WMI): a child of this process
@@ -93,7 +99,7 @@ fn per_wmi(argumente: &str) -> anyhow::Result<()> {
 }
 
 #[cfg(not(windows))]
-pub fn draussen_starten() -> anyhow::Result<()> {
+pub fn draussen_rufen(_befehl: &str) -> anyhow::Result<()> {
     anyhow::bail!("nur unter Windows")
 }
 

@@ -894,18 +894,40 @@ impl Dienst {
     }
 }
 
+/// Ends the service with everything it started. Nothing of ours stays behind.
+fn schluss() -> ! {
+    crate::lernmodell::fuer_immer_beenden();
+    crate::ki::abbrechen();
+    let _ = std::fs::remove_file(adresse_datei());
+    std::process::exit(0);
+}
+
 /// Runs the service until /beenden. Blocks.
 /// `draussen`: this is already the start outside another app's package, there is no further one.
-pub fn starten(draussen: bool) -> Result<()> {
+/// `anstoss`: an assistant wants it, not the user: it stays off if the user quit Neurogram.
+pub fn starten(draussen: bool, anstoss: bool) -> Result<()> {
     // Below another app's package every new file would be a private copy nobody else sees.
     // This start hands over to one outside and ends.
     if crate::paket::umgeleitet() {
-        let r = if draussen { Err(anyhow!("auch der zweite Start läuft im Paket einer anderen App")) } else { crate::paket::draussen_starten() };
+        let r = if draussen { Err(anyhow!("auch der zweite Start läuft im Paket einer anderen App")) } else { crate::paket::draussen_rufen(if anstoss { "dienst anstoss" } else { "dienst" }) };
         if let Err(f) = &r {
             pfade::melden(&format!("Der Dienst konnte aus der App heraus nicht starten: {f}. Neurogram einmal über das Startmenü öffnen hilft."));
         }
         return r;
     }
+    if !anstoss {
+        crate::client::einschalten();
+    } else if crate::client::ausgeschaltet() {
+        return Ok(());
+    }
+    // Quitting must reach the service at every moment, also while it still loads its models and
+    // answers nobody, or while all its threads are busy.
+    std::thread::spawn(|| {
+        while !crate::client::ausgeschaltet() {
+            std::thread::sleep(Duration::from_millis(700));
+        }
+        schluss();
+    });
     starten_mit(None)
 }
 
@@ -1159,10 +1181,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                 let h = tiny_http::Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap();
                 let _ = anf.respond(tiny_http::Response::from_string(antwort.to_string()).with_header(h).with_status_code(code));
                 if d.beenden.load(Ordering::SeqCst) {
-                    s.unblock();
-                    crate::lernmodell::beenden();
-                    let _ = std::fs::remove_file(adresse_datei());
-                    std::process::exit(0);
+                    schluss();
                 }
             }
         }));

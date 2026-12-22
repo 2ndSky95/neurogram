@@ -1065,8 +1065,6 @@
 2067	Bilgilerine göz at
 2068	Okuyucu, Neurogram’ın bildiği her şeyi gösterir. Grafik, bunların nasıl bağlandığını gösterir.
 2069	Neurogram nasıl kapatılır
-2071	Pencereyi kapatırsan Neurogram çalışmaya devam eder. Tamamen kapatmak için: saatin yanındaki simgeye sağ tıkla, sonra “{0}”.
-2072	Ardından bağlı yapay zekana bir şey sorarsan yardımcı kendiliğinden yeniden başlar.
 2073	Yapay zekan unutur. Neurogram ona hatırlatır.
 2074	Neurogram; Claude Code, Codex veya Gemini gibi yapay zeka programları için bir bellektir. Her soruda notlarından ve eski konuşmalarından uygun yerleri bulur ve yapay zekaya verir.
 2075	uygun yerleri bulur
@@ -1272,3 +1270,32 @@
 10009	Neurogram ne kadar işlem yapabilir?
 10010	Kısa
 10011	aramadan hemen sonra boşaltıldı
+11001	O zaman arka planda da her şey kapalıdır. Yapay zekân normal çalışmaya devam eder ama Neurogram'ı yeniden açana kadar hafızası olmaz.
+11002	Çalışmaya devam etsin
+11003	Tamamen kapat
+11004	Neurogram tamamen kapansın mı, çalışmaya devam mı etsin?
+11005	Pencere kapanır, saatin yanındaki küçük simge kalır. Yapay zekân hatırlamaya devam edebilir.
+11006	Bir daha sorma
+11007	Pencereyi kapattığında
+11008	Çalışmaya devam: yapay zekân hatırlamaya devam edebilir. Kapatma: Neurogram'ı yeniden açana kadar arka planda da her şey kapalıdır.
+11009	Sor
+11010	Devam etsin
+11011	Neurogram'ı kapat
+11012	Neurogram'ı kaldır
+11013	Her şeyi önceki hâline döndürür: yapay zekâ programlarındaki kayıtlar, otomatik başlatma ve modeller silinir. Notların kalır.
+11014	Neurogram bu bilgisayardan kaldırılsın mı?
+11015	Birazdan Windows'un kaldırma programı açılır. Öğrenilen bilginin kalıp kalmayacağına da orada karar verirsin.
+11016	Öğrenilen bilgiyi de sil
+11017	Yapay zekânın aklında tuttuğu her şey sonsuza dek silinir. Kapalıysa sonrası için saklanır.
+11018	Neurogram kaldırılıyor …
+11019	Son olarak bunu terminale yaz, programın kendisi de silinir:
+11020	Son olarak Neurogram'ı “Uygulamalar” klasöründen çöp sepetine sürükle.
+11021	Son olarak programın kendisini sil.
+11022	Neredeyse bitti
+11023	Her şey eski hâline döndü. Açık yapay zekâ programlarını yeniden başlat.
+11024	Yalnızca Neurogram'da bulunan notlar artık burada: {0}
+11025	Öğrenilen bilgi burada: {0}
+11026	Şu olmadı: {0}
+11027	Pencereyi kapattığında Neurogram çalışmaya devam edip etmeyeceğini sorar. Tamamen kapatmak için: saatin yanındaki simgeye sağ tıkla, sonra “{0}”.
+11028	Kapattıktan sonra Neurogram'ı yeniden açana kadar yapay zekânın hafızası olmaz.
+11029	Kaldırma işlemi Windows ayarlarında “Uygulamalar” altında yapılır.

@@ -36,6 +36,8 @@ jobs:
         run: cargo test --release --locked -p neurogram-kern --no-default-features --features rechnen --lib
       - name: Server von Anfang bis Ende
         run: bash werkzeug/server-test.sh target/release/ngr
+      - name: Beenden und Entfernen
+        run: bash werkzeug/ende-test.sh target/release/ngr
       - name: Packen
         run: tar czf ngr-${{ matrix.name }}.tar.gz -C target/release ngr
       - name: Server einrichten, aktualisieren, entfernen
@@ -87,6 +89,9 @@ jobs:
           done
           ls -l aus
           [ -n "$(ls aus)" ]
+      - name: Beenden, aktualisieren, entfernen
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y xauth && sudo bash werkzeug/linux-paket-test.sh aus/*.deb aus/*.rpm
       - uses: actions/upload-artifact@v4
         with:
           name: programm-${{ matrix.name }}
@@ -134,6 +139,31 @@ jobs:
         if: ${{ !cancelled() }}
         shell: powershell
         run: ./werkzeug/paket-test.ps1 target/release/ngr.exe
+      # The real installer clicked through: updating keeps everything, removing leaves nothing behind.
+      - name: Beenden, aktualisieren, deinstallieren
+        if: ${{ !cancelled() }}
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --pattern 'Neurogram-Installer-*.exe' --dir alt
+          ./werkzeug/windows-ende-test.ps1 test/Neurogram-Testversion.exe (Get-Item alt/*.exe).FullName bilder
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-deinstallieren
+          path: bilder
+          if-no-files-found: ignore
+      - name: Bilder ins Protokoll
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($d in Get-ChildItem bilder/*.png -ErrorAction SilentlyContinue) {
+            $b = [Drawing.Image]::FromFile($d.FullName); $m = New-Object IO.MemoryStream
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "BILD $($d.BaseName) " + [Convert]::ToBase64String($m.ToArray()); $b.Dispose()
+          }
 
   docker:
     name: Docker-Abbild

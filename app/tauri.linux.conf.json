@@ -8,6 +8,10 @@
       "rpm"
     ],
     "resources": null,
+    "linux": {
+      "deb": { "preRemoveScript": "linux/vor-dem-entfernen.sh" },
+      "rpm": { "preRemoveScript": "linux/vor-dem-entfernen.sh" }
+    },
     "externalBin": [
       "../target/release/ngr"
     ],

@@ -157,7 +157,7 @@ await teil("2. Update bei laufendem Programm", async () => {
   soll(/3:00/.test(text(neu)), "Gemerktes von vor dem Update gefunden (recall)");
   soll(/Oktober/.test(text(alt)), "Alter Werkzeugname geht noch (erinnern)");
   // a message to the AI while the service is off: the hook starts it and has to let the AI go on
-  spawnSync(NGR, ["beenden"], { timeout: 20000 }); await warte(4000);
+  spawnSync(NGR, ["beenden", "--update"], { timeout: 20000 }); await warte(4000); // after a real quit no hook would start it
   const t0 = Date.now(), haken = spawnSync(NGR, ["einblenden"], { input: JSON.stringify({ session_id: "t", hook_event_name: "UserPromptSubmit", prompt: "Wann läuft das Backup in der Nacht?" }), encoding: "utf8", timeout: 30000 });
   soll(!haken.error && Date.now() - t0 < 10000, "Nachricht bei ausgeschaltetem Dienst hält die KI nicht auf", `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   await bis("Dienst wieder da", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 60);
@@ -185,7 +185,11 @@ await teil("3. Alle Seiten", async () => {
     soll((await f.innerText("body")).length > 10, `Fenster ${url}`);
   }
   schirm("reader-und-grafik");
-  ps("zu", "", prog.pid); await warte(2000);
+  // closing asks; the answer is kept, so the window just closes from then on
+  await s.bringToFront(); ps("zu", "", prog.pid);
+  await s.waitForSelector(".dialog .dfuss", { timeout: 10000 }); await warte(500); await foto(s, "frage-beim-schliessen");
+  await s.click(".dialog .schalter"); await s.getByRole("button", { name: "Weiterlaufen lassen" }).click(); await warte(2000);
+  soll(lies(EINST).beim_schliessen === "weiter", "Antwort beim Schließen gemerkt");
   soll(!offen().length && prog.exitCode === null, "Fenster zu, Programm läuft weiter", offen().join(" | "));
   soll(!meldungen.length, "Keine Skriptfehler", meldungen.slice(0, 5).join(" | "));
 });
@@ -239,7 +243,7 @@ await teil("6. Anzeige von Problemen", async () => {
     await foto(s, "problem-" + name);
     return s.evaluate(i => PROBLEME.find(p => p.id === i).titel, id);
   };
-  spawnSync(NGR, ["beenden"], { timeout: 20000 });
+  spawnSync(NGR, ["beenden", "--update"], { timeout: 20000 }); // only the service: after a real quit the window goes too
   soll(true, "Dienst aus wird gezeigt", await zeigen("dienst", "dienst"));
   await s.getByRole("button", { name: "Dienst starten" }).first().click();
   await bis("Dienst wieder da", async () => !(await lage()).includes("dienst"), 90);
@@ -347,6 +351,13 @@ await teil("10. Zurück zur bisherigen Version und Entfernen", async () => {
   soll(/3:00/.test(r), "Wissen ist auch in der bisherigen Version noch da");
   await beenden();
   await installieren(NEU, "Neue Version erneut installiert");
+  await starten();
+  await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
+  spawnSync(NGR, ["beenden"], { timeout: 20000 });
+  const laufend = () => spawnSync("tasklist", ["/FO", "CSV", "/NH"], { encoding: "utf8" }).stdout.split("\n").filter(z => /^"(neurogram|ngr)\.exe"/i.test(z));
+  await bis("Alles beendet", () => !laufend().length, 20).catch(() => {});
+  soll(!laufend().length, "Beenden lässt keinen neurogram- oder ngr-Prozess zurück", laufend().join(" | "));
+  await browser?.close().catch(() => {}); browser = prog = null;
   const weg = fs.readdirSync(PROG).find(d => /^uninstall.*\.exe$/i.test(d));
   execFileSync(path.join(PROG, weg), ["/S"], { timeout: 120000 });
   await bis("Programm entfernt", () => !fs.existsSync(APP), 60); await warte(4000);
