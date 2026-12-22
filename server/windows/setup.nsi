@@ -124,7 +124,7 @@ Function SeiteZugang
     ${NSD_CreateText} 0 43u 100% 13u "$Schluessel"
     Pop $0
     SendMessage $0 ${EM_SETREADONLY} 1 0
-    ${NSD_CreateLabel} 0 66u 100% 60u "$(WeitereText)"
+    ${NSD_CreateLabel} 0 64u 100% 74u "$(WeitereText)"
     Pop $0
   ${Else}
     ${NSD_CreateLabel} 0 32u 100% 40u "$(BleibtText)"

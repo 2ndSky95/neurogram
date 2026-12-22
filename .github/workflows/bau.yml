@@ -192,6 +192,19 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: server-setup
+      - name: Durchklicken wie ein Mensch
+        shell: powershell
+        run: ./werkzeug/server-setup-bilder.ps1 ./Neurogram-Server-Setup.exe bilder
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-${{ matrix.lauf }}
+          path: bilder
+      - name: Wieder entfernen
+        shell: powershell
+        run: |
+          Start-Process "$env:ProgramFiles\Neurogram-Server\entfernen.exe" -ArgumentList '/S', "_?=$env:ProgramFiles\Neurogram-Server" -Wait
+          Remove-Item "$env:ProgramData\Neurogram-Server" -Recurse -Force
       - name: Einrichten, aktualisieren, entfernen
         shell: powershell
         run: ./werkzeug/server-setup-test.ps1 ./Neurogram-Server-Setup.exe
