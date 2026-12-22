@@ -178,7 +178,11 @@ await teil("3. Alle Seiten", async () => {
     soll((await f.innerText("body")).length > 10, `Fenster ${url}`);
   }
   schirm("reader-und-grafik");
-  ps("zu", "", prog.pid); await warte(2000);
+  // closing asks; the answer is kept, so the window just closes from then on
+  await s.bringToFront(); ps("zu", "", prog.pid);
+  await s.waitForSelector(".dialog .dfuss", { timeout: 10000 }); await warte(500); await foto(s, "frage-beim-schliessen");
+  await s.click(".dialog .schalter"); await s.getByRole("button", { name: "Weiterlaufen lassen" }).click(); await warte(2000);
+  soll(lies(EINST).beim_schliessen === "weiter", "Antwort beim Schließen gemerkt");
   soll(!offen().length && prog.exitCode === null, "Fenster zu, Programm läuft weiter", offen().join(" | "));
   soll(!meldungen.length, "Keine Skriptfehler", meldungen.slice(0, 5).join(" | "));
 });
@@ -232,7 +236,7 @@ await teil("6. Anzeige von Problemen", async () => {
     await foto(s, "problem-" + name);
     return s.evaluate(i => PROBLEME.find(p => p.id === i).titel, id);
   };
-  spawnSync(NGR, ["beenden"], { timeout: 20000 });
+  spawnSync(NGR, ["beenden", "--update"], { timeout: 20000 }); // only the service: after a real quit the window goes too
   soll(true, "Dienst aus wird gezeigt", await zeigen("dienst", "dienst"));
   await s.getByRole("button", { name: "Dienst starten" }).first().click();
   await bis("Dienst wieder da", async () => !(await lage()).includes("dienst"), 90);
@@ -340,6 +344,13 @@ await teil("10. Zurück zur bisherigen Version und Entfernen", async () => {
   soll(/3:00/.test(r), "Wissen ist auch in der bisherigen Version noch da");
   await beenden();
   await installieren(NEU, "Neue Version erneut installiert");
+  await starten();
+  await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
+  spawnSync(NGR, ["beenden"], { timeout: 20000 });
+  const laufend = () => spawnSync("tasklist", ["/FO", "CSV", "/NH"], { encoding: "utf8" }).stdout.split("\n").filter(z => /^"(neurogram|ngr)\.exe"/i.test(z));
+  await bis("Alles beendet", () => !laufend().length, 20).catch(() => {});
+  soll(!laufend().length, "Beenden lässt keinen neurogram- oder ngr-Prozess zurück", laufend().join(" | "));
+  await browser?.close().catch(() => {}); browser = prog = null;
   const weg = fs.readdirSync(PROG).find(d => /^uninstall.*\.exe$/i.test(d));
   execFileSync(path.join(PROG, weg), ["/S"], { timeout: 120000 });
   await bis("Programm entfernt", () => !fs.existsSync(APP), 60); await warte(4000);
