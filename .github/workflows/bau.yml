@@ -119,6 +119,18 @@ jobs:
       - name: Selbsttests des Programms
         if: ${{ !cancelled() }}
         run: cargo test --release --locked -p neurogram-app
+      # To try a state before it becomes a version; the release gets its installer separately.
+      - name: Installer zum Ausprobieren
+        working-directory: app
+        shell: bash
+        run: |
+          echo '{"build": {"beforeBuildCommand": ""}}' > "$RUNNER_TEMP/ohne-vorbau.json"
+          npx --yes @tauri-apps/cli@2 build --config "$RUNNER_TEMP/ohne-vorbau.json"
+          mkdir ../test && cp ../target/release/bundle/nsis/*.exe ../test/Neurogram-Testversion.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: testversion-windows
+          path: test/Neurogram-Testversion.exe
 
   docker:
     name: Docker-Abbild
