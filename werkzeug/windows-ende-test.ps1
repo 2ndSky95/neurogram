@@ -23,12 +23,15 @@ public static class F {
   static string Klasse(IntPtr h) { var s = new StringBuilder(300); GetClassName(h, s, 300); return s.ToString(); }
   public static List<IntPtr> Dialoge() { var l = new List<IntPtr>(); EnumWindows((h, p) => { if (IsWindowVisible(h) && Klasse(h) == "#32770" && Text(h).Contains("Neurogram")) l.Add(h); return true; }, IntPtr.Zero); return l; }
   public static List<IntPtr> Kinder(IntPtr d) { var l = new List<IntPtr>(); EnumChildWindows(d, (h, p) => { if (IsWindowVisible(h)) l.Add(h); return true; }, IntPtr.Zero); return l; }
+  public static List<string> Sichtbar() { var l = new List<string>(); EnumWindows((h, p) => { if (IsWindowVisible(h) && Text(h).Contains("Neurogram") && Klasse(h) != "#32770") l.Add(Text(h)); return true; }, IntPtr.Zero); return l; }
+  public static IntPtr Fenster(string titel) { var f = IntPtr.Zero; EnumWindows((h, p) => { if (IsWindowVisible(h) && Text(h) == titel) f = h; return true; }, IntPtr.Zero); return f; }
   public static IntPtr Knopf(IntPtr d, int id) { var h = GetDlgItem(d, id); return h != IntPtr.Zero && IsWindowVisible(h) && IsWindowEnabled(h) ? h : IntPtr.Zero; }
 }
 '@
 $prog = "$env:ProgramFiles\Neurogram"; $ngr = "$prog\ngr.exe"; $app = "$prog\neurogram.exe"; $daten = "$env:LOCALAPPDATA\Neurogram"
 $claude = "$HOME\.claude\settings.json"; $cursor = "$HOME\.cursor\mcp.json"; $notiz = "$HOME\Documents\Notizen\Haus.md"
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+$befehl = "$env:LOCALAPPDATA\Microsoft\WindowsApps\neurogram.cmd"
 $nr = 0
 function Bild([string]$n) {
     $script:nr++; $f = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $b = New-Object Drawing.Bitmap $f.Width, $f.Height
@@ -87,7 +90,8 @@ function Urzustand([string]$wann) {
     if ((Lies $claude) -replace '\s' -ne '{"model":"x"}') { Fort "$wann`: settings.json ist $(Lies $claude)" }
     if ((Lies $cursor) -replace '\s' -ne '{"mcpServers":{"anderer":{"command":"npx"}}}') { Fort "$wann`: mcp.json ist $(Lies $cursor)" }
     if ((Get-ItemProperty $run -ErrorAction SilentlyContinue).Neurogram) { Fort "$wann`: der Autostart ist noch da" }
-    foreach ($k in 'HKCU:\Software\Classes\.ng', 'HKCU:\Software\Classes\Neurogram.Wissen', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Neurogram', 'HKLM:\Software\Neurogram') { if (Test-Path $k) { Fort "$wann`: noch da: $k" } }
+    if (Test-Path $befehl) { Fort "$wann`: der Befehl neurogram ist noch da" }
+    foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths\neurogram.exe', 'HKCU:\Software\Classes\.ng', 'HKCU:\Software\Classes\Neurogram.Wissen', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Neurogram', 'HKLM:\Software\Neurogram') { if (Test-Path $k) { Fort "$wann`: noch da: $k" } }
     foreach ($o in $prog, "$env:ProgramData\Neurogram", "$env:LOCALAPPDATA\app.neurogram.desktop") { if (Test-Path $o) { Get-ChildItem $o -Recurse | ForEach-Object FullName | Out-Host; Fort "$wann`: noch da: $o" } }
     if (Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter '*Neurogram*') { Fort "$wann`: noch im Startmenü" }
     if (Laufend) { Fort "$wann`: es läuft noch etwas" }
@@ -125,6 +129,25 @@ Start-Sleep 3
 if (Laufend) { Fort 'Eine KI hat das beendete Neurogram wieder gestartet' }
 Start-Process $app '--hintergrund'; Warten { Antwortet } 'Nach dem Öffnen läuft es nicht wieder' | Out-Null
 Gut 'Beenden: nichts läuft mehr, erst das Öffnen startet es wieder'
+
+'== Fenster per Befehl'
+# the pages the windows show: each has a process of its own, which has to go with its window
+function Seiten { @(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'msedgewebview2.exe' -and $_.CommandLine -match 'app\.neurogram\.desktop' -and $_.CommandLine -match '--type=renderer' }).Count }
+function Offen([string]$titel) { Warten { [F]::Fenster($titel) -ne [IntPtr]::Zero } "Fenster fehlt: $titel (zu sehen: $([F]::Sichtbar() -join ', '))" 30 | Out-Null }
+function Zu([string]$titel) { [F]::PostMessage([F]::Fenster($titel), 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; Warten { [F]::Fenster($titel) -eq [IntPtr]::Zero } "Fenster bleibt: $titel" 20 | Out-Null }
+Warten { Test-Path $befehl } 'Der Befehl neurogram wurde nicht angelegt' 20 | Out-Null
+"Ordner des Befehls im Suchpfad: $([bool](($env:PATH -split ';') -like '*\Microsoft\WindowsApps*'))"
+# as typed in a terminal; the file is named here in case this machine has the folder not on its path
+cmd /c "`"$befehl`" -graph"; Offen 'Neurogram Grafik'; Bild 'befehl-graph'
+# as typed under "Run"
+Start-Process 'neurogram' '--reader'; Offen 'Neurogram Reader'
+cmd /c "`"$befehl`" -settings"; Offen 'Neurogram Einstellungen'; Bild 'befehl-alle'
+if (@(Get-Process neurogram).Count -ne 1) { Fort 'Ein zweites Programm läuft' }
+$offen = Seiten; "Seiten mit drei Fenstern: $offen"
+Zu 'Neurogram Grafik'; Zu 'Neurogram Reader'
+Warten { (Seiten) -le $offen - 2 } "Geschlossene Fenster geben ihren Prozess nicht frei: $(Seiten) von $offen" 30 | Out-Null
+"Seiten danach: $(Seiten)"
+Gut 'Fenster per Befehl: öffnen, kein zweites Programm, Schließen gibt den Speicher frei'
 
 '== Neu installieren und dabei „Deinstallieren“ wählen, dann doch alles behalten'
 $p = Start-Process $Neu -PassThru
