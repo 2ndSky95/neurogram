@@ -1,11 +1,14 @@
 # Builds the service (also the server) for Linux x86_64 and ARM (Raspberry Pi 5) and for macOS,
 # tests it end to end, checks the Docker image, and builds the program with its windows for
-# Linux and macOS. A version tag adds the files to its release.
+# Linux and macOS. On Windows it runs the tests of the service and of the program.
+# A version tag adds the files to its release; a pull request is only checked.
 name: Bau
 on:
   push:
     branches: [main]
     tags: ['v*']
+    paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
+  pull_request:
     paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
   workflow_dispatch:
 
@@ -59,6 +62,8 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf rpm xvfb
       - name: Dienst bauen
         run: sh werkzeug/ngr-bauen.sh
+      - name: Selbsttests des Programms
+        run: cargo test --release --locked -p neurogram-app
       - name: Programm bauen
         working-directory: app
         run: npx --yes @tauri-apps/cli@2 build
@@ -85,6 +90,32 @@ jobs:
         with:
           name: programm-${{ matrix.name }}
           path: aus/*
+
+  # With the features the Windows version ships with (DirectML). The program's build script
+  # expects ngr.exe and DirectML.dll in target/release, so the service is built first.
+  windows:
+    name: Tests windows-x86_64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dienst bauen
+        run: cargo build --release --locked -p neurogram-kern
+      - name: Selbsttests des Dienstes
+        run: cargo test --release --locked -p neurogram-kern --lib
+      # Here ort only links DirectML.dll from its cache. The program's build script then copies the
+      # file onto its own link and fails with "used by another process": a real file avoids that.
+      - name: DirectML.dll als echte Datei
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          cp -L target/release/DirectML.dll "$RUNNER_TEMP/DirectML.dll"
+          rm target/release/DirectML.dll
+          mv "$RUNNER_TEMP/DirectML.dll" target/release/DirectML.dll
+      - name: Selbsttests des Programms
+        if: ${{ !cancelled() }}
+        run: cargo test --release --locked -p neurogram-app
 
   docker:
     name: Docker-Abbild
@@ -114,7 +145,7 @@ jobs:
   freigabe:
     name: Dateien an die Version hängen
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, docker, programm]
+    needs: [linux, windows, docker, programm]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
