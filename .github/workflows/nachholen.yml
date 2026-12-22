@@ -36,5 +36,4 @@ jobs:
             fi
           done
           echo "Nur Teile ohne Rechner, sie werden nachgeholt."
-          # if GitHub finds no "failed" part to restart, restart the whole run
-          gh run rerun "$LAUF" --failed || gh run rerun "$LAUF"
+          gh run rerun "$LAUF" --failed
