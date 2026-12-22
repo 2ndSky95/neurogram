@@ -436,7 +436,7 @@ fn lage() -> Value {
         "modelle_ordner": e.modelle(),
         "modelle": modelle_liste(&e),
         "lernmodelle": kern::lernmodell::liste(&e.modelle()),
-        "lern_vorschlag": kern::lernmodell::vorschlag(rechner().karten.first().map_or(0, |k| k.1).min(if e.grafikkarte { u64::MAX } else { 0 }), rechner().ram_mb),
+        "lern_vorschlag": kern::lernmodell::vorschlag(rechner().karten.first().filter(|_| e.grafikkarte).map_or(0, |k| k.1)),
         "grafikkarten": grafikkarten(),
         "grafikspeicher_mb": rechner().karten.first().map(|k| k.1).filter(|m| *m > 0),
         "arbeitsspeicher_mb": Some(rechner().ram_mb).filter(|m| *m > 0),

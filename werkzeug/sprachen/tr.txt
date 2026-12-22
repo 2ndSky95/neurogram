@@ -1217,7 +1217,6 @@
 5003	Bu bilgisayarda, Claude token’ı harcamadan çalışır. Sohbetlerin dışarı çıkmaz. Yalnızca öğrenirken bellek kullanır.
 5004	Ekran kartı yoksa hesabı işlemci yapar; uzun bir sohbet o zaman dakikalarca sürer.
 5005	Öğrenme modeli henüz indirilmedi.
-5006	Küçük ve eski bilgisayarlar için. Bir şeyi gözden kaçırması daha olası.
 5007	Çoğu bilgisayar için iyi bir orta yol.
 5008	En titizi. Büyük ekran kartı olan bilgisayarlar için.
 5009	İndirme başarısız oldu: {0}

@@ -1217,7 +1217,6 @@
 5003	Toimii tällä tietokoneella ilman Claude-tokeneita. Keskustelusi eivät poistu siltä. Se varaa muistia vain oppiessaan.
 5004	Ilman näytönohjainta laskennan tekee suoritin, ja pitkä keskustelu kestää silloin monta minuuttia.
 5005	Oppimismallia ei ole vielä ladattu.
-5006	Pienille ja vanhemmille tietokoneille. Jotain voi helpommin jäädä huomaamatta.
 5007	Hyvä keskitie useimmille tietokoneille.
 5008	Perusteellisin. Tietokoneille, joissa on suuri näytönohjain.
 5009	Lataus epäonnistui: {0}

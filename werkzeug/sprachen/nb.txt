@@ -1217,7 +1217,6 @@
 5003	Kjører på denne datamaskinen, uten Claude-tokens. Chattene dine forlater den ikke. Den bruker bare minne mens den lærer.
 5004	Uten skjermkort regner prosessoren, og en lang samtale tar da mange minutter.
 5005	Læringsmodellen er ikke lastet ned ennå.
-5006	For små og eldre datamaskiner. Overser lettere noe.
 5007	Den gode mellomveien for de fleste datamaskiner.
 5008	Den grundigste. For datamaskiner med et stort skjermkort.
 5009	Nedlastingen mislyktes: {0}

@@ -1219,7 +1219,6 @@
 5003	Roda neste computador, sem tokens do Claude. Suas conversas não saem dele. Só ocupa memória enquanto aprende.
 5004	Sem placa de vídeo, quem calcula é o processador, e uma conversa longa leva muitos minutos.
 5005	O modelo de aprendizado ainda não foi baixado.
-5006	Para computadores pequenos e mais antigos. É mais fácil deixar algo passar.
 5007	O bom meio-termo para a maioria dos computadores.
 5008	O mais minucioso. Para computadores com uma placa de vídeo grande.
 5009	O download falhou: {0}

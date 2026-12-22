@@ -563,6 +563,24 @@ impl Drop for Halten {
     }
 }
 
+/// None = the learning model may start; otherwise what it waits for.
+fn eigen_bereit(d: &Dienst) -> Option<String> {
+    let (modelle, name) = (d.e.modelle(), &d.e.lern_modell);
+    // after an update of Neurogram the program may be a newer one: fetch it, the model stays
+    if lernmodell::programm_fehlt(&modelle, name)
+        && let Err(f) = lernmodell::holen(&modelle, name, &|_, _| {})
+    {
+        return Some(format!("Fehler: {f}"));
+    }
+    if !lernmodell::da(&modelle, name) {
+        return Some("Das Lernmodell ist noch nicht geladen.".into());
+    }
+    if let Some(grund) = d.im_weg() {
+        return Some(format!("Wartet: {grund}"));
+    }
+    lernmodell::ruht().then(|| "Wartet: von Hand freigegeben".into())
+}
+
 /// One step of work if the moment is right (or `jetzt`: on request from the window).
 pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     static LAEUFT: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -585,27 +603,17 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     let eigen = d.e.lernen == lernmodell::EIGEN || d.e.verdichten == lernmodell::EIGEN;
     // whatever ends this step early also ends the model: it holds memory only while it works
     let mut halten = Halten(false);
+    // why the learning model can not work right now; the other writer is not held up by that
+    let mut ohne_eigen = None;
     if eigen {
-        // after an update the program may be a newer one: fetch it, the model stays
-        if lernmodell::programm_fehlt(&d.e.modelle(), &d.e.lern_modell)
-            && let Err(f) = lernmodell::holen(&d.e.modelle(), &d.e.lern_modell, &|_, _| {})
-        {
-            status(d, &format!("Fehler: {f}"));
-            return;
-        }
-        if !lernmodell::da(&d.e.modelle(), &d.e.lern_modell) {
-            status(d, "Das Lernmodell ist noch nicht geladen.");
-            return;
-        }
         if sofort {
             lernmodell::wecken();
         }
-        if let Some(grund) = d.im_weg() {
-            status(d, &format!("Wartet: {grund}"));
-            return;
-        }
-        if lernmodell::ruht() {
-            status(d, "Wartet: von Hand freigegeben");
+        ohne_eigen = eigen_bereit(d);
+        if let Some(grund) = &ohne_eigen
+            && [&d.e.lernen, &d.e.verdichten].iter().all(|w| *w == lernmodell::EIGEN || *w == "aus")
+        {
+            status(d, grund);
             return;
         }
     }
@@ -625,6 +633,13 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     // the fine values fresh from the file: the window changes them without a restart
     let mut e = d.e.clone();
     e.schreiber = Einstellungen::laden().schreiber;
+    if ohne_eigen.is_some() {
+        for w in [&mut e.lernen, &mut e.verdichten] {
+            if w == lernmodell::EIGEN {
+                *w = "aus".into();
+            }
+        }
+    }
     let (von, bis) = (e.schreiber.von_uhr.min(24), e.schreiber.bis_uhr.min(24));
     if !sofort && von != bis {
         let h = chrono::Timelike::hour(&chrono::Local::now());

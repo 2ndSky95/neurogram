@@ -1217,7 +1217,6 @@
 5003	Běží na tomto počítači, bez tokenů Claude. Tvoje chaty ho neopouštějí. Paměť zabírá, jen když se učí.
 5004	Bez grafické karty počítá procesor a dlouhý rozhovor pak trvá mnoho minut.
 5005	Model pro učení ještě není stažený.
-5006	Pro malé a starší počítače. Spíš něco přehlédne.
 5007	Dobrá střední cesta pro většinu počítačů.
 5008	Nejdůkladnější. Pro počítače s velkou grafickou kartou.
 5009	Stahování se nezdařilo: {0}

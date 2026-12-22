@@ -1219,7 +1219,6 @@
 5003	Fonctionne sur cet ordinateur, sans jetons Claude. Tes conversations n’en sortent pas. Il n’occupe de la mémoire que pendant l’apprentissage.
 5004	Sans carte graphique, c’est le processeur qui calcule : une longue conversation prend alors de nombreuses minutes.
 5005	Le modèle d’apprentissage n’est pas encore téléchargé.
-5006	Pour les petits ordinateurs et les plus anciens. Risque davantage d’oublier quelque chose.
 5007	Le bon compromis pour la plupart des ordinateurs.
 5008	Le plus minutieux. Pour les ordinateurs avec une grande carte graphique.
 5009	Le téléchargement a échoué : {0}

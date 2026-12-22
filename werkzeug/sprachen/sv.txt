@@ -1217,7 +1217,6 @@
 5003	Körs på den här datorn, utan Claude-token. Dina chattar lämnar den inte. Den tar bara minne medan den lär sig.
 5004	Utan grafikkort räknar processorn, och ett långt samtal tar då många minuter.
 5005	Inlärningsmodellen är inte hämtad ännu.
-5006	För små och äldre datorer. Missar lättare något.
 5007	Den goda medelvägen för de flesta datorer.
 5008	Den grundligaste. För datorer med ett stort grafikkort.
 5009	Hämtningen misslyckades: {0}

@@ -42,20 +42,9 @@ pub struct Eintrag {
     summe: &'static str,
 }
 
-/// From small to large.
-pub const KATALOG: [Eintrag; 3] = [
-    Eintrag {
-        name: "qwen3.5-2b",
-        titel: "Qwen 3.5 2B",
-        text: "Für kleine und ältere Rechner. Übersieht eher einmal etwas.",
-        hersteller: "Alibaba",
-        lizenz: "Apache 2.0",
-        laden_mb: 1280,
-        speicher_mb: 2300,
-        datei: "Qwen3.5-2B-Q4_K_M.gguf",
-        url: "https://huggingface.co/unsloth/Qwen3.5-2B-GGUF/resolve/main/Qwen3.5-2B-Q4_K_M.gguf",
-        summe: "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
-    },
+/// From small to large. Smaller ones (Qwen 3.5 2B) were tried and overlook most of a conversation;
+/// `werkzeug/lernmodell/pruefen.sh` shows what a model finds.
+pub const KATALOG: [Eintrag; 2] = [
     Eintrag {
         name: "qwen3.5-4b",
         titel: "Qwen 3.5 4B",
@@ -86,17 +75,10 @@ pub fn eintrag(name: &str) -> Option<&'static Eintrag> {
     KATALOG.iter().find(|e| e.name == name)
 }
 
-/// The largest model this computer runs with room to spare for everything else. `karte_mb`: the
-/// memory of its graphics card, 0 = none or not known.
-pub fn vorschlag(karte_mb: u64, ram_mb: u64) -> &'static str {
-    // on the card, or in main memory where the processor has to do it (slower, so no large one)
-    if karte_mb >= 11_000 {
-        "qwen3.5-9b"
-    } else if karte_mb >= 5_500 || ram_mb >= 15_000 {
-        "qwen3.5-4b"
-    } else {
-        "qwen3.5-2b"
-    }
+/// The model that suits this computer. `karte_mb`: the memory of its graphics card, 0 = none or
+/// not known; then the processor does the work, and the large one would be too slow there.
+pub fn vorschlag(karte_mb: u64) -> &'static str {
+    if karte_mb >= 11_000 { "qwen3.5-9b" } else { "qwen3.5-4b" }
 }
 
 /// Version of the program that runs the model.
@@ -299,7 +281,6 @@ struct Laufend {
     adresse: String,
     schluessel: String,
     kontext: usize,
-    karte: bool,
     #[cfg(windows)]
     _gruppe: windows::Gruppe,
 }
@@ -345,18 +326,13 @@ pub fn wecken() {
     *sperre(&RUHE_BIS) = None;
 }
 
-/// Graphics memory the running model holds, in MB (0 = none).
+/// Graphics memory the running model holds, in MB. Only Windows tells, and only there it is shown.
 pub fn grafik_mb() -> u64 {
-    let (pid, geschaetzt) = match &*sperre(&LAUFEND) {
-        Some(l) => (l.kind.id(), if l.karte { eintrag(&l.name).map_or(0, |e| e.speicher_mb as u64) } else { 0 }),
-        None => return 0,
-    };
     #[cfg(windows)]
-    if let Some(mb) = windows::grafik_mb(pid) {
-        return mb;
+    if let Some(pid) = sperre(&LAUFEND).as_ref().map(|l| l.kind.id()) {
+        return windows::grafik_mb(pid).unwrap_or(0);
     }
-    let _ = pid;
-    geschaetzt
+    0
 }
 
 /// Most characters of one conversation the model reads; more would need much more memory.
@@ -421,7 +397,6 @@ fn starten(e: &Einstellungen) -> Result<()> {
         adresse: adresse.clone(),
         schluessel,
         kontext,
-        karte: false,
         #[cfg(windows)]
         _gruppe: gruppe,
     });
@@ -446,18 +421,8 @@ fn starten(e: &Einstellungen) -> Result<()> {
         }
         std::thread::sleep(Duration::from_millis(300));
     }
-    let karte = e.grafikkarte && auf_karte(&std::fs::read(&protokoll).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default());
-    match sperre(&LAUFEND).as_mut() {
-        Some(l) => l.karte = karte,
-        None => bail!(UNTERBROCHEN),
-    }
-    crate::pfade::melden(&format!("Lernmodell {} gestartet ({})", m.titel, if karte { "Grafikkarte" } else { "Prozessor" }));
+    crate::pfade::melden(&format!("Lernmodell {} gestartet", m.titel));
     Ok(())
-}
-
-/// Did the program put layers of the model onto a graphics card? It says "offloaded 33/33 layers to GPU".
-fn auf_karte(protokoll: &str) -> bool {
-    protokoll.lines().filter_map(|z| z.split_once("offloaded ")).any(|(_, r)| r.split('/').next().and_then(|n| n.trim().parse::<u32>().ok()).is_some_and(|n| n > 0))
 }
 
 struct Zugang {
@@ -702,12 +667,10 @@ mod tests {
 
     #[test]
     fn vorschlag_passt_zum_rechner() {
-        assert_eq!(vorschlag(12_288, 32_000), "qwen3.5-9b");
-        assert_eq!(vorschlag(8_192, 16_000), "qwen3.5-4b");
-        assert_eq!(vorschlag(0, 32_000), "qwen3.5-4b");
-        assert_eq!(vorschlag(4_096, 8_000), "qwen3.5-2b");
-        for (k, r) in [(0, 0), (6_000, 0), (24_000, 64_000)] {
-            assert!(eintrag(vorschlag(k, r)).is_some());
+        assert_eq!(vorschlag(12_288), "qwen3.5-9b");
+        assert_eq!(vorschlag(8_192), "qwen3.5-4b");
+        for mb in [0, 6_000, 24_000] {
+            assert!(eintrag(vorschlag(mb)).is_some());
         }
         assert!(eintrag(&Einstellungen::default().lern_modell).is_some());
     }
@@ -727,13 +690,6 @@ mod tests {
         assert_eq!(kuerzen("abcdefghij", 10, 4), "ghij");
         assert_eq!(kuerzen("äöüßäöüßäö", 20, 10), "öüßäö");
         assert_eq!(kuerzen("", 5, 1), "");
-    }
-
-    #[test]
-    fn karte_am_protokoll_erkannt() {
-        assert!(auf_karte("load_tensors: offloading output layer to GPU\nload_tensors: offloaded 33/33 layers to GPU"));
-        assert!(!auf_karte("load_tensors: offloaded 0/33 layers to GPU"));
-        assert!(!auf_karte("nichts"));
     }
 
     /// A download that broke off goes on where it stopped, and a wrong file is never kept.

@@ -1272,6 +1272,8 @@ hoeren("fortschritt", p => {
     if (i && p.gesamt) i.style.width = Math.round(p.fertig / p.gesamt * 100) + "%";
   }
   if (p.schritt === "lernmodell" && lernBox && p.gesamt) {
+    // the window was closed and opened again while it loads
+    if (lernLaedt !== p.text) { lernLaedt = p.text; lernmodellZeilen(); }
     const i = $(".leistebalken i", lernBox);
     if (i) i.style.width = Math.round(p.fertig / p.gesamt * 100) + "%";
   }

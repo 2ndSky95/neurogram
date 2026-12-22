@@ -1217,7 +1217,6 @@
 5003	Berjalan di komputer ini, tanpa token Claude. Obrolanmu tidak keluar dari sini. Memori hanya terpakai selama model belajar.
 5004	Tanpa kartu grafis, prosesor yang menghitung, sehingga percakapan panjang butuh banyak menit.
 5005	Model belajar belum diunduh.
-5006	Untuk komputer kecil dan lama. Lebih mungkin melewatkan sesuatu.
 5007	Jalan tengah yang baik untuk kebanyakan komputer.
 5008	Paling teliti. Untuk komputer dengan kartu grafis besar.
 5009	Unduhan gagal: {0}

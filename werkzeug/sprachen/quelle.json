@@ -1160,7 +1160,6 @@
 "5003":"Läuft auf diesem Rechner, ohne Claude-Token. Deine Chats verlassen ihn dabei nicht. Speicher belegt es nur, während es lernt.",
 "5004":"Ohne Grafikkarte rechnet der Prozessor, ein langes Gespräch dauert dann viele Minuten.",
 "5005":"Das Lernmodell ist noch nicht geladen.",
-"5006":"Für kleine und ältere Rechner. Übersieht eher einmal etwas.",
 "5007":"Der gute Mittelweg für die meisten Rechner.",
 "5008":"Am gründlichsten. Für Rechner mit einer großen Grafikkarte.",
 "5009":"Der Download ging nicht: {0}",

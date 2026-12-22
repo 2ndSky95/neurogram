@@ -159,7 +159,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 - **Database instead of Markdown:** If you want, the knowledge file becomes the original, and the AI writes straight into it. See [below](#knowledge-in-the-database-instead-of-markdown).
 - **Learns by itself, without AI:** When you say in a conversation how something should be from now on, or correct the AI, Neurogram takes over your sentence word for word. That costs no tokens and needs no account.
 - **A core that fills itself:** At the start of every session the AI gets what matters most: your fixed lines, your wishes and corrections, a map of the memory and what changed recently. Every part can be switched off, and the space is limited.
-- **Learning with AI (optional):** A writer (Claude or a model of your own) collects facts from conversations and condenses areas into overview cards. Strictness, amount, language, working hours and your own hints are adjustable. Off by default. With Claude it uses your quota: before you switch it on it says about how much, afterwards every run is listed with its tokens.
+- **Learning with AI (optional):** A writer (Claude, or a model on your own computer) collects facts from conversations and condenses areas into overview cards. Strictness, amount, language, working hours and your own hints are adjustable. Off by default. Neurogram fetches the model on your computer (Qwen 3.5 with 4 or 9 billion parameters, 2.7 or 5.7 GB, Apache 2.0) and runs it itself with [llama.cpp](https://github.com/ggml-org/llama.cpp), only while it learns; it needs no tokens. With Claude it uses your quota: before you switch it on it says about how much, afterwards every run is listed with its tokens.
 - **History:** The overview shows per day or per month how often the memory was searched, how many tokens were delivered and saved compared with whole notes, and what was added.
 - **Protection of sensitive data:** Passwords, keys and tokens are removed while indexing.
 - **Everything can be undone:** Whatever the AI or Neurogram added, changed or deleted is listed under "Learned" and can be taken back.
@@ -493,7 +493,7 @@ The source code is written with German identifiers and English comments.
 - **Online search model** (only if chosen): texts and questions go to the chosen provider.
 - **Server** (only if connected): questions go to your own server. As *Team*, your own knowledge is never uploaded, and the app writes there only on explicit request. As *My devices*, what is remembered lands there; notes only when you upload them.
 - **AI tools:** Neurogram adds only its own entry to their settings and leaves a file untouched that it cannot read safely.
-- **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude account or a model of their own.
+- **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude account, a model Neurogram runs on this machine, or an address of their choice.
 - Access keys are stored encrypted with the Windows account on Windows, and in the app's own settings file on Linux and macOS.
 - **Updates** (can be switched off under *General*): once a day Neurogram asks `api.github.com` for the newest release. The request carries only the program's name and version; GitHub sees your IP address as with any download. Nothing is installed without a click.
 - The desktop background shows no note names or content.

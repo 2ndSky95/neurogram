@@ -1217,7 +1217,6 @@
 5003	Funziona su questo computer, senza token di Claude. Le tue chat non lo lasciano. Occupa memoria solo mentre impara.
 5004	Senza scheda grafica calcola il processore: una conversazione lunga richiede allora molti minuti.
 5005	Il modello di apprendimento non è ancora stato scaricato.
-5006	Per computer piccoli e meno recenti. È più facile che gli sfugga qualcosa.
 5007	La giusta via di mezzo per la maggior parte dei computer.
 5008	Il più accurato. Per computer con una scheda grafica grande.
 5009	Download non riuscito: {0}

@@ -1217,7 +1217,6 @@
 5003	Draait op deze computer, zonder Claude-tokens. Je chats verlaten hem niet. Het gebruikt alleen geheugen terwijl het leert.
 5004	Zonder grafische kaart rekent de processor; een lang gesprek duurt dan vele minuten.
 5005	Het leermodel is nog niet gedownload.
-5006	Voor kleine en oudere computers. Ziet eerder iets over het hoofd.
 5007	De goede middenweg voor de meeste computers.
 5008	Het grondigst. Voor computers met een grote grafische kaart.
 5009	De download is mislukt: {0}

@@ -1217,7 +1217,6 @@
 5003	Ezen a számítógépen fut, Claude-tokenek nélkül. A csevegéseid nem hagyják el. Csak tanulás közben foglal memóriát.
 5004	Videokártya nélkül a processzor számol, egy hosszú beszélgetés ilyenkor sok percig tart.
 5005	A tanulómodell még nincs letöltve.
-5006	Kis és régebbi számítógépekhez. Könnyebben átsiklik valami fölött.
 5007	A jó középút a legtöbb számítógéphez.
 5008	A legalaposabb. Nagy videokártyás számítógépekhez.
 5009	A letöltés nem sikerült: {0}

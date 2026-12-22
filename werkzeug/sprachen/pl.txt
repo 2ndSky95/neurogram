@@ -1217,7 +1217,6 @@
 5003	Działa na tym komputerze, bez tokenów Claude. Twoje czaty go nie opuszczają. Zajmuje pamięć tylko wtedy, gdy się uczy.
 5004	Bez karty graficznej liczy procesor, a długa rozmowa trwa wtedy wiele minut.
 5005	Model do nauki nie został jeszcze pobrany.
-5006	Dla małych i starszych komputerów. Łatwiej coś przeoczy.
 5007	Dobry złoty środek dla większości komputerów.
 5008	Najdokładniejszy. Dla komputerów z dużą kartą graficzną.
 5009	Pobieranie nie powiodło się: {0}

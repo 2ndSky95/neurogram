@@ -1217,7 +1217,6 @@
 5003	Chạy trên máy tính này, không tốn token Claude. Các cuộc trò chuyện của bạn không rời khỏi máy. Chỉ chiếm bộ nhớ trong lúc học.
 5004	Không có card đồ họa thì bộ xử lý phải tính, một cuộc trò chuyện dài khi đó mất nhiều phút.
 5005	Mô hình học chưa được tải xuống.
-5006	Dành cho máy tính nhỏ và cũ. Dễ bỏ sót hơn.
 5007	Lựa chọn trung dung tốt cho hầu hết máy tính.
 5008	Kỹ lưỡng nhất. Dành cho máy tính có card đồ họa lớn.
 5009	Tải xuống thất bại: {0}

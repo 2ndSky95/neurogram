@@ -22,9 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { lauf: windows-latest, modell: qwen3.5-2b }
-          - { lauf: macos-latest, modell: qwen3.5-2b }
-          - { lauf: ubuntu-24.04-arm, modell: qwen3.5-2b }
+          - { lauf: windows-latest, modell: qwen3.5-4b }
+          - { lauf: macos-latest, modell: qwen3.5-4b }
+          - { lauf: ubuntu-24.04-arm, modell: qwen3.5-4b }
           - { lauf: ubuntu-24.04, modell: qwen3.5-4b }
           - { lauf: ubuntu-24.04, modell: qwen3.5-9b }
     runs-on: ${{ matrix.lauf }}

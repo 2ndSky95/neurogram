@@ -1219,7 +1219,6 @@
 5003	Runs on this computer, without Claude tokens. Your chats do not leave it. It only takes up memory while it is learning.
 5004	Without a graphics card the processor does the work, so a long conversation takes many minutes.
 5005	The learning model has not been downloaded yet.
-5006	For small and older computers. More likely to miss something.
 5007	The good middle way for most computers.
 5008	The most thorough. For computers with a large graphics card.
 5009	The download failed: {0}

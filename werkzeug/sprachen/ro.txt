@@ -1217,7 +1217,6 @@
 5003	Rulează pe acest computer, fără tokeni Claude. Conversațiile tale nu îl părăsesc. Ocupă memorie doar cât timp învață.
 5004	Fără placă video calculează procesorul, iar o conversație lungă durează atunci multe minute.
 5005	Modelul de învățare nu este încă descărcat.
-5006	Pentru computere mici și mai vechi. Îi poate scăpa mai ușor ceva.
 5007	Calea de mijloc potrivită pentru majoritatea computerelor.
 5008	Cel mai amănunțit. Pentru computere cu o placă video mare.
 5009	Descărcarea nu a reușit: {0}
