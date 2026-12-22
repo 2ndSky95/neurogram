@@ -22,7 +22,11 @@ function netzZeichnen(cv, daten, opt = {}) {
   const ab = new AbortController();
   const hoer = (n, f) => addEventListener(n, f, { signal: ab.signal });
   const sichtbar = k => !aus.has(k.bereich) && (!bis || !k.datum || k.datum <= bis);
-  hoer("thema", () => { wach = 3; });
+  /** The colours of the look: the note in focus, its links, other names, links at rest. */
+  const toeneLesen = () => ({ stark: istHell() ? "#1a2027" : "#fff", akzent: lookFarbe("--acc"), grau: DESIGN === "neurogram" && !istHell() ? "#aab3bc" : lookFarbe("--dim"),
+    linie: DESIGN !== "neurogram" ? lookFarbe("--bd2") : istHell() ? "rgba(22,32,44,.2)" : "rgba(255,255,255,.11)" });
+  let toene = toeneLesen();
+  hoer("thema", () => { toene = toeneLesen(); wach = 3; });
 
   function groesseAnpassen() {
     const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
@@ -65,12 +69,12 @@ function netzZeichnen(cv, daten, opt = {}) {
     ctx.scale(skala, skala);
     const fokus = ueber || (gewaehlt != null ? nachId.get(gewaehlt) : null);
     const nah = fokus ? new Set([fokus, ...fokus.nach]) : null;
-    const licht = istHell(), stark = licht ? "#1a2027" : "#fff";
+    const licht = istHell(), { stark, akzent, grau, linie } = toene;
     ctx.lineWidth = 1 / skala;
     for (const [p, q] of kanten) {
       if (!sichtbar(p) || !sichtbar(q)) continue;
       const hell = nah && nah.has(p) && nah.has(q) && (p === fokus || q === fokus);
-      ctx.strokeStyle = licht ? (hell ? "rgba(26,103,204,.8)" : nah ? "rgba(22,32,44,.06)" : "rgba(22,32,44,.2)") : hell ? "rgba(90,169,255,.75)" : nah ? "rgba(255,255,255,.04)" : "rgba(255,255,255,.11)";
+      ctx.strokeStyle = licht ? (hell ? akzent : nah ? "rgba(22,32,44,.06)" : linie) : hell ? akzent : nah ? "rgba(255,255,255,.04)" : linie;
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
     }
     for (const k of knoten) {
@@ -91,7 +95,7 @@ function netzZeichnen(cv, daten, opt = {}) {
       const zeigen = opt.klein && knoten.length > 9 ? (k === ueber || k.id === gewaehlt) : (nah && nah.has(k)) || (!nah && (k.r * skala > 7 || skala > 1.6));
       if (!zeigen) continue;
       ctx.globalAlpha = nah && !nah.has(k) ? 0.2 : 0.9;
-      ctx.fillStyle = k === fokus ? stark : licht ? "#505a64" : "#aab3bc";
+      ctx.fillStyle = k === fokus ? stark : grau;
       ctx.fillText(k.name, k.x, k.y + k.r + 12 / skala);
     }
     ctx.globalAlpha = 1;

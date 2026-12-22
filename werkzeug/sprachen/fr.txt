@@ -1177,6 +1177,18 @@
 2103	Réessayer
 2104	Ouvrir Neurogram
 2105	Le modèle de recherche n’a pas pu être téléchargé. Le plus souvent, cela vient d’Internet. Réessaie, ou reviens en arrière et choisis « {0} ».
+3001	Style
+3002	Couleurs et formes de toutes les fenêtres. Chaque style existe en sombre et en clair.
+3003	Clair et calme
+3004	Aurore boréale
+3005	Vert et violet dans le ciel nocturne
+3006	Papier
+3007	Chaleureux, titres en caractères de livre
+3008	Vif et lumineux
+3009	Fleur de cerisier
+3010	Doux et arrondi
+3011	Contraste
+3012	Particulièrement lisible
 4001	L’essentiel sur toi. Ton IA le reçoit au début de chaque session et le lit, il y consomme donc des tokens à chaque fois.
 4002	Transmis {0} fois au cours des 30 derniers jours, environ {1} tokens au total.
 4003	Ton ordinateur compose le noyau lui-même, sans IA. « Apprentissage » recueille le nouveau contenu.

@@ -60,5 +60,6 @@
  "The text from old_text does not occur in “{0}”. Please fetch the passage with read and copy it exactly.",
  "The text from old_text occurs {0} times in “{1}”. Please include more of the surrounding text so that the passage is unique.",
  "unknown tool {0}",
- "Werkzeugnamen: {0}"
+ "Werkzeugnamen: {0}",
+ "unknown design: {0}"
 ]

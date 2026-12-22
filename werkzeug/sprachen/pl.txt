@@ -1175,6 +1175,18 @@
 2103	Spróbuj ponownie
 2104	Otwórz Neurogram
 2105	Nie udało się pobrać modelu wyszukiwania. Zwykle to wina internetu. Spróbuj ponownie albo wróć i wybierz „{0}”.
+3001	Motyw
+3002	Kolory i kształty wszystkich okien. Każdy motyw jest dostępny w wersji ciemnej i jasnej.
+3003	Przejrzysty i spokojny
+3004	Zorza polarna
+3005	Zieleń i fiolet na nocnym niebie
+3006	Papier
+3007	Ciepły, tytuły pismem książkowym
+3008	Intensywny i świetlisty
+3009	Kwiat wiśni
+3010	Miękki i zaokrąglony
+3011	Kontrast
+3012	Wyjątkowo czytelny
 4001	Najważniejsze rzeczy o tobie. Twoja AI dostaje je na początku każdej sesji i czyta, dlatego za każdym razem zużywają tam tokeny.
 4002	Przekazano {0} razy w ciągu ostatnich 30 dni, łącznie około {1} tokenów.
 4003	Rdzeń układa sam twój komputer, bez AI. Nowe rzeczy do niego zbiera „Nauka”.

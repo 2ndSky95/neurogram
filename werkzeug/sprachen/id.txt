@@ -1175,6 +1175,18 @@
 2103	Coba lagi
 2104	Buka Neurogram
 2105	Model pencarian tidak bisa diunduh. Biasanya penyebabnya internet. Coba lagi, atau kembali dan pilih “{0}”.
+3001	Desain
+3002	Warna dan bentuk semua jendela. Setiap desain tersedia dalam versi gelap dan terang.
+3003	Jernih dan tenang
+3004	Aurora utara
+3005	Hijau dan ungu di langit malam
+3006	Kertas
+3007	Hangat, judul dengan huruf buku
+3008	Kuat dan bercahaya
+3009	Bunga sakura
+3010	Lembut dan membulat
+3011	Kontras
+3012	Sangat mudah dibaca
 4001	Hal terpenting tentang kamu. AI-mu menerimanya di awal setiap sesi dan membacanya, jadi token terpakai di sana setiap kali.
 4002	Diberikan {0} kali dalam 30 hari terakhir, total sekitar {1} token.
 4003	Inti disusun sendiri oleh komputermu, tanpa AI. Hal baru untuknya dikumpulkan oleh “Pembelajaran”.

@@ -178,6 +178,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 - **27 Sprachen:** Die Fenster folgen der Sprache des Systems, sonst Englisch, und lassen sich umstellen. Die Übersetzungen sind maschinell erstellt; Korrekturen sind willkommen (`werkzeug/sprachen/`).
 - **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
+- **Designs:** Neurogram, Nordlicht, Papier, Neon, Kirschblüte und Kontrast, jedes dunkel und hell.
 - **Sicherung:** Unter *Allgemein* wählst du einen Ordner, und Neurogram schreibt einmal am Tag eine vollständige, geprüfte Kopie der Wissensdatei hinein, während es weiterläuft. Die neuesten 1 bis 7 Kopien bleiben. Lege den Ordner dorthin, wo deine eigene Datensicherung ihn mitnimmt.
 - **Updates:** Neurogram fragt einmal am Tag bei GitHub nach einer neuen Version und zeigt sie unter *Allgemein*. Unter Windows lädt ein Klick den Installer, prüft ihn gegen die Prüfsumme der Version und installiert ihn. Abschaltbar.
 - **Macht Platz:** Neurogram zeigt, wie viel Grafikspeicher es belegt, und gibt ihn auf Klick frei. Läuft ein Spiel (auch im Fenster) oder ein Vollbild-Programm und die KI fragt nichts, macht es von selbst Platz. Ist beim Spielstart noch ein KI-Werkzeug offen, erinnert ein kurzer Hinweis daran (abschaltbar). Anzeige, Spiele-Erkennung und Hinweis gibt es unter Windows. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.

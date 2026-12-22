@@ -1175,6 +1175,18 @@
 2103	Prøv igen
 2104	Åbn Neurogram
 2105	Søgemodellen kunne ikke hentes. Det skyldes som regel internettet. Prøv igen, eller gå tilbage og vælg “{0}”.
+3001	Design
+3002	Farver og former i alle vinduer. Hvert design findes i mørk og lys.
+3003	Klart og roligt
+3004	Nordlys
+3005	Grønt og violet på nattehimlen
+3006	Papir
+3007	Varmt, overskrifter med bogskrift
+3008	Kraftigt og lysende
+3009	Kirsebærblomst
+3010	Blødt og rundt
+3011	Kontrast
+3012	Særligt let at læse
 4001	Det vigtigste om dig. Din AI får det i starten af hver session og læser det, så det bruger tokens der hver gang.
 4002	Givet med {0} gange de sidste 30 dage, i alt cirka {1} tokens.
 4003	Din computer sætter selv kernen sammen, uden AI. „Læring“ samler nyt til den.

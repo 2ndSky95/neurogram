@@ -1177,6 +1177,18 @@
 2103	Try again
 2104	Open Neurogram
 2105	The search model could not be downloaded. Usually the internet connection is the reason. Try again, or go back and choose “{0}”.
+3001	Design
+3002	Colours and shapes of all windows. Every design comes in dark and light.
+3003	Clear and calm
+3004	Northern lights
+3005	Green and violet in the night sky
+3006	Paper
+3007	Warm, headings in book lettering
+3008	Bold and glowing
+3009	Cherry blossom
+3010	Soft and round
+3011	Contrast
+3012	Especially easy to read
 4001	The most important things about you. Your AI gets them at the start of every session and reads them, so they use tokens there every time.
 4002	Handed over {0} times in the last 30 days, about {1} tokens in total.
 4003	Your computer puts the core together itself, without AI. “Learning” collects what is new for it.

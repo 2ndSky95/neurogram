@@ -1175,6 +1175,18 @@
 2103	Opnieuw proberen
 2104	Neurogram openen
 2105	Het zoekmodel kon niet worden gedownload. Meestal ligt dat aan het internet. Probeer het opnieuw, of ga terug en kies ‘{0}’.
+3001	Ontwerp
+3002	Kleuren en vormen van alle vensters. Elk ontwerp is er in donker en licht.
+3003	Helder en rustig
+3004	Noorderlicht
+3005	Groen en violet aan de nachthemel
+3006	Papier
+3007	Warm, titels in boekletters
+3008	Krachtig en stralend
+3009	Kersenbloesem
+3010	Zacht en rond
+3011	Contrast
+3012	Bijzonder goed leesbaar
 4001	Het belangrijkste over jou. Je AI krijgt het aan het begin van elke sessie en leest het, dus het verbruikt daar elke keer tokens.
 4002	In de laatste 30 dagen {0} keer meegegeven, samen ongeveer {1} tokens.
 4003	Je computer stelt de kern zelf samen, zonder AI. Nieuws ervoor verzamelt ‘Leren’.

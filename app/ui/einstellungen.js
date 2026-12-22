@@ -1077,11 +1077,42 @@ const BAU = {
       ...spieleZeilen(),
       ...updateZeilen(),
       sicherung),
+    designWahl(),
     erweitert("allgemein", [steht ? null : T("Hintergrund-Dienst"), E.sicherung_ordner ? T("Kopien behalten") : null].filter(Boolean),
       el("div.kompakt", {}, steht ? null : dienst, behalten)),
     ];
   },
 };
+/** The designs as small previews, drawn in their own colours and in the dark or light look that is on. */
+function designWahl() {
+  const texte = {
+    neurogram: ["Neurogram", T("Klar und ruhig")],
+    nordlicht: [T("Nordlicht"), T("Grün und Violett am Nachthimmel")],
+    papier: [T("Papier"), T("Warm, Titel in Buchschrift")],
+    neon: ["Neon", T("Kräftig und leuchtend")],
+    kirschbluete: [T("Kirschblüte"), T("Weich und rund")],
+    kontrast: [T("Kontrast"), T("Besonders gut lesbar")],
+  };
+  const wahl = el("div.designwahl", { role: "radiogroup" });
+  for (const d of DESIGNS) {
+    const vorschau = el("div.dv", {}, el("i", {}, el("b"), el("b"), el("b")), el("div", {}, el("strong", { text: "Aa" }), el("span", {}, el("b"), el("em"))));
+    vorschau.dataset.design = d;
+    const b = el("button", { type: "button", role: "radio" }, vorschau, el("div.dn", {}, el("b", { text: texte[d][0] }), el("span", { text: texte[d][1] })));
+    b.dataset.d = d;
+    b.onclick = () => { E.design = d; designSetzen(d); };
+    wahl.append(b);
+  }
+  const zeigen = () => $$("button", wahl).forEach(b => {
+    b.classList.toggle("an", b.dataset.d === DESIGN);
+    b.setAttribute("aria-checked", b.dataset.d === DESIGN);
+    b.firstChild.dataset.thema = istHell() ? "hell" : "dunkel";
+  });
+  zeigen();
+  // follows every change, also one made in another window, until the page is left
+  const folgen = () => { if (wahl.isConnected) zeigen(); else removeEventListener("thema", folgen); };
+  addEventListener("thema", folgen);
+  return el("div.designs", {}, el("div.ot", {}, el("b", { text: T("Design") }), el("span", { text: T("Farben und Formen aller Fenster. Jedes Design gibt es dunkel und hell.") })), wahl);
+}
 /** The daily copy of the knowledge file: folder, how many copies are kept, and "now". */
 function sicherungZeilen() {
   const text = el("span.leise");
@@ -1302,5 +1333,6 @@ hoeren("fehler", t => {
     try { if (localStorage.getItem("ng_sprache") !== E.sprache) { localStorage.setItem("ng_sprache", E.sprache); location.reload(); return; } } catch { /* stay as we are */ }
   }
   if (TAURI && E.thema && E.thema !== THEMAWAHL) { THEMAWAHL = E.thema; try { localStorage.ng_thema = E.thema; } catch {} themaAnwenden(); }
+  if (TAURI && E.design && E.design !== DESIGN) { try { localStorage.ng_design = E.design; } catch {} designAnwenden(E.design); }
   if (E.eingerichtet) haupt(); else assistent();
 })();

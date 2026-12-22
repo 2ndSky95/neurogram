@@ -1175,6 +1175,18 @@
 2103	Újrapróbálás
 2104	A Neurogram megnyitása
 2105	A keresőmodellt nem sikerült letölteni. Ennek többnyire az internet az oka. Próbáld újra, vagy menj vissza, és válaszd ezt: „{0}”.
+3001	Stílus
+3002	Az összes ablak színei és formái. Minden stílus elérhető sötétben és világosban.
+3003	Letisztult és nyugodt
+3004	Sarki fény
+3005	Zöld és ibolya az éjszakai égen
+3006	Papír
+3007	Meleg, könyvbetűs címekkel
+3008	Erőteljes és ragyogó
+3009	Cseresznyevirág
+3010	Lágy és kerek
+3011	Kontraszt
+3012	Különösen jól olvasható
 4001	A legfontosabb rólad. Az MI-d minden munkamenet elején megkapja és elolvassa, ezért ott minden alkalommal tokent fogyaszt.
 4002	Az elmúlt 30 napban {0} alkalommal átadva, összesen körülbelül {1} token.
 4003	A magot a számítógéped maga állítja össze, MI nélkül. Az újdonságokat hozzá a „Tanulás” gyűjti.

@@ -181,6 +181,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 - **27 languages:** The windows follow the system language, English otherwise, and can be switched. The translations are machine-made; corrections are welcome (`werkzeug/sprachen/`).
 - **Light or dark:** Dark mode, light mode or follow the system.
+- **Designs:** Neurogram, Northern lights, Paper, Neon, Cherry blossom and Contrast, each in dark and light.
 - **Backup:** choose a folder under *General* and Neurogram writes a complete, checked copy of the knowledge file into it once a day, while it keeps running. The newest 1 to 7 copies are kept. Put the folder where your own backup picks it up.
 - **Updates:** Neurogram asks GitHub once a day for a new version and shows it under *General*. On Windows one click downloads the installer, checks it against the checksum of the release and installs it. Can be switched off.
 - **Makes room:** Neurogram shows how much graphics memory it holds and frees it at a click. While a game (in a window too) or a full-screen program runs and the AI asks nothing, it makes room by itself. If an AI tool is still open when a game starts, a short note says so (can be turned off). The display, finding games and the note are for Windows. The search model loads at startup, with the coding tool or with the first question, as you choose.

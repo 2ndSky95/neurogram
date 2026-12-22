@@ -1175,6 +1175,18 @@
 2103	Yritä uudelleen
 2104	Avaa Neurogram
 2105	Hakumallia ei voitu ladata. Syy on yleensä internetyhteydessä. Yritä uudelleen tai palaa takaisin ja valitse ”{0}”.
+3001	Ulkoasu
+3002	Kaikkien ikkunoiden värit ja muodot. Jokainen ulkoasu on saatavana tummana ja vaaleana.
+3003	Selkeä ja rauhallinen
+3004	Revontulet
+3005	Vihreää ja violettia yötaivaalla
+3006	Paperi
+3007	Lämmin, otsikot kirjafontilla
+3008	Voimakas ja hehkuva
+3009	Kirsikankukka
+3010	Pehmeä ja pyöreä
+3011	Kontrasti
+3012	Erityisen helppolukuinen
 4001	Tärkeimmät asiat sinusta. Tekoälysi saa ne jokaisen istunnon alussa ja lukee ne, joten ne kuluttavat siellä joka kerta tokeneita.
 4002	Annettu {0} kertaa viimeisten 30 päivän aikana, yhteensä noin {1} tokenia.
 4003	Tietokoneesi kokoaa ytimen itse, ilman tekoälyä. Uutta siihen kerää ”Oppiminen”.

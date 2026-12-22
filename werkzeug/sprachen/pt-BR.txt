@@ -1177,6 +1177,18 @@
 2103	Tentar de novo
 2104	Abrir o Neurogram
 2105	Não foi possível baixar o modelo de busca. Quase sempre o motivo é a internet. Tente de novo ou volte e escolha “{0}”.
+3001	Design
+3002	Cores e formas de todas as janelas. Cada design existe em escuro e claro.
+3003	Claro e tranquilo
+3004	Aurora boreal
+3005	Verde e violeta no céu noturno
+3006	Papel
+3007	Acolhedor, títulos com letra de livro
+3008	Intenso e luminoso
+3009	Flor de cerejeira
+3010	Suave e arredondado
+3011	Contraste
+3012	Especialmente fácil de ler
 4001	O mais importante sobre você. Sua IA recebe isso no início de cada sessão e lê, por isso gasta tokens ali toda vez.
 4002	Entregue {0} vezes nos últimos 30 dias, cerca de {1} tokens no total.
 4003	Seu computador monta o núcleo sozinho, sem IA. O que há de novo para ele é reunido por “Aprendizado”.

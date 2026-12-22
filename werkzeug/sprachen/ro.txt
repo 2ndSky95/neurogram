@@ -1175,6 +1175,18 @@
 2103	Încearcă din nou
 2104	Deschide Neurogram
 2105	Modelul de căutare nu a putut fi descărcat. De obicei, cauza este internetul. Încearcă din nou sau mergi înapoi și alege „{0}”.
+3001	Stil
+3002	Culorile și formele tuturor ferestrelor. Fiecare stil există în variantă întunecată și luminoasă.
+3003	Clar și liniștit
+3004	Aurora boreală
+3005	Verde și violet pe cerul nopții
+3006	Hârtie
+3007	Cald, titluri cu litere de carte
+3008	Intens și luminos
+3009	Floare de cireș
+3010	Moale și rotunjit
+3011	Contrast
+3012	Deosebit de ușor de citit
 4001	Cele mai importante lucruri despre tine. IA ta le primește la începutul fiecărei sesiuni și le citește, de aceea consumă acolo tokeni de fiecare dată.
 4002	Transmis de {0} ori în ultimele 30 de zile, în total aproximativ {1} tokeni.
 4003	Nucleul este alcătuit chiar de calculatorul tău, fără IA. Noutățile pentru el le adună „Învățare”.

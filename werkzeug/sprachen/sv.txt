@@ -1175,6 +1175,18 @@
 2103	Försök igen
 2104	Öppna Neurogram
 2105	Sökmodellen kunde inte laddas ner. Oftast beror det på internet. Försök igen, eller gå tillbaka och välj ”{0}”.
+3001	Design
+3002	Färger och former i alla fönster. Varje design finns i mörkt och ljust.
+3003	Klart och lugnt
+3004	Norrsken
+3005	Grönt och violett på natthimlen
+3006	Papper
+3007	Varmt, rubriker med bokstil
+3008	Kraftfullt och lysande
+3009	Körsbärsblom
+3010	Mjukt och runt
+3011	Kontrast
+3012	Särskilt lättläst
 4001	Det viktigaste om dig. Din AI får det i början av varje session och läser det, så det förbrukar token där varje gång.
 4002	Skickat med {0} gånger de senaste 30 dagarna, totalt ungefär {1} token.
 4003	Din dator sätter själv ihop kärnan, utan AI. ”Inlärning” samlar nytt till den.

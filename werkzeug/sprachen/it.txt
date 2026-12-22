@@ -1175,6 +1175,18 @@
 2103	Riprova
 2104	Apri Neurogram
 2105	Non è stato possibile scaricare il modello di ricerca. Di solito dipende da internet. Riprova, oppure torna indietro e scegli «{0}».
+3001	Stile
+3002	Colori e forme di tutte le finestre. Ogni stile è disponibile scuro e chiaro.
+3003	Chiaro e tranquillo
+3004	Aurora boreale
+3005	Verde e viola nel cielo notturno
+3006	Carta
+3007	Caldo, titoli in caratteri da libro
+3008	Intenso e luminoso
+3009	Fiore di ciliegio
+3010	Morbido e arrotondato
+3011	Contrasto
+3012	Particolarmente leggibile
 4001	Le cose più importanti su di te. La tua IA le riceve all’inizio di ogni sessione e le legge, quindi lì consumano token ogni volta.
 4002	Fornito {0} volte negli ultimi 30 giorni, in tutto circa {1} token.
 4003	Il nucleo lo compone il tuo computer da solo, senza IA. Le novità le raccoglie «Apprendimento».

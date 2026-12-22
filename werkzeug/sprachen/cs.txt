@@ -1175,6 +1175,18 @@
 2103	Zkusit znovu
 2104	Otevřít Neurogram
 2105	Vyhledávací model se nepodařilo stáhnout. Většinou je to internetem. Zkus to znovu, nebo se vrať a vyber „{0}“.
+3001	Vzhled oken
+3002	Barvy a tvary všech oken. Každý vzhled je k dispozici tmavý i světlý.
+3003	Přehledný a klidný
+3004	Polární záře
+3005	Zelená a fialová na noční obloze
+3006	Papír
+3007	Teplý, nadpisy knižním písmem
+3008	Výrazný a zářivý
+3009	Třešňový květ
+3010	Jemný a zaoblený
+3011	Kontrast
+3012	Obzvlášť dobře čitelný
 4001	To nejdůležitější o tobě. Tvoje AI to dostane na začátku každé relace a přečte si to, proto to tam pokaždé spotřebuje tokeny.
 4002	Za posledních 30 dní předáno {0}krát, dohromady přibližně {1} tokenů.
 4003	Jádro sestavuje tvůj počítač sám, bez AI. Nové věci pro něj sbírá „Učení“.

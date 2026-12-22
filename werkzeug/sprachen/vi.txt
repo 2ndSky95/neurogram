@@ -1175,6 +1175,18 @@
 2103	Thử lại
 2104	Mở Neurogram
 2105	Không tải được mô hình tìm kiếm. Thường là do internet. Hãy thử lại, hoặc quay lại và chọn “{0}”.
+3001	Thiết kế
+3002	Màu sắc và hình dạng của mọi cửa sổ. Mỗi thiết kế đều có bản tối và bản sáng.
+3003	Rõ ràng và êm dịu
+3004	Bắc cực quang
+3005	Xanh lục và tím trên bầu trời đêm
+3006	Giấy
+3007	Ấm áp, tiêu đề bằng chữ in sách
+3008	Mạnh mẽ và rực sáng
+3009	Hoa anh đào
+3010	Mềm mại và tròn trịa
+3011	Tương phản
+3012	Đặc biệt dễ đọc
 4001	Những điều quan trọng nhất về bạn. AI của bạn nhận chúng khi bắt đầu mỗi phiên và đọc chúng, vì vậy mỗi lần đều tốn token.
 4002	Đã gửi kèm {0} lần trong 30 ngày qua, tổng cộng khoảng {1} token.
 4003	Máy tính của bạn tự ghép lõi, không cần AI. Nội dung mới cho lõi do “Học” thu thập.

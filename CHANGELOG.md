@@ -27,6 +27,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - Before Claude is switched on for learning or for the cards, a window says what happens, that the text goes to Claude, and about how many tokens it takes, worked out from your own conversations of the last 30 days.
 - *Learning* and *Core* explain what each of them does and how they differ. *Core* shows how often it was handed over in the last 30 days and about how many tokens that was. "What you said" is now called "Remembered wishes and corrections".
 
+**Designs to choose from**
+- Under *General* there are five new designs next to the usual one: *Northern lights*, *Paper*, *Neon*, *Cherry blossom* and *Contrast*. They change colours, roundness and, for *Paper*, the lettering of the headings, in the settings, the reader and the graph. Each comes in dark and light and shows a small preview. Nothing changes until you pick one.
+
 ### Changed
 
 **New installations free the memory while no AI tool is in use**

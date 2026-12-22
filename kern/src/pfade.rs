@@ -318,6 +318,9 @@ pub struct Einstellungen {
     /// Look of the windows: "dunkel", "hell" or "auto" (follows the system).
     #[serde(default = "dunkel")]
     pub thema: String,
+    /// Design of the windows (colours, shapes, lettering); the names are in app/ui/gemeinsam.js.
+    #[serde(default = "design_standard")]
+    pub design: String,
     /// Use the graphics card if one works.
     #[serde(default = "ja")]
     pub grafikkarte: bool,
@@ -439,6 +442,9 @@ pub struct Einstellungen {
     pub ruhe_min: u32,
 }
 
+fn design_standard() -> String {
+    "neurogram".into()
+}
 fn mit_werkzeug() -> String {
     "werkzeug".into()
 }

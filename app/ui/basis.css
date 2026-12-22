@@ -1,4 +1,4 @@
-:root {
+:root, [data-design="neurogram"] {
   --bg:#0f1113; --panel:#15181b; --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.07);
   --bd:rgba(255,255,255,.08); --bd2:rgba(255,255,255,.15); --sunk:rgba(0,0,0,.28);
   --tx:#e4e8ec; --dim:#8a939c; --faint:#5c646c;
@@ -11,19 +11,19 @@
   --ui:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
   --mono:"Cascadia Mono",Consolas,monospace;
   --r:6px;
-  --band:#0b0d0f; --schwebe:#14171a; --rolle:rgba(255,255,255,.09); --rolle2:rgba(255,255,255,.16); --knauf:#cfd5db;
+  --band:#0b0d0f; --schwebe:#14171a; --rolle:rgba(255,255,255,.09); --rolle2:rgba(255,255,255,.16); --knauf:#cfd5db; --tief:#05070a;
   /* how strongly an area's own colour tints text and icons; what it is mixed with */
   --f-text:100%; --f-mit:#fff;
   color-scheme:dark;
 }
 /* light look: paper grey rather than white */
-:root[data-thema="hell"] {
+:root[data-thema="hell"], [data-design="neurogram"][data-thema="hell"] {
   --bg:#d6dadf; --panel:#c9ced4; --card:rgba(255,255,255,.42); --card2:rgba(255,255,255,.74);
   --bd:rgba(22,32,44,.13); --bd2:rgba(22,32,44,.26); --sunk:rgba(22,32,44,.07);
   --tx:#1a2027; --dim:#505a64; --faint:#7a848e;
   --acc:#1a67cc; --acc-ink:#fff;
   --ok:#0c8f58; --amb:#ad6f05; --red:#cf3b3b; --vio:#7447cc;
-  --band:#bcc2c9; --schwebe:#e4e7eb; --rolle:rgba(22,32,44,.16); --rolle2:rgba(22,32,44,.28); --knauf:#fff;
+  --band:#bcc2c9; --schwebe:#e4e7eb; --rolle:rgba(22,32,44,.16); --rolle2:rgba(22,32,44,.28); --knauf:#fff; --tief:#d6dadf;
   --f-text:62%; --f-mit:#000;
   color-scheme:light;
 }

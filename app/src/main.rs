@@ -541,6 +541,17 @@ fn thema_setzen(app: AppHandle, thema: String) -> Result<(), String> {
     Ok(())
 }
 
+/// The design of the windows. Open windows follow at once; one the pages do not know shows as the standard.
+#[tauri::command]
+fn design_setzen(app: AppHandle, design: String) -> Result<(), String> {
+    if design.is_empty() || design.len() > 32 || !design.bytes().all(|b| b.is_ascii_lowercase()) {
+        return Err(format!("unknown design: {design}"));
+    }
+    uebernehmen(&json!({ "design": design })).map_err(f)?;
+    let _ = app.emit("design", &design);
+    Ok(())
+}
+
 /// The title bar the system draws follows the chosen look.
 fn rahmen_thema(w: &tauri::WebviewWindow, thema: &str) {
     let _ = w.set_theme(match thema {
@@ -1306,7 +1317,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
         ])
         .setup(move |app| {
             sprache::laden(app.handle());

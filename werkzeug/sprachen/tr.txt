@@ -1175,6 +1175,18 @@
 2103	Yeniden dene
 2104	Neurogram’ı aç
 2105	Arama modeli indirilemedi. Sebep çoğunlukla internettir. Yeniden dene ya da geri dönüp “{0}” seçeneğini seç.
+3001	Tasarım
+3002	Tüm pencerelerin renkleri ve biçimleri. Her tasarımın koyu ve açık hali vardır.
+3003	Sade ve sakin
+3004	Kuzey ışıkları
+3005	Gece göğünde yeşil ve mor
+3006	Kâğıt
+3007	Sıcak, başlıklar kitap yazısıyla
+3008	Canlı ve parlak
+3009	Kiraz çiçeği
+3010	Yumuşak ve yuvarlak
+3011	Kontrast
+3012	Okuması özellikle kolay
 4001	Senin hakkındaki en önemli şeyler. Yapay zekân bunları her oturumun başında alır ve okur, bu yüzden orada her seferinde token harcar.
 4002	Son 30 günde {0} kez verildi, toplam yaklaşık {1} token.
 4003	Çekirdeği bilgisayarın kendisi oluşturur, yapay zekâ olmadan. Onun için yeni şeyleri “Öğrenme” toplar.

@@ -4,10 +4,12 @@
 <meta charset="utf-8">
 <title>Neurogram Grafik</title>
 <link rel="stylesheet" href="basis.css">
+<link rel="stylesheet" href="designs.css">
 <script>if (location.search.includes("wand")) document.documentElement.className = "wandseite";</script>
 <style>
-  html, body { background:#05070a; }
-  html[data-thema="hell"], html[data-thema="hell"] body { background:#d6dadf; }
+  html, body, :root[data-design] body { background:var(--tief); }
+  :root { --ga:#62d4e3; }
+  :root[data-design] { --ga:var(--acc); }
   html.wandseite, html.wandseite body { background:transparent !important; }
   #netz { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:grab; }
   #netz.druck { cursor:grabbing; }
@@ -17,7 +19,7 @@
     background:rgba(14,17,21,.5); border-bottom:1px solid rgba(255,255,255,.07); backdrop-filter:blur(12px) saturate(1.2);
     color:#9fb0c0; font-size:12px; opacity:0; user-select:none; transition:opacity .2s; }
   #zieh > * { pointer-events:none; }
-  #zieh .ico { width:15px; height:15px; color:#62d4e3; }
+  #zieh .ico { width:15px; height:15px; color:var(--ga); }
   @media (hover:hover) { #zieh:hover, body:has(#zahnrad:hover) #zieh, body:has(#fzu:hover) #zieh { opacity:1; } }
   body.wand #zieh, body.drin #zieh, body.wand #fzu, body.drin #fzu { display:none; }
   .menue { position:fixed; z-index:5; min-width:220px; padding:5px; display:flex; flex-direction:column; gap:1px;
@@ -29,12 +31,12 @@
   .menue button { all:unset; display:flex; align-items:center; gap:9px; padding:6px 9px; border-radius:5px; font-size:12.5px; color:#d5dde5; cursor:default;
     transition:background .12s, color .12s; }
   .menue button i { width:6px; height:6px; border-radius:50%; flex:none; }
-  .menue button.an i { background:#62d4e3; box-shadow:0 0 8px #62d4e3; }
+  .menue button.an i { background:var(--ga); box-shadow:0 0 8px var(--ga); }
   .menue button.wahl i { width:9px; height:9px; border:1px solid rgba(255,255,255,.28); }
-  .menue button.wahl.an i { border-color:#62d4e3; background:radial-gradient(#62d4e3 0 2.5px, transparent 3px); box-shadow:0 0 8px rgba(98,212,227,.5); }
+  .menue button.wahl.an i { border-color:var(--ga); background:radial-gradient(var(--ga) 0 2.5px, transparent 3px); box-shadow:0 0 8px color-mix(in srgb, var(--ga) 50%, transparent); }
   .menue button span { flex:1; }
   .menue button small { font-size:11px; color:#6f7c88; }
-  @media (hover:hover) { .menue button:hover { background:rgba(98,212,227,.1); color:#fff; } }
+  @media (hover:hover) { .menue button:hover { background:color-mix(in srgb, var(--ga) 10%, transparent); color:#fff; } }
   /* settings: a glass panel over the living network */
   #zahnrad, #fzu { position:fixed; top:4px; right:44px; z-index:4; width:30px; height:30px; display:grid; place-items:center; padding:0;
     background:rgba(14,17,21,.55); border:1px solid rgba(255,255,255,.08); border-radius:6px; color:#9fb0c0; cursor:pointer;
@@ -45,7 +47,7 @@
   #zahnrad.weg, #fzu.weg { opacity:0; pointer-events:none; }
   #zahnrad:active, #fzu:active { transform:scale(.96); }
   @media (hover:hover) {
-    #zahnrad:hover { color:#fff; border-color:rgba(98,212,227,.5); box-shadow:0 0 18px rgba(98,212,227,.3); }
+    #zahnrad:hover { color:#fff; border-color:color-mix(in srgb, var(--ga) 50%, transparent); box-shadow:0 0 18px color-mix(in srgb, var(--ga) 30%, transparent); }
     #fzu:hover { color:#fff; border-color:rgba(255,90,90,.6); background:rgba(255,90,90,.18); box-shadow:0 0 18px rgba(255,90,90,.3); }
   }
   .feld { position:fixed; top:8px; right:8px; bottom:8px; width:min(318px, calc(100vw - 16px)); z-index:4; display:flex; flex-direction:column; gap:10px; padding:12px;
@@ -54,9 +56,9 @@
     transform:translateX(calc(100% + 16px)); opacity:0; pointer-events:none; overflow:auto; user-select:none;
     transition:transform .28s cubic-bezier(.2,.9,.3,1), opacity .2s; }
   .feld.auf { transform:none; opacity:1; pointer-events:auto; }
-  .feld::before { content:""; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg, transparent, #62d4e3, #b48cff, transparent); opacity:.75; }
+  .feld::before { content:""; position:absolute; left:14px; right:14px; top:0; height:1px; background:linear-gradient(90deg, transparent, var(--ga), #b48cff, transparent); opacity:.75; }
   .feld header { display:flex; align-items:center; gap:8px; font-size:14px; color:#eef3f8; }
-  .feld header .ico { width:17px; height:17px; color:#62d4e3; filter:drop-shadow(0 0 6px rgba(98,212,227,.6)); }
+  .feld header .ico { width:17px; height:17px; color:var(--ga); filter:drop-shadow(0 0 6px color-mix(in srgb, var(--ga) 60%, transparent)); }
   .feld header span { flex:1; }
   .fg { display:flex; flex-direction:column; gap:8px; padding:10px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.07); border-radius:6px; }
   .fg.zu { gap:0; }
@@ -65,7 +67,7 @@
     border-radius:4px; transition:color .15s; }
   .fgk .ico { width:11px; height:11px; transform:rotate(90deg); transition:transform .18s; }
   .fg.zu .fgk .ico { transform:none; }
-  .fgk:focus-visible { box-shadow:0 0 0 2px rgba(98,212,227,.6); }
+  .fgk:focus-visible { box-shadow:0 0 0 2px color-mix(in srgb, var(--ga) 60%, transparent); }
   @media (hover:hover) { .fgk:hover { color:#dfe7ee; } }
   .fs { display:flex; flex-direction:column; gap:4px; }
   .fs b { font-weight:500; font-size:12.5px; color:#dfe7ee; }
@@ -79,10 +81,10 @@
   .formen button span, .farbwahl button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .formen .ico { width:20px; height:20px; }
   .farbwahl i { width:16px; height:16px; border-radius:50%; margin:2px 0; box-shadow:0 0 0 1px rgba(255,255,255,.18); }
-  .formen button.an, .farbwahl button.an { background:rgba(98,212,227,.14); border-color:#62d4e3; color:#eaf9fc; box-shadow:0 0 14px rgba(98,212,227,.3); }
+  .formen button.an, .farbwahl button.an { background:color-mix(in srgb, var(--ga) 14%, transparent); border-color:var(--ga); color:#eaf9fc; box-shadow:0 0 14px color-mix(in srgb, var(--ga) 30%, transparent); }
   .formen button:active, .farbwahl button:active { transform:scale(.96); }
-  .formen button:focus-visible, .farbwahl button:focus-visible { box-shadow:0 0 0 2px rgba(98,212,227,.6); }
-  @media (hover:hover) { .formen button:hover, .farbwahl button:hover { border-color:rgba(98,212,227,.6); background:rgba(98,212,227,.1); } }
+  .formen button:focus-visible, .farbwahl button:focus-visible { box-shadow:0 0 0 2px color-mix(in srgb, var(--ga) 60%, transparent); }
+  @media (hover:hover) { .formen button:hover, .farbwahl button:hover { border-color:color-mix(in srgb, var(--ga) 60%, transparent); background:color-mix(in srgb, var(--ga) 10%, transparent); } }
   .fr.ton input { accent-color:#fff; height:6px; border-radius:3px; appearance:none; -webkit-appearance:none;
     background:linear-gradient(90deg, hsl(0,80%,60%), hsl(60,80%,60%), hsl(120,80%,60%), hsl(180,80%,60%), hsl(240,80%,60%), hsl(300,80%,60%), hsl(360,80%,60%)); }
   .fr.ton input::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 1px 4px rgba(0,0,0,.5); cursor:pointer; }
@@ -92,7 +94,7 @@
   .fz span, .ff span { font-size:11.5px; color:#7f8d9a; }
   .fr { display:grid; grid-template-columns:86px 1fr 44px; align-items:center; gap:8px; }
   .fr b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .fr input { accent-color:#62d4e3; width:100%; min-width:0; }
+  .fr input { accent-color:var(--ga); width:100%; min-width:0; }
   .fr output { font-size:11.5px; color:#9fb0c0; text-align:right; }
   .fk { display:flex; justify-content:center; padding:4px 0; }
   .schirme { position:relative; }
@@ -101,10 +103,10 @@
     transition:background .15s, border-color .15s, box-shadow .15s, color .15s; }
   .schirme button b { font-size:13px; font-weight:600; }
   .schirme button span { font-size:9.5px; }
-  .schirme button.an { background:rgba(98,212,227,.14); border-color:#62d4e3; color:#eaf9fc; box-shadow:0 0 16px rgba(98,212,227,.35), inset 0 0 14px rgba(98,212,227,.12); }
+  .schirme button.an { background:color-mix(in srgb, var(--ga) 14%, transparent); border-color:var(--ga); color:#eaf9fc; box-shadow:0 0 16px color-mix(in srgb, var(--ga) 35%, transparent), inset 0 0 14px color-mix(in srgb, var(--ga) 12%, transparent); }
   .schirme button:active { transform:scale(.96); }
-  @media (hover:hover) { .schirme button:hover { border-color:rgba(98,212,227,.6); background:rgba(98,212,227,.1); } }
-  .feld .schalter.an { background:#62d4e3; box-shadow:0 0 12px rgba(98,212,227,.45); }
+  @media (hover:hover) { .schirme button:hover { border-color:color-mix(in srgb, var(--ga) 60%, transparent); background:color-mix(in srgb, var(--ga) 10%, transparent); } }
+  .feld .schalter.an { background:var(--ga); box-shadow:0 0 12px color-mix(in srgb, var(--ga) 45%, transparent); }
   .ff { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:auto; }
   body.wand #zahnrad, body.wand .feld { display:none; }
   /* light look: the same glass on paper */
