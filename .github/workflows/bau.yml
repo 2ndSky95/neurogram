@@ -131,6 +131,11 @@ jobs:
         with:
           name: testversion-windows
           path: test/Neurogram-Testversion.exe
+      # Started by the Claude desktop app, Windows hides new files of the service from everyone else.
+      - name: Start aus dem Paket einer anderen App
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./werkzeug/paket-test.ps1 target/release/ngr.exe
 
   docker:
     name: Docker-Abbild
