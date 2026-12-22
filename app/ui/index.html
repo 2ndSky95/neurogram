@@ -129,6 +129,8 @@
   .kompakt .opt { padding:10px 12px; gap:12px; }
   /* side bar: groups fold, one at a time when the window is low; a narrow rail when it is slim */
   .leiste { flex:none; min-height:0; transition:width .15s; }
+  .leiste .platz { flex:none; padding:8px 12px; border-top:1px solid var(--bd); }
+  .leiste .platz:empty { display:none; }
   .leiste nav { min-height:0; overflow-y:auto; scrollbar-width:none; }
   .leiste nav::-webkit-scrollbar { display:none; }
   .ngr { display:flex; flex-direction:column; gap:2px; }
@@ -177,6 +179,18 @@
     .oeffner button span { display:none; }
     .leiste.schmal .oeffner { flex-direction:column; }
   }
+  /* graphics memory: what the card has and what Neurogram holds of it */
+  .gspeicher { display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--dim); }
+  .gspeicher .gs-kopf { display:flex; gap:6px; align-items:center; background:none; border:0; padding:0; color:var(--tx); font:inherit; font-size:12px; text-align:start; cursor:pointer; }
+  .gspeicher .gs-kopf span { flex:1; min-width:0; }
+  .gspeicher .gs-kopf em { font-style:normal; color:var(--dim); white-space:nowrap; }
+  .gspeicher .gs-kopf .ico { width:14px; height:14px; color:var(--dim); }
+  .gspeicher .leistebalken { height:5px; }
+  .gspeicher .btn { align-self:stretch; }
+  .leiste.schmal .platz { padding:8px; }
+  .leiste.schmal .gs-kopf { justify-content:center; }
+  .leiste.schmal .gs-kopf span, .leiste.schmal .gs-kopf em, .leiste.schmal .gs-text, .leiste.schmal .gspeicher .btn { display:none; }
+  @media (max-height:600px) { .gs-text { display:none; } }
   .leiste nav .leise-ico { width:13px; height:13px; color:var(--faint); }
   .seite h1 { margin:0; }
   .seite .unter { margin:0; }
@@ -368,6 +382,8 @@
   <aside class="leiste">
     <div class="marke"><svg class="ico"><use href="#i-logo"/></svg><span>Neurogram</span><button class="icoknopf" id="nav-knopf"><svg class="ico"><use href="#i-leiste"/></svg></button></div>
     <nav id="nav"></nav>
+    <!-- a place on every page for a small live display (graphics memory); takes no room while empty -->
+    <div class="platz" id="speicher-platz"></div>
     <div class="oeffner">
       <button id="o-reader"><svg class="ico"><use href="#i-book"/></svg><span>Reader öffnen</span></button>
       <button id="o-grafik"><svg class="ico"><use href="#i-graph"/></svg><span>Grafik öffnen</span></button>
@@ -387,6 +403,7 @@
 <script src="gemeinsam.js"></script>
 <script src="probe.js"></script>
 <script src="seiten.js"></script>
+<script src="speicher.js"></script>
 <script src="einstellungen.js"></script>
 </body>
 </html>

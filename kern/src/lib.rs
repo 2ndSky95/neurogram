@@ -2,6 +2,7 @@ pub mod anbinden;
 pub mod claude;
 pub mod client;
 pub mod db;
+pub mod grafikspeicher;
 pub mod katalog;
 pub mod pfade;
 pub mod regeln;

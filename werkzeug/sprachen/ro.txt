@@ -1054,3 +1054,14 @@
 1057	în fișierul de cunoștințe
 1058	Extinde bara laterală: arată numele paginilor
 1059	Restrânge bara laterală: arată doar pictogramele
+1201	Memorie grafică
+1202	Neurogram nu ocupă nimic acum.
+1203	Neurogram ocupă {0}.
+1204	S-a eliberat loc pentru {0}.
+1205	Notificare în timpul jocului
+1206	Apare o singură dată, scurt, când pornești un joc și Claude sau alt instrument AI este încă deschis.
+1207	Încă rulează în fundal: {0}.
+1208	Neurogram ține pregătiți pentru asta {0} de memorie grafică.
+1209	Dacă AI-ul întreabă ceva, Neurogram ia înapoi pentru scurt timp memorie grafică.
+1210	Nu mai afișa
+1211	Te joci {0}

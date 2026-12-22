@@ -611,8 +611,6 @@ function modellOptionen() {
     const wecken = opt(T("Aufwecken"), T("Wann das Suchmodell in den Speicher kommt. Mit Coding-Tool: sobald Claude Code, Codex, Cursor und Co. offen sind, sonst bei der ersten Frage."),
       feldSegment("modell_laden", [["start", T("Beim Start")], ["werkzeug", T("Mit Coding-Tool")], ["bedarf", T("Bei erster Frage")]]));
     const wach = opt(T("Wach bleiben, solange ein Coding-Tool offen ist"), T("Die Ruhezeit entlädt dann nicht."), feldSchalter("halten_werkzeug"));
-    const spiel = opt(T("Platz machen für Spiele"), T("Läuft ein Spiel oder ein Programm im Vollbild und die KI fragt nichts, gibt Neurogram Arbeits- und Grafikspeicher frei. Danach ist es von selbst wieder bereit."),
-      feldSchalter("frei_vollbild"));
     const prog = el("input.eingabe", { value: E.frei_programme || "", placeholder: T("blender, premiere"), style: "width:230px", spellcheck: false });
     prog.onchange = () => speichern({ frei_programme: prog.value.trim() });
     const auch = opt(T("Auch für diese Programme"), T("Namen der Programme, mit Komma getrennt."), prog);
@@ -636,7 +634,7 @@ function modellOptionen() {
       catch (e) { melde(TF(String(e)), true); }
     };
     const eigen = opt(T("Eigenes Modell"), T("Ordner mit tokenizer.json und einem ONNX-Netz, auch so, wie er von Hugging Face kommt."), b);
-    g.append(wecken, halten, wach, spiel, auch, frei, eigen,
+    g.append(wecken, halten, wach, auch, frei, eigen,
       el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Modelle-Ordner") }), el("span.pfad.ellipse", { text: L.modelle_ordner, title: L.modelle_ordner })), el("div.steuer", {}, ordnerKnopf(L.modelle_ordner))));
   }
   return g;
@@ -1079,6 +1077,7 @@ const BAU = {
       opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
       opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf()),
       opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
+      ...spieleZeilen(),
       ...updateZeilen(),
       ...sicherungZeilen()),
   ],
@@ -1168,6 +1167,7 @@ async function statusHolen() {
     lageText = [T("Liest ein"), f.gesamt ? `${Math.round(f.fertig / f.gesamt * 100)} % · ${TF(f.text).split(/[:：]/)[0]}` : TF(f.text)];
   } else lageText = [T("Bereit"), S.suchmodell ? mName(S.suchmodell) + (S.geladen ? " · " + TF(S.geraet) : " " + T("· entladen")) : T("nur Stichwörter")];
   teileZeigen();
+  speicherZeigen();
   // the overview may have been built while the service was still starting: keep its numbers live
   if (!S.aus) for (const [k, v] of [[T("Notizen"), S.quellen?.wissen], [T("Chats"), S.quellen?.chat], [T("Abschnitte"), S.abschnitte], [T("Verbindungen"), S.verbindungen]]) {
     const b = $(`.kachel[data-k="${k}"] b`);

@@ -1054,3 +1054,14 @@
 1057	in het kennisbestand
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
+1201	Grafisch geheugen
+1202	Neurogram gebruikt nu niets.
+1203	Neurogram gebruikt {0}.
+1204	Ruimte gemaakt voor {0}.
+1205	Melding tijdens het gamen
+1206	Verschijnt één keer kort als je een game start terwijl Claude of een ander AI-hulpmiddel nog open is.
+1207	{0} draait nog op de achtergrond.
+1208	Neurogram houdt daarvoor {0} grafisch geheugen gereed.
+1209	Als de AI iets vraagt, neemt Neurogram kort weer grafisch geheugen in gebruik.
+1210	Niet meer tonen
+1211	Je speelt nu {0}

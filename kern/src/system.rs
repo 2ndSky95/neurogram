@@ -7,10 +7,37 @@ use crate::pfade::Einstellungen;
 /// Agentic coding tools, by the name of their program (lower case, without ".exe").
 pub const WERKZEUGE: [&str; 11] = ["claude", "codex", "cursor", "windsurf", "antigravity", "gemini", "opencode", "aider", "goose", "kiro", "cline"];
 
+/// The names people know these tools by.
+pub fn werkzeug_name(programm: &str) -> &str {
+    match programm {
+        "claude" => "Claude",
+        "codex" => "Codex",
+        "cursor" => "Cursor",
+        "windsurf" => "Windsurf",
+        "antigravity" => "Antigravity",
+        "gemini" => "Gemini",
+        "opencode" => "OpenCode",
+        "aider" => "Aider",
+        "goose" => "Goose",
+        "kiro" => "Kiro",
+        "cline" => "Cline",
+        n => n,
+    }
+}
+
+#[derive(Default, Clone, Debug, PartialEq, serde::Serialize)]
+pub struct Spiel {
+    pub name: String,
+    /// It owns the screen (exclusive Direct3D): no other window can be shown over it.
+    pub allein: bool,
+}
+
 #[derive(Default, Clone, serde::Serialize)]
 pub struct Umfeld {
     /// Coding tools that are open right now.
     pub werkzeuge: Vec<String>,
+    /// The game that is open right now, also in a window or behind other windows.
+    pub spiel: Option<Spiel>,
     /// Why the models should make room (None = nothing is in the way).
     pub im_weg: Option<String>,
     /// Seconds without a request before they do.
@@ -30,17 +57,168 @@ pub fn namen(liste: &str) -> Vec<String> {
 pub fn umfeld(e: &Einstellungen) -> Umfeld {
     let laufend = programme();
     let werkzeuge = WERKZEUGE.iter().filter(|w| laufend.iter().any(|p| p == *w)).map(|w| w.to_string()).collect();
-    // A program the user named or a real game: make room soon. Anything else in full screen
-    // (a film, an editor) only when nothing was asked for a good while.
-    if let Some(n) = namen(&e.frei_programme).into_iter().find(|n| laufend.iter().any(|p| p == n)) {
-        return Umfeld { werkzeuge, im_weg: Some(format!("„{n}“ läuft")), frist: 120 };
+    let bild = vollbild();
+    let spiel = spiel(bild);
+    let genannt = namen(&e.frei_programme).into_iter().find(|n| laufend.iter().any(|p| p == n));
+    let (im_weg, frist) = im_weg(genannt, spiel.as_ref(), bild, e.frei_vollbild);
+    Umfeld { werkzeuge, spiel, im_weg, frist }
+}
+
+/// A program the user named or a real game: make room soon. Anything else in full screen
+/// (a film, an editor) only when nothing was asked for a good while.
+fn im_weg(genannt: Option<String>, spiel: Option<&Spiel>, bild: u8, erlaubt: bool) -> (Option<String>, u64) {
+    if let Some(n) = genannt {
+        return (Some(format!("„{n}“ läuft")), 120);
     }
-    let (im_weg, frist) = match if e.frei_vollbild { vollbild() } else { 0 } {
-        2 => (Some("ein Spiel läuft im Vollbild".to_string()), 120),
-        1 => (Some("ein Programm läuft im Vollbild".to_string()), 600),
+    match (spiel, bild) {
+        _ if !erlaubt => (None, 0),
+        (Some(s), _) => (Some(format!("„{}“ läuft", s.name)), 120),
+        (None, 2) => (Some("ein Spiel läuft im Vollbild".to_string()), 120),
+        (None, 1) => (Some("ein Programm läuft im Vollbild".to_string()), 600),
         _ => (None, 0),
-    };
-    Umfeld { werkzeuge, im_weg, frist }
+    }
+}
+
+/// Folders game shops install into; the folder after them carries the game's name.
+const SPIELE_ORDNER: [&[&str]; 9] = [
+    &["steamapps", "common"], &["epic games"], &["gog galaxy", "games"], &["gog games"], &["riot games"],
+    &["xboxgames"], &["ea games"], &["ubisoft game launcher", "games"], &["rockstar games"],
+];
+/// What lies in those folders without being a game.
+const KEIN_SPIEL: [&str; 14] = [
+    "launcher", "riot client", "social club", "wallpaper_engine", "steamvr", "steamworks shared", "soundpad", "lossless scaling",
+    "obs studio", "blender", "krita", "aseprite", "godot engine", "directxredist",
+];
+
+/// The game's name from where its program lies, None if that is no folder for games.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn spiel_aus_pfad(pfad: &str) -> Option<String> {
+    let teile: Vec<&str> = pfad.split(['\\', '/']).collect();
+    let klein: Vec<String> = teile.iter().map(|t| t.to_lowercase()).collect();
+    for ordner in SPIELE_ORDNER {
+        let Some(i) = klein.windows(ordner.len()).position(|w| w.iter().zip(ordner).all(|(a, b)| a == b)) else { continue };
+        let n = i + ordner.len();
+        // the program itself has to lie below the game's folder
+        if n + 1 < teile.len() && !KEIN_SPIEL.contains(&klein[n].as_str()) {
+            return Some(teile[n].to_string());
+        }
+        return None;
+    }
+    None
+}
+
+/// Program name without folder and ".exe".
+#[cfg_attr(not(windows), allow(dead_code))]
+fn programm_name(pfad: &str) -> String {
+    let n = pfad.rsplit(['\\', '/']).next().unwrap_or(pfad);
+    let ab = n.len().saturating_sub(4);
+    if n.is_char_boundary(ab) && n[ab..].eq_ignore_ascii_case(".exe") { n[..ab].to_string() } else { n.to_string() }
+}
+
+#[cfg(not(windows))]
+fn spiel(_bild: u8) -> Option<Spiel> {
+    None
+}
+
+/// The game in front, or the one seen in front before as long as it keeps running: switching to
+/// the browser for a moment does not end it.
+#[cfg(windows)]
+fn spiel(bild: u8) -> Option<Spiel> {
+    static OFFEN: std::sync::Mutex<Option<(u32, String, String)>> = std::sync::Mutex::new(None);
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn GetForegroundWindow() -> isize;
+        fn GetWindowThreadProcessId(fenster: isize, pid: *mut u32) -> u32;
+    }
+    let mut pid = 0u32;
+    unsafe { GetWindowThreadProcessId(GetForegroundWindow(), &mut pid) };
+    let vorn = programm_von(pid);
+    let mut offen = OFFEN.lock().unwrap_or_else(|p| p.into_inner());
+    if let Some(p) = &vorn {
+        // Windows' own list of games has other programs in it now and then: full screen has to agree
+        let name = spiel_aus_pfad(p).or_else(|| (bild > 0 && windows_kennt_spiel(p)).then(|| programm_name(p)));
+        if let Some(n) = name {
+            *offen = Some((pid, p.clone(), n.clone()));
+            return Some(Spiel { name: n, allein: bild == 2 });
+        }
+    }
+    if let Some((pid, pfad, name)) = offen.clone() {
+        if programm_von(pid).as_ref() == Some(&pfad) {
+            return Some(Spiel { name, allein: bild == 2 });
+        }
+        *offen = None;
+    }
+    // unknown, but it owns the screen: a game for as long as it does
+    if bild == 2 { vorn.map(|p| Spiel { name: programm_name(&p), allein: true }) } else { None }
+}
+
+/// Full path of a running program.
+#[cfg(windows)]
+fn programm_von(pid: u32) -> Option<String> {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn OpenProcess(recht: u32, erben: i32, pid: u32) -> isize;
+        fn QueryFullProcessImageNameW(h: isize, art: u32, name: *mut u16, laenge: *mut u32) -> i32;
+        fn CloseHandle(h: isize) -> i32;
+    }
+    const NUR_ANSEHEN: u32 = 0x1000; // PROCESS_QUERY_LIMITED_INFORMATION
+    if pid == 0 {
+        return None;
+    }
+    unsafe {
+        let h = OpenProcess(NUR_ANSEHEN, 0, pid);
+        if h == 0 {
+            return None;
+        }
+        let mut name = [0u16; 1024];
+        let mut n = name.len() as u32;
+        let ok = QueryFullProcessImageNameW(h, 0, name.as_mut_ptr(), &mut n) != 0;
+        CloseHandle(h);
+        ok.then(|| String::from_utf16_lossy(&name[..n as usize]))
+    }
+}
+
+/// Windows remembers which programs its game bar took for a game.
+#[cfg(windows)]
+fn windows_kennt_spiel(pfad: &str) -> bool {
+    #[link(name = "advapi32")]
+    unsafe extern "system" {
+        fn RegOpenKeyExW(wurzel: isize, pfad: *const u16, optionen: u32, recht: u32, aus: *mut isize) -> i32;
+        fn RegEnumKeyExW(k: isize, nr: u32, name: *mut u16, laenge: *mut u32, r: *mut u32, klasse: *mut u16, kl: *mut u32, zeit: *mut u64) -> i32;
+        fn RegGetValueW(k: isize, unter: *const u16, wert: *const u16, arten: u32, art: *mut u32, daten: *mut u16, bytes: *mut u32) -> i32;
+        fn RegCloseKey(k: isize) -> i32;
+    }
+    const BENUTZER: isize = 0x8000_0001u32 as i32 as isize; // HKEY_CURRENT_USER
+    const LESEN: u32 = 0x20019;
+    const TEXT: u32 = 2; // RRF_RT_REG_SZ
+    let w = |t: &str| t.encode_utf16().chain(Some(0)).collect::<Vec<u16>>();
+    let wert = w("MatchedExeFullPath");
+    let mut da = false;
+    unsafe {
+        let mut k = 0isize;
+        if RegOpenKeyExW(BENUTZER, w("System\\GameConfigStore\\Children").as_ptr(), 0, LESEN, &mut k) != 0 {
+            return false;
+        }
+        for nr in 0.. {
+            let mut name = [0u16; 256];
+            let mut n = name.len() as u32;
+            let leer = std::ptr::null_mut();
+            if RegEnumKeyExW(k, nr, name.as_mut_ptr(), &mut n, leer, std::ptr::null_mut(), leer, std::ptr::null_mut()) != 0 {
+                break;
+            }
+            let mut text = [0u16; 1024];
+            let mut bytes = std::mem::size_of_val(&text) as u32;
+            if RegGetValueW(k, name.as_ptr(), wert.as_ptr(), TEXT, leer, text.as_mut_ptr(), &mut bytes) == 0 {
+                let ende = text.iter().position(|&c| c == 0).unwrap_or(text.len());
+                if String::from_utf16_lossy(&text[..ende]).to_lowercase() == pfad.to_lowercase() {
+                    da = true;
+                    break;
+                }
+            }
+        }
+        RegCloseKey(k);
+    }
+    da
 }
 
 /// 0 = nothing fills the screen, 1 = a program in full screen (film, presentation, borderless
@@ -136,6 +314,34 @@ mod tests {
     fn namen_aus_der_liste() {
         assert_eq!(namen("Blender.exe, cs2;  \n Premiere "), ["blender", "cs2", "premiere"]);
         assert!(namen(" , ").is_empty());
+    }
+
+    #[test]
+    fn spiele_am_ordner_erkannt() {
+        let n = |p: &str| spiel_aus_pfad(p);
+        assert_eq!(n(r"D:\SteamLibrary\steamapps\common\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe").as_deref(), Some("Cyberpunk 2077"));
+        assert_eq!(n(r"C:\Program Files\Epic Games\Fortnite\FortniteGame\Fortnite.exe").as_deref(), Some("Fortnite"));
+        assert_eq!(n(r"C:\Riot Games\VALORANT\live\VALORANT.exe").as_deref(), Some("VALORANT"));
+        // shops, tools sold there and everything else are no games
+        assert_eq!(n(r"C:\Program Files (x86)\Epic Games\Launcher\Portal\EpicGamesLauncher.exe"), None);
+        assert_eq!(n(r"C:\Riot Games\Riot Client\RiotClientServices.exe"), None);
+        assert_eq!(n(r"D:\Steam\steamapps\common\wallpaper_engine\wallpaper64.exe"), None);
+        assert_eq!(n(r"D:\Steam\steamapps\common\lose.exe"), None);
+        assert_eq!(n(r"C:\Program Files\Mozilla Firefox\firefox.exe"), None);
+        assert_eq!(programm_name(r"C:\Spiele\Doom.EXE"), "Doom");
+        assert_eq!(programm_name("ü"), "ü");
+    }
+
+    #[test]
+    fn wer_im_weg_ist_und_wie_schnell() {
+        let s = Spiel { name: "Doom".into(), allein: false };
+        // a game in a window counts like one in full screen
+        assert_eq!(im_weg(None, Some(&s), 0, true), (Some("„Doom“ läuft".into()), 120));
+        assert_eq!(im_weg(None, None, 1, true).1, 600);
+        assert_eq!(im_weg(None, None, 0, true), (None, 0));
+        // switched off: only what the user named
+        assert_eq!(im_weg(None, Some(&s), 2, false), (None, 0));
+        assert_eq!(im_weg(Some("blender".into()), None, 0, false), (Some("„blender“ läuft".into()), 120));
     }
 
     #[test]

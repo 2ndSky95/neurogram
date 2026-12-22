@@ -176,7 +176,9 @@ pub fn starten(o: Offen) -> Result<()> {
         let modell = std::env::var("NEUROGRAM_MODELL").unwrap_or_else(|_| "multilingual-e5-small".into());
         let e: Einstellungen = serde_json::from_value(json!({
             "wissen_ort": "datenbank", "verlaeufe": false, "claude": false, "autostart": false, "grafikkarte": false,
-            "eingerichtet": true, "nachsortieren": false, "suchmodell": modell, "modelle": pfade::daten().join("modelle"),
+            "eingerichtet": true, "nachsortieren": false, "suchmodell": modell,
+            // nobody opens a coding tool on a server: its model stays ready
+            "modell_laden": "start", "modell_halten_min": 0, "modelle": pfade::daten().join("modelle"),
         }))?;
         e.speichern()?;
         pfade::melden("Neuer Server: Einstellungen angelegt (einstellungen.json im Datenordner).");

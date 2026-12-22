@@ -1056,3 +1056,14 @@
 1057	dans le fichier de connaissances
 1058	Déplier le volet : afficher les noms des pages
 1059	Replier le volet : afficher seulement les icônes
+1201	Mémoire graphique
+1202	Neurogram n'en utilise pas en ce moment.
+1203	Neurogram utilise {0}.
+1204	Place libérée pour {0}.
+1205	Avis pendant le jeu
+1206	S'affiche une fois, brièvement, quand tu lances un jeu alors que Claude ou un autre outil d'IA est encore ouvert.
+1207	Toujours actif en arrière-plan : {0}.
+1208	Neurogram garde pour cela {0} de mémoire graphique prêts.
+1209	Si l'IA pose une question, Neurogram reprend brièvement de la mémoire graphique.
+1210	Ne plus afficher
+1211	Tu joues à {0}

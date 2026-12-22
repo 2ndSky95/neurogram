@@ -149,6 +149,10 @@ impl Dienst {
         self.einb.lock().unwrap().clone()
     }
 
+    fn geladen(&self) -> bool {
+        self.einb.lock().unwrap().is_some() || self.sort.lock().unwrap().is_some()
+    }
+
     /// Gives the models' memory back; the next request loads them again.
     fn entladen(&self, grund: Ruht) -> bool {
         let einb = self.einb.lock().unwrap_or_else(|p| p.into_inner()).take().is_some();
@@ -291,6 +295,7 @@ impl Dienst {
             "geladen": einb.is_some(),
             "ruht": self.ruht.lock().unwrap().as_ref().map(|r| r.text()),
             "umfeld": *self.umfeld.lock().unwrap(),
+            "speicher": crate::grafikspeicher::lesen(),
             "helfer_laeuft": self.helfer_laeuft.load(Ordering::Relaxed),
             "nachsortierer": self.sort.lock().unwrap().as_ref().map(|s| s.geraet),
             "datenbank": self.db,
@@ -335,6 +340,12 @@ impl Dienst {
         let s = |k: &str| d[k].as_str().unwrap_or("").to_string();
         match pfad {
             "/status" => self.status(),
+            // what the program asks for in the background: no look into the database
+            "/umfeld" => Ok(json!({
+                "umfeld": *self.umfeld.lock().unwrap(),
+                "geladen": self.geladen(),
+                "speicher": crate::grafikspeicher::lesen(),
+            })),
             "/suche" => {
                 let t = Instant::now();
                 *self.benutzt.lock().unwrap() = Instant::now();
@@ -876,7 +887,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             *w.umfeld.lock().unwrap() = u.clone();
             let werkzeug = !u.werkzeuge.is_empty();
             let still = w.benutzt.lock().unwrap().elapsed();
-            let geladen = w.einb.lock().unwrap().is_some() || w.sort.lock().unwrap().is_some();
+            let geladen = w.geladen();
             if geladen {
                 if w.importiert_gerade() {
                     // reading in needs the model: leave it

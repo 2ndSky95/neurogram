@@ -1054,3 +1054,14 @@
 1057	w pliku wiedzy
 1058	Rozwiń pasek boczny: pokaż nazwy stron
 1059	Zwiń pasek boczny: pokaż tylko ikony
+1201	Pamięć karty graficznej
+1202	Neurogram teraz nic nie zajmuje.
+1203	Neurogram zajmuje {0}.
+1204	Zwolniono miejsce dla: {0}.
+1205	Powiadomienie podczas gry
+1206	Pojawia się raz, na krótko, gdy uruchamiasz grę, a Claude lub inne narzędzie AI jest nadal otwarte.
+1207	Nadal działa w tle: {0}.
+1208	Neurogram trzyma na to w gotowości {0} pamięci karty graficznej.
+1209	Jeśli AI o coś zapyta, Neurogram na chwilę znów zajmie pamięć karty graficznej.
+1210	Nie pokazuj więcej
+1211	Grasz teraz w {0}

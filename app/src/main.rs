@@ -8,6 +8,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod aktuell;
+mod spiel;
 mod sprache;
 #[cfg(windows)]
 mod wand;
@@ -1280,7 +1281,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, sprache_setzen
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
         ])
         .setup(move |app| {
             sprache::laden(app.handle());
@@ -1313,6 +1314,7 @@ fn main() {
                     std::thread::sleep(Duration::from_secs(24 * 3600));
                 }
             });
+            spiel::beobachten(app.handle());
             app.manage(wand::Wand::default());
             *app.state::<wand::Wand>().schalter.lock().unwrap() = Some(wand_an.clone());
             let menue = if cfg!(windows) { Menu::with_items(app, &[&reader, &grafik, &wand_an, &einst, &lesen, &frei, &ende])? } else { Menu::with_items(app, &[&reader, &grafik, &einst, &lesen, &frei, &ende])? };

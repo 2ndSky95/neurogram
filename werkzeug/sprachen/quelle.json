@@ -1042,5 +1042,16 @@
 "1056":"Stell auf die Datenbank um. Dann speichert und ändert deine KI ihr Wissen direkt im Gedächtnis, ohne Dateien und mit weniger Token. Der Ordner bleibt unverändert liegen, und der Weg zurück bleibt offen.",
 "1057":"in der Wissensdatei",
 "1058":"Seitenleiste ausklappen: Namen der Seiten zeigen",
-"1059":"Seitenleiste einklappen: nur Symbole zeigen"
+"1059":"Seitenleiste einklappen: nur Symbole zeigen",
+"1201":"Grafikspeicher",
+"1202":"Neurogram belegt gerade nichts.",
+"1203":"Neurogram belegt {0}.",
+"1204":"Platz für {0} gemacht.",
+"1205":"Hinweis beim Spielen",
+"1206":"Meldet sich einmal kurz, wenn du ein Spiel startest und Claude oder ein anderes KI-Werkzeug noch offen ist.",
+"1207":"{0} läuft noch im Hintergrund.",
+"1208":"Neurogram hält dafür {0} Grafikspeicher bereit.",
+"1209":"Fragt die KI etwas, holt sich Neurogram kurz Grafikspeicher zurück.",
+"1210":"Nicht mehr zeigen",
+"1211":"Du spielst gerade {0}"
 }

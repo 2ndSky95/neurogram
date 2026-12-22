@@ -168,6 +168,8 @@ function ico(name, kl = "") {
 }
 const zahl = n => n == null ? "–" : Number(n).toLocaleString(SPRACHE);
 const groesse = mb => mb == null ? "–" : mb >= 1000 ? (mb / 1000).toLocaleString(SPRACHE, { maximumFractionDigits: 1 }) + " GB" : Math.round(mb) + " MB";
+/** Graphics memory, counted the way it is printed on the box: 1 GB = 1024 MB. */
+const grafikGroesse = mb => mb < 1000 ? groesse(mb) : (mb / 1024).toLocaleString(SPRACHE, { maximumFractionDigits: mb < 10000 ? 1 : 0 }) + " GB";
 function datum(s) {
   if (!s) return "";
   const d = new Date(s.length <= 10 ? s + "T12:00:00" : s);

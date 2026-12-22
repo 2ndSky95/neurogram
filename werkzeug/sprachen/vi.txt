@@ -1054,3 +1054,14 @@
 1057	trong tệp tri thức
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
+1201	Bộ nhớ đồ họa
+1202	Neurogram hiện không dùng chút nào.
+1203	Neurogram đang dùng {0}.
+1204	Đã nhường chỗ cho {0}.
+1205	Nhắc khi chơi game
+1206	Hiện một lần thật ngắn khi bạn mở game mà Claude hoặc công cụ AI khác vẫn đang mở.
+1207	{0} vẫn đang chạy nền.
+1208	Neurogram đang giữ sẵn {0} bộ nhớ đồ họa cho việc đó.
+1209	Nếu AI hỏi gì đó, Neurogram sẽ tạm lấy lại một ít bộ nhớ đồ họa.
+1210	Không hiện nữa
+1211	Bạn đang chơi {0}

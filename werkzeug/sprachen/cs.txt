@@ -1054,3 +1054,14 @@
 1057	v souboru znalostí
 1058	Rozbalit postranní panel: zobrazit názvy stránek
 1059	Sbalit postranní panel: zobrazit jen ikony
+1201	Paměť grafické karty
+1202	Neurogram teď nic nezabírá.
+1203	Neurogram zabírá {0}.
+1204	Uvolněno místo pro {0}.
+1205	Upozornění při hraní
+1206	Objeví se jednou krátce, když spustíš hru a Claude nebo jiný nástroj AI je stále otevřený.
+1207	Na pozadí stále běží: {0}.
+1208	Neurogram pro to drží připraveno {0} paměti grafické karty.
+1209	Pokud se AI na něco zeptá, Neurogram si na chvíli vezme paměť grafické karty zpět.
+1210	Už nezobrazovat
+1211	Právě hraješ {0}

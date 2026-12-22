@@ -1056,3 +1056,14 @@
 1057	in the knowledge file
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
+1201	Graphics memory
+1202	Neurogram is using none right now.
+1203	Neurogram is using {0}.
+1204	Made room for {0}.
+1205	Note while gaming
+1206	Speaks up once, briefly, when you start a game and Claude or another AI tool is still open.
+1207	{0} is still running in the background.
+1208	Neurogram is keeping {0} of graphics memory ready for it.
+1209	If the AI asks something, Neurogram briefly takes some graphics memory back.
+1210	Don't show again
+1211	You are playing {0}

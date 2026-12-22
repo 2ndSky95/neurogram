@@ -1054,3 +1054,14 @@
 1057	tietotiedostossa
 1058	Laajenna sivupalkki: näytä sivujen nimet
 1059	Pienennä sivupalkki: näytä vain kuvakkeet
+1201	Näytönohjaimen muisti
+1202	Neurogram ei käytä sitä juuri nyt.
+1203	Neurogram käyttää {0}.
+1204	Tilaa vapautettu: {0}.
+1205	Ilmoitus pelatessa
+1206	Näkyy kerran lyhyesti, kun käynnistät pelin ja Claude tai muu tekoälytyökalu on vielä auki.
+1207	Yhä käynnissä taustalla: {0}.
+1208	Neurogram pitää sitä varten valmiina {0} näytönohjaimen muistia.
+1209	Jos tekoäly kysyy jotain, Neurogram ottaa hetkeksi näytönohjaimen muistia takaisin.
+1210	Älä näytä enää
+1211	Pelaat nyt: {0}

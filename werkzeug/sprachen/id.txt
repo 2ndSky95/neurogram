@@ -1054,3 +1054,14 @@
 1057	di berkas pengetahuan
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
+1201	Memori grafis
+1202	Neurogram sedang tidak memakai apa pun.
+1203	Neurogram memakai {0}.
+1204	Ruang dikosongkan untuk {0}.
+1205	Pemberitahuan saat bermain
+1206	Muncul sekali sebentar saat kamu memulai game dan Claude atau alat AI lain masih terbuka.
+1207	{0} masih berjalan di latar belakang.
+1208	Neurogram menyiapkan {0} memori grafis untuk itu.
+1209	Jika AI bertanya sesuatu, Neurogram memakai lagi memori grafis sebentar.
+1210	Jangan tampilkan lagi
+1211	Kamu sedang bermain {0}

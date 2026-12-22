@@ -1054,3 +1054,14 @@
 1057	bilgi dosyasında
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
+1201	Grafik belleği
+1202	Neurogram şu anda hiç kullanmıyor.
+1203	Neurogram {0} kullanıyor.
+1204	{0} için yer açıldı.
+1205	Oyun sırasında bildirim
+1206	Bir oyun başlattığında Claude veya başka bir yapay zekâ aracı hâlâ açıksa bir kez kısaca görünür.
+1207	{0} hâlâ arka planda çalışıyor.
+1208	Neurogram bunun için {0} grafik belleğini hazır tutuyor.
+1209	Yapay zekâ bir şey sorarsa Neurogram kısa süreliğine grafik belleğini geri alır.
+1210	Bir daha gösterme
+1211	Şu anda oynuyorsun: {0}

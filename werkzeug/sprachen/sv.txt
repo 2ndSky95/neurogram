@@ -1054,3 +1054,14 @@
 1057	i kunskapsfilen
 1058	Fäll ut sidofältet: visa sidornas namn
 1059	Fäll in sidofältet: visa bara symboler
+1201	Grafikminne
+1202	Neurogram använder inget just nu.
+1203	Neurogram använder {0}.
+1204	Gjorde plats för {0}.
+1205	Meddelande under spel
+1206	Visas kort en gång när du startar ett spel och Claude eller ett annat AI-verktyg fortfarande är öppet.
+1207	{0} körs fortfarande i bakgrunden.
+1208	Neurogram håller {0} grafikminne redo för det.
+1209	Om AI:n frågar något tar Neurogram kort tillbaka lite grafikminne.
+1210	Visa inte igen
+1211	Du spelar {0}

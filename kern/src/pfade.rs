@@ -357,11 +357,11 @@ pub struct Einstellungen {
     #[serde(default)]
     pub server: Option<Geteilt>,
     /// Minutes the models stay loaded without requests; 0 = always.
-    #[serde(default)]
+    #[serde(default = "fuenfzehn")]
     pub modell_halten_min: u32,
     /// When the models come into memory: "start" (with the service), "werkzeug" (once a coding
     /// tool is open, else with the first request) or "bedarf" (with the first request).
-    #[serde(default = "beim_start")]
+    #[serde(default = "mit_werkzeug")]
     pub modell_laden: String,
     /// The quiet time does not unload while a coding tool is open.
     #[serde(default = "ja")]
@@ -369,6 +369,9 @@ pub struct Einstellungen {
     /// Give memory back while a game or another program runs in full screen and nothing is asked.
     #[serde(default = "ja")]
     pub frei_vollbild: bool,
+    /// Say so, once per game, when a coding tool is still open while a game runs.
+    #[serde(default = "ja")]
+    pub spiel_hinweis: bool,
     /// Program names (comma separated) that get the memory too while they run.
     #[serde(default)]
     pub frei_programme: String,
@@ -430,8 +433,11 @@ pub struct Einstellungen {
     pub ruhe_min: u32,
 }
 
-fn beim_start() -> String {
-    "start".into()
+fn mit_werkzeug() -> String {
+    "werkzeug".into()
+}
+fn fuenfzehn() -> u32 {
+    15
 }
 
 fn ort_standard() -> String {

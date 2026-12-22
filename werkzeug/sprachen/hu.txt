@@ -1054,3 +1054,14 @@
 1057	a tudásfájlban
 1058	Oldalsáv kibontása: az oldalak nevének mutatása
 1059	Oldalsáv összecsukása: csak az ikonok mutatása
+1201	Grafikus memória
+1202	A Neurogram most nem foglal semmit.
+1203	A Neurogram {0} memóriát foglal.
+1204	Hely felszabadítva ehhez: {0}.
+1205	Értesítés játék közben
+1206	Egyszer, röviden jelenik meg, amikor játékot indítasz, és a Claude vagy más MI-eszköz még nyitva van.
+1207	Még fut a háttérben: {0}.
+1208	A Neurogram ehhez {0} grafikus memóriát tart készenlétben.
+1209	Ha az MI kérdez valamit, a Neurogram rövid időre visszavesz grafikus memóriát.
+1210	Ne jelenjen meg többé
+1211	Most ezzel játszol: {0}

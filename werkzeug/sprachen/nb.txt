@@ -1054,3 +1054,14 @@
 1057	i kunnskapsfilen
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
+1201	Grafikkminne
+1202	Neurogram bruker ingenting akkurat nå.
+1203	Neurogram bruker {0}.
+1204	Gjorde plass til {0}.
+1205	Melding under spilling
+1206	Dukker kort opp én gang når du starter et spill og Claude eller et annet KI-verktøy fortsatt er åpent.
+1207	{0} kjører fortsatt i bakgrunnen.
+1208	Neurogram holder {0} grafikkminne klart til det.
+1209	Hvis KI-en spør om noe, tar Neurogram kort tilbake litt grafikkminne.
+1210	Ikke vis igjen
+1211	Du spiller {0}
