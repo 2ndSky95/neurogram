@@ -12,7 +12,7 @@ ngr import-vectors <old database>   (take over vectors)
 ngr catalog                         (names of all models that can be downloaded)
 ngr model <name> [--cpu] [--download]   (load and check a model; --download fetches it from the catalogue first)
 ngr learning-model <name> [--download] [file]   (load a learning model and try it on a conversation)
-ngr server [--port 47800] [--address 0.0.0.0] [--name Home]   (one memory for the network: for your own devices or a team)
+ngr server [--port 47800] [--address 0.0.0.0] [--name Home] [--data <folder>]   (one memory for the network: for your own devices or a team)
 ngr access add <name> read|write|manage | list | remove <name>   (access keys of the server)
 ngr claude on|off                   (hook and tools in Claude Code)
 ngr connect                         (shows which AI tools Neurogram knows and which are connected)
@@ -36,6 +36,11 @@ fn wunsch_claude(an: bool) -> Result<()> {
 fn main() -> Result<()> {
     // the commands have English names; inside they keep their earlier German ones
     let a: Vec<String> = kern::befehle::nach_innen(std::env::args().skip(1).collect());
+    // --data: the data folder as an argument, for starters that cannot set NEUROGRAM_DATEN (Windows tasks)
+    if let Some(p) = a.iter().position(|x| x == "--daten" && a[0] != "suche").and_then(|i| a.get(i + 1)) {
+        // SAFETY: set before any other thread exists.
+        unsafe { std::env::set_var("NEUROGRAM_DATEN", p) };
+    }
     let befehl = a.first().map(String::as_str).unwrap_or("");
     match befehl {
         "dienst" => dienst::starten(),

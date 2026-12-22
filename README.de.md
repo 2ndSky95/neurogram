@@ -13,7 +13,7 @@
   <a href="https://github.com/2ndSky95/neurogram/releases/latest"><img src="https://img.shields.io/github/v/release/2ndSky95/neurogram?label=version&color=6f42c1" alt="Aktuelle Version"></a>
   <a href="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml"><img src="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml/badge.svg" alt="Bau"></a>
   <img src="https://img.shields.io/badge/programm-Windows%20%7C%20Linux%20%7C%20macOS-0078d4" alt="Windows, Linux, macOS">
-  <img src="https://img.shields.io/badge/server-Docker%20%7C%20Linux%20%7C%20ARM64-e95420" alt="Server: Docker, Linux, ARM64">
+  <img src="https://img.shields.io/badge/server-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Docker-e95420" alt="Server: Windows, Linux, macOS, Docker">
   <img src="https://img.shields.io/badge/sprachen-27-1f9d8a" alt="27 Sprachen">
   <img src="https://img.shields.io/badge/lizenz-MIT-2ea44f" alt="Lizenz MIT">
 </p>
@@ -88,7 +88,7 @@ Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum
 | **Linux x86_64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.rpm) |
 | **Linux ARM64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.rpm) |
 | **macOS (Apple Silicon)** | [.dmg](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-macos-arm64.dmg) |
-| **Server** | [Docker](#mit-docker) oder als Programm für [Linux x86_64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-x86_64.tar.gz), [Linux ARM64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-aarch64.tar.gz) und [macOS](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-macos-arm64.tar.gz) |
+| **Server** (ein Gedächtnis für mehrere Geräte oder ein Team) | Windows: [Setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) · Linux und Mac: [eine Zeile](#server-einrichten) · [Docker](#mit-docker) |
 
 Voraussetzungen, Speicherorte und Deinstallation stehen unter [Installation](#installation). Was sich geändert hat, steht bei den [Versionen](https://github.com/2ndSky95/neurogram/releases) und in der [Änderungsliste](CHANGELOG.md) (englisch).
 
@@ -115,22 +115,19 @@ Installiere Neurogram, ein Langzeitgedächtnis für Claude Code, auf diesem Wind
 </details>
 
 <details>
-<summary><b>Server auf einem Linux-Rechner mit Docker einrichten</b></summary>
+<summary><b>Server auf einem Linux-Rechner oder Mac einrichten</b></summary>
 
 ```text
 Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine Geräte oder mein Team).
 
-1. Prüfe, ob Docker und Docker Compose vorhanden sind. Fehlt etwas, sag es mir und
-   installiere nichts ungefragt.
-2. Klone https://github.com/2ndSky95/neurogram nach /opt/neurogram und starte dort
-   "docker compose up -d --build".
-3. Warte, bis "docker compose ps" den Zustand "healthy" zeigt.
-4. Lies mit "docker compose logs neurogram" den ersten Zugangsschlüssel (beginnt mit ng_)
-   und zeig ihn mir genau einmal. Er gehört der Verwaltung.
-5. Frag mich, welche Geräte oder Personen Zugang bekommen sollen, und lege je einen eigenen an:
-   docker compose exec neurogram ngr access add <name> read|write
-6. Nenne mir die Adresse für Einstellungen → Erweitert → Server (http://<IP>:47800) und weise mich
-   darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
+1. Lies https://github.com/2ndSky95/neurogram/blob/main/server/installieren.sh und sag mir kurz, was es tut.
+2. Sag mir dann diese Zeile, damit ich sie selbst im Terminal ausführe
+   (sie fragt nach meinem Passwort und zeigt am Ende Adresse und Schlüssel):
+   curl -fsSL https://raw.githubusercontent.com/2ndSky95/neurogram/main/server/installieren.sh | sudo bash
+3. Prüfe danach mit "curl http://127.0.0.1:47800/gesund", ob der Server läuft.
+4. Erklär mir, wie ich mit "sudo neurogram-server" für jedes Gerät und jeden Kollegen
+   einen eigenen Schlüssel anlege.
+5. Weise mich darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
 
 </details>
@@ -301,6 +298,43 @@ Der Server ist derselbe Dienst wie im Programm, nur übers Netz erreichbar und m
 
 Treffer vom Server sind als solche markiert. Fällt er aus, läuft die eigene Suche normal weiter, und Gemerktes bleibt auf dem Gerät.
 
+### Server einrichten
+
+Der Server läuft auf einem Rechner, der eingeschaltet bleibt: ein Büro-PC, ein Mac mini, ein Raspberry Pi oder ein richtiger Server. Alle anderen brauchen nur das normale Programm.
+
+**Windows 10, 11 und Windows Server:** [Neurogram-Server-Setup.exe](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) herunterladen und doppelklicken. Das Setup ist nicht signiert; meldet Windows deshalb „Der Computer wurde durch Windows geschützt“, auf *Weitere Informationen → Trotzdem ausführen* klicken.
+
+**Linux und Mac (Apple-Chip):** Terminal öffnen, diese Zeile einfügen und das Passwort des Rechners eingeben:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/2ndSky95/neurogram/main/server/installieren.sh | sudo bash
+```
+
+Am Ende stehen die **Adresse** und dein **Schlüssel** da. Beides im Programm unter *Einstellungen → Erweitert → Server* eintragen, fertig. Der Server startet ab jetzt mit dem Rechner von selbst.
+
+**Kollegen und weitere Geräte dazunehmen:** Jeder bekommt einen eigenen Schlüssel. Dafür gibt es auf dem Server ein kleines Menü:
+
+| | Menü öffnen | Aktualisieren | Entfernen |
+|---|---|---|---|
+| Windows | Startmenü → *Neurogram-Server verwalten* | neues Setup ausführen | *Windows-Einstellungen → Apps* |
+| Linux und Mac | `sudo neurogram-server` | im Menü | im Menü |
+
+Wissen und Zugänge bleiben beim Aktualisieren und beim Entfernen erhalten.
+
+<details>
+<summary>Was dabei eingerichtet wird</summary>
+
+| | Windows | Linux | macOS |
+|---|---|---|---|
+| Programm | `C:\Program Files\Neurogram-Server` | `/usr/local/libexec/neurogram-server` | `/usr/local/libexec/neurogram-server` |
+| Daten (nur für Verwalter lesbar) | `C:\ProgramData\Neurogram-Server` | `/var/lib/neurogram` | `/usr/local/var/neurogram` |
+| Startet als | Aufgabe `Neurogram-Server`, Konto LocalService | systemd-Dienst `neurogram-server`, eigener Benutzer | launchd-Dienst, eigener Benutzer |
+| Firewall | offen nur für private Netze | ufw und firewalld: offen nur für private Netze | für dieses Programm offen |
+
+Auf Linux-Systemen mit glibc älter als 2.39 (Ubuntu 22.04, Debian 12) richtet dieselbe Zeile den Server in Docker ein. Beim ersten Einrichten auf Linux und Mac lassen sich Name, Port und Suchmodell mitgeben: `… | sudo NEUROGRAM_NAME=Büro NEUROGRAM_PORT=47900 bash`.
+
+</details>
+
 ### Mit Docker
 
 ```bash
@@ -320,44 +354,18 @@ Einstellungen stehen in [`compose.yaml`](compose.yaml):
 
 Alle Daten liegen im Volume `neurogram-daten` (Wissensdatei, Zugänge, Suchmodell, Protokoll).
 
-### Als Programm
+### Von Hand
 
-Fertige Dateien für Linux (x86_64 und ARM64, zum Beispiel Raspberry Pi 5) und macOS (Apple Silicon) hängen an jeder [Version](https://github.com/2ndSky95/neurogram/releases). Die Linux-Dateien brauchen glibc 2.39 oder neuer (Ubuntu 24.04, Debian 13, aktuelles Raspberry Pi OS); auf älteren Systemen Docker nehmen.
-
-```bash
-tar xzf ngr-linux-x86_64.tar.gz
-NEUROGRAM_DATEN=/var/lib/neurogram ./ngr server --name Zuhause
-```
-
-Unter Windows genügt `ngr.exe server --name Zuhause` aus dem Programmordner.
-
-<details>
-<summary>Beispiel für einen systemd-Dienst</summary>
-
-```ini
-[Unit]
-Description=Neurogram-Server
-After=network-online.target
-
-[Service]
-User=neurogram
-Environment=NEUROGRAM_DATEN=/var/lib/neurogram
-ExecStart=/usr/local/bin/ngr server --name Zuhause
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-</details>
+Die Dateien `ngr-….tar.gz` für Linux und macOS hängen an jeder [Version](https://github.com/2ndSky95/neurogram/releases): entpacken und `NEUROGRAM_DATEN=<ordner> ./ngr server --name Zuhause` starten. Unter Windows geht dasselbe mit der `ngr.exe` aus dem Programmordner.
 
 ### Zugänge und Rollen
 
-Jedes Gerät und jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck.
+Jedes Gerät und jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck. Am einfachsten geht es über das Menü, auf Linux und Mac auch direkt:
 
 ```bash
-ngr access add laptop write    # mit Docker: docker compose exec neurogram ngr access …
-ngr access list
-ngr access remove laptop
+sudo neurogram-server neu laptop schreiben    # mit Docker: docker compose exec neurogram ngr access add laptop write
+sudo neurogram-server liste
+sudo neurogram-server weg laptop
 ```
 
 | Rolle | Darf |
@@ -384,7 +392,7 @@ wissen.example.de {
 
 ### Sicherung
 
-Zu sichern ist der Datenordner (`/daten` im Container). Für eine saubere Kopie den Server kurz anhalten: `docker compose stop`, Ordner kopieren, `docker compose start`.
+Zu sichern ist der Datenordner (siehe *Was dabei eingerichtet wird*, mit Docker `/daten` im Container). Für eine saubere Kopie den Server vorher kurz anhalten, mit Docker zum Beispiel `docker compose stop`, Ordner kopieren, `docker compose start`.
 
 ## Wissen in der Datenbank statt in Markdown
 
@@ -417,7 +425,7 @@ ngr catalog                                      Namen aller ladbaren Modelle
 ngr connect [werkzeug] [--hooks] [--note]        KI-Werkzeuge zeigen oder eines verbinden
 ngr disconnect <werkzeug>                        Eintrag wieder herausnehmen
 ngr claude on|off                                Claude-Code-Anbindung an- oder abmelden
-ngr server [--port 47800] [--name Zuhause]       Server starten
+ngr server [--port 47800] [--name Zuhause] [--data <ordner>]   Server starten
 ngr access add <name> <rolle> | list | remove <name>
 ngr stop                                         Dienst und Fenster beenden
 ```
@@ -481,6 +489,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 | `kern/` | Dienst, Suche, Einlesen, Server, Anbindung der KI-Werkzeuge (`ngr`) |
 | `app/` | Fenster (Tauri): Einstellungen, Reader, Grafik, Live-Hintergrund |
 | `setup-huelle/` | Oberfläche des Installers |
+| `server/` | Einrichten des Servers: Skript für Linux und macOS, Setup für Windows |
 | `werkzeug/` | Modell-Export, Server-Selbsttest, Leistungsmessung, Bau-Helfer für Linux und macOS |
 
 ## Datenschutz

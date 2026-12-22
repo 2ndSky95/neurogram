@@ -13,7 +13,7 @@
   <a href="https://github.com/2ndSky95/neurogram/releases/latest"><img src="https://img.shields.io/github/v/release/2ndSky95/neurogram?label=version&color=6f42c1" alt="Latest version"></a>
   <a href="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml"><img src="https://github.com/2ndSky95/neurogram/actions/workflows/bau.yml/badge.svg" alt="Build"></a>
   <img src="https://img.shields.io/badge/app-Windows%20%7C%20Linux%20%7C%20macOS-0078d4" alt="Windows, Linux, macOS">
-  <img src="https://img.shields.io/badge/server-Docker%20%7C%20Linux%20%7C%20ARM64-e95420" alt="Server: Docker, Linux, ARM64">
+  <img src="https://img.shields.io/badge/server-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Docker-e95420" alt="Server: Windows, Linux, macOS, Docker">
   <img src="https://img.shields.io/badge/languages-27-1f9d8a" alt="27 languages">
   <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="MIT license">
 </p>
@@ -91,7 +91,7 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
 | **Linux x86_64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.rpm) |
 | **Linux ARM64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.rpm) |
 | **macOS (Apple Silicon)** | [.dmg](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-macos-arm64.dmg) |
-| **Server** | [Docker](#with-docker) or as a binary for [Linux x86_64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-x86_64.tar.gz), [Linux ARM64](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-linux-aarch64.tar.gz) and [macOS](https://github.com/2ndSky95/neurogram/releases/latest/download/ngr-macos-arm64.tar.gz) |
+| **Server** (one memory for several devices or a team) | Windows: [setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) · Linux and Mac: [one line](#setting-up-the-server) · [Docker](#with-docker) |
 
 Requirements, file locations and uninstalling are under [Installation](#installation). What changed is in the [changelog](CHANGELOG.md).
 
@@ -118,22 +118,19 @@ Install Neurogram, a long-term memory for Claude Code, on this Windows PC.
 </details>
 
 <details>
-<summary><b>Set up the server on a Linux machine with Docker</b></summary>
+<summary><b>Set up the server on a Linux machine or a Mac</b></summary>
 
 ```text
 Set up the Neurogram server on this machine (one memory for my devices or my team).
 
-1. Check whether Docker and Docker Compose are present. If something is missing, tell me
-   and do not install anything without asking.
-2. Clone https://github.com/2ndSky95/neurogram to /opt/neurogram and start
-   "docker compose up -d --build" there.
-3. Wait until "docker compose ps" shows the state "healthy".
-4. Read the first access key (it starts with ng_) with "docker compose logs neurogram"
-   and show it to me exactly once. It belongs to the administrator.
-5. Ask me which devices or people should get access and create one key for each:
-   docker compose exec neurogram ngr access add <name> read|write
-6. Tell me the address for Settings → Advanced → Server (http://<IP>:47800) and point out that
-   without https the server should only be reachable inside my own network.
+1. Read https://github.com/2ndSky95/neurogram/blob/main/server/installieren.sh and tell me briefly what it does.
+2. Then give me this line so that I run it in the terminal myself
+   (it asks for my password and shows the address and the key at the end):
+   curl -fsSL https://raw.githubusercontent.com/2ndSky95/neurogram/main/server/installieren.sh | sudo bash
+3. Afterwards check with "curl http://127.0.0.1:47800/gesund" whether the server is running.
+4. Explain how I create a separate key for every device and every colleague
+   with "sudo neurogram-server".
+5. Point out that without https the server should only be reachable inside my own network.
 ```
 
 </details>
@@ -304,6 +301,43 @@ The server is the same service as in the app, only reachable over the network an
 
 Hits from the server are marked as such. If it is down, your own search keeps working, and what is remembered stays on the device.
 
+### Setting up the server
+
+The server runs on a machine that stays switched on: an office PC, a Mac mini, a Raspberry Pi or a real server. Everyone else only needs the normal app.
+
+**Windows 10, 11 and Windows Server:** download [Neurogram-Server-Setup.exe](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) and double-click it. The setup is not signed; if Windows says "Windows protected your PC", click *More info → Run anyway*.
+
+**Linux and Mac (Apple chip):** open a terminal, paste this line and enter the machine's password:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/2ndSky95/neurogram/main/server/installieren.sh | sudo bash
+```
+
+At the end you see the **address** and your **key**. Enter both in the app under *Settings → Advanced → Server*, done. From now on the server starts with the machine by itself.
+
+**Adding colleagues and further devices:** everyone gets a key of their own. There is a small menu for that on the server:
+
+| | Open the menu | Update | Remove |
+|---|---|---|---|
+| Windows | Start menu → *Neurogram-Server verwalten* | run the new setup | *Windows Settings → Apps* |
+| Linux and Mac | `sudo neurogram-server` | in the menu | in the menu |
+
+Knowledge and access keys stay when you update and when you remove the server.
+
+<details>
+<summary>What gets set up</summary>
+
+| | Windows | Linux | macOS |
+|---|---|---|---|
+| Program | `C:\Program Files\Neurogram-Server` | `/usr/local/libexec/neurogram-server` | `/usr/local/libexec/neurogram-server` |
+| Data (readable for administrators only) | `C:\ProgramData\Neurogram-Server` | `/var/lib/neurogram` | `/usr/local/var/neurogram` |
+| Starts as | task `Neurogram-Server`, account LocalService | systemd service `neurogram-server`, own user | launchd service, own user |
+| Firewall | open for private networks only | ufw and firewalld: open for private networks only | open for this program |
+
+On Linux systems with glibc older than 2.39 (Ubuntu 22.04, Debian 12) the same line sets the server up in Docker. On the first run on Linux and Mac you can pass name, port and search model: `… | sudo NEUROGRAM_NAME=Office NEUROGRAM_PORT=47900 bash`.
+
+</details>
+
 ### With Docker
 
 ```bash
@@ -323,44 +357,18 @@ Settings are in [`compose.yaml`](compose.yaml):
 
 All data lives in the volume `neurogram-daten` (knowledge file, access keys, search model, log).
 
-### As a binary
+### By hand
 
-Ready-made files for Linux (x86_64 and ARM64, for example Raspberry Pi 5) and macOS (Apple Silicon) are attached to every [version](https://github.com/2ndSky95/neurogram/releases). The Linux files need glibc 2.39 or newer (Ubuntu 24.04, Debian 13, current Raspberry Pi OS); use Docker on older systems.
-
-```bash
-tar xzf ngr-linux-x86_64.tar.gz
-NEUROGRAM_DATEN=/var/lib/neurogram ./ngr server --name Home
-```
-
-On Windows, `ngr.exe server --name Home` from the program folder is enough.
-
-<details>
-<summary>Example of a systemd service</summary>
-
-```ini
-[Unit]
-Description=Neurogram server
-After=network-online.target
-
-[Service]
-User=neurogram
-Environment=NEUROGRAM_DATEN=/var/lib/neurogram
-ExecStart=/usr/local/bin/ngr server --name Home
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-</details>
+The files `ngr-….tar.gz` for Linux and macOS are attached to every [version](https://github.com/2ndSky95/neurogram/releases): unpack and start `NEUROGRAM_DATEN=<folder> ./ngr server --name Home`. On Windows the same works with the `ngr.exe` from the program folder.
 
 ### Access keys and roles
 
-Every device and every person gets a key of their own. It is shown exactly once; the server stores only its fingerprint.
+Every device and every person gets a key of their own. It is shown exactly once; the server stores only its fingerprint. The menu is the easiest way; on Linux and Mac it also works directly:
 
 ```bash
-ngr access add laptop write    # new key "laptop" with the role "write"; with Docker: docker compose exec neurogram ngr access …
-ngr access list                   # list
-ngr access remove laptop              # remove
+sudo neurogram-server add laptop write    # with Docker: docker compose exec neurogram ngr access add laptop write
+sudo neurogram-server list
+sudo neurogram-server remove laptop
 ```
 
 | Role | May |
@@ -387,7 +395,7 @@ knowledge.example.com {
 
 ### Backup
 
-Back up the data folder (`/daten` in the container). For a clean copy, stop the server briefly: `docker compose stop`, copy the folder, `docker compose start`.
+Back up the data folder (see *What gets set up*; with Docker `/daten` in the container). For a clean copy, stop the server briefly first, with Docker for example `docker compose stop`, copy the folder, `docker compose start`.
 
 ## Knowledge in the database instead of Markdown
 
@@ -420,7 +428,7 @@ ngr catalog                                      names of all loadable models
 ngr connect [tool] [--hooks] [--note]            list the AI tools or connect one
 ngr disconnect <tool>                            remove the entry again
 ngr claude on|off                                register or unregister the Claude Code connection
-ngr server [--port 47800] [--name Home]          start the server
+ngr server [--port 47800] [--name Home] [--data <folder>]     start the server
 ngr access add <name> <role> | list | remove <name> access keys: new, list, remove
 ngr stop                                         stop the service and the windows
 ```
@@ -484,6 +492,7 @@ Every commit on `main` is built and tested automatically: the service for Linux 
 | `kern/` | Service, search, indexing, server, connection of the AI tools (`ngr`) |
 | `app/` | Windows (Tauri): settings, reader, graph, live wallpaper |
 | `setup-huelle/` | Interface of the installer |
+| `server/` | Setting up the server: script for Linux and macOS, setup for Windows |
 | `werkzeug/` | Model export, server self-test, performance measurement, build helpers for Linux and macOS, translations |
 
 The source code is written with German identifiers and English comments.

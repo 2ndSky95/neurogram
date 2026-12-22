@@ -1,15 +1,16 @@
 # Builds the service (also the server) for Linux x86_64 and ARM (Raspberry Pi 5) and for macOS,
 # tests it end to end, checks the Docker image, and builds the program with its windows for
-# Linux and macOS. On Windows it runs the tests of the service and of the program.
+# Linux and macOS. On Windows it runs the tests of the service and of the program. Builds the server's
+# setup for Windows and tries every way of installing the server on a real machine.
 # A version tag adds the files to its release; a pull request is only checked.
 name: Bau
 on:
   push:
     branches: [main]
     tags: ['v*']
-    paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
+    paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', 'server/**', '.github/workflows/bau.yml']
   pull_request:
-    paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', '.github/workflows/bau.yml']
+    paths: ['kern/**', 'app/**', '.cargo/**', 'Cargo.toml', 'Cargo.lock', 'Dockerfile', 'compose.yaml', 'werkzeug/**', 'server/**', '.github/workflows/bau.yml']
   workflow_dispatch:
 
 permissions:
@@ -38,6 +39,8 @@ jobs:
         run: bash werkzeug/server-test.sh target/release/ngr
       - name: Packen
         run: tar czf ngr-${{ matrix.name }}.tar.gz -C target/release ngr
+      - name: Server einrichten, aktualisieren, entfernen
+        run: bash werkzeug/server-installieren-test.sh ngr-${{ matrix.name }}.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: ngr-${{ matrix.name }}
@@ -142,10 +145,97 @@ jobs:
           docker restart ng && sleep 5
           curl -sS --retry 10 --retry-connrefused -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel
 
+  # Older systems: the ready-made file does not run there, the script puts the server into Docker.
+  # Without a file of its own the script fetches the latest version from GitHub, as it does for everyone.
+  server-alt:
+    name: Server einrichten auf älterem Linux
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Einrichten, aktualisieren, entfernen
+        run: |
+          bash werkzeug/server-installieren-test.sh
+          docker ps --format '{{.Names}}' | grep -qx neurogram-server
+
+  # The server for Windows computes on the processor: no DirectML. A fresh Windows Server lacks the
+  # Visual C++ runtime, so its files lie next to ngr.exe.
+  server-windows:
+    name: Server-Setup für Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Bauen
+        run: cargo build --release --locked -p neurogram-kern --no-default-features --features rechnen
+      - name: Dateien sammeln
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dateien | Out-Null
+          Copy-Item target/release/ngr.exe dateien
+          $vs = & "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath
+          $crt = Get-ChildItem "$vs/VC/Redist/MSVC/*/x64/Microsoft.VC*.CRT" -Directory | Where-Object FullName -NotMatch 'debug|onecore' | Sort-Object FullName | Select-Object -Last 1
+          Copy-Item "$crt/msvcp140*.dll", "$crt/vcruntime140*.dll" dateien
+          Get-ChildItem dateien
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-windows-dateien
+          path: dateien/*
+
+  server-setup:
+    name: Server-Setup packen
+    needs: server-windows
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-windows-dateien
+          path: dateien
+      - name: Packen
+        run: |
+          sudo apt-get update && sudo apt-get install -y nsis
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' kern/Cargo.toml | head -1)"
+          makensis -WX -INPUTCHARSET UTF8 -V2 -DVERSION="$version" -DDATEIEN="$PWD/dateien" -DAUS="$PWD/Neurogram-Server-Setup.exe" server/windows/setup.nsi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: server-setup
+          path: Neurogram-Server-Setup.exe
+
+  server-setup-test:
+    name: Server-Setup auf ${{ matrix.lauf }}
+    needs: server-setup
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.lauf }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-setup
+      - name: Durchklicken wie ein Mensch
+        shell: powershell
+        run: ./werkzeug/server-setup-bilder.ps1 ./Neurogram-Server-Setup.exe bilder
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: bilder-${{ matrix.lauf }}
+          path: bilder
+      - name: Wieder entfernen
+        shell: powershell
+        run: |
+          Start-Process "$env:ProgramFiles\Neurogram-Server\entfernen.exe" -ArgumentList '/S', "_?=$env:ProgramFiles\Neurogram-Server" -Wait
+          Remove-Item "$env:ProgramData\Neurogram-Server" -Recurse -Force
+      - name: Einrichten, aktualisieren, entfernen
+        shell: powershell
+        run: ./werkzeug/server-setup-test.ps1 ./Neurogram-Server-Setup.exe
+
   freigabe:
     name: Dateien an die Version hängen
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, windows, docker, programm]
+    needs: [linux, windows, docker, programm, server-alt, server-setup, server-setup-test]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -153,6 +243,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
+          pattern: '{ngr-*,programm-*,server-setup}'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"

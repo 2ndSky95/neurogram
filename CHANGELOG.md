@@ -11,6 +11,11 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - Games are found in a window and borderless too, by the folder they were installed to (Steam, Epic, GOG, Riot, Xbox, EA, Ubisoft, Rockstar) or by Windows' own list. Before, only a game in exclusive full screen counted; a borderless one waited ten minutes. The memory is freed once the AI has asked nothing for two minutes.
 - A small note when a game starts while Claude or another AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
 
+**The server is set up in one step**
+- Windows and Windows Server: `Neurogram-Server-Setup.exe`, attached to every version from now on. Double-click it; the last page shows the address and the key to enter in the app. The server runs without anyone being signed in and starts with Windows.
+- Linux and Mac (Apple chip): one line in the terminal does the same. Older Linux systems get the server in Docker by themselves.
+- A small menu (`sudo neurogram-server`, on Windows in the start menu) adds colleagues and devices, shows who has access, and updates the server. Knowledge and access keys stay when updating and removing.
+
 **The first start is a tutorial**
 - Nine short steps in plain words, in all 27 languages: what Neurogram does, shown with an example to click through (the same question without and with Neurogram); what it may read; which search model suits this computer; what the AI gets; what runs in the background and what it takes; how to switch Neurogram off.
 - *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
