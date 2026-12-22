@@ -1,4 +1,3 @@
-# English (US). One line per text: number, tab, translation. See werkzeug/sprache.mjs.
 1	today
 2	yesterday
 3	The last 12 months
@@ -284,15 +283,7 @@
 283	The notes folder is no longer synced. It stays there unchanged.
 284	Switching costs nothing and can be undone. What happens is explained first.
 285	The service is not responding:
-286	{0} selected · {1} at every session start
 287	nothing selected
-288	Replace CLAUDE.md
-289	You have no CLAUDE.md. Nothing is created.
-290	Is already the short instruction from Neurogram.
-291	There is already a CLAUDE.md.old. Please move it away first, then this step works.
-292	Your current instruction is renamed to CLAUDE.md.old. A short English one takes its place, which only tells Claude how to use Neurogram.
-293	What should Claude still always know?
-294	This was in your CLAUDE.md so far. Checked lines go into the core and keep applying in every session. You no longer need rules about the notes folder.
 295	Switch now
 296	Cancel
 297	So far your Markdown files are the original and the knowledge file is only their search index. After switching it is the other way round.
@@ -469,18 +460,8 @@
 468	“{0}” taken over
 469	Folder with tokenizer.json and an ONNX network, also just as it comes from Hugging Face.
 470	Models folder
-471	Shows additional values for fine-tuning on all pages. The defaults fit most people.
 472	Claude Code was not found on this PC. The settings take effect as soon as it is installed.
 473	Connect with Claude Code
-474	Enters Neurogram in the user settings of Claude Code. Turning it off removes the entry again.
-475	Before the AI reads your message, Neurogram looks for matching passages and adds them.
-476	Only confident hits come as text, weaker ones as a title line. Nothing comes twice in one session. The AI fetches more when needed.
-477	The most important fixed facts about you (page “Core”). The AI gets them once when a session starts.
-478	Tools for the AI
-479	The AI can look things up itself
-480	, fetch more text
-481	and remember something
-482	always included
 483	Off
 484	AI idle for {0} min
 485	Claude Haiku reads the chat
@@ -573,35 +554,12 @@
 572	Language
 573	Same as the system ({0})
 574	Welcome
-575	A memory for your AI tools
-576	Neurogram remembers your knowledge and gives your AI the matching passages with every question.
 577	Your knowledge
 578	Notes, old chats
-579	sorts, links, finds
-580	Claude Code, Codex, Gemini …
-581	get only what fits
-582	Local
-583	Everything stays on this PC
-584	Read knowledge like in Obsidian
-585	Watch it grow
-586	Knowledge
-587	Where does the knowledge come from?
-588	Neurogram only reads. Your files stay unchanged.
-589	Nothing chosen? Then Neurogram starts empty and fills up through your AI.
 590	Search model
-591	What should be used for searching?
-592	The search model converts every section into numbers once. It can be changed at any time later, also for one of your own.
-593	What does the AI get?
-594	More memories give a better overview but cost tokens.
-595	You connect Codex, Gemini CLI, Cursor, Antigravity, Grok Build and others afterwards under “AI tools”. All of them share the same memory.
 596	Learning
-597	Should Neurogram keep learning by itself?
-598	This needs a writer that understands text. Without a writer everything stays as imported.
 599	Summary
 600	This happens now
-601	“Set up” starts it. You may close the window afterwards, it keeps running in the background.
-602	Setting up
-603	You can close the window. Neurogram keeps working in the notification area at the bottom right.
 604	Search model {0} {1}
 605	check
 606	download
@@ -620,14 +578,9 @@
 619	So that Neurogram can search by meaning, not only by words.
 620	Connect Claude Code
 621	From now on Claude gets matching memories.
-622	Start the background service
-623	Loads the search model and keeps it ready.
-624	Import and understand knowledge
-625	Notes and chats are split into sections and converted once. Takes longest the first time.
 626	Version
 627	Let's go
 628	Next
-629	Continue in the background
 630	without a model
 631	Waiting for the background service …
 632	Running …
@@ -638,7 +591,6 @@
 637	Overview
 638	Sources
 639	Search
-640	Program
 641	Live wallpaper
 642	General
 643	Converts every section into numbers once so that the search understands meaning. Only what you choose is downloaded; when you switch, everything is converted once again.
@@ -768,12 +720,10 @@
 767	Network on the desktop
 768	Your wallpaper stays visible.
 769	Click a screen or
-770	Appearance
 771	Opacity
 772	Dot size
 773	Mouse magnet
 774	One dot leans gently toward the mouse.
-775	Esc closes
 776	Neurogram
 777	Back
 778	Open Reader
@@ -871,7 +821,6 @@
 871	The access key for the server is missing. Please enter it again in the settings.
 872	The server is not reachable ({0}).
 873	The server answers with error {0}. Is the address correct?
-874	There is already a CLAUDE.md.old. Please look at it and move it away first: {0}
 875	imported
 876	AI tools
 877	Processor
@@ -903,8 +852,6 @@
 903	Free now
 904	The memory is free. The next question loads the model again.
 905	Memory usage
-906	Expand sidebar
-907	Collapse sidebar
 908	Appearance
 909	Dark, light, or like your system. Applies to all windows.
 910	Dark
@@ -1057,3 +1004,107 @@
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
 1060	Advanced
+2001	When does my backup run?
+2002	Computer
+2003	Backup: every day at 3 am to the external drive.
+2004	I don't know. When did you set it up?
+2005	Every day at 3 am, to your external drive.
+2006	What should I get Mia for a birthday present?
+2007	Gift ideas
+2008	Mia would love a telescope.
+2009	What does Mia like?
+2010	A telescope. It's in your gift ideas.
+2011	Which colour did we want for the website?
+2012	Website
+2013	Decided: dark blue, not green.
+2014	I can't know that. Which colour was it?
+2015	Dark blue. You didn't want green.
+2016	Without Neurogram
+2017	With Neurogram
+2018	Found in your note “{0}”
+2019	Suits your computer
+2020	Understands what you mean: ask about a “car” and it also finds “automobile”.
+2021	Small and light
+2022	Also understands what you mean, but misses more often. Needs little memory.
+2023	Same words only
+2024	Finds only passages that contain exactly your words. Needs next to nothing.
+2025	Your own choice
+2026	Picked in the list below.
+2027	downloads {0} once
+2028	uses {0} of memory
+2029	Nothing to download
+2030	Show all models (for experts)
+2031	Neurogram adds itself there. Switching it off removes the entry again.
+2032	How much knowledge should the AI get with each message?
+2033	Tokens are the unit AI services use to count usage. More knowledge means more usage.
+2034	If you tell the AI “keep your answers short from now on”, Neurogram remembers that sentence and reminds it next time.
+2035	Do you use Codex, Gemini CLI, Cursor or another program? You connect it after the setup under “{0}”.
+2036	Graphics card memory
+2037	Memory (RAM)
+2038	next to nothing
+2039	about {0} of {1}
+2040	about {0}
+2041	Only while the search model is loaded.
+2042	You have not chosen a search model.
+2043	Download once
+2044	nothing
+2045	After that, searching works without the internet too.
+2046	Everything needed is already here.
+2047	Reading for the first time
+2048	hard work
+2049	Your computer may get louder and slower while it does. After that, Neurogram only looks for new things.
+2050	Keep the search model ready
+2051	When needed: it is only loaded once your AI program is open or asks something, and unloaded again after 15 minutes of quiet. The first answer then takes a few seconds longer.
+2052	When needed
+2053	If a game runs in full screen and the AI asks nothing, Neurogram frees the memory after a few minutes.
+2054	If off, Neurogram only starts when you open it or ask your connected AI something. Its first answer may then still come without memories.
+2055	Start the background helper
+2056	It searches for your AI, even when this window is closed.
+2057	Read your knowledge
+2058	Takes longest the first time. You don't have to wait for it.
+2059	{0} % read
+2060	Your knowledge is still being read ({0}). Until then the AI won't find everything.
+2061	Remember: I take my coffee without sugar.
+2062	What do you already know about my projects?
+2063	Ask your AI
+2064	Restart Claude Code and write, for example:
+2065	Connect your AI
+2066	Open Neurogram and switch on your program under “{0}”. Until then, no AI gets anything.
+2067	Browse your knowledge
+2068	The Reader shows everything Neurogram knows. The Graph shows how it all connects.
+2069	How to turn Neurogram off
+2071	When you close the window, Neurogram keeps running. To quit completely: right-click the icon next to the clock, then “{0}”.
+2072	If you then ask your connected AI something, the helper starts again by itself.
+2073	Your AI forgets. Neurogram reminds it.
+2074	Neurogram is a memory for AI programs such as Claude Code, Codex or Gemini. For every question it looks up the matching passages in your notes and past conversations and hands them to the AI.
+2075	finds the matching passages
+2076	Your AI
+2077	answers with your knowledge
+2078	Stays with you
+2079	Your knowledge is stored on this computer. Your AI only gets the matching passages.
+2080	Changes nothing
+2081	Your notes and chats are only read.
+2082	No risk
+2083	Everything you choose here can be changed later.
+2084	How it helps you
+2085	What changes for you?
+2086	Tap a question and compare the answers. These are only examples.
+2087	What may Neurogram read?
+2088	Choose where the knowledge comes from. Neurogram only reads and changes no file.
+2089	No notes? No problem. Leave everything empty, and from now on Neurogram remembers what you ask your AI to remember.
+2090	How well should Neurogram search?
+2091	To search, Neurogram uses a small AI model that runs on your computer. Not sure? Take the recommendation.
+2092	What does your AI get?
+2093	You write as always. Neurogram quietly adds the matching passages.
+2094	What runs on your computer?
+2095	A small helper works in the background so your AI can look things up at any time. This is what it needs:
+2096	Nothing has been changed so far. It only starts when you click “{0}”.
+2097	Neurogram is being set up
+2098	You can close the window, it continues in the background.
+2099	Get started
+2100	Done! Here is what comes next
+2101	Neurogram is set up. Three things worth knowing:
+2102	Please wait …
+2103	Try again
+2104	Open Neurogram
+2105	The search model could not be downloaded. Usually the internet connection is the reason. Try again, or go back and choose “{0}”.

@@ -4,6 +4,13 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ## Unreleased
 
+### New
+
+**The first start is a tutorial**
+- Nine short steps in plain words, in all 27 languages: what Neurogram does, shown with an example to click through (the same question without and with Neurogram); what it may read; which search model suits this computer; what the AI gets; what runs in the background and what it takes; how to switch Neurogram off.
+- *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
+- After the setup a last page says what to try first, opens Reader and Graph, and shows how far the reading is.
+
 ### Changed
 
 **The settings window shows less at once**
@@ -14,10 +21,16 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - The switch "Expert values" is gone: these values are in the folds of *Retrieval* and *Learning*. Whoever had it switched on finds the folds open.
 
 **Autostart is off for new installations**
-- New installations no longer start with the computer by themselves. The switch is on the last page of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+- New installations no longer start with the computer by themselves. The switch is on the page *Your computer* of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+
+**The setup asks less**
+- The setup suggests three choices for the search instead of the whole catalogue, which is one click away. A computer too weak for BGE-M3 starts with a smaller model. The finer settings for the AI and for learning are only in the settings now, with the same defaults.
+- If the setup fails (for example without internet), it says what to do and can be tried again or changed on the spot. Before, the window had to be reopened.
 
 ### Fixed
 
+- The setup no longer starts over when its last button is pressed while the search model is still downloading.
+- A notes folder chosen during the setup shows its number of notes in the overview.
 - Opening the settings window directly on *Search model* showed an empty page.
 - Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
 - Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.

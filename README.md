@@ -262,6 +262,7 @@ The connection is tested with Claude Code. The other tools are connected accordi
 
 1. Download the installer `Neurogram-Installer-x.y.z.exe` from the [latest version](https://github.com/2ndSky95/neurogram/releases/latest) and run it.
 2. The assistant first shows every component with its location and size and then guides you through the setup.
+3. On the first start a tutorial explains in nine short steps what Neurogram does and what it takes from your computer, and sets it up on the way. Nothing is changed before you click *Set up*.
 
 The installer itself is currently German only; the app that it installs follows your system language.
 

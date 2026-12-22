@@ -1,4 +1,3 @@
-# Bahasa Indonesia
 1	hari ini
 2	kemarin
 3	12 bulan terakhir
@@ -284,15 +283,7 @@
 283	Folder catatan tidak lagi disinkronkan. Folder itu tetap ada tanpa berubah.
 284	Peralihan tidak memakan biaya dan bisa dibatalkan. Lebih dulu dijelaskan apa yang terjadi.
 285	Layanan tidak merespons:
-286	{0} dipilih · {1} di awal setiap sesi
 287	tidak ada yang dipilih
-288	Ganti CLAUDE.md
-289	Kamu tidak punya CLAUDE.md. Tidak ada yang dibuat.
-290	Sudah berupa petunjuk singkat dari Neurogram.
-291	Sudah ada CLAUDE.md.old. Singkirkan dulu, baru langkah ini bisa jalan.
-292	Petunjukmu selama ini diganti namanya menjadi CLAUDE.md.old. Sebagai gantinya ada petunjuk singkat berbahasa Inggris yang hanya memberi tahu Claude cara memakai Neurogram.
-293	Apa yang tetap harus selalu diketahui Claude?
-294	Inilah isi CLAUDE.md-mu selama ini. Baris yang dicentang masuk ke inti dan tetap berlaku di setiap sesi. Aturan tentang folder catatan tidak kamu perlukan lagi.
 295	Beralih sekarang
 296	Batal
 297	Selama ini berkas Markdown-mu adalah aslinya dan berkas pengetahuan hanya indeks pencariannya. Setelah beralih, keadaannya terbalik.
@@ -469,18 +460,8 @@
 468	“{0}” diambil alih
 469	Folder berisi tokenizer.json dan jaringan ONNX, juga dalam bentuk aslinya dari Hugging Face.
 470	Folder model
-471	Menampilkan nilai tambahan untuk penyetelan halus di semua halaman. Nilai bawaan cocok untuk kebanyakan orang.
 472	Claude Code tidak ditemukan di PC ini. Pengaturan berlaku begitu ia terpasang.
 473	Hubungkan dengan Claude Code
-474	Mendaftarkan Neurogram di pengaturan pengguna Claude Code. Mematikannya menghapus lagi entri itu.
-475	Sebelum AI membaca pesanmu, Neurogram mencari kutipan yang cocok dan menyertakannya.
-476	Hanya hasil pasti yang datang sebagai teks, yang lebih lemah sebagai baris judul. Dalam satu sesi tidak ada yang datang dua kali. AI mengambil lebih banyak bila perlu.
-477	Fakta tetap terpenting tentangmu (halaman “Inti”). AI menerimanya sekali, saat sesi dimulai.
-478	Alat untuk AI
-479	AI bisa mencari sendiri
-480	, mengambil lebih banyak teks
-481	, dan mengingat sesuatu
-482	selalu ikut
 483	Mati
 484	AI tenang selama {0} mnt
 485	Claude Haiku membaca obrolan
@@ -573,35 +554,12 @@
 572	Bahasa
 573	Seperti sistem ({0})
 574	Selamat datang
-575	Memori untuk alat AI-mu
-576	Neurogram mengingat pengetahuanmu dan memberi AI-mu kutipan yang cocok pada setiap pertanyaan.
 577	Pengetahuanmu
 578	Catatan, obrolan lama
-579	menata, menghubungkan, menemukan
-580	Claude Code, Codex, Gemini …
-581	hanya menerima yang cocok
-582	Lokal
-583	Semuanya tetap di PC ini
-584	Baca pengetahuan seperti di Obsidian
-585	Lihat bagaimana ia tumbuh
-586	Pengetahuan
-587	Dari mana pengetahuan berasal?
-588	Neurogram hanya membaca. Berkasmu tetap tidak berubah.
-589	Tidak memilih apa pun? Maka Neurogram mulai kosong dan terisi lewat AI-mu.
 590	Model pencarian
-591	Mencari dengan apa?
-592	Model pencarian mengubah setiap bagian menjadi angka satu kali. Bisa diganti kapan saja nanti, juga dengan model sendiri.
-593	Apa yang diterima AI?
-594	Lebih banyak ingatan memberi gambaran lebih baik, tetapi memakai token.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build, dan lainnya kamu hubungkan setelahnya di “Alat AI”. Semuanya berbagi memori yang sama.
 596	Pembelajaran
-597	Perlukah Neurogram belajar sendiri?
-598	Untuk itu dibutuhkan juru tulis yang memahami teks. Tanpa juru tulis, semuanya tetap seperti saat dimuat.
 599	Gambaran umum
 600	Inilah yang terjadi sekarang
-601	“Siapkan” memulainya. Setelah itu jendela boleh ditutup; prosesnya berlanjut di latar belakang.
-602	Sedang disiapkan
-603	Kamu boleh menutup jendela. Neurogram terus bekerja di area notifikasi kanan bawah.
 604	Model pencarian {0}: {1}
 605	periksa
 606	unduh
@@ -620,14 +578,9 @@
 619	Agar Neurogram bisa mencari menurut makna, bukan hanya menurut kata.
 620	Hubungkan Claude Code
 621	Mulai sekarang Claude menerima ingatan yang cocok.
-622	Jalankan layanan latar belakang
-623	Memuat model pencarian dan membuatnya tetap siap.
-624	Muat dan pahami pengetahuan
-625	Catatan dan obrolan dipecah menjadi bagian dan dihitung satu kali. Paling lama pada kali pertama.
 626	Versi
 627	Ayo mulai
 628	Lanjut
-629	Lanjutkan di latar belakang
 630	tanpa model
 631	Menunggu layanan latar belakang …
 632	Berjalan …
@@ -638,7 +591,6 @@
 637	Ringkasan
 638	Sumber
 639	Pencarian
-640	Program
 641	Latar hidup
 642	Umum
 643	Mengubah setiap bagian menjadi angka satu kali agar pencarian memahami makna. Hanya yang kamu pilih yang diunduh; saat berganti, semuanya dihitung ulang satu kali.
@@ -869,7 +821,6 @@
 871	Kunci akses untuk server tidak ada. Masukkan lagi di pengaturan.
 872	Server tidak dapat dijangkau ({0}).
 873	Server menjawab dengan galat {0}. Apakah alamatnya benar?
-874	Sudah ada CLAUDE.md.old. Lihat dulu lalu singkirkan: {0}
 875	dimuat
 876	Alat AI
 877	Prosesor
@@ -901,8 +852,6 @@
 903	Bebaskan sekarang
 904	Memori sudah bebas. Pertanyaan berikutnya memuat lagi modelnya.
 905	Memori
-906	Bentangkan bilah sisi
-907	Ciutkan bilah sisi
 908	Tampilan
 909	Gelap, terang, atau seperti sistemmu. Berlaku untuk semua jendela.
 910	Gelap
@@ -1055,3 +1004,107 @@
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
 1060	Lanjutan
+2001	Kapan cadanganku berjalan?
+2002	Komputer
+2003	Cadangan: setiap hari pukul 3 ke disk eksternal.
+2004	Aku tidak tahu. Kapan kamu mengaturnya?
+2005	Setiap hari pukul 3, ke disk eksternalmu.
+2006	Hadiah apa untuk ulang tahun Mia?
+2007	Ide hadiah
+2008	Mia ingin sebuah teleskop.
+2009	Mia suka apa?
+2010	Sebuah teleskop. Itu ada di ide hadiahmu.
+2011	Warna apa yang kita mau untuk situs web?
+2012	Situs web
+2013	Diputuskan: biru tua, bukan hijau.
+2014	Aku tidak mungkin tahu. Warna apa waktu itu?
+2015	Biru tua. Kalian tidak mau hijau.
+2016	Tanpa Neurogram
+2017	Dengan Neurogram
+2018	Ditemukan di catatanmu “{0}”
+2019	Cocok untuk komputermu
+2020	Memahami maksudmu: kalau kamu mencari “mobil”, “kendaraan” juga ditemukan.
+2021	Kecil dan hemat
+2022	Juga memahami maksudmu, tetapi lebih sering meleset. Butuh sedikit memori.
+2023	Hanya kata yang sama
+2024	Hanya menemukan bagian yang memuat persis kata-katamu. Hampir tidak butuh apa-apa.
+2025	Pilihanmu sendiri
+2026	Dipilih dari daftar di bawah.
+2027	mengunduh {0} satu kali
+2028	memakai {0} memori
+2029	Tidak ada yang perlu diunduh
+2030	Lihat semua model (untuk yang paham)
+2031	Neurogram mendaftarkan dirinya di sana. Mematikannya menghapus entri itu lagi.
+2032	Seberapa banyak pengetahuan yang diterima AI di setiap pesan?
+2033	Token adalah satuan yang dipakai layanan AI untuk menghitung pemakaian. Lebih banyak pengetahuan berarti lebih banyak pemakaian.
+2034	Kalau kamu bilang ke AI “mulai sekarang jawab singkat”, Neurogram mengingat kalimat itu dan mengingatkannya lain kali.
+2035	Kamu memakai Codex, Gemini CLI, Cursor, atau program lain? Hubungkan setelah penyiapan di “{0}”.
+2036	Memori kartu grafis
+2037	Memori (RAM)
+2038	hampir tidak ada
+2039	sekitar {0} dari {1}
+2040	sekitar {0}
+2041	Hanya selama model pencarian dimuat.
+2042	Kamu belum memilih model pencarian.
+2043	Diunduh satu kali
+2044	tidak ada
+2045	Setelah itu pencarian juga berjalan tanpa internet.
+2046	Semua yang diperlukan sudah ada.
+2047	Saat pertama kali membaca
+2048	kerja berat
+2049	Komputermu bisa lebih berisik dan lambat saat itu. Setelahnya Neurogram hanya mencari hal baru.
+2050	Siagakan model pencarian
+2051	Bila perlu: model baru dimuat saat program AI-mu terbuka atau bertanya, dan dikeluarkan lagi dari memori setelah 15 menit tenang. Jawaban pertama jadi beberapa detik lebih lama.
+2052	Bila perlu
+2053	Kalau ada game layar penuh dan AI tidak bertanya apa-apa, Neurogram membebaskan memori setelah beberapa menit.
+2054	Jika mati, Neurogram baru berjalan saat kamu membukanya atau bertanya ke AI-mu yang terhubung. Jawaban pertamanya mungkin belum memuat ingatan.
+2055	Jalankan pembantu di latar belakang
+2056	Ia mencari untuk AI-mu, juga saat jendela ini tertutup.
+2057	Baca pengetahuanmu
+2058	Pertama kali memakan waktu paling lama. Kamu tidak perlu menunggu.
+2059	{0} % terbaca
+2060	Pengetahuanmu masih dibaca ({0}). Sampai selesai, AI belum menemukan semuanya.
+2061	Ingat: aku minum kopi tanpa gula.
+2062	Apa yang sudah kamu tahu tentang proyekku?
+2063	Tanya AI-mu
+2064	Mulai ulang Claude Code dan tulis misalnya:
+2065	Hubungkan AI-mu
+2066	Buka Neurogram dan aktifkan programmu di “{0}”. Sebelum itu, tidak ada AI yang menerima apa pun.
+2067	Jelajahi pengetahuanmu
+2068	Pembaca menampilkan semua yang diketahui Neurogram. Grafik menunjukkan bagaimana semuanya terhubung.
+2069	Cara mematikan Neurogram
+2071	Jika jendela ditutup, Neurogram tetap berjalan. Untuk mematikan sepenuhnya: klik kanan ikon di samping jam, lalu “{0}”.
+2072	Kalau setelah itu kamu bertanya ke AI-mu yang terhubung, pembantu berjalan lagi dengan sendirinya.
+2073	AI-mu lupa. Neurogram mengingatkannya.
+2074	Neurogram adalah ingatan untuk program AI seperti Claude Code, Codex, atau Gemini. Untuk setiap pertanyaan, ia mencari bagian yang cocok dari catatan dan percakapan lamamu lalu memberikannya ke AI.
+2075	mencari bagian yang cocok
+2076	AI-mu
+2077	menjawab dengan pengetahuanmu
+2078	Tetap padamu
+2079	Pengetahuanmu ada di komputer ini. AI-mu hanya menerima bagian yang cocok.
+2080	Tidak mengubah apa pun
+2081	Catatan dan obrolanmu hanya dibaca.
+2082	Tanpa risiko
+2083	Semua yang kamu pilih di sini bisa diubah nanti.
+2084	Begini ia membantumu
+2085	Apa yang berubah untukmu?
+2086	Ketuk sebuah pertanyaan dan bandingkan jawabannya. Ini hanya contoh.
+2087	Apa yang boleh dibaca Neurogram?
+2088	Pilih asal pengetahuannya. Neurogram hanya membaca dan tidak mengubah berkas apa pun.
+2089	Tidak punya catatan? Tidak masalah. Biarkan semuanya kosong, dan mulai sekarang Neurogram mengingat apa yang kamu minta AI-mu ingat.
+2090	Seberapa baik Neurogram harus mencari?
+2091	Untuk mencari, Neurogram memakai model AI kecil yang berjalan di komputermu. Ragu? Ambil yang disarankan.
+2092	Apa yang diterima AI-mu?
+2093	Kamu menulis seperti biasa. Neurogram diam-diam menambahkan bagian yang cocok.
+2094	Apa yang berjalan di komputermu?
+2095	Pembantu kecil bekerja di latar belakang supaya AI-mu bisa mencari sesuatu kapan saja. Ini yang dibutuhkannya:
+2096	Sejauh ini belum ada yang diubah. Semuanya baru mulai dengan “{0}”.
+2097	Neurogram sedang disiapkan
+2098	Kamu boleh menutup jendela, prosesnya berlanjut di latar belakang.
+2099	Mulai
+2100	Selesai! Ini langkah berikutnya
+2101	Neurogram sudah siap. Tiga hal yang perlu kamu tahu:
+2102	Tunggu sebentar …
+2103	Coba lagi
+2104	Buka Neurogram
+2105	Model pencarian tidak bisa diunduh. Biasanya penyebabnya internet. Coba lagi, atau kembali dan pilih “{0}”.
