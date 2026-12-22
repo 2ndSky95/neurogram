@@ -2,6 +2,12 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### Changed
+
+- New installations no longer start with the computer by themselves. The switch is on the last page of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+
 ## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
 
 ### New

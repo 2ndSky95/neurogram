@@ -268,7 +268,7 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 | Suchmodelle (gemeinsam für alle Benutzer) | `%PROGRAMDATA%\Neurogram\modelle` |
 | Wissensdatei (pro Benutzer) | `%LOCALAPPDATA%\Neurogram\neurogram.ng` |
 | Claude-Code-Anbindung (Hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
-| Autostart | Windows-Anmeldung, Symbol im Infobereich |
+| Autostart (standardmäßig aus) | Windows-Anmeldung, Symbol im Infobereich |
 
 **Deinstallation:** über *Windows-Einstellungen → Apps*. Hooks, MCP-Einträge aller verbundenen Werkzeuge und Autostart werden entfernt, die Wissensdatei bleibt erhalten.
 

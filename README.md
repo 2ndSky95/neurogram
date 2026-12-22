@@ -271,7 +271,7 @@ The installer itself is currently German only; the app that it installs follows 
 | Search models (shared by all users) | `%PROGRAMDATA%\Neurogram\modelle` |
 | Knowledge file (per user) | `%LOCALAPPDATA%\Neurogram\neurogram.ng` |
 | Claude Code connection (hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
-| Autostart | Windows sign-in, icon in the notification area |
+| Autostart (off by default) | Windows sign-in, icon in the notification area |
 
 **Uninstalling:** through *Windows Settings → Apps*. Hooks, the MCP entries of all connected tools and the autostart are removed; the knowledge file stays.
 
