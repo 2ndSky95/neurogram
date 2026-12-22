@@ -68,7 +68,7 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
     <td width="50%" valign="top"><img src="docs/bilder/en/graph.png" alt="Graph"><br><b>Graph</b><br><sub>The memory as a network, in a window or as a live wallpaper. Shape, forces and colours are adjustable.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/bilder/en/retrieval.png" alt="Retrieval"><br><b>Retrieval</b><br><sub>Four levels from Economical to Maximum, each with its token ceiling. Expert values on request.</sub></td>
+    <td valign="top"><img src="docs/bilder/en/retrieval.png" alt="Retrieval"><br><b>Retrieval</b><br><sub>Four levels from Economical to Maximum, each with its token ceiling. Everything finer is under "Advanced".</sub></td>
     <td valign="top"><img src="docs/bilder/en/search-model.png" alt="Search models"><br><b>Search models</b><br><sub>A catalogue for weak and strong machines. Neurogram shows what fits your device.</sub></td>
   </tr>
   <tr>
@@ -132,7 +132,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
    and show it to me exactly once. It belongs to the administrator.
 5. Ask me which devices or people should get access and create one key for each:
    docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
-6. Tell me the address for Settings → Server (http://<IP>:47800) and point out that
+6. Tell me the address for Settings → Advanced → Server (http://<IP>:47800) and point out that
    without https the server should only be reachable inside my own network.
 ```
 
@@ -144,7 +144,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 - **Automatic recall:** A hook adds the matching passages to every message (typically 300–500 tokens). Weaker hits appear only as a title line, and nothing comes twice in one session.
 - **Differently worded questions too:** If a passage fits by meaning but the search is not certain, Neurogram names it as "possibly matching": the best one with a short text when nothing else is certain, further ones as a title line. That costs only a few tokens.
-- **Four levels instead of many sliders:** Economical, Balanced, Thorough, Maximum. Every level shows the most it can cost in tokens. If you want, set every value yourself (expert values).
+- **Four levels instead of many sliders:** Economical, Balanced, Thorough, Maximum. Every level shows the most it can cost in tokens. If you want, set every value yourself under "Advanced".
 - **Try it with a balance sheet:** A test question shows what the AI would get, how many tokens that is and what the whole notes would have cost.
 - **Hybrid search:** Semantic search, keyword search (SQLite FTS5), index cards of whole notes, linked neighbours and reranking combined.
 - **Keeps running:** If the graphics card loses the models (driver update, sleep), the service reloads them itself, on the processor if necessary.
@@ -174,7 +174,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 | Window | Description |
 |---|---|
-| **Settings** | Setup assistant and all options. Expert values can be shown and hidden. |
+| **Settings** | Setup assistant and all options. What everyone needs is up front; the rest is under "Advanced". |
 | **Reader** | A window of its own with its own icon: folder tree, tabs, quick switcher, search with filters, outline, backlinks, neighbourhood as a graph, graph view. Side bars can be dragged and hidden. |
 | **Graph** | The memory as a network. Reading, adding and deleting become visible. Shapes (Cloud, Circle, Wide, Brain), forces and colours are adjustable. |
 | **Live wallpaper** | Windows only: the graph as a desktop background, also transparent and across several monitors. Shows no names. |
@@ -214,7 +214,7 @@ Two models are available for reranking the best hits: **BGE Reranker v2 M3** (BA
 
 **Larger models and providers**
 
-Even larger models (Qwen3 Embedding 0.6B to 8B, NVIDIA NV-Embed, E5-Mistral) do not run inside Neurogram itself but through an interface. Under *Search model → Interface* you can enter any OpenAI-compatible address:
+Even larger models (Qwen3 Embedding 0.6B to 8B, NVIDIA NV-Embed, E5-Mistral) do not run inside Neurogram itself but through an interface. Under *Search model → Advanced* you can enter any OpenAI-compatible address:
 
 | Provider | Where | Note |
 |---|---|---|
@@ -371,7 +371,7 @@ Who wrote something is decided by the server from the key, not by the request.
 
 ### Connecting the app
 
-In the app under *Settings → Server*, first choose *My devices* or *Team*, then enter address and key and click *Check connection*. After that you can set how many hits the server adds and whether the app writes there.
+In the app under *Settings → Advanced → Server*, first choose *My devices* or *Team*, then enter address and key and click *Check connection*. After that you can set how many hits the server adds and whether the app writes there.
 
 ### https
 
@@ -389,7 +389,7 @@ Back up the data folder (`/daten` in the container). For a clean copy, stop the 
 
 ## Knowledge in the database instead of Markdown
 
-By default the notes folder is the original and Neurogram only reads. Under *Settings → Sources → Where your knowledge lives* you can turn that around. A window explains every step beforehand.
+By default the notes folder is the original and Neurogram only reads. Under *Settings → Sources → Advanced* you can turn that around. A window explains every step beforehand.
 
 | | Notes folder (default) | Database |
 |---|---|---|

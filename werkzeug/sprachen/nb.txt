@@ -1054,3 +1054,4 @@
 1057	i kunnskapsfilen
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
+1060	Avansert

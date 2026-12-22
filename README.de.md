@@ -65,7 +65,7 @@ Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum
     <td width="50%" valign="top"><img src="docs/bilder/grafik.png" alt="Grafik"><br><b>Grafik</b><br><sub>Das Gedächtnis als Netz, im Fenster oder als Live-Hintergrund. Form, Kräfte und Farben sind einstellbar.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/bilder/finden.png" alt="Finden"><br><b>Finden</b><br><sub>Vier Stufen von Sparsam bis Maximal, jede mit ihrer Obergrenze an Token. Profi-Werte auf Wunsch.</sub></td>
+    <td valign="top"><img src="docs/bilder/finden.png" alt="Finden"><br><b>Finden</b><br><sub>Vier Stufen von Sparsam bis Maximal, jede mit ihrer Obergrenze an Token. Alles Feine liegt unter „Erweitert“.</sub></td>
     <td valign="top"><img src="docs/bilder/suchmodell.png" alt="Suchmodelle"><br><b>Suchmodelle</b><br><sub>Ein Katalog für schwache und starke Rechner. Neurogram zeigt, was zum eigenen Gerät passt.</sub></td>
   </tr>
   <tr>
@@ -129,7 +129,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
    und zeig ihn mir genau einmal. Er gehört der Verwaltung.
 5. Frag mich, welche Geräte oder Personen Zugang bekommen sollen, und lege je einen eigenen an:
    docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
-6. Nenne mir die Adresse für Einstellungen → Server (http://<IP>:47800) und weise mich
+6. Nenne mir die Adresse für Einstellungen → Erweitert → Server (http://<IP>:47800) und weise mich
    darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
 
@@ -141,7 +141,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 - **Automatisches Einblenden:** Ein Hook ergänzt jede Nachricht um die passenden Stellen (typisch 300–500 Token). Schwächere Treffer erscheinen nur als Titelzeile, in einer Sitzung kommt nichts doppelt.
 - **Auch anders formulierte Fragen:** Passt eine Stelle dem Sinn nach, ohne dass die Suche sicher ist, nennt Neurogram sie als „vielleicht passend“: die beste mit kurzem Text, wenn sonst nichts sicher ist, weitere als Titelzeile. Das kostet nur wenige Token.
-- **Vier Stufen statt vieler Regler:** Sparsam, Ausgewogen, Gründlich, Maximal. Jede Stufe zeigt, wie viele Token sie höchstens kostet. Wer will, stellt jeden Wert einzeln ein (Profi-Werte).
+- **Vier Stufen statt vieler Regler:** Sparsam, Ausgewogen, Gründlich, Maximal. Jede Stufe zeigt, wie viele Token sie höchstens kostet. Wer will, stellt unter „Erweitert“ jeden Wert einzeln ein.
 - **Ausprobieren mit Bilanz:** Eine Probefrage zeigt, was die KI bekäme, wie viele Token das sind und wie viel die ganzen Notizen gekostet hätten.
 - **Hybride Suche:** Bedeutungssuche, Wortsuche (SQLite FTS5), Karteikarten ganzer Notizen, verlinkte Nachbarn und Nachsortieren kombiniert.
 - **Läuft durch:** Verliert die Grafikkarte die Modelle (Treiber-Update, Ruhezustand), lädt der Dienst sie selbst neu, notfalls auf dem Prozessor.
@@ -171,7 +171,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 | Fenster | Beschreibung |
 |---|---|
-| **Einstellungen** | Einrichtungs-Assistent und alle Optionen. Profi-Werte lassen sich ein- und ausblenden. |
+| **Einstellungen** | Einrichtungs-Assistent und alle Optionen. Vorn steht, was jeder braucht; der Rest liegt unter „Erweitert“. |
 | **Reader** | Eigenes Fenster mit eigenem Symbol: Ordnerbaum, Reiter, Schnellwahl, Suche mit Filtern, Gliederung, Rückverweise, Nachbarschaft als Netz, Grafik-Ansicht. Seitenleisten lassen sich ziehen und ausblenden. |
 | **Grafik** | Das Gedächtnis als Netz. Lesen, Hinzufügen und Löschen werden sichtbar. Formen (Wolke, Kreis, Weit, Gehirn), Kräfte und Farben sind einstellbar. |
 | **Live-Hintergrund** | Nur Windows: die Netzansicht als Desktop-Hintergrund, auch transparent und über mehrere Monitore. Zeigt keine Namen. |
@@ -213,7 +213,7 @@ Zum Nachsortieren der besten Treffer gibt es zwei Modelle: **BGE Reranker v2 M3*
 
 **Größere Modelle und Anbieter**
 
-Noch größere Modelle (Qwen3 Embedding 0.6B bis 8B, NVIDIA NV-Embed, E5-Mistral) laufen nicht direkt in Neurogram, sondern über eine Schnittstelle. Unter *Suchmodell → Schnittstelle* lässt sich jede OpenAI-kompatible Adresse eintragen:
+Noch größere Modelle (Qwen3 Embedding 0.6B bis 8B, NVIDIA NV-Embed, E5-Mistral) laufen nicht direkt in Neurogram, sondern über eine Schnittstelle. Unter *Suchmodell → Erweitert → Über eine Schnittstelle* lässt sich jede OpenAI-kompatible Adresse eintragen:
 
 | Anbieter | Ort | Hinweis |
 |---|---|---|
@@ -368,7 +368,7 @@ Wer etwas geschrieben hat, legt der Server anhand des Schlüssels fest, nicht di
 
 ### Programm verbinden
 
-Im Programm unter *Einstellungen → Server* zuerst *Meine Geräte* oder *Team* wählen, dann Adresse und Schlüssel eintragen und auf *Verbindung prüfen* klicken. Danach lässt sich einstellen, wie viele Treffer vom Server dazukommen und ob dort geschrieben wird.
+Im Programm unter *Einstellungen → Erweitert → Server* zuerst *Meine Geräte* oder *Team* wählen, dann Adresse und Schlüssel eintragen und auf *Verbindung prüfen* klicken. Danach lässt sich einstellen, wie viele Treffer vom Server dazukommen und ob dort geschrieben wird.
 
 ### https
 
@@ -386,7 +386,7 @@ Zu sichern ist der Datenordner (`/daten` im Container). Für eine saubere Kopie 
 
 ## Wissen in der Datenbank statt in Markdown
 
-Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Einstellungen → Quellen → Wo dein Wissen lebt* lässt sich das umdrehen. Ein Fenster erklärt vorher jeden Schritt.
+Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Einstellungen → Quellen → Erweitert* lässt sich das umdrehen. Ein Fenster erklärt vorher jeden Schritt.
 
 | | Notiz-Ordner (Standard) | Datenbank |
 |---|---|---|

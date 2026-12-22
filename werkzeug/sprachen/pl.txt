@@ -1054,3 +1054,4 @@
 1057	w pliku wiedzy
 1058	Rozwiń pasek boczny: pokaż nazwy stron
 1059	Zwiń pasek boczny: pokaż tylko ikony
+1060	Zaawansowane

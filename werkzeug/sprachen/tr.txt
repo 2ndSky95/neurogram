@@ -1054,3 +1054,4 @@
 1057	bilgi dosyasında
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
+1060	Gelişmiş

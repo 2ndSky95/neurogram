@@ -1054,3 +1054,4 @@
 1057	di berkas pengetahuan
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
+1060	Lanjutan

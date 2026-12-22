@@ -2,6 +2,21 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### Changed
+
+**The settings window shows less at once**
+- The side bar has five pages (*Overview*, *Sources*, *Learned*, *AI tools*, *General*) instead of eleven. *Retrieval*, *Learning*, *Core*, *Search model*, *Server* and *Live wallpaper* are in the group "Advanced", folded until you open it.
+- Every page starts with what most people need. The rest is in one fold, "Advanced", whose line names what is inside. Nothing was removed, and each fold remembers whether it is open.
+- *Overview*: four tiles, the two charts and what was learned last. "Advanced" brings back every number.
+- *Search model*: one suggestion per kind of computer and the model in use; the whole catalogue is in the fold.
+- The switch "Expert values" is gone: these values are in the folds of *Retrieval* and *Learning*. Whoever had it switched on finds the folds open.
+
+### Fixed
+
+- Opening the settings window directly on *Search model* showed an empty page.
+
 ## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
 
 ### New

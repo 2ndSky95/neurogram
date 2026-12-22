@@ -1056,3 +1056,4 @@
 1057	no arquivo de conhecimento
 1058	Expandir a barra lateral: mostrar os nomes das páginas
 1059	Recolher a barra lateral: mostrar só os ícones
+1060	Avançado

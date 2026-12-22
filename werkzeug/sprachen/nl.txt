@@ -1054,3 +1054,4 @@
 1057	in het kennisbestand
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
+1060	Geavanceerd

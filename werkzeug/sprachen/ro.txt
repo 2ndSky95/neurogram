@@ -1054,3 +1054,4 @@
 1057	în fișierul de cunoștințe
 1058	Extinde bara laterală: arată numele paginilor
 1059	Restrânge bara laterală: arată doar pictogramele
+1060	Avansat

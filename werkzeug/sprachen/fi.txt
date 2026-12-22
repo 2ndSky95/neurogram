@@ -1054,3 +1054,4 @@
 1057	tietotiedostossa
 1058	Laajenna sivupalkki: näytä sivujen nimet
 1059	Pienennä sivupalkki: näytä vain kuvakkeet
+1060	Lisäasetukset

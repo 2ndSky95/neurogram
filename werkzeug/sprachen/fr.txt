@@ -1056,3 +1056,4 @@
 1057	dans le fichier de connaissances
 1058	Déplier le volet : afficher les noms des pages
 1059	Replier le volet : afficher seulement les icônes
+1060	Avancé
