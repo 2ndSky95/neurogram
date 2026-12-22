@@ -1141,8 +1141,6 @@
 2067	Khám phá kiến thức của bạn
 2068	Trình đọc hiển thị mọi thứ Neurogram biết. Biểu đồ cho thấy chúng liên kết thế nào.
 2069	Cách tắt Neurogram
-2071	Khi bạn đóng cửa sổ, Neurogram vẫn chạy. Tắt hẳn: nhấp chuột phải vào biểu tượng cạnh đồng hồ, rồi chọn “{0}”.
-2072	Nếu sau đó bạn hỏi AI đã kết nối, trợ lý sẽ tự chạy lại.
 2073	AI của bạn hay quên. Neurogram nhắc nó nhớ.
 2074	Neurogram là trí nhớ cho các chương trình AI như Claude Code, Codex hay Gemini. Với mỗi câu hỏi, nó tìm những đoạn phù hợp trong ghi chú và các cuộc trò chuyện cũ của bạn rồi đưa cho AI.
 2075	tìm những đoạn phù hợp
@@ -1281,3 +1279,32 @@
 6029	Claude Code báo
 6030	Claude Code hiện không kiểm tra được đăng nhập. Neurogram sẽ thử lại sau.
 7001	quản lý mọi thứ
+11001	Khi đó mọi thứ đều tắt, kể cả chạy nền. AI của bạn vẫn làm việc bình thường nhưng không có trí nhớ cho đến khi bạn mở lại Neurogram.
+11002	Để chạy tiếp
+11003	Thoát hẳn
+11004	Thoát hẳn Neurogram hay để chạy tiếp?
+11005	Cửa sổ đóng lại, biểu tượng nhỏ cạnh đồng hồ vẫn còn. AI của bạn vẫn có thể nhớ.
+11006	Không hỏi lại
+11007	Khi bạn đóng cửa sổ
+11008	Chạy tiếp nghĩa là: AI của bạn vẫn có thể nhớ. Thoát nghĩa là: mọi thứ đều tắt, kể cả chạy nền, cho đến khi bạn mở lại Neurogram.
+11009	Hỏi
+11010	Chạy tiếp
+11011	Thoát Neurogram
+11012	Gỡ Neurogram
+11013	Đưa mọi thứ về như trước: các mục trong chương trình AI, tự khởi động và các mô hình sẽ biến mất. Ghi chú của bạn vẫn còn.
+11014	Gỡ Neurogram khỏi máy tính này?
+11015	Trình gỡ cài đặt của Windows sẽ mở ngay. Ở đó bạn cũng quyết định có giữ kiến thức đã học hay không.
+11016	Xóa cả kiến thức đã học
+11017	Mọi thứ AI của bạn đã ghi nhớ sẽ mất vĩnh viễn. Nếu tắt, kiến thức được giữ lại cho sau này.
+11018	Đang gỡ Neurogram …
+11019	Cuối cùng, nhập dòng này vào terminal, chương trình cũng sẽ biến mất:
+11020	Cuối cùng, kéo Neurogram từ thư mục “Ứng dụng” vào thùng rác.
+11021	Cuối cùng, hãy xóa chính chương trình.
+11022	Sắp xong
+11023	Mọi thứ đã được đưa về như trước. Hãy khởi động lại các chương trình AI đang mở.
+11024	Các ghi chú chỉ có trong Neurogram giờ nằm ở đây: {0}
+11025	Kiến thức đã học nằm ở đây: {0}
+11026	Không thực hiện được: {0}
+11027	Khi bạn đóng cửa sổ, Neurogram hỏi có chạy tiếp hay không. Thoát hẳn: nhấp chuột phải vào biểu tượng cạnh đồng hồ, rồi chọn “{0}”.
+11028	Sau khi thoát, AI của bạn không có trí nhớ cho đến khi bạn mở lại Neurogram.
+11029	Gỡ cài đặt trong phần cài đặt Windows, mục “Ứng dụng”.

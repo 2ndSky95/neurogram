@@ -41,6 +41,8 @@ pub fn stand(_: &AppHandle) -> Option<Wahl> {
 
 pub fn setzen(_: &AppHandle, _: Option<Wahl>) {}
 
+pub fn abbauen(_: &AppHandle) {}
+
 pub fn bild(_: &AppHandle) -> Value {
     Value::Null
 }

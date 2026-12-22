@@ -1141,8 +1141,6 @@
 2067	Jelajahi pengetahuanmu
 2068	Pembaca menampilkan semua yang diketahui Neurogram. Grafik menunjukkan bagaimana semuanya terhubung.
 2069	Cara mematikan Neurogram
-2071	Jika jendela ditutup, Neurogram tetap berjalan. Untuk mematikan sepenuhnya: klik kanan ikon di samping jam, lalu “{0}”.
-2072	Kalau setelah itu kamu bertanya ke AI-mu yang terhubung, pembantu berjalan lagi dengan sendirinya.
 2073	AI-mu lupa. Neurogram mengingatkannya.
 2074	Neurogram adalah ingatan untuk program AI seperti Claude Code, Codex, atau Gemini. Untuk setiap pertanyaan, ia mencari bagian yang cocok dari catatan dan percakapan lamamu lalu memberikannya ke AI.
 2075	mencari bagian yang cocok
@@ -1281,3 +1279,32 @@
 6029	Claude Code melaporkan
 6030	Claude Code tidak dapat memeriksa status masuk saat ini. Neurogram akan mencoba lagi nanti.
 7001	mengelola semuanya
+11001	Semuanya lalu mati, juga di latar belakang. AI-mu tetap bekerja seperti biasa, tetapi tidak punya ingatan sampai kamu membuka Neurogram lagi.
+11002	Biarkan berjalan
+11003	Keluar sepenuhnya
+11004	Keluar sepenuhnya dari Neurogram atau biarkan berjalan?
+11005	Jendela tertutup, ikon kecil di samping jam tetap ada. AI-mu tetap bisa mengingat.
+11006	Jangan tanya lagi
+11007	Saat kamu menutup jendela
+11008	Biarkan berjalan: AI-mu tetap bisa mengingat. Keluar: semuanya mati, juga di latar belakang, sampai kamu membuka Neurogram lagi.
+11009	Tanya
+11010	Biarkan berjalan
+11011	Keluar dari Neurogram
+11012	Hapus Neurogram
+11013	Mengembalikan semuanya seperti semula: entri di program AI-mu, mulai otomatis, dan model hilang. Catatanmu tetap ada.
+11014	Hapus Neurogram dari komputer ini?
+11015	Sebentar lagi penghapusan program Windows terbuka. Di sana kamu juga menentukan apakah pengetahuan yang dipelajari tetap ada.
+11016	Hapus juga pengetahuan yang dipelajari
+11017	Semua yang diingat AI-mu akan hilang selamanya. Jika dimatikan, pengetahuan itu disimpan untuk nanti.
+11018	Neurogram sedang dihapus …
+11019	Terakhir, ketik ini di terminal, maka programnya sendiri juga hilang:
+11020	Terakhir, seret Neurogram dari folder “Aplikasi” ke tempat sampah.
+11021	Terakhir, hapus programnya sendiri.
+11022	Hampir selesai
+11023	Semuanya sudah dikembalikan. Mulai ulang program AI yang terbuka.
+11024	Catatan yang hanya ada di Neurogram sekarang ada di sini: {0}
+11025	Pengetahuan yang dipelajari ada di sini: {0}
+11026	Ini tidak berhasil: {0}
+11027	Saat kamu menutup jendela, Neurogram bertanya apakah harus tetap berjalan. Keluar sepenuhnya: klik kanan ikon di samping jam, lalu “{0}”.
+11028	Setelah keluar, AI-mu tidak punya ingatan sampai kamu membuka Neurogram lagi.
+11029	Penghapusan dilakukan di pengaturan Windows pada “Aplikasi”.

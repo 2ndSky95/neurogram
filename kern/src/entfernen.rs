@@ -64,9 +64,7 @@ pub fn alles(loeschen: bool, alle_konten: bool) -> Bericht {
                 windows::andere_konten();
             }
         }
-        for p in fenster_daten() {
-            weg(&p);
-        }
+        fenster_rest();
         weg(&std::env::temp_dir().join("neurogram-update"));
     }
     let _ = alle_konten;
@@ -129,6 +127,12 @@ fn programme_beenden(e: &Einstellungen) {
         if unsere.iter().any(|u| prozesse::gleiche_datei(u, &p.pfad)) || std::fs::canonicalize(&p.pfad).is_ok_and(|q| q.starts_with(&modell)) {
             prozesse::beenden(p.pid);
         }
+    }
+}
+
+pub fn fenster_rest() {
+    if std::env::var_os("NEUROGRAM_DATEN").is_none() {
+        fenster_daten().iter().for_each(|p| weg(p));
     }
 }
 

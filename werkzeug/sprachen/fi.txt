@@ -1141,8 +1141,6 @@
 2067	Tutki tietojasi
 2068	Lukija näyttää kaiken, minkä Neurogram tuntee. Kaavio näyttää, miten kaikki liittyy toisiinsa.
 2069	Näin sammutat Neurogramin
-2071	Kun suljet ikkunan, Neurogram jatkaa toimintaansa. Sammuta kokonaan: napsauta hiiren oikealla kuvaketta kellon vieressä ja valitse ”{0}”.
-2072	Jos kysyt sen jälkeen jotain yhdistetyltä tekoälyltäsi, apuri käynnistyy taas itsestään.
 2073	Tekoälysi unohtaa. Neurogram muistuttaa sitä.
 2074	Neurogram on muisti tekoälyohjelmille, kuten Claude Code, Codex tai Gemini. Se etsii jokaiseen kysymykseen sopivat kohdat muistiinpanoistasi ja aiemmista keskusteluistasi ja antaa ne tekoälylle.
 2075	etsii sopivat kohdat
@@ -1281,3 +1279,32 @@
 6029	Claude Code ilmoittaa
 6030	Claude Code ei voinut juuri nyt tarkistaa kirjautumista. Neurogram yrittää myöhemmin uudelleen.
 7001	hallita kaikkea
+11001	Silloin kaikki on pois päältä, myös taustalla. Tekoälysi toimii tavalliseen tapaan, mutta sillä ei ole muistia, ennen kuin avaat Neurogramin uudelleen.
+11002	Jätä käyntiin
+11003	Sulje kokonaan
+11004	Suljetaanko Neurogram kokonaan vai jätetäänkö se käyntiin?
+11005	Ikkuna sulkeutuu, pieni kuvake kellon vieressä jää. Tekoälysi voi yhä muistaa.
+11006	Älä kysy uudelleen
+11007	Kun suljet ikkunan
+11008	Käyntiin jättäminen: tekoälysi voi yhä muistaa. Sulkeminen: kaikki on pois päältä, myös taustalla, kunnes avaat Neurogramin uudelleen.
+11009	Kysy
+11010	Jätä käyntiin
+11011	Sulje Neurogram
+11012	Poista Neurogram
+11013	Palauttaa kaiken ennalleen: merkinnät tekoälyohjelmissasi, automaattinen käynnistys ja mallit poistuvat. Muistiinpanosi säilyvät.
+11014	Poistetaanko Neurogram tältä tietokoneelta?
+11015	Seuraavaksi avautuu Windowsin asennuksen poisto. Siellä päätät myös, säilyykö opittu tieto.
+11016	Poista myös opittu tieto
+11017	Kaikki, minkä tekoälysi on painanut mieleensä, katoaa silloin lopullisesti. Jos tämä on pois päältä, tieto säilyy myöhempää varten.
+11018	Neurogramia poistetaan …
+11019	Kirjoita lopuksi tämä päätteeseen, niin itse ohjelmakin poistuu:
+11020	Vedä lopuksi Neurogram ”Ohjelmat”-kansiosta roskakoriin.
+11021	Poista lopuksi itse ohjelma.
+11022	Melkein valmista
+11023	Kaikki on palautettu. Käynnistä avoinna olevat tekoälyohjelmat uudelleen.
+11024	Muistiinpanot, jotka olivat vain Neurogramissa, ovat nyt täällä: {0}
+11025	Opittu tieto on täällä: {0}
+11026	Tämä ei onnistunut: {0}
+11027	Kun suljet ikkunan, Neurogram kysyy, jätetäänkö se käyntiin. Sulje kokonaan: napsauta hiiren oikealla kuvaketta kellon vieressä ja valitse ”{0}”.
+11028	Sulkemisen jälkeen tekoälylläsi ei ole muistia, ennen kuin avaat Neurogramin uudelleen.
+11029	Asennus poistetaan Windowsin asetusten kohdassa ”Sovellukset”.

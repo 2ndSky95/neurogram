@@ -306,6 +306,10 @@ pub struct Einstellungen {
     /// What a click on the icon next to the clock opens: "haupt" (settings), "reader" or "grafik".
     #[serde(default = "haupt")]
     pub symbol_klick: String,
+    /// What closing the settings window means: "fragen" (ask), "weiter" (keeps running next to
+    /// the clock) or "beenden" (quit, nothing stays in the background).
+    #[serde(default = "fragen")]
+    pub beim_schliessen: String,
     /// Folder for the daily copy of the knowledge file. None = no backup.
     #[serde(default)]
     pub sicherung_ordner: Option<PathBuf>,
@@ -487,6 +491,9 @@ fn dunkel() -> String {
 }
 fn haupt() -> String {
     "haupt".into()
+}
+fn fragen() -> String {
+    "fragen".into()
 }
 fn haiku() -> String {
     "haiku".into()

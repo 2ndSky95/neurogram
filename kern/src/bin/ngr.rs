@@ -236,6 +236,12 @@ fn main() -> Result<()> {
                 // is there knowledge the uninstaller has to ask about?
                 std::process::exit(if entfernen::wissen().is_some() { 0 } else { 3 });
             }
+            if hat("--rest") {
+                // the window that asked for the removal is just closing
+                std::thread::sleep(Duration::from_secs(3));
+                entfernen::fenster_rest();
+                return Ok(());
+            }
             if kern::paket::umgeleitet() {
                 bail!("Please run this in a terminal of your own, not inside another app: Windows would keep the changes in a private copy.");
             }

@@ -1141,8 +1141,6 @@
 2067	Przeglądaj swoją wiedzę
 2068	Czytnik pokazuje wszystko, co zna Neurogram. Wykres pokazuje, jak to się łączy.
 2069	Jak wyłączyć Neurogram
-2071	Po zamknięciu okna Neurogram działa dalej. Całkowite wyłączenie: kliknij prawym przyciskiem ikonę obok zegara, potem „{0}”.
-2072	Jeśli potem zapytasz o coś połączoną AI, pomocnik sam uruchomi się ponownie.
 2073	Twoja AI zapomina. Neurogram jej przypomina.
 2074	Neurogram to pamięć dla programów AI, takich jak Claude Code, Codex czy Gemini. Do każdego pytania szuka pasujących fragmentów w twoich notatkach i wcześniejszych rozmowach i przekazuje je AI.
 2075	szuka pasujących fragmentów
@@ -1281,3 +1279,32 @@
 6029	Claude Code zgłasza
 6030	Claude Code nie mógł teraz sprawdzić logowania. Neurogram spróbuje później.
 7001	zarządzać wszystkim
+11001	Wtedy wszystko jest wyłączone, także w tle. Twoja AI pracuje dalej normalnie, ale nie ma pamięci, dopóki nie otworzysz znowu Neurogramu.
+11002	Zostaw włączony
+11003	Zakończ całkowicie
+11004	Zakończyć Neurogram całkowicie czy zostawić włączony?
+11005	Okno się zamyka, mała ikona obok zegara zostaje. Twoja AI może nadal pamiętać.
+11006	Nie pytaj więcej
+11007	Gdy zamykasz okno
+11008	Zostaw włączony: twoja AI może nadal pamiętać. Zakończ: wszystko jest wyłączone, także w tle, dopóki nie otworzysz znowu Neurogramu.
+11009	Pytaj
+11010	Zostaw włączony
+11011	Zakończ Neurogram
+11012	Usuń Neurogram
+11013	Przywraca stan sprzed instalacji: znikają wpisy w twoich programach AI, autostart i modele. Twoje notatki zostają.
+11014	Usunąć Neurogram z tego komputera?
+11015	Za chwilę otworzy się odinstalowywanie w Windows. Tam zdecydujesz też, czy zdobyta wiedza zostaje.
+11016	Usuń też zdobytą wiedzę
+11017	Wszystko, co zapamiętała twoja AI, zniknie wtedy na zawsze. Gdy to jest wyłączone, wiedza zostaje na później.
+11018	Usuwanie Neurogramu …
+11019	Na koniec wpisz to w terminalu, wtedy zniknie też sam program:
+11020	Na koniec przeciągnij Neurogram z folderu „Programy” do kosza.
+11021	Na koniec usuń sam program.
+11022	Prawie gotowe
+11023	Wszystko zostało przywrócone. Uruchom ponownie otwarte programy AI.
+11024	Notatki, które były tylko w Neurogramie, są teraz tutaj: {0}
+11025	Zdobyta wiedza jest tutaj: {0}
+11026	To się nie udało: {0}
+11027	Przy zamykaniu okna Neurogram pyta, czy ma działać dalej. Całkowite wyłączenie: kliknij prawym przyciskiem ikonę obok zegara, potem „{0}”.
+11028	Po zakończeniu twoja AI nie ma pamięci, dopóki nie otworzysz znowu Neurogramu.
+11029	Odinstalujesz go w ustawieniach Windows w sekcji „Aplikacje”.

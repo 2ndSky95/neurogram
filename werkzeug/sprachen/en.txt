@@ -1143,8 +1143,6 @@
 2067	Browse your knowledge
 2068	The Reader shows everything Neurogram knows. The Graph shows how it all connects.
 2069	How to turn Neurogram off
-2071	When you close the window, Neurogram keeps running. To quit completely: right-click the icon next to the clock, then “{0}”.
-2072	If you then ask your connected AI something, the helper starts again by itself.
 2073	Your AI forgets. Neurogram reminds it.
 2074	Neurogram is a memory for AI programs such as Claude Code, Codex or Gemini. For every question it looks up the matching passages in your notes and past conversations and hands them to the AI.
 2075	finds the matching passages
@@ -1283,3 +1281,32 @@
 6029	Claude Code reports
 6030	Claude Code could not check the sign-in just now. Neurogram will try again later.
 7001	manage everything
+11001	Then everything is off, in the background too. Your AI works on as usual but has no memory until you open Neurogram again.
+11002	Keep running
+11003	Quit completely
+11004	Quit Neurogram completely or keep it running?
+11005	The window closes, the small icon next to the clock stays. Your AI can keep remembering.
+11006	Don't ask again
+11007	When you close the window
+11008	Keep running means: your AI can keep remembering. Quit means: everything is off, in the background too, until you open Neurogram again.
+11009	Ask
+11010	Keep running
+11011	Quit Neurogram
+11012	Remove Neurogram
+11013	Puts everything back to how it was before: the entries in your AI programs, autostart and the models go away. Your notes stay.
+11014	Remove Neurogram from this computer?
+11015	The Windows uninstaller opens next. There you also decide whether the learned knowledge stays.
+11016	Delete the learned knowledge too
+11017	Everything your AI has remembered is then gone for good. If this is off, it is kept for later.
+11018	Removing Neurogram …
+11019	Finally, enter this in the terminal, then the program itself is gone too:
+11020	Finally, drag Neurogram from the “Applications” folder to the Trash.
+11021	Finally, delete the program itself.
+11022	Almost done
+11023	Everything is reset. Restart any AI programs that are open.
+11024	Notes that existed only in Neurogram are now here: {0}
+11025	The learned knowledge is here: {0}
+11026	This did not work: {0}
+11027	When you close the window, Neurogram asks whether it should keep running. To quit completely: right-click the icon next to the clock, then “{0}”.
+11028	After you quit, your AI has no memory until you open Neurogram again.
+11029	You can uninstall it in the Windows settings under “Apps”.

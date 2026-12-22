@@ -63,5 +63,9 @@
  "Werkzeugnamen: {0}",
  "unknown design: {0}",
  "Please give a name and a role. Roles: read, write, manage.",
- "The access “{0}” already exists."
+ "The access “{0}” already exists.",
+ "auch der zweite Start läuft im Paket einer anderen App",
+ "Der Dienst konnte aus der App heraus nicht starten: {0}. Neurogram einmal über das Startmenü öffnen hilft.",
+ "Neurogram wurde beendet.",
+ "Zeit abgelaufen"
 ]

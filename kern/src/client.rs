@@ -97,8 +97,20 @@ pub fn ausgeschaltet() -> bool {
     match text.trim().strip_prefix("start:") {
         // left behind by a way out that the shutdown of the computer takes too
         Some(start) => rechner_start().is_some_and(|jetzt| start.parse::<i64>().is_ok_and(|s| (s - jetzt).abs() < 120)),
-        None => true,
+        None if text == AUS => true,
+        // an update that broke off in the middle must not keep Neurogram off for good
+        None => std::fs::metadata(merker()).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a < Duration::from_secs(60)),
     }
+}
+
+/// The user quit.
+const AUS: &str = "aus";
+/// Only stopped for a moment (new settings, an update): the windows stay open.
+const KURZ: &str = "kurz";
+
+/// Did the user quit, so that the windows and the tray icon have to go as well?
+pub fn vom_nutzer_beendet() -> bool {
+    std::fs::read_to_string(merker()).is_ok_and(|t| t == AUS || t.starts_with("start:")) && ausgeschaltet()
 }
 
 /// The user opened Neurogram (or started the service by hand): it may run again.
@@ -137,7 +149,11 @@ pub fn dienst_da() -> bool {
 /// stays off until the user opens Neurogram again; otherwise (an update) the next question may
 /// start it. Returns whether it is gone.
 pub fn beenden(bleibt: bool, warten: Duration) -> bool {
-    ausschalten("");
+    // who had quit before an update has quit after it as well
+    let kurz = !bleibt && !vom_nutzer_beendet();
+    if kurz || bleibt {
+        ausschalten(if kurz { KURZ } else { AUS });
+    }
     let pid = std::fs::read_to_string(adresse_datei()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["pid"].as_u64());
     let _ = anfrage("/beenden", &json!({}), Duration::from_secs(3));
     let weg = |bis: Duration| {
@@ -161,7 +177,8 @@ pub fn beenden(bleibt: bool, warten: Duration) -> bool {
     if fort {
         let _ = std::fs::remove_file(adresse_datei());
     }
-    if !bleibt {
+    // the user may have quit in the meantime: that counts
+    if kurz && !vom_nutzer_beendet() {
         einschalten();
     }
     fort

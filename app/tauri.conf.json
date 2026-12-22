@@ -38,6 +38,7 @@
       "nsis": {
         "installMode": "perMachine",
         "languages": ["German"],
+        "customLanguageFiles": { "German": "installer-deutsch.nsh" },
         "displayLanguageSelector": false,
         "installerHooks": "installer.nsh"
       }

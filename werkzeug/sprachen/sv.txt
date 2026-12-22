@@ -1141,8 +1141,6 @@
 2067	Botanisera i din kunskap
 2068	Läsaren visar allt som Neurogram känner till. Grafen visar hur det hänger ihop.
 2069	Så stänger du av Neurogram
-2071	Stänger du fönstret fortsätter Neurogram att köra. Helt av: högerklicka på ikonen bredvid klockan och sedan på ”{0}”.
-2072	Frågar du sedan din anslutna AI något startar hjälparen av sig själv igen.
 2073	Din AI glömmer. Neurogram påminner den.
 2074	Neurogram är ett minne för AI-program som Claude Code, Codex eller Gemini. Till varje fråga söker det fram rätt ställen i dina anteckningar och tidigare samtal och skickar med dem till AI:n.
 2075	söker fram rätt ställen
@@ -1281,3 +1279,32 @@
 6029	Claude Code meddelar
 6030	Claude Code kunde inte kontrollera inloggningen just nu. Neurogram försöker igen senare.
 7001	administrera allt
+11001	Då är allt avstängt, även i bakgrunden. Din AI arbetar som vanligt men har inget minne förrän du öppnar Neurogram igen.
+11002	Låt det vara igång
+11003	Avsluta helt
+11004	Avsluta Neurogram helt eller låta det vara igång?
+11005	Fönstret stängs, den lilla ikonen bredvid klockan är kvar. Din AI kan fortsätta minnas.
+11006	Fråga inte igen
+11007	När du stänger fönstret
+11008	Vara igång betyder: din AI kan fortsätta minnas. Avsluta betyder: allt är avstängt, även i bakgrunden, tills du öppnar Neurogram igen.
+11009	Fråga
+11010	Vara igång
+11011	Avsluta Neurogram
+11012	Ta bort Neurogram
+11013	Återställer allt som det var förut: posterna i dina AI-program, autostart och modellerna försvinner. Dina anteckningar finns kvar.
+11014	Ta bort Neurogram från den här datorn?
+11015	Strax öppnas avinstallationen i Windows. Där bestämmer du också om den inlärda kunskapen ska vara kvar.
+11016	Radera även den inlärda kunskapen
+11017	Allt som din AI har lagt på minnet är då borta för alltid. Är det av sparas det till senare.
+11018	Neurogram tas bort …
+11019	Skriv till sist det här i terminalen, så försvinner även själva programmet:
+11020	Dra till sist Neurogram från mappen ”Program” till papperskorgen.
+11021	Ta till sist bort själva programmet.
+11022	Nästan klart
+11023	Allt är återställt. Starta om AI-program som är öppna.
+11024	Anteckningar som bara fanns i Neurogram ligger nu här: {0}
+11025	Den inlärda kunskapen ligger här: {0}
+11026	Det här gick inte: {0}
+11027	När du stänger fönstret frågar Neurogram om det ska vara igång. Avsluta helt: högerklicka på ikonen bredvid klockan och välj ”{0}”.
+11028	Efter att du avslutat har din AI inget minne förrän du öppnar Neurogram igen.
+11029	Du avinstallerar i Windows-inställningarna under ”Appar”.

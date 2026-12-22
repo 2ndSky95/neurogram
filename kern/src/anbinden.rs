@@ -914,7 +914,7 @@ mod tests {
         assert!(!o.heim.join(".codex/hooks.json").exists());
         assert_eq!(von(&stand(&o), "codex")["verbunden"], true);
 
-        alle_trennen(&o);
+        assert_eq!(entfernen(&o), Vec::<String>::new());
         assert_eq!(std::fs::read_to_string(o.heim.join(".codex/AGENTS.md")).unwrap(), "# Meine Regeln\n\n- kurz antworten\n");
         assert_eq!(von(&stand(&o), "codex")["verbunden"], false);
 
@@ -933,6 +933,74 @@ mod tests {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
         assert_eq!(v["hooks"], json!({"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes.sh"}]}]}));
         assert_eq!(v["theme"], "dunkel");
+    }
+
+    /// Every file below a folder with its content.
+    fn inhalt(o: &Path) -> std::collections::BTreeMap<PathBuf, String> {
+        let mut m = std::collections::BTreeMap::new();
+        for e in std::fs::read_dir(o).into_iter().flatten().flatten() {
+            if e.path().is_dir() { m.extend(inhalt(&e.path())) } else { m.insert(e.path(), std::fs::read_to_string(e.path()).unwrap()); }
+        }
+        m
+    }
+
+    #[test]
+    fn entfernen_stellt_den_zustand_von_vorher_her() {
+        // nothing was there: nothing is left
+        let o = orte("urzustand-leer");
+        for w in LISTE {
+            setzen(&o, w.id, true, w.hooks != Hooks::Keine, w.regeln.is_some()).unwrap();
+        }
+        assert!(inhalt(&o.heim).len() + inhalt(&o.konfig).len() >= LISTE.len());
+        assert_eq!(entfernen(&o), Vec::<String>::new());
+        let rest: Vec<_> = inhalt(&o.heim).into_iter().chain(inhalt(&o.konfig)).collect();
+        assert!(rest.is_empty(), "{rest:?}");
+
+        // the user's own things were there: they are as before, also what was approved for us is gone
+        let o = orte("urzustand-voll");
+        let mut vorher = Vec::new();
+        for w in LISTE {
+            let p = o.datei(w);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            let text = match w.form {
+                Form::Toml => "# mine\nmodel = \"x\"\n\n[mcp_servers.anderer]\ncommand = \"npx\"\n".to_string(),
+                _ => {
+                    let mut v = json!({"eigenes": [1, 2]});
+                    let weg = orte_alle(w.form, &v).remove(0);
+                    let mut x = &mut v;
+                    for k in &weg {
+                        x = &mut x[*k];
+                    }
+                    *x = json!({"anderer": {"command": "npx", "autoApprove": ["lesen"]}});
+                    v.to_string()
+                }
+            };
+            std::fs::write(&p, &text).unwrap();
+            vorher.push((p, text, w.form == Form::Toml));
+            if let Some(r) = w.regeln {
+                let p = o.im_heim(r);
+                std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+                std::fs::write(&p, "# Meine Regeln\n\n- kurz\n").unwrap();
+                vorher.push((p, "# Meine Regeln\n\n- kurz\n".into(), true));
+            }
+        }
+        for w in LISTE {
+            setzen(&o, w.id, true, w.hooks != Hooks::Keine, w.regeln.is_some()).unwrap();
+        }
+        assert_eq!(entfernen(&o), Vec::<String>::new());
+        for (p, text, genau) in &vorher {
+            let da = std::fs::read_to_string(p).unwrap();
+            if *genau {
+                assert_eq!(&da, text, "{}", p.display());
+            } else {
+                let lies = |t: &str| serde_json::from_str::<Value>(t).unwrap();
+                assert_eq!(lies(&da), lies(text), "{}", p.display());
+            }
+        }
+        let mehr: Vec<_> = inhalt(&o.heim).into_keys().chain(inhalt(&o.konfig).into_keys()).filter(|p| !vorher.iter().any(|v| v.0 == *p)).collect();
+        assert!(mehr.is_empty(), "{mehr:?}");
+        // a second time finds nothing to do
+        assert_eq!(entfernen(&o), Vec::<String>::new());
     }
 
     #[test]

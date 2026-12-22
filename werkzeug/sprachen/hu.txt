@@ -1141,8 +1141,6 @@
 2067	Böngéssz a tudásodban
 2068	Az Olvasó mindent megmutat, amit a Neurogram ismer. A grafikon azt mutatja, hogyan függ össze.
 2069	Így kapcsolod ki a Neurogramot
-2071	Ha bezárod az ablakot, a Neurogram tovább fut. Teljes kikapcsolás: kattints jobb gombbal az óra melletti ikonra, majd erre: „{0}”.
-2072	Ha ezután kérdezel valamit az összekapcsolt MI-től, a segítő magától újraindul.
 2073	Az MI-d felejt. A Neurogram emlékezteti.
 2074	A Neurogram memória az olyan MI-programoknak, mint a Claude Code, a Codex vagy a Gemini. Minden kérdéshez megkeresi a megfelelő részeket a jegyzeteidben és a korábbi beszélgetéseidben, és átadja őket az MI-nek.
 2075	megkeresi a megfelelő részeket
@@ -1281,3 +1279,32 @@
 6029	A Claude Code jelzése
 6030	A Claude Code most nem tudta ellenőrizni a bejelentkezést. A Neurogram később újra megpróbálja.
 7001	minden kezelése
+11001	Ekkor minden ki van kapcsolva, a háttérben is. Az MI-d rendesen dolgozik tovább, de nincs emlékezete, amíg újra meg nem nyitod a Neurogramot.
+11002	Fusson tovább
+11003	Teljes kilépés
+11004	Teljesen kilépsz a Neurogramból, vagy fusson tovább?
+11005	Az ablak bezárul, a kis ikon az óra mellett marad. Az MI-d továbbra is emlékezhet.
+11006	Ne kérdezze többet
+11007	Amikor bezárod az ablakot
+11008	Továbbfutás: az MI-d továbbra is emlékezhet. Kilépés: minden ki van kapcsolva, a háttérben is, amíg újra meg nem nyitod a Neurogramot.
+11009	Kérdezze meg
+11010	Fusson tovább
+11011	Kilépés a Neurogramból
+11012	Neurogram eltávolítása
+11013	Mindent visszaállít a korábbi állapotba: eltűnnek a bejegyzések az MI-programjaidból, az automatikus indítás és a modellek. A jegyzeteid megmaradnak.
+11014	Eltávolítod a Neurogramot erről a számítógépről?
+11015	Mindjárt megnyílik a Windows eltávolítója. Ott döntöd el azt is, hogy a megtanult tudás megmarad-e.
+11016	A megtanult tudás törlése is
+11017	Minden, amit az MI-d megjegyzett, végleg elvész. Ha ez ki van kapcsolva, megmarad későbbre.
+11018	A Neurogram eltávolítása …
+11019	Végül írd be ezt a terminálba, és maga a program is eltűnik:
+11020	Végül húzd a Neurogramot az „Alkalmazások” mappából a kukába.
+11021	Végül töröld magát a programot.
+11022	Majdnem kész
+11023	Minden vissza van állítva. Indítsd újra a megnyitott MI-programokat.
+11024	A csak a Neurogramban létező jegyzetek most itt vannak: {0}
+11025	A megtanult tudás itt van: {0}
+11026	Ez nem sikerült: {0}
+11027	Az ablak bezárásakor a Neurogram megkérdezi, hogy fusson-e tovább. Teljes kilépés: kattints jobb gombbal az óra melletti ikonra, majd „{0}”.
+11028	Kilépés után az MI-dnek nincs emlékezete, amíg újra meg nem nyitod a Neurogramot.
+11029	Az eltávolítás a Windows beállításaiban, az „Alkalmazások” alatt végezhető el.

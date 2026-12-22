@@ -152,7 +152,7 @@ pub fn installieren(installer: &Path) -> Result<()> {
     let skript = installer.with_file_name("update.cmd");
     // UTF-8, so a user name with umlauts in the path survives
     let text = format!(
-        "@echo off\r\nchcp 65001 >nul\r\n\"{}\" beenden\r\ntimeout /t 4 /nobreak >nul\r\nstart \"\" /wait \"{}\" /S\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
+        "@echo off\r\nchcp 65001 >nul\r\n\"{}\" beenden --update\r\ntimeout /t 4 /nobreak >nul\r\nstart \"\" /wait \"{}\" /S\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
         ngr.display(),
         installer.display(),
         hier.display()

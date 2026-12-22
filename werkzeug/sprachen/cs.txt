@@ -1141,8 +1141,6 @@
 2067	Procházej své znalosti
 2068	Čtečka ukazuje všechno, co Neurogram zná. Graf ukazuje, jak to souvisí.
 2069	Jak Neurogram vypnout
-2071	Když zavřeš okno, Neurogram běží dál. Úplné vypnutí: klikni pravým tlačítkem na ikonu vedle hodin a pak na „{0}“.
-2072	Když se potom na něco zeptáš připojené AI, pomocník se sám znovu spustí.
 2073	Tvoje AI zapomíná. Neurogram jí to připomene.
 2074	Neurogram je paměť pro programy s AI, jako je Claude Code, Codex nebo Gemini. Ke každé otázce najde vhodná místa ve tvých poznámkách a dřívějších rozhovorech a předá je AI.
 2075	hledá vhodná místa
@@ -1281,3 +1279,32 @@
 6029	Claude Code hlásí
 6030	Claude Code teď nemohl ověřit přihlášení. Neurogram to zkusí později.
 7001	spravovat vše
+11001	Pak je vše vypnuté, i na pozadí. Tvoje AI pracuje dál normálně, ale nemá paměť, dokud Neurogram znovu neotevřeš.
+11002	Nechat běžet
+11003	Úplně ukončit
+11004	Úplně ukončit Neurogram, nebo ho nechat běžet?
+11005	Okno se zavře, malá ikona vedle hodin zůstane. Tvoje AI si může dál pamatovat.
+11006	Už se neptat
+11007	Když zavřeš okno
+11008	Nechat běžet znamená: tvoje AI si může dál pamatovat. Ukončit znamená: vše je vypnuté, i na pozadí, dokud Neurogram znovu neotevřeš.
+11009	Zeptat se
+11010	Nechat běžet
+11011	Ukončit Neurogram
+11012	Odebrat Neurogram
+11013	Vrátí vše do původního stavu: záznamy ve tvých programech AI, automatické spouštění a modely zmizí. Tvoje poznámky zůstanou.
+11014	Odebrat Neurogram z tohoto počítače?
+11015	Za chvíli se otevře odinstalace ve Windows. Tam také rozhodneš, jestli naučené znalosti zůstanou.
+11016	Smazat i naučené znalosti
+11017	Všechno, co si tvoje AI zapamatovala, je pak navždy pryč. Když je to vypnuté, zůstane to na později.
+11018	Neurogram se odebírá …
+11019	Nakonec zadej tohle do terminálu, pak zmizí i samotný program:
+11020	Nakonec přetáhni Neurogram ze složky „Aplikace“ do koše.
+11021	Nakonec smaž samotný program.
+11022	Skoro hotovo
+11023	Vše je vráceno do původního stavu. Otevřené programy AI jednou restartuj.
+11024	Poznámky, které byly jen v Neurogramu, jsou teď tady: {0}
+11025	Naučené znalosti jsou tady: {0}
+11026	Tohle se nepovedlo: {0}
+11027	Při zavření okna se Neurogram zeptá, jestli má běžet dál. Úplné ukončení: klikni pravým tlačítkem na ikonu vedle hodin a pak na „{0}“.
+11028	Po ukončení nemá tvoje AI paměť, dokud Neurogram znovu neotevřeš.
+11029	Odinstaluješ ho v nastavení Windows v části „Aplikace“.

@@ -1141,8 +1141,6 @@
 2067	Snuffel in je kennis
 2068	De Reader toont alles wat Neurogram kent. De grafiek toont hoe het samenhangt.
 2069	Zo zet je Neurogram uit
-2071	Sluit je het venster, dan blijft Neurogram draaien. Helemaal uit: klik met rechts op het pictogram naast de klok en dan op “{0}”.
-2072	Vraag je daarna je verbonden AI iets, dan start de helper vanzelf weer.
 2073	Je AI vergeet. Neurogram helpt haar herinneren.
 2074	Neurogram is een geheugen voor AI-programma’s zoals Claude Code, Codex of Gemini. Bij elke vraag zoekt het de passende stukken uit je notities en eerdere gesprekken en geeft die aan de AI mee.
 2075	zoekt de passende stukken
@@ -1281,3 +1279,32 @@
 6029	Claude Code meldt
 6030	Claude Code kon de aanmelding zojuist niet controleren. Neurogram probeert het later opnieuw.
 7001	alles beheren
+11001	Dan is alles uit, ook op de achtergrond. Je AI werkt gewoon verder, maar heeft geen geheugen tot je Neurogram weer opent.
+11002	Laten draaien
+11003	Helemaal afsluiten
+11004	Neurogram helemaal afsluiten of laten draaien?
+11005	Het venster gaat dicht, het kleine pictogram naast de klok blijft. Je AI kan blijven onthouden.
+11006	Niet meer vragen
+11007	Als je het venster sluit
+11008	Laten draaien betekent: je AI kan blijven onthouden. Afsluiten betekent: alles is uit, ook op de achtergrond, tot je Neurogram weer opent.
+11009	Vragen
+11010	Laten draaien
+11011	Neurogram afsluiten
+11012	Neurogram verwijderen
+11013	Zet alles terug zoals het was: de vermeldingen in je AI-programma's, automatisch starten en de modellen verdwijnen. Je notities blijven.
+11014	Neurogram van deze computer verwijderen?
+11015	Zo meteen opent het verwijderprogramma van Windows. Daar beslis je ook of de geleerde kennis blijft.
+11016	Ook de geleerde kennis verwijderen
+11017	Alles wat je AI heeft onthouden is dan voorgoed weg. Staat dit uit, dan blijft het bewaard voor later.
+11018	Neurogram wordt verwijderd …
+11019	Typ tot slot dit in de terminal, dan is ook het programma zelf weg:
+11020	Sleep tot slot Neurogram uit de map ‘Programma's’ naar de prullenmand.
+11021	Verwijder tot slot het programma zelf.
+11022	Bijna klaar
+11023	Alles is teruggezet. Start open AI-programma's opnieuw.
+11024	Notities die alleen in Neurogram bestonden, staan nu hier: {0}
+11025	De geleerde kennis staat hier: {0}
+11026	Dit is niet gelukt: {0}
+11027	Als je het venster sluit, vraagt Neurogram of het moet blijven draaien. Helemaal afsluiten: klik met rechts op het pictogram naast de klok en kies ‘{0}’.
+11028	Na het afsluiten heeft je AI geen geheugen tot je Neurogram weer opent.
+11029	Verwijderen doe je in de Windows-instellingen onder ‘Apps’.

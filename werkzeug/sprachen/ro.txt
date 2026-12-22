@@ -1141,8 +1141,6 @@
 2067	Explorează cunoștințele tale
 2068	Cititorul arată tot ce știe Neurogram. Graficul arată cum se leagă totul.
 2069	Cum oprești Neurogram
-2071	Dacă închizi fereastra, Neurogram rulează mai departe. Oprire completă: clic dreapta pe pictograma de lângă ceas, apoi „{0}”.
-2072	Dacă apoi întrebi ceva IA conectată, ajutorul pornește din nou singur.
 2073	IA ta uită. Neurogram îi amintește.
 2074	Neurogram este o memorie pentru programe IA precum Claude Code, Codex sau Gemini. La fiecare întrebare caută pasajele potrivite în notițele și conversațiile tale anterioare și i le dă IA.
 2075	caută pasajele potrivite
@@ -1281,3 +1279,32 @@
 6029	Claude Code raportează
 6030	Claude Code nu a putut verifica autentificarea acum. Neurogram va încerca mai târziu.
 7001	să administrezi totul
+11001	Atunci totul este oprit, și în fundal. IA ta lucrează normal mai departe, dar nu are memorie până când deschizi din nou Neurogram.
+11002	Lasă-l să ruleze
+11003	Închide complet
+11004	Închizi complet Neurogram sau îl lași să ruleze?
+11005	Fereastra se închide, pictograma mică de lângă ceas rămâne. IA ta își poate aminti în continuare.
+11006	Nu mai întreba
+11007	Când închizi fereastra
+11008	Să ruleze înseamnă: IA ta își poate aminti în continuare. Închidere înseamnă: totul este oprit, și în fundal, până când deschizi din nou Neurogram.
+11009	Întreabă
+11010	Lasă-l să ruleze
+11011	Închide Neurogram
+11012	Elimină Neurogram
+11013	Aduce totul la starea de dinainte: dispar intrările din programele tale de IA, pornirea automată și modelele. Notițele tale rămân.
+11014	Elimini Neurogram de pe acest computer?
+11015	Imediat se deschide dezinstalarea din Windows. Acolo decizi și dacă rămân cunoștințele învățate.
+11016	Șterge și cunoștințele învățate
+11017	Tot ce a reținut IA ta dispare atunci pentru totdeauna. Dacă este dezactivat, rămâne pentru mai târziu.
+11018	Neurogram se elimină …
+11019	La final scrie asta în terminal, apoi dispare și programul:
+11020	La final trage Neurogram din dosarul „Aplicații” la coș.
+11021	La final șterge programul în sine.
+11022	Aproape gata
+11023	Totul este readus la starea inițială. Repornește programele de IA deschise.
+11024	Notițele care existau doar în Neurogram sunt acum aici: {0}
+11025	Cunoștințele învățate sunt aici: {0}
+11026	Nu a reușit: {0}
+11027	Când închizi fereastra, Neurogram întreabă dacă să ruleze în continuare. Închidere completă: clic dreapta pe pictograma de lângă ceas, apoi „{0}”.
+11028	După închidere, IA ta nu are memorie până când deschizi din nou Neurogram.
+11029	Dezinstalarea se face în setările Windows, la „Aplicații”.
