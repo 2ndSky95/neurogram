@@ -131,9 +131,9 @@
 131	fra {0} ord
 132	Når KI-en slår opp selv
 133	Treff per søk
-134	Så mange steder gir verktøyet «erinnern» når KI-en ikke oppgir et tall.
+134	Så mange steder gir verktøyet «recall» når KI-en ikke oppgir et tall.
 135	Lengde per treff
-136	KI-en kan hente hvert sted i sin helhet med «lesen». Korte utdrag holder som regel.
+136	KI-en kan hente hvert sted i sin helhet med «read». Korte utdrag holder som regel.
 137	Hvordan det søkes
 138	Betydning eller ordlyd
 139	Ordlyd treffer nøyaktige begreper som navn og numre. Betydning finner også andre formuleringer.
@@ -283,7 +283,15 @@
 283	Notatmappen synkroniseres ikke lenger. Den ligger der uendret.
 284	Byttet koster ingenting og kan angres. Først forklares det hva som skjer.
 285	Tjenesten svarer ikke:
+286	{0} valgt · {1} ved hver økts start
 287	ingenting valgt
+288	Erstatt CLAUDE.md
+289	Du har ingen CLAUDE.md. Ingenting opprettes.
+290	Er allerede den korte instruksen fra Neurogram.
+291	Det finnes allerede en CLAUDE.md.old. Rydd den bort først, så går dette trinnet.
+292	Instruksen du har nå, får navnet CLAUDE.md.old. I stedet kommer en kort engelsk som bare forteller Claude hvordan den bruker Neurogram.
+293	Hva skal Claude fortsatt alltid vite?
+294	Dette sto til nå i CLAUDE.md. Avkryssede linjer kommer i kjernen og gjelder videre i hver økt. Regler om notatmappen trenger du ikke lenger.
 295	Bytt nå
 296	Avbryt
 297	Til nå er Markdown-filene dine originalen og kunnskapsfilen bare søkeregisteret deres. Etter byttet er det omvendt.
@@ -292,7 +300,7 @@
 300	2. Kunnskapsfilen blir originalen
 301	Mappen leses ikke lenger fra da av. Den blir liggende uendret; det du fortsatt endrer der, kommer ikke lenger frem.
 302	3. Claude arbeider direkte i databasen
-303	Med verktøyene merken, aendern og loeschen. Det sparer tokener: Claude trenger ikke lenger lese og skrive tilbake hele filer.
+303	Med verktøyene remember, change og delete. Det sparer tokener: Claude trenger ikke lenger lese og skrive tilbake hele filer.
 304	4. Alt kan angres
 305	Hver endring står under «Lært» og kan angres enkeltvis. «Eksporter som Markdown» lager når som helst filer av det igjen, og veien tilbake til mappen står åpen.
 306	{0} eldre notater har ennå ikke full tekst. Den siste synkroniseringen henter den.
@@ -460,8 +468,18 @@
 468	«{0}» overtatt
 469	Mappe med tokenizer.json og et ONNX-nett, også slik den kommer fra Hugging Face.
 470	Modellmappe
+471	Viser ekstra verdier for finjustering på alle sider. Standardverdiene passer for de fleste.
 472	Claude Code ble ikke funnet på denne PC-en. Innstillingene gjelder så snart det er installert.
 473	Koble til Claude Code
+474	Legger Neurogram inn i brukerinnstillingene for Claude Code. Slår du av, fjernes oppføringen igjen.
+475	Før KI-en leser meldingen din, søker Neurogram etter passende steder og legger dem ved.
+476	Bare sikre treff kommer som tekst, svakere som en tittellinje. I én økt kommer ingenting to ganger. KI-en henter mer ved behov.
+477	De viktigste faste faktaene om deg (siden «Kjerne»). KI-en får dem én gang, når en økt starter.
+478	Verktøy for KI-en
+479	KI-en kan slå opp selv
+480	, hente mer tekst
+481	og huske noe
+482	alltid med
 483	Av
 484	KI-en rolig i {0} min
 485	Claude Haiku leser chatten
@@ -554,12 +572,35 @@
 572	Språk
 573	Som systemet ({0})
 574	Velkommen
+575	Et minne for KI-verktøyene dine
+576	Neurogram husker kunnskapen din og gir KI-en din de passende stedene ved hvert spørsmål.
 577	Din kunnskap
 578	Notater, gamle chatter
+579	ordner, kobler, finner
+580	Claude Code, Codex, Gemini …
+581	får bare det som passer
+582	Lokalt
+583	Alt blir på denne PC-en
+584	Les kunnskap som i Obsidian
+585	Se hvordan den vokser
+586	Kunnskap
+587	Hvor kommer kunnskapen fra?
+588	Neurogram leser bare. Filene dine forblir uendret.
+589	Ingenting valgt? Da starter Neurogram tomt og fylles via KI-en din.
 590	Søkemodell
+591	Hva skal det søkes med?
+592	Søkemodellen regner om hvert avsnitt til tall én gang. Kan alltid byttes senere, også mot en egen.
+593	Hva får KI-en?
+594	Flere minner gir bedre oversikt, men koster tokener.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build og andre kobler du til etterpå under «KI-verktøy». Alle deler det samme minnet.
 596	Læring
+597	Skal Neurogram lære selv?
+598	Til det trengs en skriver som forstår tekst. Uten skriver forblir alt slik det ble lest inn.
 599	Overblikk
 600	Dette skjer nå
+601	Med «Sett opp» starter det. Vinduet kan deretter lukkes, det fortsetter i bakgrunnen.
+602	Settes opp
+603	Du kan lukke vinduet. Neurogram arbeider videre i systemstatusfeltet nede til høyre.
 604	Søkemodell {0} {1}
 605	sjekk
 606	last ned
@@ -578,9 +619,14 @@
 619	Slik at Neurogram kan søke etter betydning, ikke bare etter ord.
 620	Koble til Claude Code
 621	Claude får fra nå av passende minner.
+622	Start bakgrunnstjenesten
+623	Laster søkemodellen og holder den klar.
+624	Les inn og forstå kunnskapen
+625	Notater og chatter deles i avsnitt og regnes om én gang. Tar lengst tid første gang.
 626	Versjon
 627	Da setter vi i gang
 628	Videre
+629	Fortsett i bakgrunnen
 630	uten modell
 631	Venter på bakgrunnstjenesten …
 632	Pågår …
@@ -591,6 +637,7 @@
 637	Oversikt
 638	Kilder
 639	Søk
+640	Program
 641	Live-bakgrunn
 642	Generelt
 643	Regner om hvert avsnitt til tall én gang, slik at søket forstår betydning. Bare det du velger, lastes ned; ved bytte regnes alt om én gang.
@@ -821,6 +868,7 @@
 871	Tilgangsnøkkelen for serveren mangler. Angi den på nytt i innstillingene.
 872	Serveren er ikke tilgjengelig ({0}).
 873	Serveren svarer med feil {0}. Stemmer adressen?
+874	Det finnes allerede en CLAUDE.md.old. Se på den og rydd den bort først: {0}
 875	lest inn
 876	KI-verktøy
 877	Prosessor
@@ -852,6 +900,8 @@
 903	Frigjør nå
 904	Minnet er ledig. Neste spørsmål laster modellen igjen.
 905	Minne
+906	Fold ut sidefeltet
+907	Fold inn sidefeltet
 908	Utseende
 909	Mørkt, lyst eller som systemet ditt. Gjelder for alle vinduer.
 910	Mørkt
@@ -1004,6 +1054,23 @@
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
 1060	Avansert
+1201	Grafikkminne
+1202	Neurogram bruker ingenting akkurat nå.
+1203	Neurogram bruker {0}.
+1204	Gjorde plass til {0}.
+1205	Melding under spilling
+1206	Dukker kort opp én gang når du starter et spill og Claude eller et annet KI-verktøy fortsatt er åpent.
+1207	{0} kjører fortsatt i bakgrunnen.
+1208	Neurogram holder {0} grafikkminne klart til det.
+1209	Hvis KI-en spør om noe, tar Neurogram kort tilbake litt grafikkminne.
+1210	Ikke vis igjen
+1211	Du spiller {0}
+1212	Vent til KI-en er ferdig
+1213	Frigjør likevel
+1214	KI-en din jobber med Neurogram akkurat nå
+1215	Du kan frigjøre grafikkminnet likevel, ingenting går tapt. Ved KI-ens neste spørsmål laster Neurogram imidlertid søkemodellen på nytt: Det svaret tar noen sekunder lenger, og minnet er i bruk igjen.
+1216	Hvis du venter, frigjør Neurogram det av seg selv når KI-en ikke har spurt om noe på {0} minutter.
+1217	Frigjøres når KI-en er i ro.
 2001	Når kjører sikkerhetskopien min?
 2002	Datamaskin
 2003	Sikkerhetskopi: hver dag klokken 3 til den eksterne disken.
@@ -1151,67 +1218,6 @@
 4041	Hva som læres
 4042	«Læring» samler ny kunnskap. «Kjerne» er noe annet: Den gir KI-en din det viktigste av den i starten av hver økt.
 4043	Hver kjøring for seg
-286	{0} valgt · {1} ved hver økts start
-288	Erstatt CLAUDE.md
-289	Du har ingen CLAUDE.md. Ingenting opprettes.
-290	Er allerede den korte instruksen fra Neurogram.
-291	Det finnes allerede en CLAUDE.md.old. Rydd den bort først, så går dette trinnet.
-292	Instruksen du har nå, får navnet CLAUDE.md.old. I stedet kommer en kort engelsk som bare forteller Claude hvordan den bruker Neurogram.
-293	Hva skal Claude fortsatt alltid vite?
-294	Dette sto til nå i CLAUDE.md. Avkryssede linjer kommer i kjernen og gjelder videre i hver økt. Regler om notatmappen trenger du ikke lenger.
-471	Viser ekstra verdier for finjustering på alle sider. Standardverdiene passer for de fleste.
-474	Legger Neurogram inn i brukerinnstillingene for Claude Code. Slår du av, fjernes oppføringen igjen.
-475	Før KI-en leser meldingen din, søker Neurogram etter passende steder og legger dem ved.
-476	Bare sikre treff kommer som tekst, svakere som en tittellinje. I én økt kommer ingenting to ganger. KI-en henter mer ved behov.
-477	De viktigste faste faktaene om deg (siden «Kjerne»). KI-en får dem én gang, når en økt starter.
-478	Verktøy for KI-en
-479	KI-en kan slå opp selv
-480	, hente mer tekst
-481	og huske noe
-482	alltid med
-575	Et minne for KI-verktøyene dine
-576	Neurogram husker kunnskapen din og gir KI-en din de passende stedene ved hvert spørsmål.
-579	ordner, kobler, finner
-580	Claude Code, Codex, Gemini …
-581	får bare det som passer
-582	Lokalt
-583	Alt blir på denne PC-en
-584	Les kunnskap som i Obsidian
-585	Se hvordan den vokser
-586	Kunnskap
-587	Hvor kommer kunnskapen fra?
-588	Neurogram leser bare. Filene dine forblir uendret.
-589	Ingenting valgt? Da starter Neurogram tomt og fylles via KI-en din.
-591	Hva skal det søkes med?
-592	Søkemodellen regner om hvert avsnitt til tall én gang. Kan alltid byttes senere, også mot en egen.
-593	Hva får KI-en?
-594	Flere minner gir bedre oversikt, men koster tokener.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build og andre kobler du til etterpå under «KI-verktøy». Alle deler det samme minnet.
-597	Skal Neurogram lære selv?
-598	Til det trengs en skriver som forstår tekst. Uten skriver forblir alt slik det ble lest inn.
-601	Med «Sett opp» starter det. Vinduet kan deretter lukkes, det fortsetter i bakgrunnen.
-602	Settes opp
-603	Du kan lukke vinduet. Neurogram arbeider videre i systemstatusfeltet nede til høyre.
-622	Start bakgrunnstjenesten
-623	Laster søkemodellen og holder den klar.
-624	Les inn og forstå kunnskapen
-625	Notater og chatter deles i avsnitt og regnes om én gang. Tar lengst tid første gang.
-629	Fortsett i bakgrunnen
-640	Program
-874	Det finnes allerede en CLAUDE.md.old. Se på den og rydd den bort først: {0}
-906	Fold ut sidefeltet
-907	Fold inn sidefeltet
-1201	Grafikkminne
-1202	Neurogram bruker ingenting akkurat nå.
-1203	Neurogram bruker {0}.
-1204	Gjorde plass til {0}.
-1205	Melding under spilling
-1206	Dukker kort opp én gang når du starter et spill og Claude eller et annet KI-verktøy fortsatt er åpent.
-1207	{0} kjører fortsatt i bakgrunnen.
-1208	Neurogram holder {0} grafikkminne klart til det.
-1209	Hvis KI-en spør om noe, tar Neurogram kort tilbake litt grafikkminne.
-1210	Ikke vis igjen
-1211	Du spiller {0}
 5001	På denne datamaskinen
 5002	Læringsmodell
 5003	Kjører på denne datamaskinen, uten Claude-tokens. Chattene dine forlater den ikke. Den bruker bare minne mens den lærer.
@@ -1229,9 +1235,3 @@
 5016	Læringsmodellen mangler «Microsoft Visual C++ Redistributable» (x64). Den er gratis hos Microsoft.
 5017	Læringsmodellen svarer ikke: {0}
 5018	Læringen ble avbrutt for å frigjøre minne.
-1212	Vent til KI-en er ferdig
-1213	Frigjør likevel
-1214	KI-en din jobber med Neurogram akkurat nå
-1215	Du kan frigjøre grafikkminnet likevel, ingenting går tapt. Ved KI-ens neste spørsmål laster Neurogram imidlertid søkemodellen på nytt: Det svaret tar noen sekunder lenger, og minnet er i bruk igjen.
-1216	Hvis du venter, frigjør Neurogram det av seg selv når KI-en ikke har spurt om noe på {0} minutter.
-1217	Frigjøres når KI-en er i ro.

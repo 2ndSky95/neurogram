@@ -147,7 +147,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 - **Läuft durch:** Verliert die Grafikkarte die Modelle (Treiber-Update, Ruhezustand), lädt der Dienst sie selbst neu, notfalls auf dem Prozessor.
 - **Bekannte Werte zuerst:** Fragt die Nachricht nach Adresse, Nummer oder Version eines bekannten Dings, steht der Wert als eine Zeile ganz oben.
 - **Wählbare Suchmodelle:** Katalog mit Modellen mehrerer Hersteller für schwache und starke Rechner, dazu jede OpenAI-kompatible Schnittstelle (Ollama, LM Studio, NVIDIA, Mistral, OpenAI und andere). Siehe [Suchmodelle](#suchmodelle).
-- **MCP-Werkzeuge:** `erinnern`, `lesen` (ein Treffer oder eine ganze Notiz über ihren Namen, auch nur die Gliederung einer langen Notiz), `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`.
+- **MCP-Werkzeuge:** `recall` (suchen), `read` (ein Treffer oder eine ganze Notiz über ihren Namen, auch nur die Gliederung einer langen Notiz), `remember` (merken), `change` (ändern), `delete` (löschen), `facts` (was über ein Gerät oder einen Wert bekannt ist), `connections` (Verbindungen), `reindex` (neu einlesen). Bis 0.6.6 hatten sie deutsche Namen (`erinnern`, `lesen`, `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`); Aufrufe damit funktionieren weiter.
 
 **Wissen**
 
@@ -241,7 +241,7 @@ Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf 
 | VS Code (eigene Datei), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
 | Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr verbinden` |
 
-Ohne automatisches Einblenden schlägt die KI selbst nach (`erinnern`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
+Ohne automatisches Einblenden schlägt die KI selbst nach (`recall`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
 
 Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihrer Dokumentation angebunden (Stand Dezember 2026) und noch nicht an echten Installationen erprobt; Rückmeldungen sind willkommen.
 
@@ -392,7 +392,7 @@ Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Ein
 | | Notiz-Ordner (Standard) | Datenbank |
 |---|---|---|
 | Original | die Markdown-Dateien | die Wissensdatei `.ng` |
-| Claude schreibt | nur eigene Notizen | jede Notiz, direkt und gezielt (`aendern`) |
+| Claude schreibt | nur eigene Notizen | jede Notiz, direkt und gezielt (`change`) |
 | Token beim Schreiben | ganze Datei lesen und schreiben | nur die geänderte Stelle |
 | Markdown-Dateien | werden laufend eingelesen | bleiben unberührt liegen, werden nicht mehr gelesen |
 
@@ -425,7 +425,7 @@ ngr beenden                          Dienst und Fenster beenden
 
 | Kennzahl | 0.2 | 0.6.6 |
 |---|---|---|
-| Token je Suche mit `erinnern` | im Mittel 300 (166–416) | im Mittel 521 (347–739) |
+| Token je Suche mit `recall` | im Mittel 300 (166–416) | im Mittel 521 (347–739) |
 | Treffer mit Text je Suche (Standard) | 3 | 5, dazu bis zu 3 kurze |
 | Genaue Antwort im gelieferten Text, 20 Fragen | 14 / 20 | 19 / 20 |
 | Dasselbe ohne Suchmodell (nur Wortsuche) | 13 / 20 | 14 / 20 |

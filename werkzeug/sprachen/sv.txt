@@ -131,9 +131,9 @@
 131	från {0} ord
 132	När AI:n slår upp själv
 133	Träffar per sökning
-134	Så många ställen ger verktyget ”erinnern” när AI:n inte anger något antal.
+134	Så många ställen ger verktyget ”recall” när AI:n inte anger något antal.
 135	Längd per träff
-136	AI:n kan hämta varje ställe i sin helhet med ”lesen”. Korta utdrag räcker oftast.
+136	AI:n kan hämta varje ställe i sin helhet med ”read”. Korta utdrag räcker oftast.
 137	Hur det söks
 138	Innebörd eller ordalydelse
 139	Ordalydelse träffar exakta begrepp som namn och nummer. Innebörd hittar även andra formuleringar.
@@ -283,7 +283,15 @@
 283	Anteckningsmappen synkas inte längre. Den ligger kvar oförändrad.
 284	Att byta kostar ingenting och går att ångra. Först förklaras vad som händer.
 285	Tjänsten svarar inte:
+286	{0} valda · {1} i början av varje session
 287	inget valt
+288	Ersätt CLAUDE.md
+289	Du har ingen CLAUDE.md. Inget skapas.
+290	Är redan den korta instruktionen från Neurogram.
+291	Det finns redan en CLAUDE.md.old. Städa undan den först, sedan går det här steget.
+292	Din nuvarande instruktion byter namn till CLAUDE.md.old. I stället kommer en kort engelsk som bara talar om för Claude hur det använder Neurogram.
+293	Vad ska Claude alltid fortsätta att veta?
+294	Det här stod hittills i din CLAUDE.md. Ikryssade rader hamnar i kärnan och gäller fortsatt i varje session. Regler om anteckningsmappen behöver du inte längre.
 295	Byt nu
 296	Avbryt
 297	Hittills är dina Markdown-filer originalet och kunskapsfilen bara deras sökregister. Efter bytet är det tvärtom.
@@ -292,7 +300,7 @@
 300	2. Kunskapsfilen blir originalet
 301	Mappen läses inte längre från och med då. Den ligger kvar oförändrad; det du ändrar där kommer inte längre fram.
 302	3. Claude arbetar direkt i databasen
-303	Med verktygen merken, aendern och loeschen. Det sparar token: Claude behöver inte längre läsa och skriva tillbaka hela filer.
+303	Med verktygen remember, change och delete. Det sparar token: Claude behöver inte längre läsa och skriva tillbaka hela filer.
 304	4. Allt går att ångra
 305	Varje ändring står under ”Inlärt” och kan ångras var för sig. ”Exportera som Markdown” gör när som helst filer av det igen, och vägen tillbaka till mappen står öppen.
 306	{0} äldre anteckningar har ännu ingen fulltext. Den sista synkningen hämtar den.
@@ -460,8 +468,18 @@
 468	”{0}” övertagen
 469	Mapp med tokenizer.json och ett ONNX-nät, även så som den kommer från Hugging Face.
 470	Modellmapp
+471	Visar extra värden för finjustering på alla sidor. Standardvärdena passar de flesta.
 472	Claude Code hittades inte på den här datorn. Inställningarna gäller så snart det är installerat.
 473	Anslut till Claude Code
+474	Lägger in Neurogram i användarinställningarna för Claude Code. Att stänga av tar bort posten igen.
+475	Innan AI:n läser ditt meddelande söker Neurogram passande ställen och lägger till dem.
+476	Bara säkra träffar kommer som text, svagare som en titelrad. Inom en session kommer inget två gånger. AI:n hämtar mer vid behov.
+477	De viktigaste fasta fakta om dig (sidan ”Kärna”). AI:n får dem en gång, när en session startar.
+478	Verktyg för AI:n
+479	AI:n kan slå upp själv
+480	, hämta mer text
+481	och minnas något
+482	alltid med
 483	Av
 484	AI:n lugn i {0} min
 485	Claude Haiku läser chatten
@@ -554,12 +572,35 @@
 572	Språk
 573	Som systemet ({0})
 574	Välkommen
+575	Ett minne för dina AI-verktyg
+576	Neurogram minns din kunskap och ger din AI de passande ställena vid varje fråga.
 577	Din kunskap
 578	Anteckningar, gamla chattar
+579	ordnar, kopplar, hittar
+580	Claude Code, Codex, Gemini …
+581	får bara det som passar
+582	Lokalt
+583	Allt stannar på den här datorn
+584	Läs kunskap som i Obsidian
+585	Se hur den växer
+586	Kunskap
+587	Varifrån kommer kunskapen?
+588	Neurogram läser bara. Dina filer förblir oförändrade.
+589	Inget valt? Då startar Neurogram tomt och fylls på via din AI.
 590	Sökmodell
+591	Vad ska det sökas med?
+592	Sökmodellen räknar om varje avsnitt till tal en gång. Går alltid att byta senare, även mot en egen.
+593	Vad får AI:n?
+594	Fler minnen ger bättre överblick men kostar token.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build och andra ansluter du sedan under ”AI-verktyg”. Alla delar samma minne.
 596	Inlärning
+597	Ska Neurogram lära sig själv?
+598	För det behövs en skrivare som förstår text. Utan skrivare förblir allt som det lästes in.
 599	Överblick
 600	Det här händer nu
+601	Med ”Ställ in” sätter det i gång. Fönstret får sedan stängas, det fortsätter i bakgrunden.
+602	Ställs in
+603	Du kan stänga fönstret. Neurogram arbetar vidare i meddelandefältet nere till höger.
 604	Sökmodell {0} {1}
 605	kontrollera
 606	ladda ned
@@ -578,9 +619,14 @@
 619	Så att Neurogram kan söka efter innebörd, inte bara efter ord.
 620	Anslut Claude Code
 621	Claude får från och med nu passande minnen.
+622	Starta bakgrundstjänsten
+623	Laddar sökmodellen och håller den redo.
+624	Läs in och förstå kunskapen
+625	Anteckningar och chattar delas upp i avsnitt och räknas om en gång. Tar längst tid första gången.
 626	Version
 627	Nu kör vi
 628	Nästa
+629	Fortsätt i bakgrunden
 630	utan modell
 631	Väntar på bakgrundstjänsten …
 632	Pågår …
@@ -591,6 +637,7 @@
 637	Översikt
 638	Källor
 639	Sökning
+640	Program
 641	Livebakgrund
 642	Allmänt
 643	Räknar om varje avsnitt till tal en gång, så att sökningen förstår innebörd. Bara det du väljer laddas ned; vid byte räknas allt om en gång.
@@ -821,6 +868,7 @@
 871	Åtkomstnyckeln för servern saknas. Ange den på nytt i inställningarna.
 872	Servern kan inte nås ({0}).
 873	Servern svarar med fel {0}. Stämmer adressen?
+874	Det finns redan en CLAUDE.md.old. Titta på den och städa undan den först: {0}
 875	inläst
 876	AI-verktyg
 877	Processor
@@ -852,6 +900,8 @@
 903	Frigör nu
 904	Minnet är fritt. Nästa fråga laddar modellen igen.
 905	Minne
+906	Fäll ut sidofältet
+907	Fäll in sidofältet
 908	Utseende
 909	Mörkt, ljust eller som ditt system. Gäller alla fönster.
 910	Mörkt
@@ -1004,6 +1054,23 @@
 1058	Fäll ut sidofältet: visa sidornas namn
 1059	Fäll in sidofältet: visa bara symboler
 1060	Avancerat
+1201	Grafikminne
+1202	Neurogram använder inget just nu.
+1203	Neurogram använder {0}.
+1204	Gjorde plats för {0}.
+1205	Meddelande under spel
+1206	Visas kort en gång när du startar ett spel och Claude eller ett annat AI-verktyg fortfarande är öppet.
+1207	{0} körs fortfarande i bakgrunden.
+1208	Neurogram håller {0} grafikminne redo för det.
+1209	Om AI:n frågar något tar Neurogram kort tillbaka lite grafikminne.
+1210	Visa inte igen
+1211	Du spelar {0}
+1212	Vänta tills AI:n är klar
+1213	Frigör ändå
+1214	Din AI arbetar med Neurogram just nu
+1215	Du kan frigöra grafikminnet ändå, inget går förlorat. Vid AI:ns nästa fråga laddar Neurogram dock sökmodellen igen: det svaret tar några sekunder längre och minnet används på nytt.
+1216	Om du väntar frigör Neurogram det av sig självt när AI:n inte har frågat något på {0} minuter.
+1217	Frigörs när AI:n vilar.
 2001	När körs min säkerhetskopia?
 2002	Dator
 2003	Säkerhetskopia: varje dag klockan 3 till den externa disken.
@@ -1151,67 +1218,6 @@
 4041	Vad som lärs in
 4042	”Inlärning” samlar ny kunskap. ”Kärna” är något annat: den ger din AI det viktigaste av den i början av varje session.
 4043	Varje körning för sig
-286	{0} valda · {1} i början av varje session
-288	Ersätt CLAUDE.md
-289	Du har ingen CLAUDE.md. Inget skapas.
-290	Är redan den korta instruktionen från Neurogram.
-291	Det finns redan en CLAUDE.md.old. Städa undan den först, sedan går det här steget.
-292	Din nuvarande instruktion byter namn till CLAUDE.md.old. I stället kommer en kort engelsk som bara talar om för Claude hur det använder Neurogram.
-293	Vad ska Claude alltid fortsätta att veta?
-294	Det här stod hittills i din CLAUDE.md. Ikryssade rader hamnar i kärnan och gäller fortsatt i varje session. Regler om anteckningsmappen behöver du inte längre.
-471	Visar extra värden för finjustering på alla sidor. Standardvärdena passar de flesta.
-474	Lägger in Neurogram i användarinställningarna för Claude Code. Att stänga av tar bort posten igen.
-475	Innan AI:n läser ditt meddelande söker Neurogram passande ställen och lägger till dem.
-476	Bara säkra träffar kommer som text, svagare som en titelrad. Inom en session kommer inget två gånger. AI:n hämtar mer vid behov.
-477	De viktigaste fasta fakta om dig (sidan ”Kärna”). AI:n får dem en gång, när en session startar.
-478	Verktyg för AI:n
-479	AI:n kan slå upp själv
-480	, hämta mer text
-481	och minnas något
-482	alltid med
-575	Ett minne för dina AI-verktyg
-576	Neurogram minns din kunskap och ger din AI de passande ställena vid varje fråga.
-579	ordnar, kopplar, hittar
-580	Claude Code, Codex, Gemini …
-581	får bara det som passar
-582	Lokalt
-583	Allt stannar på den här datorn
-584	Läs kunskap som i Obsidian
-585	Se hur den växer
-586	Kunskap
-587	Varifrån kommer kunskapen?
-588	Neurogram läser bara. Dina filer förblir oförändrade.
-589	Inget valt? Då startar Neurogram tomt och fylls på via din AI.
-591	Vad ska det sökas med?
-592	Sökmodellen räknar om varje avsnitt till tal en gång. Går alltid att byta senare, även mot en egen.
-593	Vad får AI:n?
-594	Fler minnen ger bättre överblick men kostar token.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build och andra ansluter du sedan under ”AI-verktyg”. Alla delar samma minne.
-597	Ska Neurogram lära sig själv?
-598	För det behövs en skrivare som förstår text. Utan skrivare förblir allt som det lästes in.
-601	Med ”Ställ in” sätter det i gång. Fönstret får sedan stängas, det fortsätter i bakgrunden.
-602	Ställs in
-603	Du kan stänga fönstret. Neurogram arbetar vidare i meddelandefältet nere till höger.
-622	Starta bakgrundstjänsten
-623	Laddar sökmodellen och håller den redo.
-624	Läs in och förstå kunskapen
-625	Anteckningar och chattar delas upp i avsnitt och räknas om en gång. Tar längst tid första gången.
-629	Fortsätt i bakgrunden
-640	Program
-874	Det finns redan en CLAUDE.md.old. Titta på den och städa undan den först: {0}
-906	Fäll ut sidofältet
-907	Fäll in sidofältet
-1201	Grafikminne
-1202	Neurogram använder inget just nu.
-1203	Neurogram använder {0}.
-1204	Gjorde plats för {0}.
-1205	Meddelande under spel
-1206	Visas kort en gång när du startar ett spel och Claude eller ett annat AI-verktyg fortfarande är öppet.
-1207	{0} körs fortfarande i bakgrunden.
-1208	Neurogram håller {0} grafikminne redo för det.
-1209	Om AI:n frågar något tar Neurogram kort tillbaka lite grafikminne.
-1210	Visa inte igen
-1211	Du spelar {0}
 5001	På den här datorn
 5002	Inlärningsmodell
 5003	Körs på den här datorn, utan Claude-token. Dina chattar lämnar den inte. Den tar bara minne medan den lär sig.
@@ -1229,9 +1235,3 @@
 5016	Inlärningsmodellen saknar ”Microsoft Visual C++ Redistributable” (x64). Den är gratis hos Microsoft.
 5017	Inlärningsmodellen svarar inte: {0}
 5018	Inlärningen avbröts för att frigöra minne.
-1212	Vänta tills AI:n är klar
-1213	Frigör ändå
-1214	Din AI arbetar med Neurogram just nu
-1215	Du kan frigöra grafikminnet ändå, inget går förlorat. Vid AI:ns nästa fråga laddar Neurogram dock sökmodellen igen: det svaret tar några sekunder längre och minnet används på nytt.
-1216	Om du väntar frigör Neurogram det av sig självt när AI:n inte har frågat något på {0} minuter.
-1217	Frigörs när AI:n vilar.

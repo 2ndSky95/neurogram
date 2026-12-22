@@ -5,6 +5,7 @@ pub mod db;
 pub mod grafikspeicher;
 pub mod katalog;
 pub mod lernmodell;
+pub mod namen;
 pub mod pfade;
 pub mod regeln;
 pub mod sichern;

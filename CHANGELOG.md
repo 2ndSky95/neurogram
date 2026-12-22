@@ -33,6 +33,11 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - The search model is loaded once a coding tool is open and leaves the memory 15 minutes after the last question when none is. Before, it stayed loaded all the time. Existing installations and servers keep their setting.
 - *Make room for games* moved from *Search model* to *General*.
 
+**The tools have English names**
+- The MCP tools an assistant shows are now called `recall`, `read`, `remember`, `change`, `delete`, `facts`, `connections` and `reindex` (before: `erinnern`, `lesen`, `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`). Their arguments and what they answer are English too. Calls with the earlier names and arguments still work.
+- At the first start after the update Neurogram carries over once what you had allowed or forbidden for the earlier names: in Claude Code (your settings and the private `settings.local.json` of your projects), Codex, Gemini CLI, Cursor, Kiro and the other tools that keep such lists in a file. The earlier entries stay. Its own notes in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md` name the new tools.
+- Where an assistant keeps its permissions elsewhere (Claude Desktop, VS Code, "always allow" in Gemini CLI) or in a project's shared settings file, it asks once more.
+
 **The settings window shows less at once**
 - The side bar has five pages (*Overview*, *Sources*, *Learned*, *AI tools*, *General*) instead of eleven. *Retrieval*, *Learning*, *Core*, *Search model*, *Server* and *Live wallpaper* are in the group "Advanced", folded until you open it.
 - Every page starts with what most people need. The rest is in one fold, "Advanced", whose line names what is inside. Nothing was removed, and each fold remembers whether it is open.

@@ -519,10 +519,10 @@ impl Dienst {
                     (Some(nr), _) => nr,
                     (None, Some(name)) => match suche::nummer_zu(&self.lesen.lock().unwrap(), name)? {
                         Ok(Some(nr)) => nr,
-                        Ok(None) => return Ok(json!({"text": format!("Keine Notiz heißt so: {name}. Bitte mit erinnern suchen.")})),
-                        Err(viele) => return Ok(json!({"text": format!("Mehrere Notizen heißen so, bitte den ganzen Pfad nennen:\n{}", viele.join("\n"))})),
+                        Ok(None) => return Ok(json!({"text": format!("No note has this name: {name}. Please search with recall.")})),
+                        Err(viele) => return Ok(json!({"text": format!("Several notes have this name, please give the whole path:\n{}", viele.join("\n"))})),
                     },
-                    (None, None) => return Err(anyhow!("nr fehlt")),
+                    (None, None) => return Err(anyhow!("Which note? Please give number (the #number of a hit) or path.")),
                 };
                 if nr < 0 {
                     return self.weiter("/lesen", d, false);
@@ -543,7 +543,7 @@ impl Dienst {
                         zaehlen(&con, "lesen", 1, text.chars().count(), (ganz as usize).max(text.chars().count()));
                         Ok(json!({"text": text}))
                     }
-                    None => Ok(json!({"text": "Diesen Abschnitt gibt es nicht mehr (die Notiz wurde geändert). Bitte neu suchen."})),
+                    None => Ok(json!({"text": "This section no longer exists (the note was changed). Please search again."})),
                 }
             }
             "/fein" => {
@@ -954,6 +954,26 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             werkzeug_vorher = werkzeug;
         }
     });
+    // The MCP tools got English names after 0.6.6: carried over once, right at the start, before
+    // an assistant asks again for what was already allowed. Tests with their own data folder
+    // touch no real files unless they point both folders somewhere else.
+    if std::env::var_os("NEUROGRAM_DATEN").is_none() || (std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() && std::env::var_os("NEUROGRAM_HEIM").is_some()) {
+        std::thread::spawn(|| {
+            let fertig = pfade::daten().join("werkzeugnamen.txt");
+            if fertig.exists() {
+                return;
+            }
+            let mut fehler = crate::claude::namen_nachziehen();
+            fehler.extend(crate::anbinden::namen_nachziehen(&crate::anbinden::Orte::echt()));
+            for f in &fehler {
+                pfade::melden(&format!("Werkzeugnamen: {f}"));
+            }
+            // what failed is tried again at the next start
+            if fehler.is_empty() {
+                let _ = std::fs::write(&fertig, "The MCP tools have English names now; permissions were carried over once.\n");
+            }
+        });
+    }
     // Wiring: once set up and while the user wants Claude Code connected, look every two minutes whether our
     // hooks and tools are still entered there, and put them back if not. (A running Claude
     // app can write an older copy of its settings over them.) Never from a test folder,

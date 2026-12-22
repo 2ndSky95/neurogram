@@ -145,7 +145,7 @@ async function umstiegDialog() {
     el("p.dtext", { text: T("Bisher sind deine Markdown-Dateien das Original und die Wissensdatei nur ihr Suchregister. Nach dem Umstellen ist es umgekehrt.") }),
     schritt("refresh", T("1. Letzter Abgleich"), T("Der Notizen-Ordner wird noch einmal gelesen. Dann stehen alle {0} Notizen mit vollem Text in der Wissensdatei.", zahl(st.notizen))),
     schritt("db", T("2. Die Wissensdatei wird das Original"), T("Der Ordner wird ab dann nicht mehr gelesen. Er bleibt unverändert liegen; was du dort noch änderst, kommt nicht mehr an.")),
-    schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen merken, aendern und loeschen. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
+    schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen remember, change und delete. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
     schritt("undo", T("4. Alles bleibt rücknehmbar"), T("Jede Änderung steht unter „Gelernt“ und lässt sich einzeln zurücknehmen. „Als Markdown ausgeben“ macht jederzeit wieder Dateien daraus, und der Weg zurück zum Ordner bleibt offen.")),
     st.ohne_text ? hinweis("info", T("{0} ältere Notizen haben noch keinen Volltext. Der letzte Abgleich holt ihn nach.", zahl(st.ohne_text))) : null,
     E.sicherung_ordner ? null : hinweis("info", T("Neues Wissen liegt danach nur noch in der Wissensdatei. Richte vorher unter „Allgemein“ die Sicherung ein.")),

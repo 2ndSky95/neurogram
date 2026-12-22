@@ -451,9 +451,9 @@ pub(crate) const REGELN: &str = "<!-- neurogram:anfang -->
 
 The user's long-term memory is the local Neurogram database, reached through the tools of the MCP server `neurogram`.
 
-- Before a task that may depend on earlier decisions, the user's preferences or their setup, look it up with `erinnern` (a plain question). Fetch more text with `lesen` and the #number of a hit.
-- Save new lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user) with `merken`: one or two self-contained sentences with absolute dates.
-- Correct an existing note with `aendern` instead of saving a second one.
+- Before a task that may depend on earlier decisions, the user's preferences or their setup, look it up with `recall` (a plain question). Fetch more text with `read` and the #number of a hit.
+- Save new lasting knowledge (decisions, settings, paths, versions, preferences, corrections by the user) with `remember`: one or two self-contained sentences with absolute dates.
+- Correct an existing note with `change` instead of saving a second one.
 <!-- neurogram:ende -->";
 
 pub(crate) fn regeln_ohne(text: &str) -> String {
@@ -494,6 +494,66 @@ fn regeln_setzen(p: &Path, an: bool) -> Result<()> {
 }
 
 // --- what the window and the command line use -------------------------------------------
+
+/// The tools got English names: permissions, tool lists and our note in the instruction files
+/// are carried over, so that nothing the user allowed or forbade is lost. Returns what failed.
+pub fn namen_nachziehen(o: &Orte) -> Vec<String> {
+    let mut fehler = Vec::new();
+    let mut tun = |r: Result<()>| {
+        if let Err(f) = r {
+            fehler.push(f.to_string());
+        }
+    };
+    for w in LISTE {
+        let p = o.datei(w);
+        if p.is_file() && mcp_hat(o, w) {
+            tun(if w.form == Form::Toml { toml_namen(&p) } else { json_namen(&p, &orte_alle(w.form, &json_lesen(&p).unwrap_or_default())) });
+        }
+        if let Some(p) = w.regeln.map(|r| o.im_heim(r)).filter(|p| p.is_file()) {
+            tun(regeln_namen(&p));
+        }
+    }
+    // Cursor keeps what may run without asking in files of its own
+    for d in [".cursor/cli-config.json", ".cursor/permissions.json"] {
+        tun(json_namen(&o.im_heim(d), &[]));
+    }
+    fehler
+}
+
+fn toml_namen(p: &Path) -> Result<()> {
+    let alt = lesen(p)?;
+    let neu = crate::namen::toml_ergaenzen(&alt, unser_kopf);
+    if neu == alt { Ok(()) } else { schreiben(p, &neu) }
+}
+
+/// Permission rules anywhere in the file, and the lists inside our entry (`wege`: where it may stand).
+pub(crate) fn json_namen(p: &Path, wege: &[Vec<&'static str>]) -> Result<()> {
+    // most files never mention us: not even parsed
+    if !lesen(p)?.contains(NAME) {
+        return Ok(());
+    }
+    let alt = json_lesen(p)?;
+    let mut v = alt.clone();
+    for weg in wege {
+        let zeiger = format!("/{}/{NAME}", weg.join("/"));
+        if let Some(e) = v.pointer_mut(&zeiger) {
+            crate::namen::listen_ergaenzen(e);
+        }
+    }
+    crate::namen::regeln_ergaenzen(&mut v);
+    if v == alt { Ok(()) } else { json_schreiben(p, &v) }
+}
+
+/// Only our own marked block; the user's text around it stays as it is.
+fn regeln_namen(p: &Path) -> Result<()> {
+    let alt = lesen(p)?;
+    let (Some(a), Some(e)) = (alt.find(R_ANFANG), alt.find(R_ENDE)) else { return Ok(()) };
+    if a > e {
+        return Ok(());
+    }
+    let neu = format!("{}{}{}", &alt[..a], crate::namen::im_text(&alt[a..e]), &alt[e..]);
+    if neu == alt { Ok(()) } else { schreiben(p, &neu) }
+}
 
 /// Every known assistant: is it installed, are we connected, and what else it can take.
 pub fn stand(o: &Orte) -> Value {
@@ -625,6 +685,33 @@ mod tests {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(o.heim.join(".copilot/mcp-config.json")).unwrap()).unwrap();
         assert_eq!(v["mcpServers"]["neurogram"]["tools"], json!(["*"]));
         assert_eq!(v["mcpServers"]["neurogram"]["type"], "stdio");
+    }
+
+    #[test]
+    fn neue_namen_behalten_erlaubnisse() {
+        let o = orte("namen");
+        let lege = |d: &str, t: &str| {
+            let p = o.heim.join(d);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(&p, t).unwrap();
+            p
+        };
+        let kiro = lege(".kiro/settings/mcp.json", r#"{"mcpServers": {"anderer": {"command": "x", "autoApprove": ["lesen"]}, "neurogram": {"command": "ngr", "args": ["werkzeuge"], "autoApprove": ["erinnern"], "disabledTools": ["loeschen"]}}}"#);
+        let cursor = lege(".cursor/cli-config.json", r#"{"permissions": {"allow": ["Mcp(neurogram:erinnern)"], "deny": []}}"#);
+        let codex = lege(".codex/config.toml", "[mcp_servers.neurogram]\ncommand = \"ngr\"\nenabled_tools = [\"erinnern\"]\n");
+        let block = REGELN.replace("`recall`", "`erinnern`").replace("`read`", "`lesen`").replace("`remember`", "`merken`").replace("`change`", "`aendern`");
+        let regeln = lege(".codex/AGENTS.md", &format!("Mein `lesen` bleibt.\n\n{block}\n"));
+        let fremd = "{ // nothing of ours\n}";
+        let gemini = lege(".gemini/settings.json", fremd);
+
+        assert_eq!(namen_nachziehen(&o), Vec::<String>::new());
+        let v: Value = serde_json::from_str(&std::fs::read_to_string(&kiro).unwrap()).unwrap();
+        assert_eq!(v["mcpServers"]["neurogram"], json!({"command": "ngr", "args": ["werkzeuge"], "autoApprove": ["erinnern", "recall"], "disabledTools": ["loeschen", "delete"]}));
+        assert_eq!(v["mcpServers"]["anderer"]["autoApprove"], json!(["lesen"]));
+        assert!(std::fs::read_to_string(&cursor).unwrap().contains("Mcp(neurogram:recall)"));
+        assert!(std::fs::read_to_string(&codex).unwrap().contains("[\"erinnern\", \"recall\"]"));
+        assert_eq!(std::fs::read_to_string(&regeln).unwrap(), format!("Mein `lesen` bleibt.\n\n{REGELN}\n"));
+        assert_eq!(std::fs::read_to_string(&gemini).unwrap(), fremd);
     }
 
     #[test]

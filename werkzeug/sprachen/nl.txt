@@ -131,9 +131,9 @@
 131	vanaf {0} woorden
 132	Als de AI zelf opzoekt
 133	Treffers per zoekopdracht
-134	Zo veel passages levert het hulpmiddel ‘erinnern’ als de AI geen aantal noemt.
+134	Zo veel passages levert het hulpmiddel ‘recall’ als de AI geen aantal noemt.
 135	Lengte per treffer
-136	De AI kan elke passage met ‘lesen’ helemaal ophalen. Korte fragmenten zijn meestal genoeg.
+136	De AI kan elke passage met ‘read’ helemaal ophalen. Korte fragmenten zijn meestal genoeg.
 137	Hoe er gezocht wordt
 138	Betekenis of woordelijk
 139	Woordelijk treft exacte begrippen zoals namen en nummers. Betekenis vindt ook andere formuleringen.
@@ -283,7 +283,15 @@
 283	De notitiemap wordt niet meer gesynchroniseerd. Hij blijft ongewijzigd staan.
 284	Overstappen kost niets en kan worden teruggedraaid. Vooraf wordt uitgelegd wat er gebeurt.
 285	De dienst reageert niet:
+286	{0} gekozen · {1} bij elk begin van een sessie
 287	niets gekozen
+288	CLAUDE.md vervangen
+289	Je hebt geen CLAUDE.md. Er wordt niets aangemaakt.
+290	Is al de korte instructie van Neurogram.
+291	Er is al een CLAUDE.md.old. Ruim die eerst op, dan werkt deze stap.
+292	Je huidige instructie wordt hernoemd naar CLAUDE.md.old. In de plaats komt een korte Engelse, die Claude alleen nog vertelt hoe het Neurogram gebruikt.
+293	Wat moet Claude altijd blijven weten?
+294	Dit stond tot nu toe in je CLAUDE.md. Aangevinkte regels komen in de kern en blijven in elke sessie gelden. Regels over de notitiemap heb je niet meer nodig.
 295	Nu overstappen
 296	Annuleren
 297	Tot nu toe zijn je Markdown-bestanden het origineel en is het kennisbestand alleen hun zoekregister. Na het overstappen is het omgekeerd.
@@ -292,7 +300,7 @@
 300	2. Het kennisbestand wordt het origineel
 301	De map wordt vanaf dan niet meer gelezen. Hij blijft ongewijzigd staan; wat je daar nog wijzigt, komt niet meer aan.
 302	3. Claude werkt rechtstreeks in de database
-303	Met de hulpmiddelen merken, aendern en loeschen. Dat bespaart tokens: Claude hoeft geen hele bestanden meer te lezen en terug te schrijven.
+303	Met de hulpmiddelen remember, change en delete. Dat bespaart tokens: Claude hoeft geen hele bestanden meer te lezen en terug te schrijven.
 304	4. Alles blijft terug te draaien
 305	Elke wijziging staat onder ‘Geleerd’ en kan afzonderlijk worden teruggedraaid. ‘Als Markdown exporteren’ maakt er op elk moment weer bestanden van, en de weg terug naar de map blijft open.
 306	{0} oudere notities hebben nog geen volledige tekst. De laatste synchronisatie haalt die op.
@@ -460,8 +468,18 @@
 468	‘{0}’ overgenomen
 469	Map met tokenizer.json en een ONNX-netwerk, ook zoals hij van Hugging Face komt.
 470	Modellenmap
+471	Toont op alle pagina’s extra waarden om fijn af te stellen. De standaardwaarden passen voor de meesten.
 472	Claude Code is op deze pc niet gevonden. De instellingen werken zodra het geïnstalleerd is.
 473	Met Claude Code verbinden
+474	Zet Neurogram in de gebruikersinstellingen van Claude Code. Uitschakelen verwijdert het item weer.
+475	Voordat de AI je bericht leest, zoekt Neurogram passende passages en legt ze erbij.
+476	Alleen zekere treffers komen als tekst, zwakkere als één titelregel. In één sessie komt niets dubbel. De AI haalt zo nodig meer op.
+477	De belangrijkste vaste feiten over jou (pagina ‘Kern’). De AI krijgt ze één keer, wanneer een sessie start.
+478	Hulpmiddelen voor de AI
+479	De AI kan zelf opzoeken
+480	, meer tekst ophalen
+481	en iets onthouden
+482	altijd erbij
 483	Uit
 484	AI {0} min. rustig
 485	Claude Haiku leest de chat
@@ -554,12 +572,35 @@
 572	Taal
 573	Zoals het systeem ({0})
 574	Welkom
+575	Een geheugen voor je AI-tools
+576	Neurogram onthoudt je kennis en geeft je AI bij elke vraag de passende passages.
 577	Jouw kennis
 578	Notities, oude chats
+579	ordent, verbindt, vindt
+580	Claude Code, Codex, Gemini …
+581	krijgen alleen wat past
+582	Lokaal
+583	Alles blijft op deze pc
+584	Kennis lezen zoals in Obsidian
+585	Zien hoe ze groeit
+586	Kennis
+587	Waar komt de kennis vandaan?
+588	Neurogram leest alleen. Je bestanden blijven ongewijzigd.
+589	Niets gekozen? Dan start Neurogram leeg en vult het zich via je AI.
 590	Zoekmodel
+591	Waarmee moet er gezocht worden?
+592	Het zoekmodel rekent elk fragment één keer om in getallen. Later altijd te wisselen, ook voor een eigen model.
+593	Wat krijgt de AI?
+594	Meer herinneringen geven een beter overzicht, maar kosten tokens.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build en andere verbind je daarna onder ‘AI-tools’. Ze delen allemaal hetzelfde geheugen.
 596	Leren
+597	Moet Neurogram zelf bijleren?
+598	Daarvoor is een schrijver nodig die tekst begrijpt. Zonder schrijver blijft alles zoals ingelezen.
 599	Overzicht
 600	Dit gebeurt er nu
+601	Met ‘Instellen’ gaat het van start. Het venster mag daarna dicht, het loopt op de achtergrond door.
+602	Wordt ingesteld
+603	Je kunt het venster sluiten. Neurogram werkt verder in het systeemvak rechtsonder.
 604	Zoekmodel {0} {1}
 605	controleren
 606	downloaden
@@ -578,9 +619,14 @@
 619	Zodat Neurogram op betekenis kan zoeken, niet alleen op woorden.
 620	Claude Code verbinden
 621	Claude krijgt vanaf nu passende herinneringen.
+622	Achtergronddienst starten
+623	Laadt het zoekmodel en houdt het klaar.
+624	Kennis inlezen en begrijpen
+625	Notities en chats worden in fragmenten verdeeld en één keer omgerekend. Duurt de eerste keer het langst.
 626	Versie
 627	Aan de slag
 628	Verder
+629	Verder op de achtergrond
 630	zonder model
 631	Wacht op de achtergronddienst …
 632	Bezig …
@@ -591,6 +637,7 @@
 637	Overzicht
 638	Bronnen
 639	Zoeken
+640	Programma
 641	Live-achtergrond
 642	Algemeen
 643	Rekent elk fragment één keer om in getallen, zodat het zoeken betekenis begrijpt. Gedownload wordt pas wat je kiest; bij een wissel wordt één keer opnieuw omgerekend.
@@ -821,6 +868,7 @@
 871	De toegangssleutel voor de server ontbreekt. Vul hem opnieuw in bij de instellingen.
 872	De server is niet bereikbaar ({0}).
 873	De server antwoordt met fout {0}. Klopt het adres?
+874	Er is al een CLAUDE.md.old. Bekijk die eerst en ruim hem op: {0}
 875	ingelezen
 876	AI-tools
 877	Processor
@@ -852,6 +900,8 @@
 903	Nu vrijgeven
 904	Het geheugen is vrij. De volgende vraag laadt het model weer.
 905	Geheugen
+906	Zijbalk uitklappen
+907	Zijbalk inklappen
 908	Uiterlijk
 909	Donker, licht of zoals je systeem. Geldt voor alle vensters.
 910	Donker
@@ -1004,6 +1054,23 @@
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
 1060	Geavanceerd
+1201	Grafisch geheugen
+1202	Neurogram gebruikt nu niets.
+1203	Neurogram gebruikt {0}.
+1204	Ruimte gemaakt voor {0}.
+1205	Melding tijdens het gamen
+1206	Verschijnt één keer kort als je een game start terwijl Claude of een ander AI-hulpmiddel nog open is.
+1207	{0} draait nog op de achtergrond.
+1208	Neurogram houdt daarvoor {0} grafisch geheugen gereed.
+1209	Als de AI iets vraagt, neemt Neurogram kort weer grafisch geheugen in gebruik.
+1210	Niet meer tonen
+1211	Je speelt nu {0}
+1212	Wachten tot de AI klaar is
+1213	Toch vrijgeven
+1214	Je AI werkt nu met Neurogram
+1215	Je kunt het grafisch geheugen toch vrijgeven, er gaat niets verloren. Bij de volgende vraag van de AI laadt Neurogram het zoekmodel wel opnieuw: dat antwoord duurt een paar seconden langer en het geheugen is weer in gebruik.
+1216	Als je wacht, geeft Neurogram het vanzelf vrij zodra de AI {0} minuten niets heeft gevraagd.
+1217	Komt vrij zodra de AI rust.
 2001	Wanneer loopt mijn back-up?
 2002	Computer
 2003	Back-up: elke dag om 3 uur naar de externe schijf.
@@ -1151,67 +1218,6 @@
 4041	Wat er wordt geleerd
 4042	‘Leren’ verzamelt nieuwe kennis. De ‘Kern’ is iets anders: die geeft je AI daarvan het belangrijkste mee aan het begin van elke sessie.
 4043	Elke run afzonderlijk
-286	{0} gekozen · {1} bij elk begin van een sessie
-288	CLAUDE.md vervangen
-289	Je hebt geen CLAUDE.md. Er wordt niets aangemaakt.
-290	Is al de korte instructie van Neurogram.
-291	Er is al een CLAUDE.md.old. Ruim die eerst op, dan werkt deze stap.
-292	Je huidige instructie wordt hernoemd naar CLAUDE.md.old. In de plaats komt een korte Engelse, die Claude alleen nog vertelt hoe het Neurogram gebruikt.
-293	Wat moet Claude altijd blijven weten?
-294	Dit stond tot nu toe in je CLAUDE.md. Aangevinkte regels komen in de kern en blijven in elke sessie gelden. Regels over de notitiemap heb je niet meer nodig.
-471	Toont op alle pagina’s extra waarden om fijn af te stellen. De standaardwaarden passen voor de meesten.
-474	Zet Neurogram in de gebruikersinstellingen van Claude Code. Uitschakelen verwijdert het item weer.
-475	Voordat de AI je bericht leest, zoekt Neurogram passende passages en legt ze erbij.
-476	Alleen zekere treffers komen als tekst, zwakkere als één titelregel. In één sessie komt niets dubbel. De AI haalt zo nodig meer op.
-477	De belangrijkste vaste feiten over jou (pagina ‘Kern’). De AI krijgt ze één keer, wanneer een sessie start.
-478	Hulpmiddelen voor de AI
-479	De AI kan zelf opzoeken
-480	, meer tekst ophalen
-481	en iets onthouden
-482	altijd erbij
-575	Een geheugen voor je AI-tools
-576	Neurogram onthoudt je kennis en geeft je AI bij elke vraag de passende passages.
-579	ordent, verbindt, vindt
-580	Claude Code, Codex, Gemini …
-581	krijgen alleen wat past
-582	Lokaal
-583	Alles blijft op deze pc
-584	Kennis lezen zoals in Obsidian
-585	Zien hoe ze groeit
-586	Kennis
-587	Waar komt de kennis vandaan?
-588	Neurogram leest alleen. Je bestanden blijven ongewijzigd.
-589	Niets gekozen? Dan start Neurogram leeg en vult het zich via je AI.
-591	Waarmee moet er gezocht worden?
-592	Het zoekmodel rekent elk fragment één keer om in getallen. Later altijd te wisselen, ook voor een eigen model.
-593	Wat krijgt de AI?
-594	Meer herinneringen geven een beter overzicht, maar kosten tokens.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build en andere verbind je daarna onder ‘AI-tools’. Ze delen allemaal hetzelfde geheugen.
-597	Moet Neurogram zelf bijleren?
-598	Daarvoor is een schrijver nodig die tekst begrijpt. Zonder schrijver blijft alles zoals ingelezen.
-601	Met ‘Instellen’ gaat het van start. Het venster mag daarna dicht, het loopt op de achtergrond door.
-602	Wordt ingesteld
-603	Je kunt het venster sluiten. Neurogram werkt verder in het systeemvak rechtsonder.
-622	Achtergronddienst starten
-623	Laadt het zoekmodel en houdt het klaar.
-624	Kennis inlezen en begrijpen
-625	Notities en chats worden in fragmenten verdeeld en één keer omgerekend. Duurt de eerste keer het langst.
-629	Verder op de achtergrond
-640	Programma
-874	Er is al een CLAUDE.md.old. Bekijk die eerst en ruim hem op: {0}
-906	Zijbalk uitklappen
-907	Zijbalk inklappen
-1201	Grafisch geheugen
-1202	Neurogram gebruikt nu niets.
-1203	Neurogram gebruikt {0}.
-1204	Ruimte gemaakt voor {0}.
-1205	Melding tijdens het gamen
-1206	Verschijnt één keer kort als je een game start terwijl Claude of een ander AI-hulpmiddel nog open is.
-1207	{0} draait nog op de achtergrond.
-1208	Neurogram houdt daarvoor {0} grafisch geheugen gereed.
-1209	Als de AI iets vraagt, neemt Neurogram kort weer grafisch geheugen in gebruik.
-1210	Niet meer tonen
-1211	Je speelt nu {0}
 5001	Op deze computer
 5002	Leermodel
 5003	Draait op deze computer, zonder Claude-tokens. Je chats verlaten hem niet. Het gebruikt alleen geheugen terwijl het leert.
@@ -1229,9 +1235,3 @@
 5016	Het leermodel mist ‘Microsoft Visual C++ Redistributable’ (x64). Het is gratis bij Microsoft.
 5017	Het leermodel antwoordt niet: {0}
 5018	Het leren is onderbroken om geheugen vrij te maken.
-1212	Wachten tot de AI klaar is
-1213	Toch vrijgeven
-1214	Je AI werkt nu met Neurogram
-1215	Je kunt het grafisch geheugen toch vrijgeven, er gaat niets verloren. Bij de volgende vraag van de AI laadt Neurogram het zoekmodel wel opnieuw: dat antwoord duurt een paar seconden langer en het geheugen is weer in gebruik.
-1216	Als je wacht, geeft Neurogram het vanzelf vrij zodra de AI {0} minuten niets heeft gevraagd.
-1217	Komt vrij zodra de AI rust.

@@ -58,7 +58,7 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
 | **Server** (optional) | Linux, macOS, Docker, Raspberry Pi 5, Windows | One memory on the network: for your own devices or as shared knowledge for a team |
 
 > [!NOTE]
-> The interface is available in 27 languages. Tool and command names (`erinnern`, `ngr verbinden`, …) are German everywhere; this page explains each one where it appears.
+> The interface is available in 27 languages. The names of the MCP tools are English in every language. Commands (`ngr verbinden`, …) are German; this page explains each one where it appears.
 
 ## A look inside
 
@@ -150,7 +150,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 - **Keeps running:** If the graphics card loses the models (driver update, sleep), the service reloads them itself, on the processor if necessary.
 - **Known values first:** If the message asks for the address, number or version of a known thing, the value is the first line.
 - **Selectable search models:** A catalogue with models from several vendors for weak and strong machines, plus any OpenAI-compatible interface (Ollama, LM Studio, NVIDIA, Mistral, OpenAI and others). See [Search models](#search-models).
-- **MCP tools:** `erinnern` (recall), `lesen` (read a hit or a whole note by its name, also just the outline of a long note), `merken` (remember), `aendern` (change), `loeschen` (delete), `bauteil` (component), `verbindungen` (connections), `neu_einlesen` (re-index).
+- **MCP tools:** `recall` (search), `read` (a hit or a whole note by its name, also just the outline of a long note), `remember`, `change`, `delete`, `facts` (what is known about a device or a value), `connections`, `reindex`. Up to 0.6.6 they had German names (`erinnern`, `lesen`, `merken`, `aendern`, `loeschen`, `bauteil`, `verbindungen`, `neu_einlesen`); calls with those still work.
 
 **Knowledge**
 
@@ -242,7 +242,7 @@ Under *Settings → AI tools* Neurogram shows which tools it finds on the machin
 | VS Code (own file), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | yes | – | the respective MCP file |
 | Any other tool with MCP | yes | – | entry to copy in the app, or with `ngr verbinden` |
 
-Without automatic recall the AI looks things up itself (`erinnern`). For Codex and Gemini CLI, Neurogram can add a short, marked hint to `AGENTS.md` or `GEMINI.md`.
+Without automatic recall the AI looks things up itself (`recall`). For Codex and Gemini CLI, Neurogram can add a short, marked hint to `AGENTS.md` or `GEMINI.md`.
 
 The connection is tested with Claude Code. The other tools are connected according to their documentation (as of December 2026) and have not yet been tried on real installations; feedback is welcome.
 
@@ -395,7 +395,7 @@ By default the notes folder is the original and Neurogram only reads. Under *Set
 | | Notes folder (default) | Database |
 |---|---|---|
 | Original | the Markdown files | the knowledge file `.ng` |
-| Claude writes | only its own notes | every note, directly and precisely (`aendern`) |
+| Claude writes | only its own notes | every note, directly and precisely (`change`) |
 | Tokens when writing | read and write the whole file | only the changed passage |
 | Markdown files | are indexed continuously | stay untouched and are no longer read |
 
@@ -430,7 +430,7 @@ ngr beenden                          stop the service and the windows
 
 | Figure | 0.2 | 0.6.6 |
 |---|---|---|
-| Tokens per search with `erinnern` | 300 on average (166–416) | 521 on average (347–739) |
+| Tokens per search with `recall` | 300 on average (166–416) | 521 on average (347–739) |
 | Hits with text per search (default) | 3 | 5, plus up to 3 short ones |
 | Exact answer in the text handed over, 20 questions | 14 / 20 | 19 / 20 |
 | The same without a search model (keyword search only) | 13 / 20 | 14 / 20 |
