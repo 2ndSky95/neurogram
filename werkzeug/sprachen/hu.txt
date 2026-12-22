@@ -284,15 +284,7 @@
 283	A jegyzetmappa már nem szinkronizálódik. Változatlanul ott van.
 284	A váltás semmibe sem kerül, és visszavonható. Előbb elmagyarázzuk, mi történik.
 285	A szolgáltatás nem válaszol:
-286	{0} kiválasztva · {1} minden munkamenet elején
 287	semmi sincs kiválasztva
-288	A CLAUDE.md cseréje
-289	Nincs CLAUDE.md fájlod. Semmi sem jön létre.
-290	Ez már a Neurogram rövid utasítása.
-291	Már létezik CLAUDE.md.old. Előbb tedd félre, utána megy ez a lépés.
-292	Az eddigi utasításod átnevezésre kerül: CLAUDE.md.old. A helyére egy rövid angol nyelvű kerül, amely már csak azt mondja meg Claude-nak, hogyan használja a Neurogramot.
-293	Mit tudjon Claude továbbra is mindig?
-294	Ez állt eddig a CLAUDE.md fájlodban. A bejelölt sorok a magba kerülnek, és minden munkamenetben érvényesek maradnak. A jegyzetmappára vonatkozó szabályokra már nincs szükséged.
 295	Váltás most
 296	Mégse
 297	Eddig a Markdown-fájljaid az eredeti, a tudásfájl pedig csak a keresőindexük. A váltás után fordítva lesz.
@@ -472,15 +464,6 @@
 471	Minden oldalon további értékeket mutat a finomhangoláshoz. Az alapértékek a legtöbbeknek megfelelnek.
 472	A Claude Code nem található ezen a PC-n. A beállítások akkor lépnek életbe, amint telepítve van.
 473	Összekapcsolás a Claude Code-dal
-474	Bejegyzi a Neurogramot a Claude Code felhasználói beállításaiba. Kikapcsoláskor a bejegyzés eltűnik.
-475	Mielőtt az MI elolvassa az üzenetedet, a Neurogram illő helyeket keres, és mellé teszi őket.
-476	Csak a biztos találatok jönnek szövegként, a gyengébbek címsorként. Egy munkameneten belül semmi sem jön kétszer. Az MI szükség esetén többet kér le.
-477	A legfontosabb állandó tények rólad („Mag” oldal). Az MI egyszer kapja meg őket, amikor a munkamenet indul.
-478	Eszközök az MI-nek
-479	Az MI maga is kereshet
-480	, több szöveget kérhet le
-481	és megjegyezhet valamit
-482	mindig benne van
 483	Ki
 484	Az MI {0} perce nyugodt
 485	A Claude Haiku olvassa a csevegést
@@ -573,35 +556,13 @@
 572	Nyelv
 573	Mint a rendszer ({0})
 574	Üdvözlünk
-575	Emlékezet az MI-eszközeidnek
-576	A Neurogram megjegyzi a tudásodat, és minden kérdésnél átadja az MI-dnek az illő helyeket.
 577	A te tudásod
 578	Jegyzetek, régi csevegések
-579	rendez, összeköt, megtalál
-580	Claude Code, Codex, Gemini …
-581	csak azt kapják, ami illik
-582	Helyben
-583	Minden ezen a PC-n marad
-584	Tudás olvasása, mint az Obsidianban
-585	Nézd, hogyan nő
 586	Tudás
-587	Honnan jön a tudás?
-588	A Neurogram csak olvas. A fájljaid változatlanok maradnak.
-589	Semmit sem választottál? Akkor a Neurogram üresen indul, és az MI-den keresztül telik meg.
 590	Keresőmodell
-591	Mivel történjen a keresés?
-592	A keresőmodell minden szakaszt egyszer számokká alakít. Később bármikor lecserélhető, sajátra is.
-593	Mit kap az MI?
-594	A több emlék jobb áttekintést ad, de tokenbe kerül.
-595	A Codexet, a Gemini CLI-t, a Cursort, az Antigravityt, a Grok Buildet és másokat utána az „MI-eszközök” alatt kapcsolod össze. Mind ugyanazon az emlékezeten osztozik.
 596	Tanulás
-597	Tanuljon a Neurogram magától?
-598	Ehhez egy írnok kell, aki érti a szöveget. Írnok nélkül minden úgy marad, ahogy beolvasásra került.
 599	Áttekintés
 600	Ez történik most
-601	A „Beállítás” indítja el. Utána az ablak bezárható, a háttérben megy tovább.
-602	Beállítás folyamatban
-603	Bezárhatod az ablakot. A Neurogram tovább dolgozik az értesítési területen, jobbra lent.
 604	Keresőmodell {0}: {1}
 605	ellenőrzés
 606	letöltés
@@ -620,14 +581,9 @@
 619	Hogy a Neurogram jelentés szerint tudjon keresni, ne csak szavak szerint.
 620	A Claude Code összekapcsolása
 621	Claude mostantól megkapja az illő emlékeket.
-622	Háttérszolgáltatás indítása
-623	Betölti a keresőmodellt, és készenlétben tartja.
-624	Tudás beolvasása és megértése
-625	A jegyzetek és csevegések szakaszokra bomlanak, és egyszer átszámolásra kerülnek. Első alkalommal tart a legtovább.
 626	Verzió
 627	Vágjunk bele
 628	Tovább
-629	Folytatás a háttérben
 630	modell nélkül
 631	Várakozás a háttérszolgáltatásra …
 632	Folyamatban …
@@ -869,7 +825,6 @@
 871	Hiányzik a szerver hozzáférési kulcsa. Add meg újra a beállításokban.
 872	A szerver nem érhető el ({0}).
 873	A szerver {0} hibával válaszol. Jó a cím?
-874	Már létezik CLAUDE.md.old. Előbb nézd meg, és tedd félre: {0}
 875	beolvasva
 876	MI-eszközök
 877	Processzor
@@ -901,8 +856,6 @@
 903	Felszabadítás most
 904	A memória szabad. A következő kérdés újra betölti a modellt.
 905	Memória
-906	Oldalsáv kinyitása
-907	Oldalsáv összecsukása
 908	Megjelenés
 909	Sötét, világos vagy mint a rendszered. Minden ablakra érvényes.
 910	Sötét
@@ -1054,3 +1007,106 @@
 1057	a tudásfájlban
 1058	Oldalsáv kibontása: az oldalak nevének mutatása
 1059	Oldalsáv összecsukása: csak az ikonok mutatása
+2001	Mikor fut a biztonsági mentésem?
+2002	Számítógép
+2003	Biztonsági mentés: minden nap 3 órakor a külső lemezre.
+2004	Nem tudom. Mikorra állítottad be?
+2005	Minden nap 3 órakor, a külső lemezedre.
+2006	Mit vegyek Miának a születésnapjára?
+2007	Ajándékötletek
+2008	Mia egy távcsövet szeretne.
+2009	Mit szeret Mia?
+2010	Egy távcsövet. Benne van az ajándékötleteid között.
+2011	Milyen színt akartunk a weboldalra?
+2012	Weboldal
+2013	Eldöntve: sötétkék, nem zöld.
+2014	Ezt nem tudhatom. Milyen szín volt?
+2015	Sötétkéket. Zöldet nem akartatok.
+2016	Neurogram nélkül
+2017	Neurogrammal
+2018	Megtalálva a jegyzetedben: „{0}”
+2019	Illik a gépedhez
+2020	Érti, mire gondolsz: ha az „autó” szóra keresel, a „kocsi” is meglesz.
+2021	Kicsi és takarékos
+2022	Ez is érti, mire gondolsz, de gyakrabban téved. Kevés memória kell neki.
+2023	Csak azonos szavak
+2024	Csak azokat a helyeket találja meg, ahol pontosan a te szavaid állnak. Szinte semmi sem kell neki.
+2025	A saját választásod
+2026	Az alábbi listából választva.
+2027	egyszeri letöltés: {0}
+2028	{0} memóriát foglal
+2029	Nincs mit letölteni
+2030	Minden modell megtekintése (hozzáértőknek)
+2031	A Neurogram magától bejegyzi magát oda. Kikapcsoláskor a bejegyzés eltűnik.
+2032	Mennyi tudást kapjon az MI minden üzenethez?
+2033	A token az az egység, amellyel az MI-szolgáltatások a fogyasztást mérik. Több tudás több fogyasztást jelent.
+2034	Ha azt mondod az MI-nek: „mostantól röviden válaszolj”, a Neurogram megjegyzi a mondatot, és legközelebb emlékezteti rá.
+2035	Codexet, Gemini CLI-t, Cursort vagy más programot használsz? Azt a beállítás után itt kapcsolod össze: „{0}”.
+2036	A videokártya memóriája
+2037	Memória (RAM)
+2038	szinte semmi
+2039	kb. {0} / {1}
+2040	kb. {0}
+2041	Csak amíg a keresőmodell be van töltve.
+2042	Nem választottál keresőmodellt.
+2043	Egyszer kell letölteni
+2044	semmi
+2045	Utána a keresés internet nélkül is működik.
+2046	Minden szükséges már megvan.
+2047	Az első beolvasáskor
+2048	sok munka
+2049	A géped közben hangosabb és lassabb lehet. Utána a Neurogram már csak az újdonságokat nézi.
+2050	A keresőmodell készenlétben tartása
+2051	Szükség esetén: csak akkor töltődik be, ha az MI-programod nyitva van vagy kérdez valamit, és 15 perc nyugalom után kikerül a memóriából. Az első válasz ilyenkor pár másodperccel tovább tart.
+2052	Szükség esetén
+2053	Ha egy játék teljes képernyőn fut, és az MI nem kérdez semmit, a Neurogram pár perc után felszabadítja a memóriát.
+2054	Kikapcsolva a Neurogram csak akkor indul el, ha megnyitod, vagy kérdezel valamit az összekapcsolt MI-től. Az első válasza ilyenkor még emlékek nélkül jöhet.
+2055	A segítő indítása a háttérben
+2056	Keres az MI-dnek, akkor is, ha ez az ablak be van zárva.
+2057	A tudásod beolvasása
+2058	Első alkalommal tart a legtovább. Nem kell megvárnod.
+2059	{0} % beolvasva
+2060	A tudásod beolvasása még tart ({0}). Addig az MI nem talál meg mindent.
+2061	Jegyezd meg: cukor nélkül iszom a kávét.
+2062	Mit tudsz már a projektjeimről?
+2063	Kérdezd az MI-det
+2064	Indítsd újra a Claude Code-ot, és írd be például:
+2065	Kapcsold össze az MI-det
+2066	Nyisd meg a Neurogramot, és kapcsold be a programodat itt: „{0}”. Addig egyetlen MI sem kap semmit.
+2067	Böngéssz a tudásodban
+2068	Az Olvasó mindent megmutat, amit a Neurogram ismer. A grafikon azt mutatja, hogyan függ össze.
+2069	Így kapcsolod ki a Neurogramot
+2071	Ha bezárod az ablakot, a Neurogram tovább fut. Teljes kikapcsolás: kattints jobb gombbal az óra melletti ikonra, majd erre: „{0}”.
+2072	Ha ezután kérdezel valamit az összekapcsolt MI-től, a segítő magától újraindul.
+2073	Az MI-d felejt. A Neurogram emlékezteti.
+2074	A Neurogram memória az olyan MI-programoknak, mint a Claude Code, a Codex vagy a Gemini. Minden kérdéshez megkeresi a megfelelő részeket a jegyzeteidben és a korábbi beszélgetéseidben, és átadja őket az MI-nek.
+2075	megkeresi a megfelelő részeket
+2076	Az MI-d
+2077	a te tudásoddal válaszol
+2078	Nálad marad
+2079	A tudásod ezen a gépen van. Az MI-d csak a megfelelő részeket kapja meg.
+2080	Semmit sem módosít
+2081	A jegyzeteidet és csevegéseidet csak olvassa.
+2082	Nincs kockázat
+2083	Minden, amit itt választasz, később módosítható.
+2084	Így segít neked
+2085	Mi változik számodra?
+2086	Koppints egy kérdésre, és hasonlítsd össze a válaszokat. Ezek csak példák.
+2087	Mit olvashat a Neurogram?
+2088	Válaszd ki, honnan jöjjön a tudás. A Neurogram csak olvas, és egyetlen fájlt sem módosít.
+2089	Nincsenek jegyzeteid? Nem gond. Hagyj mindent üresen, és a Neurogram mostantól megjegyzi, amit az MI-dre bízol.
+2090	Milyen jól keressen a Neurogram?
+2091	A kereséshez a Neurogram egy kis MI-modellt használ, amely a saját gépeden fut. Bizonytalan vagy? Válaszd az ajánlottat.
+2092	Mit kap az MI-d?
+2093	Úgy írsz, mint mindig. A Neurogram észrevétlenül hozzáteszi a megfelelő részeket.
+2094	Mi fut a gépeden?
+2095	Egy kis segítő dolgozik a háttérben, hogy az MI-d bármikor utánanézhessen valaminek. Erre van szüksége:
+2096	Eddig semmi sem változott. Csak ezzel indul el: „{0}”.
+2097	A Neurogram beállítása folyamatban
+2098	Bezárhatod az ablakot, a háttérben folytatódik.
+2099	Kezdjük
+2100	Kész! Így megy tovább
+2101	A Neurogram be van állítva. Három dolog, amit érdemes tudni:
+2102	Várj egy kicsit …
+2103	Újrapróbálás
+2104	A Neurogram megnyitása

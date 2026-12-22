@@ -180,13 +180,13 @@ const STUFEN = [
 const stufeAktiv = () => (STUFEN.find(([, , , e, s]) => Object.entries(e).every(([k, w]) => E[k] === w) && Object.entries(s).every(([k, w]) => E.suche[k] === w)) || [])[0];
 /** Rough cost of one message with these values, in tokens: texts, their headers, title lines. */
 const stufeKosten = (e, s) => tok(e.einblenden_anzahl * (e.einblenden_zeichen * (e.einblenden_sparsam ? 0.7 : 0.85) + 90) + (s.titel_mehr + (s.vermutet === "titel" || s.vermutet === "erster" ? 3 : 0)) * 60);
-function stufenWahl() {
+function stufenWahl(nachher = () => zeigeBereich("finden")) {
   const aktiv = stufeAktiv();
   const box = el("div.stufen");
   for (const [id, name, text, e, s] of STUFEN) {
     const b = el("button.stufe" + (aktiv === id ? ".an" : ""), {}, el("b", { text: name }), el("span", { text }),
       el("em", { text: T("bis {0} Stellen · höchstens ≈ {1} Token je Nachricht", e.einblenden_anzahl, zahl(Math.round(stufeKosten(e, s) / 50) * 50)) }));
-    b.onclick = () => { speichern({ ...e, suche: Object.assign({}, E.suche, s) }); zeigeBereich("finden"); };
+    b.onclick = () => { speichern({ ...e, suche: Object.assign({}, E.suche, s) }); nachher(); };
     box.append(b);
   }
   if (!aktiv) box.append(el("div.stufe.eigen.an", {}, el("b", { text: T("Eigene Werte") }), el("span", { text: T("Du hast selbst fein eingestellt.") }), el("em", { text: T("bis {0} Stellen · höchstens ≈ {1} Token je Nachricht", E.einblenden_anzahl, zahl(Math.round(stufeKosten(E, E.suche) / 50) * 50)) })));

@@ -2,6 +2,25 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### New
+
+**The first start is a tutorial**
+- Nine short steps in plain words, in all 27 languages: what Neurogram does, shown with an example to click through (the same question without and with Neurogram); what it may read; which search model suits this computer; what the AI gets; what runs in the background and what it takes; how to switch Neurogram off.
+- *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
+- After the setup a last page says what to try first, opens Reader and Graph, and shows how far the reading is.
+
+### Changed
+
+- The setup suggests three choices for the search instead of the whole catalogue, which is one click away. A computer too weak for BGE-M3 starts with a smaller model. The finer settings for the AI and for learning are only in the settings now, with the same defaults.
+- If the setup fails (for example without internet), it can be tried again or changed on the spot. Before, the window had to be reopened.
+
+### Fixed
+
+- The setup no longer starts over when its last button is pressed while the search model is still downloading.
+- A notes folder chosen during the setup shows its number of notes in the overview.
+
 ## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
 
 ### New

@@ -261,6 +261,7 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 
 1. Den Installer `Neurogram-Installer-x.y.z.exe` von der [aktuellen Version](https://github.com/2ndSky95/neurogram/releases/latest) herunterladen und ausführen.
 2. Der Assistent zeigt vorab alle Bestandteile mit Ort und Größe und führt durch die Einrichtung.
+3. Beim ersten Start erklärt ein Tutorial in neun kurzen Schritten, was Neurogram macht und was es deinen Rechner kostet, und richtet es nebenbei ein. Vor dem Klick auf „Einrichten“ wird nichts verändert.
 
 | Bestandteil | Speicherort |
 |---|---|
