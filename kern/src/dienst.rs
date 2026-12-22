@@ -128,6 +128,8 @@ impl Dienst {
         if g.is_none() {
             match Einbetter::fuer(&self.e) {
                 Ok(Some(e)) => {
+                    // it works again: an earlier failure is over
+                    *self.modell_fehler.lock().unwrap() = None;
                     *self.geraet_zuletzt.lock().unwrap() = e.geraet().to_string();
                     *g = Some(Arc::new(e));
                     *self.ruht.lock().unwrap() = None;
@@ -313,6 +315,7 @@ impl Dienst {
             "letzter_import": letzter,
             "fortschritt": *self.fortschritt.lock().unwrap(),
             "helfer": *self.helfer_text.lock().unwrap(),
+            "helfer_fehler": helfer::fehler(),
             "einblenden_ab": self.e.einblenden_ab,
         }))
     }
@@ -586,7 +589,11 @@ impl Dienst {
             "/server_pruefen" => {
                 // the window tests the address and token it is setting up
                 let s: pfade::Geteilt = serde_json::from_value(d["server"].clone())?;
-                crate::server::fragen(&s, "/status", &json!({}), Duration::from_secs(8))
+                let r = crate::server::fragen(&s, "/status", &json!({}), Duration::from_secs(8))?;
+                if self.geteilt().is_some_and(|g| g.adresse == s.adresse) {
+                    *self.geteilt_aus.lock().unwrap() = None; // it answers again
+                }
+                Ok(r)
             }
             "/aendern" => {
                 *self.claude_zuletzt.lock().unwrap() = Instant::now();
@@ -740,7 +747,11 @@ impl Dienst {
             }
             "/helfer" => {
                 let w = self.clone();
-                std::thread::spawn(move || helfer::ein_schritt(&w, true));
+                w.helfer_laeuft.store(true, Ordering::Relaxed);
+                std::thread::spawn(move || {
+                    helfer::ein_schritt(&w, true);
+                    w.helfer_laeuft.store(false, Ordering::Relaxed);
+                });
                 Ok(json!({"ok": true}))
             }
             "/karten" => {

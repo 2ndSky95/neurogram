@@ -93,17 +93,38 @@ fn status(d: &Dienst, t: &str) {
     *d.helfer_text.lock().unwrap() = t.to_string();
 }
 
+const NICHT_ANGEMELDET: &str = "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.";
+const KONTINGENT: &str = "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.";
+const NICHT_GEFUNDEN: &str = "Claude Code nicht gefunden";
+
+/// What kind of trouble a message of the writer is: the window offers the matching way out.
+fn fehler_art(text: &str) -> &'static str {
+    match text {
+        NICHT_ANGEMELDET => "anmelden",
+        KONTINGENT => "kontingent",
+        NICHT_GEFUNDEN => "fehlt",
+        t if t.starts_with("Das Sprachmodell unter") || t == "kein lokales Modell eingetragen" => "lokal",
+        _ => "sonst",
+    }
+}
+
 /// What the Claude program printed when it failed, as a message the user can act on.
 /// It reports some errors on its normal output and leaves the error channel empty.
 pub fn cli_fehler(aus: &[u8], fehler: &[u8]) -> String {
     let t = format!("{} {}", String::from_utf8_lossy(fehler).trim(), String::from_utf8_lossy(aus).trim());
     let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
     let klein = t.to_lowercase();
-    if klein.contains("not logged in") || klein.contains("/login") || klein.contains("oauth") || klein.contains("authentication") || klein.contains("invalid api key") {
-        return "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.".into();
+    let eins = |z: &[&str]| z.iter().any(|z| klein.contains(z));
+    // the limits come first: such a message may also name /login as a way to another account
+    if eins(&["usage limit", "rate limit", "limit reached", "you've hit your", "quota"]) {
+        return KONTINGENT.into();
     }
-    if klein.contains("usage limit") || klein.contains("rate limit") || klein.contains("limit reached") || klein.contains("quota") {
-        return "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.".into();
+    // passes by itself and says nothing about being signed in
+    if eins(&["temporary network issue", "is refreshing it"]) {
+        return "Claude Code konnte die Anmeldung gerade nicht prüfen. Neurogram versucht es später wieder.".into();
+    }
+    if eins(&["not logged in", "/login", "login expired", "login reached its time limit", "failed to authenticate", "oauth", "authentication", "invalid api key"]) {
+        return NICHT_ANGEMELDET.into();
     }
     if t.is_empty() {
         return "Claude Code hat ohne Meldung abgebrochen.".into();
@@ -115,7 +136,7 @@ pub fn cli_fehler(aus: &[u8], fehler: &[u8]) -> String {
 pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
     match art {
         "claude" => {
-            let cli = crate::claude::claude_cli().ok_or_else(|| anyhow!("Claude Code nicht gefunden"))?;
+            let cli = crate::claude::claude_cli().ok_or_else(|| anyhow!(NICHT_GEFUNDEN))?;
             let ordner = pfade::helfer_ordner();
             std::fs::create_dir_all(&ordner)?;
             let mut c = std::process::Command::new(cli);
@@ -331,8 +352,21 @@ struct Pause {
     bis: Option<std::time::Instant>,
     fehler: u32,
     text: String,
+    seit: Option<std::time::SystemTime>,
 }
-static PAUSE: std::sync::Mutex<Pause> = std::sync::Mutex::new(Pause { bis: None, fehler: 0, text: String::new() });
+static PAUSE: std::sync::Mutex<Pause> = std::sync::Mutex::new(Pause { bis: None, fehler: 0, text: String::new(), seit: None });
+
+/// The writer's trouble that still stands, until a step succeeds. The status line alone does not
+/// tell: it goes on to "waits until the AI is quiet" while nothing has been solved.
+pub fn fehler() -> Option<Value> {
+    let p = PAUSE.lock().unwrap();
+    (!p.text.is_empty()).then(|| json!({"text": p.text, "art": fehler_art(&p.text)}))
+}
+
+/// Signed in since the failure? Then waiting for hours would only keep an old message on show.
+fn neu_angemeldet(p: &Pause) -> bool {
+    p.text == NICHT_ANGEMELDET && p.seit.zip(crate::claude::anmeldung_zeit()).is_some_and(|(seit, neu)| neu > seit)
+}
 
 /// Minutes to wait after the n-th failure in a row.
 pub fn wartezeit_min(fehler: u32) -> u64 {
@@ -362,7 +396,10 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
         return;
     }
     if !sofort {
-        let p = PAUSE.lock().unwrap();
+        let mut p = PAUSE.lock().unwrap();
+        if neu_angemeldet(&p) {
+            *p = Pause { bis: None, fehler: 0, text: String::new(), seit: None };
+        }
         if let Some(bis) = p.bis.filter(|b| *b > std::time::Instant::now()) {
             let um = chrono::Local::now() + chrono::Duration::seconds(bis.duration_since(std::time::Instant::now()).as_secs() as i64);
             status(d, &format!("Fehler: {} Nächster Versuch um {} Uhr.", p.text, um.format("%H:%M")));
@@ -396,7 +433,7 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     let mut p = PAUSE.lock().unwrap();
     match erg {
         Ok(arbeit) => {
-            *p = Pause { bis: None, fehler: 0, text: String::new() };
+            *p = Pause { bis: None, fehler: 0, text: String::new(), seit: None };
             status(d, if arbeit { "Arbeitet" } else { "Alles aktuell" });
         }
         Err(f) => {
@@ -405,10 +442,14 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
             if p.text != text {
                 pfade::melden(&format!("Helfer: {text}"));
             }
-            p.fehler += 1;
+            // trying again by hand does not make the pauses longer
+            if !sofort || p.fehler == 0 {
+                p.fehler += 1;
+            }
             let min = wartezeit_min(p.fehler);
             p.bis = Some(std::time::Instant::now() + Duration::from_secs(60 * min));
             p.text = text.clone();
+            p.seit = Some(std::time::SystemTime::now());
             let um = chrono::Local::now() + chrono::Duration::minutes(min as i64);
             status(d, &format!("Fehler: {text} Nächster Versuch um {} Uhr.", um.format("%H:%M")));
         }
@@ -425,6 +466,20 @@ mod tests {
         let t = cli_fehler("Not logged in · Please run /login".as_bytes(), b"");
         assert!(t.contains("nicht angemeldet"), "{t}");
         assert!(t.contains("/login"));
+    }
+
+    #[test]
+    fn meldungen_werden_richtig_zugeordnet() {
+        let art = |t: &str| fehler_art(&cli_fehler(t.as_bytes(), b""));
+        for t in ["Not logged in · Please run /login", "Login expired · Please run /login", "Login reached its time limit · Please run /login", "API Error: 401 Invalid authentication credentials"] {
+            assert_eq!(art(t), "anmelden", "{t}");
+        }
+        // a used-up plan and a network hiccup are no reason to sign in again
+        for t in ["You've hit your session limit · resets 3pm · /login to switch accounts", "Usage limit reached"] {
+            assert_eq!(art(t), "kontingent", "{t}");
+        }
+        assert_eq!(art("Authentication error · This may be a temporary network issue"), "sonst");
+        assert_eq!(fehler_art("Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: x"), "lokal");
     }
 
     #[test]

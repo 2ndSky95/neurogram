@@ -1055,3 +1055,33 @@
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
 1060	Geavanceerd
+6001	De achtergronddienst draait niet
+6002	Zonder deze dienst krijgt je AI niets uit het geheugen en wordt er niets nieuws ingelezen.
+6003	Dienst starten
+6004	Het zoekmodel laadt niet
+6005	Tot die tijd zoekt Neurogram alleen op dezelfde woorden.
+6006	Downloaden
+6007	Opnieuw proberen
+6008	Bezig met proberen …
+6009	{0} is niet bereikbaar
+6010	Zoeken op deze pc gaat gewoon door. Controleer of de server draait en of het adres en de sleutel hieronder kloppen.
+6011	Opnieuw verbinden
+6012	Claude Code is niet aangemeld
+6013	Om te leren gebruikt Neurogram Claude Code op deze pc, en dat is niet aangemeld. De aanmelding in de Claude-app telt hiervoor niet. ‘Nu aanmelden’ opent je browser, daar bevestig je één keer.
+6014	Nu aanmelden
+6015	Wacht op de browser …
+6016	Claude-tegoed opgebruikt
+6017	Je hoeft niets te doen. Neurogram probeert het vanzelf opnieuw.
+6018	Claude Code is niet gevonden
+6019	Om te leren heeft Neurogram Claude Code op deze pc nodig. Installeer het, of zet het leren hieronder op ‘Uit’ of ‘Eigen model’.
+6020	Je taalmodel antwoordt niet
+6021	Controleer of het programma ervoor draait en of het adres en het model hieronder kloppen.
+6022	Het leren lukt op dit moment niet
+6023	Opgelost
+6024	De aanmelding staat al open in de browser.
+6025	Gaat vanzelf verder
+6026	Hier oplossen
+6027	De aanmelding is niet voltooid.
+6028	Claude Code is zonder melding gestopt.
+6029	Claude Code meldt
+6030	Claude Code kon de aanmelding zojuist niet controleren. Neurogram probeert het later opnieuw.

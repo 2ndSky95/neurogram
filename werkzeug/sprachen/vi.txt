@@ -1055,3 +1055,33 @@
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
 1060	Nâng cao
+6001	Dịch vụ nền không chạy
+6002	Không có nó, AI của bạn không nhận được gì từ bộ nhớ và không có gì mới được đọc vào.
+6003	Khởi động dịch vụ
+6004	Mô hình tìm kiếm không tải được
+6005	Cho đến lúc đó Neurogram chỉ tìm các từ giống hệt.
+6006	Tải xuống
+6007	Thử lại
+6008	Đang thử …
+6009	Không kết nối được với {0}
+6010	Tìm kiếm trên PC này vẫn hoạt động bình thường. Hãy kiểm tra xem máy chủ có đang chạy và địa chỉ cùng khóa bên dưới có đúng không.
+6011	Kết nối lại
+6012	Claude Code chưa đăng nhập
+6013	Để học, Neurogram dùng Claude Code trên PC này, và nó chưa đăng nhập. Đăng nhập trong ứng dụng Claude không tính cho việc này. “Đăng nhập ngay” mở trình duyệt, tại đó bạn xác nhận một lần.
+6014	Đăng nhập ngay
+6015	Đang chờ trình duyệt …
+6016	Đã hết hạn mức Claude
+6017	Bạn không cần làm gì. Neurogram sẽ tự thử lại.
+6018	Không tìm thấy Claude Code
+6019	Để học, Neurogram cần Claude Code trên PC này. Hãy cài đặt nó, hoặc đặt việc học bên dưới thành “Tắt” hoặc “Mô hình riêng”.
+6020	Mô hình ngôn ngữ của bạn không trả lời
+6021	Hãy kiểm tra xem chương trình của nó có đang chạy và địa chỉ cùng mô hình bên dưới có đúng không.
+6022	Việc học hiện không hoạt động
+6023	Đã khắc phục
+6024	Trang đăng nhập đã mở sẵn trong trình duyệt.
+6025	Tự tiếp tục
+6026	Khắc phục tại đây
+6027	Việc đăng nhập chưa hoàn tất.
+6028	Claude Code đã dừng mà không có thông báo.
+6029	Claude Code báo
+6030	Claude Code hiện không kiểm tra được đăng nhập. Neurogram sẽ thử lại sau.

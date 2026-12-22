@@ -89,6 +89,23 @@ if (!window.__TAURI__) {
     for (let i = 0; i < 8; i++) neu(`Lose ${i + 1}`, `${bereiche[i % 7]}/Lose ${i + 1}.md`);
     return { knoten, kanten, chats: [] };
   }
+  // ?stoerung=anmelden|kontingent|fehlt|lokal|sonst|modell|server|dienst: how a problem looks
+  let STOERUNG = new URLSearchParams(location.search).get("stoerung");
+  if (["anmelden", "kontingent", "fehlt", "sonst"].includes(STOERUNG)) einst.lernen = "claude";
+  if (STOERUNG === "lokal") einst.lernen = "lokal";
+  const stoerung = () => {
+    const lernen = (art, text) => ({ helfer: "Fehler: " + text, helfer_fehler: { art, text } });
+    switch (STOERUNG) {
+      case "anmelden": return lernen("anmelden", "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.");
+      case "kontingent": return lernen("kontingent", "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.");
+      case "fehlt": return lernen("fehlt", "Claude Code nicht gefunden");
+      case "lokal": return lernen("lokal", "Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: io: Connection refused");
+      case "sonst": return lernen("sonst", "Claude Code hat ohne Meldung abgebrochen.");
+      case "modell": return { geladen: false, geraet: null, modell_fehler: "Suchmodell BGE-M3 nicht geladen: model.onnx" };
+      case "server": return { geteilt: { name: "Werkstatt", suchen: true, schreiben: false, fehler: "Der Server ist nicht erreichbar (timeout: connect)." } };
+      default: return {};
+    }
+  };
   window.probe = async (c, a = {}) => {
     switch (c) {
       case "lage": return { einstellungen: einst, benutzer: "Anna", programm: "C:\\Program Files\\Neurogram", installiert_fuer: "benutzer", daten: "C:\\Users\\Anna\\AppData\\Local\\Neurogram", datenbank: "C:\\Users\\Anna\\AppData\\Local\\Neurogram\\neurogram.ng", datenbank_mb: 812, modelle_ordner: "C:\\ProgramData\\Neurogram\\modelle", modelle: [
@@ -106,7 +123,9 @@ if (!window.__TAURI__) {
           {"name": "bge-reranker-v2-m3", "titel": "BGE Reranker v2 M3", "hersteller": "BAAI", "bauweise": "Neuronales Netz", "text": "Der gründliche Nachsortierer: liest Frage und Fundstelle zusammen.", "sprache": "über 100 Sprachen", "lizenz": "Apache 2.0", "firmen": true, "parameter_mio": 568, "zahlen": 0, "findet": 5, "antwort": "+0,5 s", "laden_mb": 1100, "laden_cpu_mb": 570, "speicher_mb": 1100, "klasse": "mittel", "empfohlen": true, "rolle": "sortierer", "da": true, "art": "netz", "mb": 1152, "bekannt": true},
           {"name": "gte-reranker-base", "titel": "GTE Reranker Base", "hersteller": "Alibaba", "bauweise": "Neuronales Netz", "text": "Halb so groß und etwa doppelt so schnell, etwas weniger gründlich.", "sprache": "über 70 Sprachen", "lizenz": "Apache 2.0", "firmen": true, "parameter_mio": 306, "zahlen": 0, "findet": 4, "antwort": "+0,25 s", "laden_mb": 650, "laden_cpu_mb": 360, "speicher_mb": 700, "klasse": "mittel", "empfohlen": false, "rolle": "sortierer", "da": false, "art": null, "mb": null, "bekannt": true},
           {"name": "mein-modell", "titel": "mein-modell", "rolle": "suche", "da": true, "art": "netz", "mb": 420, "bekannt": false}], grafikkarten: location.search.includes("schwach") ? [] : ["NVIDIA GeForce RTX 3060"], grafikspeicher_mb: location.search.includes("schwach") ? null : 12288, arbeitsspeicher_mb: location.search.includes("schwach") ? 4096 : 32768, notizen_zahl: 156, notizen_mb: 4, verlaeufe_ordner: "C:\\Users\\Anna\\.claude\\projects", verlaeufe_zahl: 214, verlaeufe_mb: 380, alte_db: null, autostart: true, claude_da: true, version: "0.2.0" };
-      case "status": return { version: "0.5.0", laeuft_seit_s: 11400, nachsortierer: "Grafikkarte", umfeld: { werkzeuge: ["claude", "codex"], im_weg: null }, suchmodell: "bge-m3", geraet: "Grafikkarte", geladen: true, quellen: { wissen: 156, chat: 1834 }, eigene: 12, abschnitte: 95455, abschnitte_im_speicher: 95455, dinge: 405, verbindungen: 1947, kern: kern.length, geteilt: location.search.includes("team") ? { name: "Werkstatt", suchen: true, schreiben: false, fehler: null } : null, gelernt_neu: 3, letzter_abgleich: "2026-12-17 10:20:00", fortschritt: { text: "", fertig: 0, gesamt: 0, laeuft: false }, helfer: "Wartet, bis die KI ruht" };
+      case "status": { if (STOERUNG === "dienst") return { aus: true };
+        return { version: "0.5.0", laeuft_seit_s: 11400, nachsortierer: "Grafikkarte", umfeld: { werkzeuge: ["claude", "codex"], im_weg: null }, suchmodell: "bge-m3", geraet: "Grafikkarte", geladen: true, quellen: { wissen: 156, chat: 1834 }, eigene: 12, abschnitte: 95455, abschnitte_im_speicher: 95455, dinge: 405, verbindungen: 1947, kern: kern.length, geteilt: location.search.includes("team") ? { name: "Werkstatt", suchen: true, schreiben: false, fehler: null } : null, gelernt_neu: 3, letzter_abgleich: "2026-12-17 10:20:00", fortschritt: { text: "", fertig: 0, gesamt: 0, laeuft: false }, helfer: "Wartet, bis die KI ruht", ...stoerung() }; }
+      case "claude_anmelden": await new Promise(r => setTimeout(r, 1500)); STOERUNG = null; return null;
       case "ordner_zahl": return { zahl: 156, mb: 4 };
       case "dokumente": return doks.map(({ inhalt, ...d }) => d);
       case "dokument": {

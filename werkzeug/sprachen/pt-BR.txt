@@ -1057,3 +1057,33 @@
 1058	Expandir a barra lateral: mostrar os nomes das páginas
 1059	Recolher a barra lateral: mostrar só os ícones
 1060	Avançado
+6001	O serviço em segundo plano não está em execução
+6002	Sem ele, sua IA não recebe nada da memória e nada novo é lido.
+6003	Iniciar serviço
+6004	O modelo de busca não carrega
+6005	Até lá, o Neurogram busca apenas pelas mesmas palavras.
+6006	Baixar
+6007	Tentar novamente
+6008	Tentando …
+6009	{0} está inacessível
+6010	A busca neste PC continua normalmente. Verifique se o servidor está em execução e se o endereço e a chave abaixo estão corretos.
+6011	Reconectar
+6012	O Claude Code não está conectado à conta
+6013	Para aprender, o Neurogram usa o Claude Code neste PC, e ele não está conectado à conta. O login no aplicativo Claude não vale para isso. “Entrar agora” abre o navegador, onde você confirma uma vez.
+6014	Entrar agora
+6015	Aguardando o navegador …
+6016	Cota do Claude esgotada
+6017	Você não precisa fazer nada. O Neurogram tentará de novo sozinho.
+6018	O Claude Code não foi encontrado
+6019	Para aprender, o Neurogram precisa do Claude Code neste PC. Instale-o ou defina o aprendizado abaixo como “Desligado” ou “Modelo próprio”.
+6020	Seu modelo de linguagem não responde
+6021	Verifique se o programa dele está em execução e se o endereço e o modelo abaixo estão corretos.
+6022	O aprendizado não está funcionando no momento
+6023	Resolvido
+6024	O login já está aberto no navegador.
+6025	Continua sozinho
+6026	Resolver aqui
+6027	O login não foi concluído.
+6028	O Claude Code parou sem nenhuma mensagem.
+6029	O Claude Code informa
+6030	O Claude Code não conseguiu verificar o login agora. O Neurogram tentará mais tarde.

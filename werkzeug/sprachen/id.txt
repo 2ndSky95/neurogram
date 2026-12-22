@@ -1055,3 +1055,33 @@
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
 1060	Lanjutan
+6001	Layanan latar belakang tidak berjalan
+6002	Tanpanya, AI kamu tidak mendapat apa pun dari memori dan tidak ada yang baru dibaca.
+6003	Mulai layanan
+6004	Model pencarian tidak dapat dimuat
+6005	Sampai saat itu Neurogram hanya mencari kata yang sama.
+6006	Unduh
+6007	Coba lagi
+6008	Mencoba …
+6009	{0} tidak dapat dijangkau
+6010	Pencarian di PC ini tetap berjalan seperti biasa. Periksa apakah server berjalan dan apakah alamat serta kunci di bawah benar.
+6011	Hubungkan lagi
+6012	Claude Code belum masuk akun
+6013	Untuk belajar, Neurogram memakai Claude Code di PC ini, dan akunnya belum masuk. Masuk di aplikasi Claude tidak berlaku untuk ini. “Masuk sekarang” membuka browser, di sana kamu mengonfirmasi satu kali.
+6014	Masuk sekarang
+6015	Menunggu browser …
+6016	Kuota Claude habis
+6017	Kamu tidak perlu melakukan apa pun. Neurogram akan mencoba lagi sendiri.
+6018	Claude Code tidak ditemukan
+6019	Untuk belajar, Neurogram memerlukan Claude Code di PC ini. Pasang dulu, atau atur pembelajaran di bawah ke “Mati” atau “Model sendiri”.
+6020	Model bahasamu tidak menjawab
+6021	Periksa apakah programnya berjalan dan apakah alamat serta model di bawah benar.
+6022	Pembelajaran sedang tidak berfungsi
+6023	Teratasi
+6024	Halaman masuk sudah terbuka di browser.
+6025	Berlanjut dengan sendirinya
+6026	Perbaiki di sini
+6027	Proses masuk tidak diselesaikan.
+6028	Claude Code berhenti tanpa pesan.
+6029	Claude Code melaporkan
+6030	Claude Code tidak dapat memeriksa status masuk saat ini. Neurogram akan mencoba lagi nanti.

@@ -1055,3 +1055,33 @@
 1058	Rozwiń pasek boczny: pokaż nazwy stron
 1059	Zwiń pasek boczny: pokaż tylko ikony
 1060	Zaawansowane
+6001	Usługa w tle nie działa
+6002	Bez niej Twoja AI nie dostaje niczego z pamięci i nic nowego nie jest wczytywane.
+6003	Uruchom usługę
+6004	Model wyszukiwania się nie ładuje
+6005	Do tego czasu Neurogram szuka tylko tych samych słów.
+6006	Pobierz
+6007	Spróbuj ponownie
+6008	Próbuję …
+6009	{0} jest nieosiągalny
+6010	Wyszukiwanie na tym komputerze działa normalnie. Sprawdź, czy serwer działa oraz czy adres i klucz poniżej są poprawne.
+6011	Połącz ponownie
+6012	Claude Code nie jest zalogowany
+6013	Do nauki Neurogram używa Claude Code na tym komputerze, a ten nie jest zalogowany. Logowanie w aplikacji Claude się tu nie liczy. „Zaloguj się teraz” otwiera przeglądarkę, w której potwierdzasz raz.
+6014	Zaloguj się teraz
+6015	Czekam na przeglądarkę …
+6016	Limit Claude wyczerpany
+6017	Nie musisz nic robić. Neurogram sam spróbuje ponownie.
+6018	Nie znaleziono Claude Code
+6019	Do nauki Neurogram potrzebuje Claude Code na tym komputerze. Zainstaluj go albo ustaw naukę poniżej na „Wył.” lub „Własny model”.
+6020	Twój model językowy nie odpowiada
+6021	Sprawdź, czy jego program działa oraz czy adres i model poniżej są poprawne.
+6022	Nauka chwilowo nie działa
+6023	Naprawione
+6024	Logowanie jest już otwarte w przeglądarce.
+6025	Wznowi się samo
+6026	Napraw tutaj
+6027	Logowanie nie zostało dokończone.
+6028	Claude Code zakończył działanie bez komunikatu.
+6029	Claude Code zgłasza
+6030	Claude Code nie mógł teraz sprawdzić logowania. Neurogram spróbuje później.

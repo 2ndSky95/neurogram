@@ -4,6 +4,12 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ## Unreleased
 
+### New
+
+**A problem at the bottom left leads to its solution**
+- When something is wrong (Claude Code not signed in, own language model, search model, server or background service not answering), the line at the bottom left says so. A click opens the right page, where a highlighted box explains it and offers the button that helps, such as *Sign in now*. The box goes away by itself once it works again.
+- A used-up Claude plan is shown in yellow, not red: it passes by itself.
+
 ### Changed
 
 **The settings window shows less at once**
@@ -18,6 +24,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Fixed
 
+- "Claude Code is not signed in" no longer appears for a used-up plan or a short network problem, and it goes away soon after signing in instead of after up to six hours (on a Mac: with *Try again*).
+- An error of the search model or the server no longer stays on show after it is solved.
+- On a Mac, Claude Code installed with Homebrew is found.
 - Opening the settings window directly on *Search model* showed an empty page.
 - Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
 - Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.

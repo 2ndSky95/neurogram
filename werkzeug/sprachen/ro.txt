@@ -1055,3 +1055,33 @@
 1058	Extinde bara laterală: arată numele paginilor
 1059	Restrânge bara laterală: arată doar pictogramele
 1060	Avansat
+6001	Serviciul din fundal nu rulează
+6002	Fără el, AI-ul tău nu primește nimic din memorie și nu se citește nimic nou.
+6003	Pornește serviciul
+6004	Modelul de căutare nu se încarcă
+6005	Până atunci, Neurogram caută doar aceleași cuvinte.
+6006	Descarcă
+6007	Încearcă din nou
+6008	Se încearcă …
+6009	{0} nu poate fi contactat
+6010	Căutarea pe acest PC continuă normal. Verifică dacă serverul rulează și dacă adresa și cheia de mai jos sunt corecte.
+6011	Reconectează
+6012	Claude Code nu este autentificat
+6013	Pentru a învăța, Neurogram folosește Claude Code pe acest PC, iar acesta nu este autentificat. Autentificarea în aplicația Claude nu contează aici. „Autentifică-te acum” deschide browserul, unde confirmi o dată.
+6014	Autentifică-te acum
+6015	Se așteaptă browserul …
+6016	Cota Claude este epuizată
+6017	Nu trebuie să faci nimic. Neurogram va încerca din nou singur.
+6018	Claude Code nu a fost găsit
+6019	Pentru a învăța, Neurogram are nevoie de Claude Code pe acest PC. Instalează-l sau setează învățarea de mai jos pe „Oprit” ori „Model propriu”.
+6020	Modelul tău lingvistic nu răspunde
+6021	Verifică dacă programul lui rulează și dacă adresa și modelul de mai jos sunt corecte.
+6022	Învățarea nu funcționează momentan
+6023	Rezolvat
+6024	Autentificarea este deja deschisă în browser.
+6025	Continuă de la sine
+6026	Rezolvă aici
+6027	Autentificarea nu a fost finalizată.
+6028	Claude Code s-a oprit fără niciun mesaj.
+6029	Claude Code raportează
+6030	Claude Code nu a putut verifica autentificarea acum. Neurogram va încerca mai târziu.
