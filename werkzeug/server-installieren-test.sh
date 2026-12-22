@@ -10,8 +10,8 @@ URL=http://127.0.0.1:47800
 SCHLUESSEL='ng_[0-9a-f]\{64\}'
 fehler() { echo "FEHLER: $1"; sed "s/$SCHLUESSEL/ng_…/" "$AUS"; exit 1; }
 ruf() { curl -sS --fail-with-body -X POST "$URL$1" -H "Authorization: Bearer $2" -d "$3"; }
-# the terminal's language must reach the script through sudo
-lauf() { sudo env LANG="${SPRACHE:-de_DE.UTF-8}" NEUROGRAM_PAKET="$NEUROGRAM_PAKET" NEUROGRAM_NAME='Büro & "Team"' "$@" > "$AUS" 2>&1; }
+# the terminal's language must reach the script through sudo; the Mac runners set LC_ALL, which would win over it
+lauf() { sudo env -u LC_ALL -u LC_MESSAGES LANG="${SPRACHE:-de_DE.UTF-8}" NEUROGRAM_PAKET="$NEUROGRAM_PAKET" NEUROGRAM_NAME='Büro & "Team"' "$@" > "$AUS" 2>&1; }
 
 echo "== Einrichten"
 lauf /bin/bash "$SKRIPT" || fehler "Das Einrichten ist fehlgeschlagen."
