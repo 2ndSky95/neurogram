@@ -49,6 +49,9 @@ jobs:
         run: |
           npm install --global @anthropic-ai/claude-code
           npm install --no-save --no-package-lock --prefix werkzeug/windows-test playwright@1
+      - name: Bildschirm so groß wie üblich
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
       - name: Test
         shell: bash
         run: node werkzeug/windows-test/test.mjs alt/*.exe neu/*.exe bilder

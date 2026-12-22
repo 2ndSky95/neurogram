@@ -29,11 +29,14 @@ const soll = (ok, was, mehr) => notiere(!!ok, was, mehr);
 /** One part of the test; if it breaks, the others still run. */
 async function teil(name, tun) {
   console.log(`\n=== ${name}`); bericht.push("", name);
-  try { await tun(); } catch (e) { notiere(false, name, String(e.message || e).split("\n")[0]); schirm("fehler"); }
+  try { await tun(); } catch (e) {
+    notiere(false, name, String(e.message || e).split("\n")[0]); schirm("fehler");
+    if (/Fenster des Programms/.test(e.message)) process.exit(1); // nothing can be steered: the rest would only wait
+  }
 }
 const bildname = n => path.join(AUS, `${String(++nr).padStart(2, "0")}-${n}.png`);
 function ps(was, wert = "", pid = 0) {
-  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(HIER, "fenster.ps1"), "-Was", was, "-Wert", wert || "-", "-Pid_", String(pid)], { encoding: "utf8" });
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(HIER, "fenster.ps1"), "-Was", was, "-Wert", wert || "x", "-Pid_", String(pid)], { encoding: "utf8" });
   if (r.status) throw new Error(`${was}: ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
   return r.stdout.trim();
 }
@@ -56,13 +59,17 @@ async function installieren(datei, was) {
   soll(code === 0 && fs.existsSync(APP) && fs.existsSync(NGR), was, `Ende ${code}, ${Math.round((Date.now() - t) / 1000)} s`);
 }
 
+// The windows are steered through their debug port. WebView2 takes that from the environment or,
+// where it leaves the environment aside, from this policy.
+spawnSync("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments", "/v", "neurogram.exe", "/d", "--remote-debugging-port=9222", "/f"]);
+
 // --- the running program -------------------------------------------------------------------------
 let prog = null, browser = null, meldungen = [];
 async function starten(env = {}, args = []) {
   prog = spawn(APP, args, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222", ...env }, stdio: "ignore" });
   browser = await bis("Fenster des Programms", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 90).catch(e => {
     console.log("Programm beendet:", prog.exitCode, "| Fenster:", offen().join(" | "));
-    console.log(spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object Name -match 'neurogram|ngr|msedgewebview2' | ForEach-Object { $_.ProcessId, $_.CommandLine -join ' ' }; Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 9222,47800 | Out-String"], { encoding: "utf8" }).stdout.slice(0, 6000));
+    console.log(spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object Name -match 'neurogram|ngr|msedgewebview2' | ForEach-Object { '' + $_.ProcessId + ' ' + $_.CommandLine }; Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 9222,47800 | Out-String"], { encoding: "utf8" }).stdout.slice(0, 6000));
     throw e;
   });
   const s = await seite("index.html");
