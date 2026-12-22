@@ -1229,3 +1229,9 @@
 5016	Modelului de învățare îi lipsește „Microsoft Visual C++ Redistributable” (x64). Este gratuit la Microsoft.
 5017	Modelul de învățare nu răspunde: {0}
 5018	Învățarea a fost întreruptă pentru a elibera memorie.
+1212	Așteaptă până termină AI-ul
+1213	Eliberează oricum
+1214	AI-ul tău lucrează acum cu Neurogram
+1215	Poți elibera oricum memoria grafică, nu se pierde nimic. La următoarea întrebare a AI-ului, însă, Neurogram încarcă din nou modelul de căutare: acel răspuns durează câteva secunde în plus, iar memoria este din nou ocupată.
+1216	Dacă aștepți, Neurogram o eliberează singur după ce AI-ul nu a întrebat nimic timp de {0} minute.
+1217	Se eliberează când AI-ul este în repaus.

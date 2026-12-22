@@ -1231,3 +1231,9 @@
 5016	Al modelo de aprendizaje le falta «Microsoft Visual C++ Redistributable» (x64). Es gratuito en Microsoft.
 5017	El modelo de aprendizaje no responde: {0}
 5018	El aprendizaje se ha interrumpido para liberar memoria.
+1212	Esperar a que la IA termine
+1213	Liberar de todos modos
+1214	Tu IA está trabajando ahora con Neurogram
+1215	Puedes liberar la memoria gráfica de todos modos, no se pierde nada. Pero con la próxima pregunta de la IA, Neurogram volverá a cargar el modelo de búsqueda: esa respuesta tardará unos segundos más y la memoria volverá a estar ocupada.
+1216	Si esperas, Neurogram la libera por sí solo cuando la IA lleve {0} minutos sin preguntar nada.
+1217	Se liberará cuando la IA esté en reposo.

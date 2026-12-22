@@ -1229,3 +1229,9 @@
 5016	Modelowi do nauki brakuje „Microsoft Visual C++ Redistributable” (x64). Jest dostępny bezpłatnie u Microsoftu.
 5017	Model do nauki nie odpowiada: {0}
 5018	Nauka została przerwana, aby zwolnić pamięć.
+1212	Poczekaj, aż AI skończy
+1213	Zwolnij mimo to
+1214	Twoja AI właśnie pracuje z Neurogramem
+1215	Możesz mimo to zwolnić pamięć karty graficznej, nic nie przepadnie. Przy następnym pytaniu AI Neurogram wczyta jednak model wyszukiwania ponownie: ta odpowiedź potrwa kilka sekund dłużej, a pamięć znów będzie zajęta.
+1216	Jeśli poczekasz, Neurogram zwolni ją sam, gdy AI nie zapyta o nic przez {0} min.
+1217	Zostanie zwolniona, gdy AI będzie bezczynna.

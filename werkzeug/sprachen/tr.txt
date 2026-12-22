@@ -1229,3 +1229,9 @@
 5016	Öğrenme modeli için “Microsoft Visual C++ Redistributable” (x64) eksik. Microsoft’tan ücretsiz indirilebilir.
 5017	Öğrenme modeli yanıt vermiyor: {0}
 5018	Bellek boşaltmak için öğrenme yarıda kesildi.
+1212	Yapay zekâ bitirene kadar bekle
+1213	Yine de boşalt
+1214	Yapay zekân şu anda Neurogram ile çalışıyor
+1215	Grafik belleğini yine de boşaltabilirsin, hiçbir şey kaybolmaz. Ancak yapay zekânın bir sonraki sorusunda Neurogram arama modelini yeniden yükler: O yanıt birkaç saniye daha uzun sürer ve bellek yeniden dolar.
+1216	Beklersen, yapay zekâ {0} dakika boyunca bir şey sormadığında Neurogram belleği kendiliğinden boşaltır.
+1217	Yapay zekâ boşta kalınca boşaltılacak.

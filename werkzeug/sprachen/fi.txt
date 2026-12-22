@@ -1229,3 +1229,9 @@
 5016	Oppimismallilta puuttuu ”Microsoft Visual C++ Redistributable” (x64). Sen saa ilmaiseksi Microsoftilta.
 5017	Oppimismalli ei vastaa: {0}
 5018	Oppiminen keskeytettiin muistin vapauttamiseksi.
+1212	Odota, että tekoäly on valmis
+1213	Vapauta silti
+1214	Tekoälysi käyttää Neurogramia juuri nyt
+1215	Voit silti vapauttaa näytönohjaimen muistin, mitään ei katoa. Tekoälyn seuraavan kysymyksen kohdalla Neurogram kuitenkin lataa hakumallin uudelleen: vastaus kestää muutaman sekunnin kauemmin, ja muisti on taas käytössä.
+1216	Jos odotat, Neurogram vapauttaa sen itse, kun tekoäly ei ole kysynyt mitään {0} minuuttiin.
+1217	Vapautuu, kun tekoäly on levossa.

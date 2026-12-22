@@ -1231,3 +1231,9 @@
 5016	The learning model needs "Microsoft Visual C++ Redistributable" (x64). It is free from Microsoft.
 5017	The learning model does not answer: {0}
 5018	Learning was interrupted to free memory.
+1212	Wait until the AI is done
+1213	Free anyway
+1214	Your AI is working with Neurogram right now
+1215	You can free the graphics memory anyway, nothing is lost. With the AI's next question, however, Neurogram loads the search model again: that answer takes a few seconds longer, and the memory is in use again.
+1216	If you wait, Neurogram frees it by itself once the AI has asked nothing for {0} minutes.
+1217	Will be freed once the AI is quiet.

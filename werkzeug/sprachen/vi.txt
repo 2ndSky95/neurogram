@@ -1229,3 +1229,9 @@
 5016	Mô hình học thiếu “Microsoft Visual C++ Redistributable” (x64). Có thể tải miễn phí từ Microsoft.
 5017	Mô hình học không trả lời: {0}
 5018	Việc học đã tạm ngừng để giải phóng bộ nhớ.
+1212	Đợi đến khi AI xong
+1213	Vẫn giải phóng
+1214	AI của bạn đang làm việc với Neurogram
+1215	Bạn vẫn có thể giải phóng bộ nhớ đồ họa, không mất gì cả. Nhưng ở câu hỏi tiếp theo của AI, Neurogram sẽ tải lại mô hình tìm kiếm: câu trả lời đó lâu hơn vài giây và bộ nhớ lại bị chiếm.
+1216	Nếu bạn đợi, Neurogram sẽ tự giải phóng khi AI không hỏi gì trong {0} phút.
+1217	Sẽ giải phóng khi AI nghỉ.

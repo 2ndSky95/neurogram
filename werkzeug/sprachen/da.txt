@@ -1229,3 +1229,9 @@
 5016	Læringsmodellen mangler “Microsoft Visual C++ Redistributable” (x64). Den er gratis hos Microsoft.
 5017	Læringsmodellen svarer ikke: {0}
 5018	Læringen blev afbrudt for at frigøre hukommelse.
+1212	Vent, til AI'en er færdig
+1213	Frigør alligevel
+1214	Din AI arbejder med Neurogram lige nu
+1215	Du kan frigøre grafikhukommelsen alligevel, intet går tabt. Ved AI'ens næste spørgsmål indlæser Neurogram dog søgemodellen igen: Det svar tager et par sekunder længere, og hukommelsen er i brug igen.
+1216	Hvis du venter, frigør Neurogram den selv, når AI'en ikke har spurgt om noget i {0} minutter.
+1217	Frigøres, når AI'en er i ro.

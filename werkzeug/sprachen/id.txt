@@ -1229,3 +1229,9 @@
 5016	Model belajar memerlukan “Microsoft Visual C++ Redistributable” (x64). Tersedia gratis dari Microsoft.
 5017	Model belajar tidak menjawab: {0}
 5018	Pembelajaran dihentikan sementara untuk membebaskan memori.
+1212	Tunggu sampai AI selesai
+1213	Tetap kosongkan
+1214	AI kamu sedang bekerja dengan Neurogram
+1215	Kamu tetap bisa mengosongkan memori grafis, tidak ada yang hilang. Namun pada pertanyaan AI berikutnya, Neurogram memuat model pencarian lagi: jawaban itu butuh beberapa detik lebih lama dan memori terpakai lagi.
+1216	Jika kamu menunggu, Neurogram mengosongkannya sendiri setelah AI tidak bertanya apa pun selama {0} menit.
+1217	Dikosongkan setelah AI diam.

@@ -1229,3 +1229,9 @@
 5016	A tanulómodellnek hiányzik a „Microsoft Visual C++ Redistributable” (x64). A Microsofttól ingyenesen letölthető.
 5017	A tanulómodell nem válaszol: {0}
 5018	A tanulás megszakadt, hogy memória szabaduljon fel.
+1212	Várás, amíg az MI végez
+1213	Felszabadítás mégis
+1214	Az MI éppen a Neurogrammal dolgozik
+1215	A grafikus memóriát így is felszabadíthatod, semmi sem vész el. Az MI következő kérdésénél viszont a Neurogram újra betölti a keresőmodellt: az a válasz néhány másodperccel tovább tart, és a memória ismét foglalt lesz.
+1216	Ha vársz, a Neurogram magától felszabadítja, amint az MI {0} percig nem kérdez semmit.
+1217	Felszabadul, amint az MI pihen.

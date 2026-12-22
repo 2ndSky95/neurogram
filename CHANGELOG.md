@@ -7,7 +7,7 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 ### New
 
 **Graphics memory at a glance, and out of the way while you play** (Windows)
-- The side bar shows on every page how much memory the graphics card has and how much of it Neurogram holds, with a button to free it at once.
+- The side bar shows on every page how much memory the graphics card has and how much of it Neurogram holds, with a button to free it at once. If an AI asked something in the last five minutes, Neurogram asks first: free it anyway, or let Neurogram do it once the AI is quiet.
 - Games are found in a window and borderless too, by the folder they were installed to (Steam, Epic, GOG, Riot, Xbox, EA, Ubisoft, Rockstar) or by Windows' own list. Before, only a game in exclusive full screen counted; a borderless one waited ten minutes. The memory is freed once the AI has asked nothing for two minutes.
 - A small note when a game starts while Claude or another AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
 
