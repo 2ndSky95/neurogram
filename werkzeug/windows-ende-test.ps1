@@ -75,10 +75,11 @@ function Durch([System.Diagnostics.Process]$p, [string]$was) {
     foreach ($i in 1..8) { if ($p.HasExited) { break }; Druck 1 "$was-$i" 180 }
     if (-not $p.WaitForExit(30000)) { Fort "$was wird nicht fertig" }
 }
-function Eingetragen { (Lies $claude) -match 'ngr' -and (Lies $cursor) -match 'neurogram' -and (Get-ItemProperty $run).Neurogram }
+function Eingetragen { (Lies $claude) -match 'ngr' -and (Lies $cursor) -match 'neurogram' -and (Get-ItemProperty $run -ErrorAction SilentlyContinue).Neurogram }
 function Einrichten {
     '{"suchmodell":"","nachsortieren":false,"verlaeufe":false,"eingerichtet":true,"autostart":true,"updates":false,"sprache":"de","notizen":"' + ("$HOME\Documents\Notizen" -replace '\\', '\\') + '"}' | ForEach-Object { Schreib "$daten\einstellungen.json" $_ }
     & $ngr verbinden claude | Out-Null; & $ngr verbinden cursor | Out-Null
+    if (-not (Test-Path $run)) { New-Item $run | Out-Null }
     Set-ItemProperty $run Neurogram "`"$app`" --hintergrund"
     if (-not (Eingetragen)) { Fort 'Es wurde nichts eingetragen' }
 }
@@ -100,7 +101,7 @@ Schreib $claude '{"model": "x"}'; Schreib $cursor '{"mcpServers": {"anderer": {"
 '== Doppelklick auf die neue Version über der bisherigen, während alles läuft'
 Still $Alt; Einrichten
 Start-Process $app '--hintergrund'; Warten { Antwortet } 'Die bisherige Version startet nicht' | Out-Null
-$vorher = (Lies $claude), (Lies $cursor), (Get-ItemProperty $run).Neurogram -join '|'
+$vorher = (Lies $claude), (Lies $cursor), (Get-ItemProperty $run -ErrorAction SilentlyContinue).Neurogram -join '|'
 # between two releases both have the same number: then the installer would not take it for an update
 Set-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Neurogram' DisplayVersion '0.0.1'
 $p = Start-Process $Neu -PassThru
@@ -108,7 +109,7 @@ Druck 1 'aktualisieren-willkommen'
 $wahl = Feld '*alles behalten*'
 if ([F]::SendMessage($wahl, 0xF0, [IntPtr]::Zero, [IntPtr]::Zero) -ne [IntPtr]1) { Fort 'Vorgeschlagen wird nicht, alles zu behalten' }
 Durch $p 'aktualisieren'
-if ($vorher -ne ((Lies $claude), (Lies $cursor), (Get-ItemProperty $run).Neurogram -join '|')) { Fort 'Das Aktualisieren hat Einträge verändert' }
+if ($vorher -ne ((Lies $claude), (Lies $cursor), (Get-ItemProperty $run -ErrorAction SilentlyContinue).Neurogram -join '|')) { Fort 'Das Aktualisieren hat Einträge verändert' }
 if (-not (Test-Path "$daten\neurogram.ng")) { Fort 'Das Wissen ist weg' }
 Warten { Antwortet } 'Nach dem Aktualisieren läuft es nicht' | Out-Null
 Gut 'Aktualisieren behält alles'
