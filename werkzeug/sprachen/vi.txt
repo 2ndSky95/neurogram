@@ -1054,6 +1054,7 @@
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
 1060	Nâng cao
+1061	Còn một bước nữa: ở lần khởi động tới, {0} sẽ hỏi có cho phép chạy các hook mới không (“Hooks need review”). Hãy chấp thuận ở đó; chỉ khi đó Neurogram mới tự thêm ký ức.
 1201	Bộ nhớ đồ họa
 1202	Neurogram hiện không dùng chút nào.
 1203	Neurogram đang dùng {0}.

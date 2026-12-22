@@ -1054,6 +1054,7 @@
 1058	Fold sidebjælken ud: vis sidernes navne
 1059	Fold sidebjælken sammen: vis kun symboler
 1060	Avanceret
+1061	Et trin mere: Ved næste start spørger {0}, om de nye hooks må køre ("Hooks need review"). Godkend dem dér; først da tilføjer Neurogram selv minder.
 1201	Grafikhukommelse
 1202	Neurogram bruger intet lige nu.
 1203	Neurogram bruger {0}.

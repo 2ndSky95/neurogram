@@ -1054,6 +1054,7 @@
 1058	Fäll ut sidofältet: visa sidornas namn
 1059	Fäll in sidofältet: visa bara symboler
 1060	Avancerat
+1061	Ett steg kvar: vid nästa start frågar {0} om de nya hookarna får köras (”Hooks need review”). Godkänn dem där; först då lägger Neurogram till minnen av sig självt.
 1201	Grafikminne
 1202	Neurogram använder inget just nu.
 1203	Neurogram använder {0}.

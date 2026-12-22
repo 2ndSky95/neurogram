@@ -426,7 +426,9 @@ async function werkzeugeSeite() {
         el("span.wzt.ellipse", { text: w.verbunden || w.da ? w.datei : T("Verbinden geht trotzdem; der Eintrag wartet dann auf das Programm."), title: w.datei }),
         extra,
         // a new connection starts with everything the assistant can take
-        el("div.steuer", {}, schalter(w.verbunden, v => setzen(v, v && w.hooks, false)))));
+        el("div.steuer", {}, schalter(w.verbunden, v => setzen(v, v && w.hooks, false))),
+        // Codex runs new hooks only after the user approved them there
+        w.hooks_warten ? el("div.wzw", {}, ico("info"), el("span", { text: T("Noch ein Schritt: Beim nächsten Start fragt {0}, ob die neuen Hooks laufen dürfen („Hooks need review“). Stimme dort zu, erst dann blendet Neurogram Erinnerungen von selbst ein.", w.name) })) : null));
     }
     if (fehlt.length) box.append(mehr);
   };

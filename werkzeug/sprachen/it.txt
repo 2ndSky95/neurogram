@@ -1054,6 +1054,7 @@
 1058	Espandi la barra laterale: mostra i nomi delle pagine
 1059	Comprimi la barra laterale: mostra solo le icone
 1060	Avanzate
+1061	Ancora un passo: al prossimo avvio {0} chiede se i nuovi hook possono essere eseguiti («Hooks need review»). Approvali lì: solo allora Neurogram aggiunge i ricordi da solo.
 1201	Memoria grafica
 1202	Neurogram al momento non ne usa.
 1203	Neurogram usa {0}.

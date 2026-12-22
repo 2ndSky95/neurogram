@@ -1056,6 +1056,7 @@
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
 1060	Advanced
+1061	One more step: at its next start, {0} asks whether the new hooks may run (“Hooks need review”). Approve them there; only then does Neurogram add memories by itself.
 1201	Graphics memory
 1202	Neurogram is using none right now.
 1203	Neurogram is using {0}.
