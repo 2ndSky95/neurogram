@@ -9,6 +9,7 @@ use serde_json::{Value, json};
 
 use crate::client as dienst;
 use crate::pfade::{self, Einstellungen};
+use crate::umgebung::ohne_sitzung;
 
 pub(crate) fn exe() -> String {
     pfade::programm().join(if cfg!(windows) { "ngr.exe" } else { "ngr" }).to_string_lossy().replace('\\', "/")
@@ -187,7 +188,12 @@ fn werkzeug_rufen(name: &str, a: &Value, wer: &str) -> Result<String> {
     let Some((name, a)) = crate::namen::nach_innen(name, a) else { anyhow::bail!("unknown tool {name}") };
     let a = &a;
     if !dienst::sicher_starten(Duration::from_secs(120)) {
-        return Ok("The Neurogram service does not start (see protokoll.log).".into());
+        return Ok(if dienst::abgewiesen() {
+            "The Neurogram service is running but refuses this connection: its address file (dienst.json) is out of date. The user can fix it by quitting Neurogram (icon next to the clock) and opening it again."
+        } else {
+            "The Neurogram service does not start. The user can open Neurogram once; the reason is in protokoll.log in its data folder."
+        }
+        .into());
     }
     let s = |k: &str| a[k].as_str().unwrap_or("").to_string();
     let e = Einstellungen::laden();
@@ -499,7 +505,7 @@ pub fn anmelden() -> Result<()> {
     }
     #[cfg(not(windows))]
     c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-    let mut k = c.spawn()?;
+    let mut k = ohne_sitzung(&mut c).spawn()?;
     let bis = std::time::Instant::now() + Duration::from_secs(600);
     loop {
         if let Some(s) = k.try_wait()? {

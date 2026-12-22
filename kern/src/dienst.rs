@@ -826,7 +826,17 @@ impl Dienst {
 }
 
 /// Runs the service until /beenden. Blocks.
-pub fn starten() -> Result<()> {
+/// `draussen`: this is already the start outside another app's package, there is no further one.
+pub fn starten(draussen: bool) -> Result<()> {
+    // Below another app's package every new file would be a private copy nobody else sees.
+    // This start hands over to one outside and ends.
+    if crate::paket::umgeleitet() {
+        let r = if draussen { Err(anyhow!("auch der zweite Start läuft im Paket einer anderen App")) } else { crate::paket::draussen_starten() };
+        if let Err(f) = &r {
+            pfade::melden(&format!("Der Dienst konnte aus der App heraus nicht starten: {f}. Neurogram einmal über das Startmenü öffnen hilft."));
+        }
+        return r;
+    }
     starten_mit(None)
 }
 
@@ -902,6 +912,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
     let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
     let schluessel = schluessel_neu();
     std::fs::write(adresse_datei(), json!({"port": port, "schluessel": schluessel, "pid": std::process::id()}).to_string())?;
+    crate::client::start_fertig();
 
     if let Some(o) = &offen {
         crate::server::lauschen(d.clone(), o)?;
@@ -1054,7 +1065,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                 let mut koerper = String::new();
                 let _ = anf.as_reader().take(1 << 20).read_to_string(&mut koerper);
                 let (code, antwort) = if !erlaubt {
-                    (403, json!({"fehler": "nicht erlaubt"}))
+                    (403, json!({"fehler": crate::client::ABGEWIESEN}))
                 } else {
                     let daten: Value = serde_json::from_str(&koerper).unwrap_or(json!({}));
                     match d.bearbeiten(anf.url(), &daten) {

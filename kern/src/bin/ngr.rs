@@ -43,7 +43,7 @@ fn main() -> Result<()> {
     }
     let befehl = a.first().map(String::as_str).unwrap_or("");
     match befehl {
-        "dienst" => dienst::starten(),
+        "dienst" => dienst::starten(a.get(1).map(String::as_str) == Some(kern::paket::DRAUSSEN)),
         "server" => {
             let wert = |n: &str| a.iter().position(|x| x == n).and_then(|i| a.get(i + 1)).cloned();
             kern::server::starten(kern::server::Offen {

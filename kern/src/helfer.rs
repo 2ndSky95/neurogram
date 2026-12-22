@@ -297,7 +297,7 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
                 use std::os::windows::process::CommandExt;
                 c.creation_flags(0x0800_0000);
             }
-            let mut k = c.spawn()?;
+            let mut k = crate::umgebung::ohne_sitzung(&mut c).spawn()?;
             // question in and both outputs out on their own threads: a full pipe must not block,
             // and a program that hangs is ended after a quarter of an hour
             let mut ein = k.stdin.take().unwrap();
