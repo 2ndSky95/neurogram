@@ -1108,3 +1108,46 @@
 2103	Újrapróbálás
 2104	A Neurogram megnyitása
 2105	A keresőmodellt nem sikerült letölteni. Ennek többnyire az internet az oka. Próbáld újra, vagy menj vissza, és válaszd ezt: „{0}”.
+4001	A legfontosabb rólad. Az MI-d minden munkamenet elején megkapja és elolvassa, ezért ott minden alkalommal tokent fogyaszt.
+4002	Az elmúlt 30 napban {0} alkalommal átadva, összesen körülbelül {1} token.
+4003	A magot a számítógéped maga állítja össze, MI nélkül. Az újdonságokat hozzá a „Tanulás” gyűjti.
+4004	Megjegyzett kívánságok és javítások
+4005	Átadja az MI-dnek, amit a „Tanulás” összegyűjtött. Kikapcsolva minden mentve és kereshető marad, de magától már nem kerül átadásra. Az egyes bejegyzéseket a „Tanult” alatt kezeled.
+4006	Jelenleg {0} terület vár: körülbelül {1} token, később minden változásnál újra.
+4007	Most egyetlen terület sem vár. Minden új áttekintés legfeljebb körülbelül {0} tokent igényel.
+4008	Körülbelül {0} token csevegésenként, legfeljebb körülbelül {1}.
+4009	Az elmúlt 30 napban {0} csevegésed volt, ez körülbelül {1} token lett volna.
+4010	Kikapcsolva: nem fogyaszt semmit.
+4011	A Claude-keretedet fogyasztja.
+4012	Nem fogyasztja a Claude-keretedet.
+4013	Ma
+4014	Elmúlt 30 nap
+4015	Összesen
+4016	{0} token
+4017	Futások: {0} · Bejegyzések: {1}
+4018	Még nem volt futás. Minden futás itt jelenik meg idővel, modellel és tokenekkel.
+4019	Új bejegyzések: {0}
+4020	Nem talált újat
+4021	olvasott {0} · írt {1}
+4022	az olvasottból {0} a gyorsítótárból
+4023	Az utolsó {0} futás megjelenítése
+4024	Saját modell: összesen {0} token, nem a Claude-tól.
+4025	Minden futás után maga a Claude Code vagy a saját modell számol. Ha „≈” áll előtte, hiányzott a számlálás, és a szám becslés. A verzió előtti futások nem szerepelnek. Hogy ez a kereted hány százaléka, az előfizetésedtől függ.
+4026	Bekapcsolás
+4027	Dolgozzon a Claude a háttérben?
+4028	Mi történik
+4029	Ha egy csevegés véget ér a Claude Code-ban, a Claude még egyszer elolvassa, és legfeljebb {0} tényt jegyez fel. Ehhez a szöveg a fiókodon keresztül eljut a Claude-hoz.
+4030	A Claude elolvassa egy terület jegyzeteinek címét, alcímeit és elejét, majd áttekintést ír. Ehhez a szöveg a fiókodon keresztül eljut a Claude-hoz.
+4031	Mennyit fogyaszt
+4032	Ugyanabba a keretbe számít, amellyel te magad is dolgozol.
+4033	Hogyan tartod szemmel
+4034	Ezután minden futás a tokenjeivel együtt látható a „Tanulás” oldalon. Ott a „Speciális” alatt korlátozod a napi csevegések számát, és bármikor kikapcsolod.
+4035	A Claude-előfizetéseddel fut a Claude Code-on keresztül, eszközök és fájlhozzáférés nélkül. A Sonnet jobban terheli a keretet, mint a Haiku.
+4036	Ha egy csevegésben megmondod, hogyan legyen valami mostantól, vagy kijavítod az MI-t, a Neurogram szó szerint átveszi a mondatodat. Ezt a számítógéped egyedül végzi: MI nélkül, 0 token.
+4037	A Claude vagy egy saját modell a háttérben egyszer elolvas minden új Claude Code-csevegést, és bejegyzi a tartósan érvényes tényeket. A bekapcsolás előtti csevegésekhez nem nyúl.
+4038	Ha egy területen (pl. „Projektek”) változik valami, a Claude vagy egy saját modell a háttérben újraír róla egy rövid áttekintést. A {0} dokumentumnál kevesebbet tartalmazó területek nem kapnak.
+4039	Mit jegyez meg a Neurogram a csevegéseidből, ki végzi, és mennyit fogyaszt.
+4040	A Claude-keretből elfogyasztva
+4041	Mit tanul
+4042	A „Tanulás” új tudást gyűjt. A „Mag” más: minden munkamenet elején átadja az MI-dnek ebből a legfontosabbat.
+4043	Minden futás külön

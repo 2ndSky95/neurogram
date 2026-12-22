@@ -1108,3 +1108,46 @@
 2103	Zkusit znovu
 2104	Otevřít Neurogram
 2105	Vyhledávací model se nepodařilo stáhnout. Většinou je to internetem. Zkus to znovu, nebo se vrať a vyber „{0}“.
+4001	To nejdůležitější o tobě. Tvoje AI to dostane na začátku každé relace a přečte si to, proto to tam pokaždé spotřebuje tokeny.
+4002	Za posledních 30 dní předáno {0}krát, dohromady přibližně {1} tokenů.
+4003	Jádro sestavuje tvůj počítač sám, bez AI. Nové věci pro něj sbírá „Učení“.
+4004	Zapamatovaná přání a opravy
+4005	Předává tvé AI, co nasbíralo „Učení“. Po vypnutí zůstane vše uložené a dohledatelné, ale samo se už nepředává. Jednotlivosti řídíš v „Naučeno“.
+4006	Čekající oblasti: {0}, tedy přibližně {1} tokenů, později znovu při každé změně.
+4007	Teď nečeká žádná oblast. Každý nový přehled potřebuje nejvýše asi {0} tokenů.
+4008	Přibližně {0} tokenů na chat, nejvýše asi {1}.
+4009	Počet tvých chatů za posledních 30 dní: {0}, to by bylo přibližně {1} tokenů.
+4010	Vypnuto: nespotřebuje nic.
+4011	Spotřebovává tvůj limit Claude.
+4012	Nespotřebovává tvůj limit Claude.
+4013	Dnes
+4014	Posledních 30 dní
+4015	Celkem
+4016	{0} tokenů
+4017	Běhy: {0} · Záznamy: {1}
+4018	Zatím žádný běh. Každý běh se tu objeví s časem, modelem a tokeny.
+4019	Nové záznamy: {0}
+4020	Nic nového nenalezeno
+4021	přečteno {0} · napsáno {1}
+4022	z přečteného {0} z mezipaměti
+4023	Zobrazit posledních {0} běhů
+4024	Vlastní model: celkem {0} tokenů, ne od Claude.
+4025	Po každém běhu počítá sám Claude Code nebo vlastní model. Stojí-li před číslem „≈“, počet chyběl a číslo je odhad. Běhy před touto verzí nejsou zahrnuty. Kolik procent tvého limitu to je, záleží na tvém předplatném.
+4026	Zapnout
+4027	Nechat Claude pracovat na pozadí?
+4028	Co se stane
+4029	Když chat v Claude Code skončí, Claude ho přečte ještě jednou a zapíše nejvýše tolik faktů: {0}. Text kvůli tomu jde přes tvůj účet do Claude.
+4030	Claude čte názvy, nadpisy a začátky poznámek jedné oblasti a píše přehled. Text kvůli tomu jde přes tvůj účet do Claude.
+4031	Co to spotřebuje
+4032	Počítá se to do stejného limitu, se kterým sám pracuješ.
+4033	Jak to udržíš pod kontrolou
+4034	Každý běh pak stojí i s tokeny na stránce „Učení“. Tam v „Pokročilé“ omezíš počet chatů za den a kdykoli to zase vypneš.
+4035	Běží přes tvé předplatné Claude s Claude Code, bez nástrojů a bez přístupu k souborům. Sonnet zatěžuje limit víc než Haiku.
+4036	Řekneš-li v chatu, jak má něco odteď být, nebo opravíš AI, Neurogram převezme tvou větu doslova. Dělá to jen tvůj počítač: bez AI, 0 tokenů.
+4037	Claude nebo vlastní model přečte na pozadí každý nový chat z Claude Code jednou a zapíše trvale platná fakta. Chaty z doby před zapnutím zůstanou nedotčené.
+4038	Změní-li se něco v oblasti (např. „Projekty“), Claude nebo vlastní model na pozadí znovu napíše krátký přehled. Oblasti s méně než {0} dokumenty žádný nedostanou.
+4039	Co si Neurogram pamatuje z tvých chatů, kdo to dělá a kolik to spotřebuje.
+4040	Spotřebováno z limitu Claude
+4041	Co se učí
+4042	„Učení“ sbírá nové znalosti. „Jádro“ je něco jiného: na začátku každé relace předá tvé AI to nejdůležitější z nich.
+4043	Každý běh zvlášť

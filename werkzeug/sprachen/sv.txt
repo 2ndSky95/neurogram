@@ -1108,3 +1108,46 @@
 2103	Försök igen
 2104	Öppna Neurogram
 2105	Sökmodellen kunde inte laddas ner. Oftast beror det på internet. Försök igen, eller gå tillbaka och välj ”{0}”.
+4001	Det viktigaste om dig. Din AI får det i början av varje session och läser det, så det förbrukar token där varje gång.
+4002	Skickat med {0} gånger de senaste 30 dagarna, totalt ungefär {1} token.
+4003	Din dator sätter själv ihop kärnan, utan AI. ”Inlärning” samlar nytt till den.
+4004	Ihågkomna önskemål och rättelser
+4005	Ger din AI det som ”Inlärning” har samlat. Avstängt finns allt kvar sparat och sökbart, men följer inte längre med av sig självt. Enskilda poster styr du under ”Inlärt”.
+4006	{0} områden väntar just nu: ungefär {1} token, senare igen vid varje ändring.
+4007	Inget område väntar just nu. Varje ny översikt kräver högst ungefär {0} token.
+4008	Ungefär {0} token per chatt, högst ungefär {1}.
+4009	De senaste 30 dagarna hade du {0} chattar, det skulle ha varit ungefär {1} token.
+4010	Avstängt: förbrukar inget.
+4011	Förbrukar din Claude-kvot.
+4012	Förbrukar inte din Claude-kvot.
+4013	I dag
+4014	Senaste 30 dagarna
+4015	Totalt
+4016	{0} token
+4017	Körningar: {0} · Poster: {1}
+4018	Ingen körning ännu. Varje körning visas här med tid, modell och token.
+4019	Nya poster: {0}
+4020	Inget nytt hittades
+4021	läst {0} · skrivet {1}
+4022	av det lästa {0} från cachen
+4023	Visa de senaste {0} körningarna
+4024	Egen modell: totalt {0} token, inte från Claude.
+4025	Claude Code eller den egna modellen räknar själv efter varje körning. Står det ”≈” framför saknades räkningen och talet är uppskattat. Körningar före den här versionen ingår inte. Hur många procent av din kvot det är beror på ditt abonnemang.
+4026	Slå på
+4027	Låta Claude arbeta i bakgrunden?
+4028	Vad som händer
+4029	När en chatt i Claude Code är slut läser Claude den en gång till och skriver ner högst {0} fakta. Texten skickas då till Claude via ditt konto.
+4030	Claude läser titlar, rubriker och början av anteckningarna i ett område och skriver en översikt. Texten skickas då till Claude via ditt konto.
+4031	Vad det förbrukar
+4032	Det räknas mot samma kvot som du själv arbetar med.
+4033	Så håller du koll på det
+4034	Efteråt står varje körning med sina token på sidan ”Inlärning”. Där begränsar du chattar per dag under ”Avancerat” och kan när som helst stänga av det igen.
+4035	Körs via ditt Claude-abonnemang med Claude Code, utan verktyg och utan åtkomst till filer. Sonnet belastar kvoten mer än Haiku.
+4036	Säger du i en chatt hur något ska vara från och med nu, eller rättar du AI:n, tar Neurogram över din mening ordagrant. Det gör din dator ensam: utan AI, 0 token.
+4037	Claude eller en egen modell läser varje ny chatt från Claude Code en gång i bakgrunden och för in fakta som gäller varaktigt. Chattar från tiden före påslagningen rörs inte.
+4038	Ändras något i ett område (t.ex. ”Projekt”) skriver Claude eller en egen modell en ny kort översikt i bakgrunden. Områden med färre än {0} dokument får ingen.
+4039	Vad Neurogram kommer ihåg från dina chattar, vem som gör det och hur mycket det förbrukar.
+4040	Förbrukat av Claude-kvoten
+4041	Vad som lärs in
+4042	”Inlärning” samlar ny kunskap. ”Kärna” är något annat: den ger din AI det viktigaste av den i början av varje session.
+4043	Varje körning för sig

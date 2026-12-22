@@ -1108,3 +1108,46 @@
 2103	Yeniden dene
 2104	Neurogram’ı aç
 2105	Arama modeli indirilemedi. Sebep çoğunlukla internettir. Yeniden dene ya da geri dönüp “{0}” seçeneğini seç.
+4001	Senin hakkındaki en önemli şeyler. Yapay zekân bunları her oturumun başında alır ve okur, bu yüzden orada her seferinde token harcar.
+4002	Son 30 günde {0} kez verildi, toplam yaklaşık {1} token.
+4003	Çekirdeği bilgisayarın kendisi oluşturur, yapay zekâ olmadan. Onun için yeni şeyleri “Öğrenme” toplar.
+4004	Hatırlanan istekler ve düzeltmeler
+4005	“Öğrenme”nin topladıklarını yapay zekâna verir. Kapalıyken hepsi kayıtlı ve bulunabilir kalır, ama artık kendiliğinden verilmez. Tek tek kayıtları “Öğrenilen” altında yönetirsin.
+4006	Şu anda {0} alan bekliyor: yaklaşık {1} token, sonra her değişiklikte yeniden.
+4007	Şu anda bekleyen alan yok. Her yeni özet en fazla yaklaşık {0} token gerektirir.
+4008	Sohbet başına yaklaşık {0} token, en fazla yaklaşık {1}.
+4009	Son 30 günde {0} sohbetin oldu, bu yaklaşık {1} token ederdi.
+4010	Kapalı: hiçbir şey harcamaz.
+4011	Claude kotanı harcar.
+4012	Claude kotanı harcamaz.
+4013	Bugün
+4014	Son 30 gün
+4015	Toplam
+4016	{0} token
+4017	Çalışma: {0} · Kayıt: {1}
+4018	Henüz çalışma yok. Her çalışma burada saati, modeli ve tokenleriyle görünür.
+4019	Yeni kayıtlar: {0}
+4020	Yeni bir şey bulunamadı
+4021	okunan {0} · yazılan {1}
+4022	okunanın {0} kadarı önbellekten
+4023	Son {0} çalışmayı göster
+4024	Kendi modelin: toplam {0} token, Claude’dan değil.
+4025	Her çalışmadan sonra Claude Code ya da kendi modelin kendisi sayar. Önünde “≈” varsa sayım eksiktir ve sayı tahminidir. Bu sürümden önceki çalışmalar dahil değildir. Bunun kotanın yüzde kaçı olduğu aboneliğine bağlıdır.
+4026	Aç
+4027	Claude arka planda çalışsın mı?
+4028	Ne olur
+4029	Claude Code’da bir sohbet bitince Claude onu bir kez daha okur ve en fazla {0} bilgi yazar. Bunun için metin senin hesabın üzerinden Claude’a gider.
+4030	Claude bir alandaki notların adlarını, başlıklarını ve ilk satırlarını okur ve bir özet yazar. Bunun için metin senin hesabın üzerinden Claude’a gider.
+4031	Ne harcar
+4032	Bu, senin çalışırken kullandığın kotadan sayılır.
+4033	Nasıl takip edersin
+4034	Sonrasında her çalışma, tokenleriyle birlikte “Öğrenme” sayfasında yer alır. Orada “Gelişmiş” altında günlük sohbet sayısını sınırlar ve istediğin zaman yeniden kapatırsın.
+4035	Claude aboneliğinle Claude Code üzerinden çalışır, araç kullanmaz ve dosyalara erişmez. Sonnet kotayı Haiku’dan daha çok yükler.
+4036	Bir sohbette bir şeyin bundan sonra nasıl olması gerektiğini söylersen ya da yapay zekâyı düzeltirsen, Neurogram cümleni kelimesi kelimesine alır. Bunu bilgisayarın tek başına yapar: yapay zekâ yok, 0 token.
+4037	Claude ya da kendi modelin, Claude Code’daki her yeni sohbeti arka planda bir kez okur ve kalıcı olarak geçerli bilgileri kaydeder. Açmadan önceki sohbetlere dokunulmaz.
+4038	Bir alanda (örn. “Projeler”) bir şey değişirse, Claude ya da kendi modelin arka planda kısa bir özeti yeniden yazar. {0} belgeden az olan alanlar özet almaz.
+4039	Neurogram sohbetlerinden neyi hatırlıyor, bunu kim yapıyor ve ne kadar harcıyor.
+4040	Claude kotasından harcanan
+4041	Neler öğrenilir
+4042	“Öğrenme” yeni bilgi toplar. “Çekirdek” başka bir şeydir: her oturumun başında bunun en önemli kısmını yapay zekâna verir.
+4043	Her çalışma tek tek

@@ -1108,3 +1108,46 @@
 2103	Intentar de nuevo
 2104	Abrir Neurogram
 2105	No se pudo descargar el modelo de búsqueda. Casi siempre se debe a internet. Inténtalo de nuevo o vuelve atrás y elige «{0}».
+4001	Lo más importante sobre ti. Tu IA lo recibe al inicio de cada sesión y lo lee, por eso gasta tokens allí cada vez.
+4002	Entregado {0} veces en los últimos 30 días, unos {1} tokens en total.
+4003	Tu ordenador compone el núcleo por sí mismo, sin IA. Lo nuevo para él lo reúne «Aprendizaje».
+4004	Deseos y correcciones recordados
+4005	Le da a tu IA lo que ha reunido «Aprendizaje». Si lo desactivas, sigue guardado y se puede encontrar, pero ya no se entrega por sí solo. Cada entrada la controlas en «Aprendido».
+4006	Áreas en espera ahora: {0}, unos {1} tokens, y después de nuevo con cada cambio.
+4007	Ahora no espera ningún área. Cada resumen nuevo necesita como máximo unos {0} tokens.
+4008	Unos {0} tokens por chat, como máximo unos {1}.
+4009	En los últimos 30 días tuviste {0} chats, habrían sido unos {1} tokens.
+4010	Desactivado: no gasta nada.
+4011	Gasta tu cuota de Claude.
+4012	No gasta tu cuota de Claude.
+4013	Hoy
+4014	Últimos 30 días
+4015	En total
+4016	{0} tokens
+4017	Ejecuciones: {0} · Entradas: {1}
+4018	Aún no hay ejecuciones. Cada una aparecerá aquí con hora, modelo y tokens.
+4019	Entradas nuevas: {0}
+4020	No se encontró nada nuevo
+4021	leídos {0} · escritos {1}
+4022	de lo leído, {0} de la caché
+4023	Mostrar las últimas {0} ejecuciones
+4024	Modelo propio: {0} tokens en total, no de Claude.
+4025	Después de cada ejecución cuenta el propio Claude Code o el modelo propio. Si delante hay «≈», faltaba el recuento y la cifra es una estimación. Las ejecuciones anteriores a esta versión no están incluidas. Qué porcentaje de tu cuota supone depende de tu suscripción.
+4026	Activar
+4027	¿Dejar que Claude trabaje en segundo plano?
+4028	Qué ocurre
+4029	Cuando termina un chat en Claude Code, Claude lo lee otra vez y anota como máximo {0} datos. Para ello, el texto se envía a Claude a través de tu cuenta.
+4030	Claude lee los títulos, los encabezados y los comienzos de las notas de un área y escribe un resumen. Para ello, el texto se envía a Claude a través de tu cuenta.
+4031	Qué gasta
+4032	Cuenta para la misma cuota con la que trabajas tú.
+4033	Cómo lo mantienes controlado
+4034	Después, cada ejecución aparece con sus tokens en la página «Aprendizaje». Allí limitas los chats por día en «Avanzado» y lo desactivas cuando quieras.
+4035	Funciona con tu suscripción de Claude mediante Claude Code, sin herramientas y sin acceso a archivos. Sonnet carga más la cuota que Haiku.
+4036	Si dices en un chat cómo debe ser algo a partir de ahora, o corriges a la IA, Neurogram guarda tu frase literalmente. Lo hace solo tu ordenador: sin IA, 0 tokens.
+4037	Claude o un modelo propio lee una vez en segundo plano cada chat nuevo de Claude Code y anota datos de validez duradera. Los chats anteriores a la activación no se tocan.
+4038	Cuando cambia algo en un área (p. ej. «Proyectos»), Claude o un modelo propio reescribe en segundo plano un breve resumen. Las áreas con menos de {0} documentos no reciben ninguno.
+4039	Qué recuerda Neurogram de tus chats, quién lo hace y cuánto gasta.
+4040	Gastado de la cuota de Claude
+4041	Qué se aprende
+4042	«Aprendizaje» reúne conocimiento nuevo. «Núcleo» es otra cosa: le da a tu IA lo más importante al inicio de cada sesión.
+4043	Cada ejecución por separado

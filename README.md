@@ -159,7 +159,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 - **Database instead of Markdown:** If you want, the knowledge file becomes the original, and the AI writes straight into it. See [below](#knowledge-in-the-database-instead-of-markdown).
 - **Learns by itself, without AI:** When you say in a conversation how something should be from now on, or correct the AI, Neurogram takes over your sentence word for word. That costs no tokens and needs no account.
 - **A core that fills itself:** At the start of every session the AI gets what matters most: your fixed lines, your wishes and corrections, a map of the memory and what changed recently. Every part can be switched off, and the space is limited.
-- **Learning with AI (optional):** A writer (Claude or a model of your own) collects facts from conversations and condenses areas into overview cards. Strictness, amount, language, working hours and your own hints are adjustable.
+- **Learning with AI (optional):** A writer (Claude or a model of your own) collects facts from conversations and condenses areas into overview cards. Strictness, amount, language, working hours and your own hints are adjustable. Off by default. With Claude it uses your quota: before you switch it on it says about how much, afterwards every run is listed with its tokens.
 - **History:** The overview shows per day or per month how often the memory was searched, how many tokens were delivered and saved compared with whole notes, and what was added.
 - **Protection of sensitive data:** Passwords, keys and tokens are removed while indexing.
 - **Everything can be undone:** Whatever the AI or Neurogram added, changed or deleted is listed under "Learned" and can be taken back.

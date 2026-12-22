@@ -1108,3 +1108,46 @@
 2103	Réessayer
 2104	Ouvrir Neurogram
 2105	Le modèle de recherche n’a pas pu être téléchargé. Le plus souvent, cela vient d’Internet. Réessaie, ou reviens en arrière et choisis « {0} ».
+4001	L’essentiel sur toi. Ton IA le reçoit au début de chaque session et le lit, il y consomme donc des tokens à chaque fois.
+4002	Transmis {0} fois au cours des 30 derniers jours, environ {1} tokens au total.
+4003	Ton ordinateur compose le noyau lui-même, sans IA. « Apprentissage » recueille le nouveau contenu.
+4004	Souhaits et corrections retenus
+4005	Donne à ton IA ce que « Apprentissage » a recueilli. Désactivé, tout reste enregistré et trouvable, mais n’est plus transmis automatiquement. Tu gères chaque entrée sous « Appris ».
+4006	Domaines en attente : {0}, soit environ {1} tokens, puis de nouveau à chaque modification.
+4007	Aucun domaine n’attend pour l’instant. Chaque nouvelle synthèse demande au plus environ {0} tokens.
+4008	Environ {0} tokens par chat, au plus environ {1}.
+4009	Ces 30 derniers jours, tu as eu {0} chats, cela aurait fait environ {1} tokens.
+4010	Désactivé : ne consomme rien.
+4011	Consomme ton quota Claude.
+4012	Ne consomme pas ton quota Claude.
+4013	Aujourd’hui
+4014	30 derniers jours
+4015	Au total
+4016	{0} tokens
+4017	Passages : {0} · Entrées : {1}
+4018	Aucun passage pour l’instant. Chaque passage apparaîtra ici avec l’heure, le modèle et les tokens.
+4019	Nouvelles entrées : {0}
+4020	Rien de nouveau trouvé
+4021	lus {0} · écrits {1}
+4022	dont {0} lus depuis le cache
+4023	Afficher les {0} derniers passages
+4024	Modèle personnel : {0} tokens au total, pas de Claude.
+4025	Après chaque passage, c’est Claude Code ou le modèle personnel qui compte lui-même. Si « ≈ » précède le nombre, le décompte manquait et le nombre est estimé. Les passages antérieurs à cette version ne sont pas inclus. Le pourcentage de ton quota que cela représente dépend de ton abonnement.
+4026	Activer
+4027	Laisser Claude travailler en arrière-plan ?
+4028	Ce qui se passe
+4029	Quand un chat dans Claude Code est terminé, Claude le relit une fois et note au plus {0} faits. Pour cela, le texte est envoyé à Claude via ton compte.
+4030	Claude lit les titres, les intertitres et les débuts des notes d’un domaine et rédige une synthèse. Pour cela, le texte est envoyé à Claude via ton compte.
+4031	Ce que cela consomme
+4032	Cela compte dans le même quota que celui avec lequel tu travailles.
+4033	Comment garder un œil dessus
+4034	Ensuite, chaque passage figure avec ses tokens sur la page « Apprentissage ». Tu y limites les chats par jour sous « Avancé » et tu peux tout désactiver à tout moment.
+4035	Fonctionne avec ton abonnement Claude via Claude Code, sans outils et sans accès aux fichiers. Sonnet pèse plus lourd sur le quota que Haiku.
+4036	Si tu dis dans un chat comment quelque chose doit être désormais, ou si tu corriges l’IA, Neurogram reprend ta phrase mot pour mot. Ton ordinateur le fait seul : sans IA, 0 token.
+4037	Claude ou un modèle personnel lit une fois en arrière-plan chaque nouveau chat de Claude Code et note les faits durablement valables. Les chats antérieurs à l’activation ne sont pas touchés.
+4038	Quand quelque chose change dans un domaine (p. ex. « Projets »), Claude ou un modèle personnel réécrit une courte synthèse en arrière-plan. Les domaines de moins de {0} documents n’en reçoivent pas.
+4039	Ce que Neurogram retient de tes chats, qui s’en charge et combien cela consomme.
+4040	Consommé sur le quota Claude
+4041	Ce qui est appris
+4042	« Apprentissage » recueille de nouvelles connaissances. Le « Noyau » est autre chose : il en donne l’essentiel à ton IA au début de chaque session.
+4043	Chaque passage en détail

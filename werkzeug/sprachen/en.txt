@@ -1108,3 +1108,46 @@
 2103	Try again
 2104	Open Neurogram
 2105	The search model could not be downloaded. Usually the internet connection is the reason. Try again, or go back and choose “{0}”.
+4001	The most important things about you. Your AI gets them at the start of every session and reads them, so they use tokens there every time.
+4002	Handed over {0} times in the last 30 days, about {1} tokens in total.
+4003	Your computer puts the core together itself, without AI. “Learning” collects what is new for it.
+4004	Remembered wishes and corrections
+4005	Gives your AI what “Learning” has collected. When off, it stays saved and can be found, but no longer comes along by itself. You control single entries under “Learned”.
+4006	{0} areas are waiting right now: about {1} tokens, later again with every change.
+4007	No area is waiting right now. Each new overview takes about {0} tokens at most.
+4008	About {0} tokens per chat, at most about {1}.
+4009	In the last 30 days you had {0} chats, which would have been about {1} tokens.
+4010	Switched off: uses nothing.
+4011	Uses your Claude quota.
+4012	Does not use your Claude quota.
+4013	Today
+4014	Last 30 days
+4015	In total
+4016	{0} tokens
+4017	Runs: {0} · Entries: {1}
+4018	No run yet. Every run appears here with its time, model and tokens.
+4019	New entries: {0}
+4020	Nothing new found
+4021	read {0} · written {1}
+4022	of what was read, {0} from the cache
+4023	Show the last {0} runs
+4024	Custom model: {0} tokens in total, not from Claude.
+4025	Claude Code or your custom model does the counting itself after each run. If “≈” stands in front, the count was missing and the number is estimated. Runs before this version are not included. What percentage of your quota this is depends on your plan.
+4026	Switch on
+4027	Let Claude work in the background?
+4028	What happens
+4029	When a chat in Claude Code is over, Claude reads it once more and writes down at most {0} facts. For this, the text goes to Claude through your account.
+4030	Claude reads the titles, headings and beginnings of the notes in an area and writes an overview. For this, the text goes to Claude through your account.
+4031	What it uses
+4032	This counts towards the same quota you work with yourself.
+4033	How you keep an eye on it
+4034	Afterwards every run is listed with its tokens on the page “Learning”. There you can limit the chats per day under “Advanced” and switch it off again at any time.
+4035	Runs on your Claude plan through Claude Code, without tools and without access to files. Sonnet uses up the quota faster than Haiku.
+4036	If you say in a chat how something should be from now on, or correct the AI, Neurogram takes over your sentence word for word. Your computer does this alone: no AI, 0 tokens.
+4037	Claude or a custom model reads every new chat from Claude Code once in the background and enters facts that stay true. Chats from before you switched it on are not touched.
+4038	When something changes in an area (e.g. “Projects”), Claude or a custom model rewrites a short overview of it in the background. Areas with fewer than {0} documents get none.
+4039	What Neurogram remembers from your chats, who does the work and how much it uses.
+4040	Used from your Claude quota
+4041	What is learned
+4042	“Learning” collects new knowledge. The “Core” is something else: it gives your AI the most important part of it at the start of every session.
+4043	Every single run

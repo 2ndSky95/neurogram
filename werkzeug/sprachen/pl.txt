@@ -1108,3 +1108,46 @@
 2103	Spróbuj ponownie
 2104	Otwórz Neurogram
 2105	Nie udało się pobrać modelu wyszukiwania. Zwykle to wina internetu. Spróbuj ponownie albo wróć i wybierz „{0}”.
+4001	Najważniejsze rzeczy o tobie. Twoja AI dostaje je na początku każdej sesji i czyta, dlatego za każdym razem zużywają tam tokeny.
+4002	Przekazano {0} razy w ciągu ostatnich 30 dni, łącznie około {1} tokenów.
+4003	Rdzeń układa sam twój komputer, bez AI. Nowe rzeczy do niego zbiera „Nauka”.
+4004	Zapamiętane życzenia i poprawki
+4005	Przekazuje twojej AI to, co zebrała „Nauka”. Po wyłączeniu wszystko pozostaje zapisane i można to znaleźć, ale nie jest już przekazywane samo. Pojedynczymi wpisami sterujesz w „Nauczone”.
+4006	Oczekujące obszary: {0}, czyli około {1} tokenów, a później znów przy każdej zmianie.
+4007	Teraz nie czeka żaden obszar. Każdy nowy przegląd wymaga najwyżej około {0} tokenów.
+4008	Około {0} tokenów na czat, najwyżej około {1}.
+4009	Liczba twoich czatów w ciągu ostatnich 30 dni: {0}. Byłoby to około {1} tokenów.
+4010	Wyłączone: nic nie zużywa.
+4011	Zużywa twój limit Claude.
+4012	Nie zużywa twojego limitu Claude.
+4013	Dzisiaj
+4014	Ostatnie 30 dni
+4015	Łącznie
+4016	{0} tokenów
+4017	Przebiegi: {0} · Wpisy: {1}
+4018	Jeszcze żadnego przebiegu. Każdy pojawi się tutaj z czasem, modelem i tokenami.
+4019	Nowe wpisy: {0}
+4020	Nie znaleziono nic nowego
+4021	przeczytano {0} · napisano {1}
+4022	z przeczytanych {0} z pamięci podręcznej
+4023	Pokaż ostatnie przebiegi ({0})
+4024	Własny model: łącznie {0} tokenów, nie od Claude.
+4025	Po każdym przebiegu liczy sam Claude Code albo własny model. Jeśli z przodu stoi „≈”, zabrakło pomiaru i liczba jest szacunkowa. Przebiegi sprzed tej wersji nie są uwzględnione. Jaki to procent twojego limitu, zależy od twojej subskrypcji.
+4026	Włącz
+4027	Pozwolić Claude pracować w tle?
+4028	Co się dzieje
+4029	Gdy czat w Claude Code się skończy, Claude czyta go jeszcze raz i zapisuje najwyżej tyle faktów: {0}. Tekst trafia w tym celu do Claude przez twoje konto.
+4030	Claude czyta tytuły, nagłówki i początki notatek z danego obszaru i pisze przegląd. Tekst trafia w tym celu do Claude przez twoje konto.
+4031	Ile to zużywa
+4032	Liczy się to do tego samego limitu, z którego korzystasz w swojej pracy.
+4033	Jak mieć to na oku
+4034	Każdy przebieg jest potem widoczny z tokenami na stronie „Nauka”. Tam w „Zaawansowane” ograniczysz liczbę czatów na dzień i w każdej chwili wyłączysz tę funkcję.
+4035	Działa w ramach twojej subskrypcji Claude przez Claude Code, bez narzędzi i bez dostępu do plików. Sonnet obciąża limit bardziej niż Haiku.
+4036	Jeśli powiesz na czacie, jak coś ma być od teraz, albo poprawisz AI, Neurogram przejmie twoje zdanie dosłownie. Robi to sam twój komputer: bez AI, 0 tokenów.
+4037	Claude albo własny model czyta w tle raz każdy nowy czat z Claude Code i zapisuje trwale ważne fakty. Czaty sprzed włączenia pozostają nietknięte.
+4038	Gdy w obszarze (np. „Projekty”) coś się zmieni, Claude albo własny model pisze w tle od nowa krótki przegląd. Obszary mające mniej niż {0} dokumentów go nie dostają.
+4039	Co Neurogram zapamiętuje z twoich czatów, kto to robi i ile to zużywa.
+4040	Zużyte z limitu Claude
+4041	Czego się uczy
+4042	„Nauka” zbiera nową wiedzę. „Rdzeń” to coś innego: na początku każdej sesji przekazuje twojej AI to, co w niej najważniejsze.
+4043	Każdy przebieg osobno

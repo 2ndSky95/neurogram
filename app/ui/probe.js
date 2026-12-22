@@ -148,7 +148,7 @@ if (!window.__TAURI__) {
           for (let i = 200; i >= 0; i--) {
             const t = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() - i), tag = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
             const n = (t.getDay() % 6 ? 9 : 2) + (i * 7) % 5;
-            if (i < 45) { verbrauch.push({ tag, art: "einblenden", anfragen: n, treffer: n * 2, zeichen: n * 1100, ganz: n * 9800 }); verbrauch.push({ tag, art: "werkzeug", anfragen: n >> 2, treffer: n, zeichen: n * 400, ganz: n * 4100 }); }
+            if (i < 45) { verbrauch.push({ tag, art: "kern", anfragen: 3, treffer: 9, zeichen: 3 * 2400, ganz: 3 * 2400 }); verbrauch.push({ tag, art: "einblenden", anfragen: n, treffer: n * 2, zeichen: n * 1100, ganz: n * 9800 }); verbrauch.push({ tag, art: "werkzeug", anfragen: n >> 2, treffer: n, zeichen: n * 400, ganz: n * 4100 }); }
             if (i % 3 === 0) gelernt.push({ tag, zahl: 1 + i % 4 });
             if (i % 2 === 0) quellen.push({ tag, notizen: i % 5, chats: 3 + i % 7 });
           }
@@ -162,6 +162,16 @@ if (!window.__TAURI__) {
         if (a.pfad === "/merksatz") { const x = gel.find(g => g.pfad === a.daten.pfad); if (x) x.kern = a.daten.kern; return { ok: true }; }
         if (a.pfad === "/hochladen") return { gesamt: 156, neu: 149, gleich: 7, ausgelassen: 0 };
         if (a.pfad === "/helfer") return { ok: true };
+        if (a.pfad === "/lernkosten") {
+          // ?gelernt: learning has been running for a while
+          const an = location.search.includes("gelernt") || VOLL, s = (laeufe, ein, aus, eintraege, fehler = 0) => an ? [{ wer: "claude", laeufe, ein, cache: 0, aus, eintraege, fehler, gemessen: true }] : [];
+          const lauf = (zeit, art, titel, ein, aus, eintraege, mehr) => ({ zeit, art, titel, wer: "claude", modell: "claude-haiku-4-5", ein, cache: 0, aus, gemessen: true, eintraege, fehler: null, ...mehr });
+          return { heute: s(2, 14873, 612, 3), monat: s(41, 268410, 11930, 57, 1), gesamt: s(63, 401226, 18044, 88, 1).concat(an ? [{ wer: "lokal", laeufe: 1, ein: 5100, cache: 0, aus: 240, eintraege: 1, fehler: 0, gemessen: false }] : []),
+            laeufe: an ? [lauf("2026-12-22T14:20:00", "lernen", "2026-12-22 Backup auf das neue NAS umstellen", 9641, 388, 3), lauf("2026-12-22T11:05:00", "lernen", "2026-12-22 Tippfehler in der Webseite", 5232, 224, 0),
+              lauf("2026-12-21T19:42:00", "karte", "Infrastruktur", 3120, 410, 1, { cache: 1200 }), lauf("2026-12-21T18:10:00", "lernen", "2026-12-21 Router einrichten", 0, 0, 0, { fehler: "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder." }),
+              lauf("2026-12-20T21:00:00", "lernen", "2026-12-20 Sternkarte drehen", 5100, 240, 1, { wer: "lokal", modell: "qwen2.5:7b", gemessen: false }), lauf("2026-12-20T17:30:00", "lernen", "2026-12-20 Primzahlen", 7011, 301, 2)] : [],
+            vorschau: { chats: 42, je_chat: 6480, token: 272160, hoechstens: 10700, karten: 3, karten_token: 14200 } };
+        }
         if (a.pfad === "/karten") return { wartet: [{ bereich: "Projekte", dokumente: 2 }], fertig: [{ bereich: "Infrastruktur", stand: "2026-12-16T18:40:00" }, { bereich: "Mathematik", stand: "2026-12-15T11:00:00" }], helfer: "Wartet, bis die KI ruht" };
         return { ok: true };
       case "werkzeuge_stand": return { liste: probeWz, schnipsel: JSON.stringify({ mcpServers: { neurogram: { command: "C:/Program Files/Neurogram/ngr.exe", args: ["werkzeuge"] } } }, null, 2) };

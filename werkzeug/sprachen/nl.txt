@@ -1108,3 +1108,46 @@
 2103	Opnieuw proberen
 2104	Neurogram openen
 2105	Het zoekmodel kon niet worden gedownload. Meestal ligt dat aan het internet. Probeer het opnieuw, of ga terug en kies ‘{0}’.
+4001	Het belangrijkste over jou. Je AI krijgt het aan het begin van elke sessie en leest het, dus het verbruikt daar elke keer tokens.
+4002	In de laatste 30 dagen {0} keer meegegeven, samen ongeveer {1} tokens.
+4003	Je computer stelt de kern zelf samen, zonder AI. Nieuws ervoor verzamelt ‘Leren’.
+4004	Onthouden wensen en correcties
+4005	Geeft je AI mee wat ‘Leren’ heeft verzameld. Uitgeschakeld blijft het bewaard en vindbaar, maar komt het niet meer vanzelf mee. Afzonderlijke items beheer je onder ‘Geleerd’.
+4006	Er wachten nu {0} gebieden: ongeveer {1} tokens, later opnieuw bij elke wijziging.
+4007	Er wacht nu geen gebied. Elk nieuw overzicht kost hoogstens ongeveer {0} tokens.
+4008	Ongeveer {0} tokens per chat, hoogstens ongeveer {1}.
+4009	In de laatste 30 dagen had je {0} chats, dat zouden ongeveer {1} tokens zijn geweest.
+4010	Uitgeschakeld: verbruikt niets.
+4011	Verbruikt je Claude-tegoed.
+4012	Verbruikt je Claude-tegoed niet.
+4013	Vandaag
+4014	Laatste 30 dagen
+4015	In totaal
+4016	{0} tokens
+4017	Runs: {0} · Items: {1}
+4018	Nog geen run. Elke run verschijnt hier met tijd, model en tokens.
+4019	Nieuwe items: {0}
+4020	Niets nieuws gevonden
+4021	gelezen {0} · geschreven {1}
+4022	van het gelezene {0} uit de cache
+4023	De laatste {0} runs tonen
+4024	Eigen model: in totaal {0} tokens, niet van Claude.
+4025	Na elke run telt Claude Code of het eigen model zelf. Staat er ‘≈’ voor, dan ontbrak de telling en is het getal geschat. Runs van voor deze versie zijn niet meegeteld. Hoeveel procent van je tegoed dit is, hangt af van je abonnement.
+4026	Inschakelen
+4027	Claude op de achtergrond laten werken?
+4028	Wat er gebeurt
+4029	Als een chat in Claude Code klaar is, leest Claude die nog een keer en noteert hoogstens {0} feiten. De tekst gaat daarvoor via je account naar Claude.
+4030	Claude leest titels, koppen en het begin van de notities in een gebied en schrijft een overzicht. De tekst gaat daarvoor via je account naar Claude.
+4031	Wat het verbruikt
+4032	Dit telt mee voor hetzelfde tegoed waarmee je zelf werkt.
+4033	Hoe je het in de gaten houdt
+4034	Elke run staat daarna met zijn tokens op de pagina ‘Leren’. Daar beperk je onder ‘Geavanceerd’ de chats per dag en schakel je het op elk moment weer uit.
+4035	Loopt via je Claude-abonnement met Claude Code, zonder tools en zonder toegang tot bestanden. Sonnet belast het tegoed meer dan Haiku.
+4036	Zeg je in een chat hoe iets voortaan moet zijn, of corrigeer je de AI, dan neemt Neurogram je zin letterlijk over. Dat doet je computer alleen: zonder AI, 0 tokens.
+4037	Claude of een eigen model leest elke nieuwe chat uit Claude Code één keer op de achtergrond en noteert blijvend geldige feiten. Chats van voor het inschakelen blijven onaangeroerd.
+4038	Verandert er iets in een gebied (bijv. ‘Projecten’), dan schrijft Claude of een eigen model op de achtergrond een nieuw kort overzicht. Gebieden met minder dan {0} documenten krijgen er geen.
+4039	Wat Neurogram uit je chats onthoudt, wie dat doet en hoeveel het verbruikt.
+4040	Verbruikt van het Claude-tegoed
+4041	Wat er wordt geleerd
+4042	‘Leren’ verzamelt nieuwe kennis. De ‘Kern’ is iets anders: die geeft je AI daarvan het belangrijkste mee aan het begin van elke sessie.
+4043	Elke run afzonderlijk

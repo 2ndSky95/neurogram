@@ -1108,3 +1108,46 @@
 2103	Coba lagi
 2104	Buka Neurogram
 2105	Model pencarian tidak bisa diunduh. Biasanya penyebabnya internet. Coba lagi, atau kembali dan pilih “{0}”.
+4001	Hal terpenting tentang kamu. AI-mu menerimanya di awal setiap sesi dan membacanya, jadi token terpakai di sana setiap kali.
+4002	Diberikan {0} kali dalam 30 hari terakhir, total sekitar {1} token.
+4003	Inti disusun sendiri oleh komputermu, tanpa AI. Hal baru untuknya dikumpulkan oleh “Pembelajaran”.
+4004	Keinginan dan koreksi yang diingat
+4005	Memberi AI-mu apa yang dikumpulkan “Pembelajaran”. Jika dimatikan, semuanya tetap tersimpan dan bisa ditemukan, tetapi tidak lagi ikut dengan sendirinya. Tiap entri kamu atur di “Dipelajari”.
+4006	{0} bidang sedang menunggu: sekitar {1} token, lalu lagi setiap ada perubahan.
+4007	Saat ini tidak ada bidang yang menunggu. Setiap ringkasan baru butuh paling banyak sekitar {0} token.
+4008	Sekitar {0} token per obrolan, paling banyak sekitar {1}.
+4009	Dalam 30 hari terakhir kamu punya {0} obrolan, itu akan menjadi sekitar {1} token.
+4010	Mati: tidak memakai apa pun.
+4011	Memakai kuota Claude-mu.
+4012	Tidak memakai kuota Claude-mu.
+4013	Hari ini
+4014	30 hari terakhir
+4015	Total
+4016	{0} token
+4017	Proses: {0} · Entri: {1}
+4018	Belum ada proses. Setiap proses muncul di sini dengan waktu, model, dan token.
+4019	Entri baru: {0}
+4020	Tidak ada hal baru
+4021	dibaca {0} · ditulis {1}
+4022	dari yang dibaca, {0} dari cache
+4023	Tampilkan {0} proses terakhir
+4024	Model sendiri: total {0} token, bukan dari Claude.
+4025	Setelah setiap proses, Claude Code atau model sendiri menghitungnya sendiri. Jika ada “≈” di depan, hitungannya tidak ada dan angkanya perkiraan. Proses sebelum versi ini tidak tercatat. Berapa persen dari kuotamu, itu bergantung pada langgananmu.
+4026	Nyalakan
+4027	Biarkan Claude bekerja di latar belakang?
+4028	Apa yang terjadi
+4029	Saat obrolan di Claude Code selesai, Claude membacanya sekali lagi dan mencatat paling banyak {0} fakta. Untuk itu teks dikirim ke Claude lewat akunmu.
+4030	Claude membaca judul, subjudul, dan bagian awal catatan di suatu bidang lalu menulis ringkasan. Untuk itu teks dikirim ke Claude lewat akunmu.
+4031	Berapa yang dipakai
+4032	Ini dihitung ke kuota yang sama dengan yang kamu pakai bekerja.
+4033	Cara memantaunya
+4034	Setelah itu setiap proses tercantum dengan tokennya di halaman “Pembelajaran”. Di sana kamu membatasi obrolan per hari di “Lanjutan” dan bisa mematikannya kapan saja.
+4035	Berjalan dengan langganan Claude-mu lewat Claude Code, tanpa alat dan tanpa akses ke file. Sonnet lebih membebani kuota daripada Haiku.
+4036	Jika kamu mengatakan dalam obrolan bagaimana sesuatu harus dilakukan mulai sekarang, atau mengoreksi AI, Neurogram mengambil kalimatmu kata demi kata. Komputermu melakukannya sendiri: tanpa AI, 0 token.
+4037	Claude atau model sendiri membaca setiap obrolan baru dari Claude Code satu kali di latar belakang dan mencatat fakta yang berlaku lama. Obrolan sebelum dinyalakan tidak disentuh.
+4038	Jika ada yang berubah di suatu bidang (mis. “Proyek”), Claude atau model sendiri menulis ulang ringkasan singkatnya di latar belakang. Bidang dengan kurang dari {0} dokumen tidak mendapatkannya.
+4039	Apa yang diingat Neurogram dari obrolanmu, siapa yang mengerjakannya, dan berapa yang dipakai.
+4040	Terpakai dari kuota Claude
+4041	Apa yang dipelajari
+4042	“Pembelajaran” mengumpulkan pengetahuan baru. “Inti” berbeda: ia memberi AI-mu bagian terpentingnya di awal setiap sesi.
+4043	Setiap proses satu per satu

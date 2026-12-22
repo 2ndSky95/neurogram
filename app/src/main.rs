@@ -760,7 +760,7 @@ fn status() -> Value {
 #[tauri::command(async)]
 async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
     // every path the windows call has to stand here; a test in the core compares both sides
-    if !["/suche", "/karten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen", "/verlauf", "/kern", "/merksatz", "/hochladen"].contains(&pfad.as_str()) {
+    if !["/suche", "/karten", "/lernkosten", "/zuruecknehmen", "/helfer", "/import", "/anbieter_pruefen", "/anbieter_modelle", "/lesen", "/server_pruefen", "/verlauf", "/kern", "/merksatz", "/hochladen"].contains(&pfad.as_str()) {
         return Err("nicht erlaubt".into());
     }
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?

@@ -319,15 +319,20 @@ async function kernSeite() {
     speichernKnopf.disabled = true; melde(T("Kern gespeichert")); zeigen();
   };
   zeigen();
+  // counted each time it was handed over; characters, so the tokens are an estimate
+  const v = await frag("/verlauf", { tage: 29 }).catch(() => null);
+  const gab = v && v.verbrauch.filter(x => x.art === "kern").reduce((s, x) => ({ n: s.n + x.anfragen, z: s.z + x.zeichen }), { n: 0, z: 0 });
   return [
-    kopf(T("Kern"), T("Das Wichtigste über dich. Deine KI bekommt es zu Beginn jeder Sitzung, ohne danach zu suchen."), zaehler, balken),
+    kopf(T("Kern"), T("Das Wichtigste über dich. Deine KI bekommt es zu Beginn jeder Sitzung und liest es mit, deshalb verbraucht es dort jedes Mal Token."), zaehler, balken),
+    gab ? hinweis("info", T("In den letzten 30 Tagen {0}-mal mitgegeben, zusammen ungefähr {1} Token.", zahl(gab.n), zahl(tok(gab.z)))) : null,
+    seitenHinweis("learn", T("Den Kern stellt dein Rechner selbst zusammen, ohne KI. Neues dafür sammelt „Lernen“."), "lernen", T("Lernen")),
     E.kern_an ? null : hinweis("info", T("Der Kern ist ausgeschaltet. Einschalten unter „KI-Werkzeuge“.")),
     zwischen(T("Deine festen Zeilen (stehen immer ganz oben)")),
     box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
     zwischen(T("Das bekommt die KI gerade")),
     vorschau,
     erweitert("kern", [T("Füllt sich selbst"), T("Platz"), T("Regeln übernehmen")], el("div.kompakt", {},
-      schalterTeil("kern_gelernt", T("Was du gesagt hast"), T("Deine dauerhaften Wünsche und Korrekturen aus den Chats, wörtlich. Einzelnes steuerst du unter „Gelernt“.")),
+      schalterTeil("kern_gelernt", T("Gemerkte Wünsche und Korrekturen"), T("Gibt deiner KI mit, was „Lernen“ gesammelt hat. Ausgeschaltet bleibt es gespeichert und auffindbar, kommt aber nicht mehr von selbst mit. Einzelnes steuerst du unter „Gelernt“.")),
       schalterTeil("kern_karte", T("Landkarte des Gedächtnisses"), T("Welche Bereiche es gibt und was darin liegt. So weiß die KI, wonach sie fragen kann.")),
       schalterTeil("kern_neu", T("Zuletzt geändert"), T("Die Notizen der letzten zwei Wochen, als eine Zeile.")),
       opt(T("Platz"), T("Mehr Platz fasst mehr, kostet aber in jeder Sitzung Token."), segment([[500, "500"], [1500, "1.500"], [3000, "3.000"], [6000, "6.000"]], E.kern_token, v => { speichern({ kern_token: v }); setTimeout(zeigen, 500); }), el("span.leise.klein", { text: T("Token") })), regelnZeile())),

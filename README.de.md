@@ -156,7 +156,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 - **Datenbank statt Markdown:** Auf Wunsch wird die Wissensdatei zum Original. Die KI schreibt dann direkt hinein. Siehe [unten](#wissen-in-der-datenbank-statt-in-markdown).
 - **Lernt von selbst, ohne KI:** Sagst du in einem Gespräch, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das kostet keine Token und braucht kein Konto.
 - **Kern, der sich selbst füllt:** Zu Beginn jeder Sitzung bekommt die KI das Wichtigste: deine festen Zeilen, deine Wünsche und Korrekturen, eine Landkarte des Gedächtnisses und was sich zuletzt geändert hat. Jeder Teil lässt sich abschalten, der Platz ist begrenzt.
-- **Lernen mit KI (optional):** Ein Schreiber (Claude oder ein eigenes Modell) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar.
+- **Lernen mit KI (optional):** Ein Schreiber (Claude oder ein eigenes Modell) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar. Ab Werk aus. Mit Claude verbraucht es Kontingent: Vor dem Einschalten steht da, wie viel ungefähr, danach jeder Lauf mit seinen Token.
 - **Verlauf:** Die Übersicht zeigt pro Tag oder pro Monat, wie oft gesucht wurde, wie viele Token geliefert und gegenüber ganzen Notizen gespart wurden und was neu ins Gedächtnis kam.
 - **Schutz sensibler Daten:** Passwörter, Schlüssel und Token werden beim Einlesen entfernt.
 - **Alles rücknehmbar:** Was die KI oder Neurogram eingetragen, geändert oder gelöscht hat, steht unter „Gelernt" und lässt sich zurücknehmen.

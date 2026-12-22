@@ -1108,3 +1108,46 @@
 2103	Yritä uudelleen
 2104	Avaa Neurogram
 2105	Hakumallia ei voitu ladata. Syy on yleensä internetyhteydessä. Yritä uudelleen tai palaa takaisin ja valitse ”{0}”.
+4001	Tärkeimmät asiat sinusta. Tekoälysi saa ne jokaisen istunnon alussa ja lukee ne, joten ne kuluttavat siellä joka kerta tokeneita.
+4002	Annettu {0} kertaa viimeisten 30 päivän aikana, yhteensä noin {1} tokenia.
+4003	Tietokoneesi kokoaa ytimen itse, ilman tekoälyä. Uutta siihen kerää ”Oppiminen”.
+4004	Muistetut toiveet ja korjaukset
+4005	Antaa tekoälyllesi sen, mitä ”Oppiminen” on kerännyt. Pois päältä kaikki säilyy tallessa ja löydettävissä, mutta ei enää tule mukaan itsestään. Yksittäisiä merkintöjä hallitset kohdassa ”Opittu”.
+4006	Odottavia alueita nyt: {0}, noin {1} tokenia, myöhemmin uudelleen jokaisen muutoksen jälkeen.
+4007	Mikään alue ei odota juuri nyt. Jokainen uusi yleiskatsaus vie enintään noin {0} tokenia.
+4008	Noin {0} tokenia keskustelua kohti, enintään noin {1}.
+4009	Viimeisten 30 päivän aikana sinulla oli {0} keskustelua, se olisi ollut noin {1} tokenia.
+4010	Pois päältä: ei kuluta mitään.
+4011	Kuluttaa Claude-kiintiötäsi.
+4012	Ei kuluta Claude-kiintiötäsi.
+4013	Tänään
+4014	Viimeiset 30 päivää
+4015	Yhteensä
+4016	{0} tokenia
+4017	Ajot: {0} · Merkinnät: {1}
+4018	Ei vielä ajoja. Jokainen ajo näkyy täällä aikoineen, malleineen ja tokeneineen.
+4019	Uusia merkintöjä: {0}
+4020	Mitään uutta ei löytynyt
+4021	luettu {0} · kirjoitettu {1}
+4022	luetusta {0} välimuistista
+4023	Näytä viimeiset {0} ajoa
+4024	Oma malli: yhteensä {0} tokenia, ei Claudelta.
+4025	Claude Code tai oma malli laskee itse jokaisen ajon jälkeen. Jos edessä on ”≈”, laskenta puuttui ja luku on arvio. Tätä versiota edeltäviä ajoja ei ole mukana. Kuinka monta prosenttia kiintiöstäsi tämä on, riippuu tilauksestasi.
+4026	Ota käyttöön
+4027	Annetaanko Clauden työskennellä taustalla?
+4028	Mitä tapahtuu
+4029	Kun keskustelu Claude Codessa on päättynyt, Claude lukee sen vielä kerran ja kirjaa enintään {0} faktaa. Teksti lähetetään sitä varten Claudelle tilisi kautta.
+4030	Claude lukee alueen muistiinpanojen nimet, otsikot ja alut ja kirjoittaa yleiskatsauksen. Teksti lähetetään sitä varten Claudelle tilisi kautta.
+4031	Mitä se kuluttaa
+4032	Se lasketaan samaan kiintiöön, jolla itse työskentelet.
+4033	Näin pysyt ajan tasalla
+4034	Jokainen ajo näkyy sen jälkeen tokeneineen sivulla ”Oppiminen”. Siellä rajoitat keskusteluja päivässä kohdassa ”Lisäasetukset” ja otat toiminnon pois käytöstä milloin tahansa.
+4035	Toimii Claude-tilauksellasi Claude Coden kautta, ilman työkaluja ja ilman pääsyä tiedostoihin. Sonnet kuormittaa kiintiötä enemmän kuin Haiku.
+4036	Jos sanot keskustelussa, miten jonkin pitää olla tästä lähtien, tai korjaat tekoälyä, Neurogram ottaa lauseesi talteen sanasta sanaan. Sen tekee tietokoneesi yksin: ilman tekoälyä, 0 tokenia.
+4037	Claude tai oma malli lukee jokaisen uuden Claude Code -keskustelun kerran taustalla ja kirjaa pysyvästi päteviä faktoja. Käyttöönottoa edeltäviin keskusteluihin ei kosketa.
+4038	Kun jokin muuttuu alueella (esim. ”Projektit”), Claude tai oma malli kirjoittaa siitä taustalla uuden lyhyen yleiskatsauksen. Alueet, joilla on alle {0} asiakirjaa, eivät saa sellaista.
+4039	Mitä Neurogram muistaa keskusteluistasi, kuka sen tekee ja kuinka paljon se kuluttaa.
+4040	Kulutettu Claude-kiintiöstä
+4041	Mitä opitaan
+4042	”Oppiminen” kerää uutta tietoa. ”Ydin” on eri asia: se antaa tekoälyllesi siitä tärkeimmän jokaisen istunnon alussa.
+4043	Jokainen ajo erikseen

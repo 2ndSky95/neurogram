@@ -1108,3 +1108,46 @@
 2103	Încearcă din nou
 2104	Deschide Neurogram
 2105	Modelul de căutare nu a putut fi descărcat. De obicei, cauza este internetul. Încearcă din nou sau mergi înapoi și alege „{0}”.
+4001	Cele mai importante lucruri despre tine. IA ta le primește la începutul fiecărei sesiuni și le citește, de aceea consumă acolo tokeni de fiecare dată.
+4002	Transmis de {0} ori în ultimele 30 de zile, în total aproximativ {1} tokeni.
+4003	Nucleul este alcătuit chiar de calculatorul tău, fără IA. Noutățile pentru el le adună „Învățare”.
+4004	Dorințe și corecturi reținute
+4005	Îi dă IA tale ce a adunat „Învățare”. Dezactivat, totul rămâne salvat și poate fi găsit, dar nu mai este transmis de la sine. Intrările individuale le controlezi la „Învățate”.
+4006	Domenii în așteptare acum: {0}, adică aproximativ {1} tokeni, apoi din nou la fiecare modificare.
+4007	Acum nu așteaptă niciun domeniu. Fiecare prezentare nouă are nevoie de cel mult circa {0} tokeni.
+4008	Aproximativ {0} tokeni pe conversație, cel mult circa {1}.
+4009	Conversațiile tale din ultimele 30 de zile: {0}. Ar fi însemnat aproximativ {1} tokeni.
+4010	Dezactivat: nu consumă nimic.
+4011	Consumă din cota ta Claude.
+4012	Nu consumă din cota ta Claude.
+4013	Astăzi
+4014	Ultimele 30 de zile
+4015	În total
+4016	{0} tokeni
+4017	Rulări: {0} · Intrări: {1}
+4018	Încă nicio rulare. Fiecare rulare apare aici cu ora, modelul și tokenii.
+4019	Intrări noi: {0}
+4020	Nu s-a găsit nimic nou
+4021	citiți {0} · scriși {1}
+4022	dintre cei citiți, {0} din cache
+4023	Arată ultimele rulări ({0})
+4024	Model propriu: în total {0} tokeni, nu de la Claude.
+4025	După fiecare rulare numără chiar Claude Code sau modelul propriu. Dacă în față apare „≈”, numărătoarea a lipsit și cifra este estimată. Rulările dinaintea acestei versiuni nu sunt incluse. Ce procent din cota ta înseamnă depinde de abonamentul tău.
+4026	Activează
+4027	Lași Claude să lucreze în fundal?
+4028	Ce se întâmplă
+4029	Când o conversație din Claude Code s-a încheiat, Claude o mai citește o dată și notează cel mult {0} fapte. Pentru asta, textul ajunge la Claude prin contul tău.
+4030	Claude citește titlurile, subtitlurile și începuturile notițelor dintr-un domeniu și scrie o prezentare. Pentru asta, textul ajunge la Claude prin contul tău.
+4031	Ce consumă
+4032	Se adaugă la aceeași cotă cu care lucrezi și tu.
+4033	Cum ții totul sub control
+4034	Fiecare rulare apare apoi cu tokenii ei pe pagina „Învățare”. Acolo, la „Avansat”, limitezi conversațiile pe zi și poți dezactiva oricând.
+4035	Rulează pe abonamentul tău Claude prin Claude Code, fără instrumente și fără acces la fișiere. Sonnet încarcă cota mai mult decât Haiku.
+4036	Dacă spui într-o conversație cum trebuie să fie ceva de acum înainte sau corectezi IA, Neurogram preia propoziția ta cuvânt cu cuvânt. O face doar calculatorul tău: fără IA, 0 tokeni.
+4037	Claude sau un model propriu citește în fundal o singură dată fiecare conversație nouă din Claude Code și notează fapte valabile pe termen lung. Conversațiile dinaintea activării rămân neatinse.
+4038	Când se schimbă ceva într-un domeniu (de ex. „Proiecte”), Claude sau un model propriu rescrie în fundal o scurtă prezentare. Domeniile cu mai puțin de {0} documente nu primesc niciuna.
+4039	Ce reține Neurogram din conversațiile tale, cine face asta și cât consumă.
+4040	Consumat din cota Claude
+4041	Ce se învață
+4042	„Învățare” adună cunoștințe noi. „Nucleu” este altceva: îi dă IA tale ce e mai important din ele la începutul fiecărei sesiuni.
+4043	Fiecare rulare în parte

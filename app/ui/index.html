@@ -319,6 +319,16 @@
   .bilanz em { font-style:normal; font-size:11px; color:var(--faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .bilanz .gut { border-color:color-mix(in srgb, var(--ok) 40%, transparent); }
   .bilanz .gut b { color:var(--ok); }
+  /* learning: what each choice uses, and every run */
+  .kosten { display:block; margin-top:4px; font-weight:600; color:var(--tx); }
+  .opt:has(.kosten) .ot { flex-basis:440px; }
+  .laeufe { display:flex; flex-direction:column; gap:6px; }
+  .lauf { display:flex; flex-wrap:wrap; gap:4px 14px; padding:8px 12px; background:var(--card); border:1px solid var(--bd); border-radius:var(--r); }
+  .lauf > div { display:flex; flex-direction:column; min-width:0; }
+  .lauf .lt { flex:1 1 260px; }
+  .lauf .lz { text-align:end; margin-inline-start:auto; }
+  .lauf span { font-size:12px; color:var(--dim); }
+  .lauf span.rot { color:var(--red); }
   .pt.titel { opacity:.7; }
   .mz .marke-klein.aktiv { display:none; }
   .mz.an .marke-klein.aktiv { display:inline-block; }

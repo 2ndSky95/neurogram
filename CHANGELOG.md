@@ -11,6 +11,11 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
 - After the setup a last page says what to try first, opens Reader and Graph, and shows how far the reading is.
 
+**Learning shows what it uses**
+- Every run of learning and of the overview cards is logged with the tokens Claude Code reports for it (read, written, from the cache), the model, the time and the number of new entries. Runs that failed are logged too. *Learning* shows them one by one, with sums for today, the last 30 days and in total. A number that had to be estimated has "≈" in front. Runs before this version are not included.
+- Before Claude is switched on for learning or for the cards, a window says what happens, that the text goes to Claude, and about how many tokens it takes, worked out from your own conversations of the last 30 days.
+- *Learning* and *Core* explain what each of them does and how they differ. *Core* shows how often it was handed over in the last 30 days and about how many tokens that was. "What you said" is now called "Remembered wishes and corrections".
+
 ### Changed
 
 **The settings window shows less at once**
@@ -29,6 +34,7 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Fixed
 
+- Learning with AI switched off and on again also read the conversations from the time in between, and reading everything in afresh made old conversations count as new. Both used tokens nobody expected. Now only conversations that went on after switching it on are read.
 - The setup no longer starts over when its last button is pressed while the search model is still downloading.
 - A notes folder chosen during the setup shows its number of notes in the overview.
 - Opening the settings window directly on *Search model* showed an empty page.

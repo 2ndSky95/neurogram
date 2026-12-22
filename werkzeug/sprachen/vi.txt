@@ -1108,3 +1108,46 @@
 2103	Thử lại
 2104	Mở Neurogram
 2105	Không tải được mô hình tìm kiếm. Thường là do internet. Hãy thử lại, hoặc quay lại và chọn “{0}”.
+4001	Những điều quan trọng nhất về bạn. AI của bạn nhận chúng khi bắt đầu mỗi phiên và đọc chúng, vì vậy mỗi lần đều tốn token.
+4002	Đã gửi kèm {0} lần trong 30 ngày qua, tổng cộng khoảng {1} token.
+4003	Máy tính của bạn tự ghép lõi, không cần AI. Nội dung mới cho lõi do “Học” thu thập.
+4004	Mong muốn và chỉnh sửa đã ghi nhớ
+4005	Đưa cho AI của bạn những gì “Học” đã thu thập. Khi tắt, mọi thứ vẫn được lưu và tìm được, nhưng không còn tự gửi kèm. Bạn quản lý từng mục trong “Đã học”.
+4006	Hiện có {0} lĩnh vực đang chờ: khoảng {1} token, sau đó lại tốn mỗi khi có thay đổi.
+4007	Hiện không có lĩnh vực nào đang chờ. Mỗi bản tổng quan mới cần nhiều nhất khoảng {0} token.
+4008	Khoảng {0} token mỗi cuộc trò chuyện, nhiều nhất khoảng {1}.
+4009	Trong 30 ngày qua bạn có {0} cuộc trò chuyện, tương đương khoảng {1} token.
+4010	Đã tắt: không tốn gì.
+4011	Dùng hạn mức Claude của bạn.
+4012	Không dùng hạn mức Claude của bạn.
+4013	Hôm nay
+4014	30 ngày qua
+4015	Tổng cộng
+4016	{0} token
+4017	Lượt chạy: {0} · Mục: {1}
+4018	Chưa có lượt chạy nào. Mỗi lượt sẽ hiện ở đây với thời gian, mô hình và token.
+4019	Mục mới: {0}
+4020	Không tìm thấy gì mới
+4021	đã đọc {0} · đã viết {1}
+4022	trong phần đã đọc, {0} từ bộ nhớ đệm
+4023	Hiện {0} lượt chạy gần nhất
+4024	Mô hình riêng: tổng cộng {0} token, không phải của Claude.
+4025	Sau mỗi lượt, chính Claude Code hoặc mô hình riêng tự đếm. Nếu phía trước có “≈” thì không có số đếm và con số là ước tính. Các lượt chạy trước phiên bản này không được tính. Con số này chiếm bao nhiêu phần trăm hạn mức còn tùy gói đăng ký của bạn.
+4026	Bật
+4027	Cho Claude làm việc trong nền?
+4028	Điều gì xảy ra
+4029	Khi một cuộc trò chuyện trong Claude Code kết thúc, Claude đọc lại một lần nữa và ghi nhiều nhất {0} thông tin. Để làm vậy, văn bản được gửi đến Claude qua tài khoản của bạn.
+4030	Claude đọc tên, tiêu đề và phần đầu của các ghi chú trong một lĩnh vực rồi viết bản tổng quan. Để làm vậy, văn bản được gửi đến Claude qua tài khoản của bạn.
+4031	Tốn bao nhiêu
+4032	Phần này tính vào cùng hạn mức mà bạn đang dùng để làm việc.
+4033	Cách theo dõi
+4034	Sau đó, mỗi lượt chạy đều hiện cùng số token trên trang “Học”. Tại đó, trong “Nâng cao”, bạn giới hạn số cuộc trò chuyện mỗi ngày và có thể tắt bất cứ lúc nào.
+4035	Chạy bằng gói Claude của bạn qua Claude Code, không dùng công cụ và không truy cập tệp. Sonnet tốn hạn mức nhiều hơn Haiku.
+4036	Nếu bạn nói trong cuộc trò chuyện rằng từ nay điều gì đó phải thế nào, hoặc sửa lỗi cho AI, Neurogram sẽ giữ nguyên văn câu của bạn. Máy tính của bạn tự làm việc này: không AI, 0 token.
+4037	Claude hoặc mô hình riêng đọc một lần trong nền mỗi cuộc trò chuyện mới từ Claude Code và ghi lại những thông tin có giá trị lâu dài. Các cuộc trò chuyện trước khi bật không bị động đến.
+4038	Khi có thay đổi trong một lĩnh vực (ví dụ “Dự án”), Claude hoặc mô hình riêng viết lại bản tổng quan ngắn trong nền. Lĩnh vực có ít hơn {0} tài liệu sẽ không có bản này.
+4039	Neurogram ghi nhớ gì từ các cuộc trò chuyện của bạn, ai thực hiện và tốn bao nhiêu.
+4040	Đã dùng từ hạn mức Claude
+4041	Những gì được học
+4042	“Học” thu thập kiến thức mới. “Lõi” là thứ khác: nó đưa cho AI của bạn phần quan trọng nhất khi bắt đầu mỗi phiên.
+4043	Từng lượt chạy
