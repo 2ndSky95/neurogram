@@ -91,7 +91,7 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
 | **Linux x86_64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.rpm) |
 | **Linux ARM64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.rpm) |
 | **macOS (Apple Silicon)** | [.dmg](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-macos-arm64.dmg) |
-| **Server** (one memory for several devices or a team) | Windows: [setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) (after 0.6.6) · Linux and Mac: [one line](#setting-up-the-server) · [Docker](#with-docker) |
+| **Server** (one memory for several devices or a team) | Windows: [setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) (from the next version on) · Linux and Mac: [one line](#setting-up-the-server) · [Docker](#with-docker) |
 
 Requirements, file locations and uninstalling are under [Installation](#installation). What changed is in the [changelog](CHANGELOG.md).
 
@@ -305,7 +305,9 @@ Hits from the server are marked as such. If it is down, your own search keeps wo
 
 The server runs on a machine that stays switched on: an office PC, a Mac mini, a Raspberry Pi or a real server. Everyone else only needs the normal app.
 
-**Windows 10, 11 and Windows Server:** download [Neurogram-Server-Setup.exe](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) and double-click it. The setup is not signed; if Windows says "Windows protected your PC", click *More info → Run anyway*. (The setup comes with the first version after 0.6.6.)
+**Windows 10, 11 and Windows Server:** download [Neurogram-Server-Setup.exe](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) and double-click it. The setup is not signed; if Windows says "Windows protected your PC", click *More info → Run anyway*.
+
+> **Note:** The setup file for Windows comes with the next version after 0.6.6. Until then the link leads nowhere. Linux, Mac and Docker already work.
 
 **Linux and Mac (Apple chip):** open a terminal, paste this line and enter the machine's password:
 
