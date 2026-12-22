@@ -23,7 +23,7 @@ pub struct Datei {
 pub fn dateien(o: &Orte) -> Vec<Datei> {
     vec![
         Datei { id: "claude", name: "Claude Code", pfad: std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").map(PathBuf::from).unwrap_or_else(|| o.heim.join(".claude")).join("CLAUDE.md") },
-        Datei { id: "codex", name: "OpenAI Codex", pfad: o.heim.join(".codex").join("AGENTS.md") },
+        Datei { id: "codex", name: "OpenAI Codex", pfad: o.im_heim(".codex/AGENTS.md") },
         Datei { id: "gemini", name: "Gemini CLI", pfad: o.heim.join(".gemini").join("GEMINI.md") },
     ]
 }

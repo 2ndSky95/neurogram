@@ -104,7 +104,7 @@ function Show-Neu([string]$n, [string]$r) {
     "    $(T 'Adresse:  ' 'Address:')  $(Get-Adresse)"
     "    $(T 'Schlüssel:' 'Key:    ')  $k"
     ''
-    T 'In Neurogram unter Einstellungen → Server beides eintragen. Der Schlüssel wird nur jetzt gezeigt.' 'Enter both in Neurogram under Settings → Server. The key is shown only now.'
+    T 'In Neurogram unter Einstellungen → Erweitert → Server beides eintragen. Der Schlüssel wird nur jetzt gezeigt.' 'Enter both in Neurogram under Settings → Advanced → Server. The key is shown only now.'
 }
 
 function Show-Stand {

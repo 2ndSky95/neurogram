@@ -1,5 +1,5 @@
-// Settings window: first-start wizard, afterwards all settings. The same builders serve both;
-// in the wizard changes are collected, afterwards every change is saved at once.
+// Settings window. The first start shows the tutorial instead (einrichtung.js), which uses the same
+// builders: there changes are collected, here every change is saved at once.
 let L = null, E = null, imAssistent = false, uebernehmen = false;
 
 // --- models: texts and sizes come from the program's catalogue (L.modelle) ------------------
@@ -40,6 +40,17 @@ function weg(schritte, aus) {
 }
 function token(n) { return "≈ " + zahl(Math.round(n / 10) * 10) + " " + T("Token"); }
 
+/** The fold "Advanced": what most people never need stays reachable, one click away. `was` names what is
+ *  inside. Each fold remembers whether it is open; whoever had the fine values switched on finds them open. */
+function erweitert(id, was, ...inhalt) {
+  const merk = "ng_mehr_" + id;
+  const d = el("details.mehr", { open: (localStorage[merk] ?? localStorage.profi) === "1" },
+    el("summary", {}, ico("chev"), el("b", { text: T("Erweitert") }), el("span.ellipse", { text: was.join(" · ") })),
+    el("div.mehrinhalt", {}, ...inhalt));
+  d.ontoggle = () => { localStorage[merk] = d.open ? "1" : "0"; };
+  return d;
+}
+
 // --- knowledge sources ---------------------------------------------------------------------
 function ordnerWaehlen(beiWahl) {
   if (!TAURI) return;
@@ -61,11 +72,12 @@ function wissenQuellen() {
     e.preventDefault();
     ordnerWaehlen((p, z) => {
       speichern({ notizen: p });
+      L.notizen_zahl = z.zahl; L.notizen_mb = z.mb;
       pfad.textContent = p; haken.checked = true; notiz.classList.add("an"); aendern.textContent = T("Ändern");
       zahlNotiz.replaceChildren(el("b", { text: zahl(z.zahl) }), " " + T("Notizen"), el("br"), el("span", { text: groesse(z.mb) }));
     });
   };
-  notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: inDatenbank() ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
+  notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: E.notizen && inDatenbank() ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
 
   const chat = el("label.wahl" + (E.verlaeufe ? ".an" : ""));
   const h2 = el("input", { type: "checkbox", checked: !!E.verlaeufe });
@@ -323,11 +335,25 @@ function modellZeile(m, gruppe, gewaehlt, beiWahl) {
 function modellKarten() {
   const box = el("div.mliste");
   modellBox = box;
+  modellFilter = "alle"; // the filter sits in the fold: never leave rows hidden without showing why
   // best first: by quality, then by size; "without a model" and own folders at the end
   const rang = m => (m.bekannt ? (m.name ? 0 : 2) : 1) * 1e6 - (m.findet || 0) * 1e4 - (m.parameter_mio || 0);
-  for (const m of L.modelle.filter(m => m.rolle === "suche").sort((a, b) => rang(a) - rang(b))) box.append(modellZeile(m, "suchmodell", E.suchmodell === m.name, waehleModell));
-  if (!imAssistent) box.append(anbieterZeile());
-  return imAssistent ? box : el("div.mliste", {}, el("div.zeile.kopfzeile", {}, rechnerZeile(), modellFilterLeiste()), box);
+  const alle = L.modelle.filter(m => m.rolle === "suche").sort((a, b) => rang(a) - rang(b));
+  if (imAssistent) { box.append(...alle.map(m => modellZeile(m, "suchmodell", E.suchmodell === m.name, waehleModell))); return box; }
+  // up front: one suggestion per kind of computer and the model in use; the whole catalogue is in the fold
+  const vorn = new Set(alle.filter(m => m.name === E.suchmodell || m.name === laedt));
+  for (const k of Object.keys(KLASSEN)) {
+    const passend = alle.filter(m => m.bekannt && m.name && m.klasse === k);
+    const m = passend.find(m => m.empfohlen) || passend[0];
+    if (m) vorn.add(m);
+  }
+  const zeile = m => modellZeile(m, "suchmodell", E.suchmodell === m.name, waehleModell);
+  const mehr = el("div.mliste", {}, ...alle.filter(m => !vorn.has(m)).map(zeile));
+  (E.suchmodell === FERN ? box : mehr).append(anbieterZeile());
+  box.prepend(el("div.zeile.kopfzeile", {}, rechnerZeile()), ...alle.filter(m => vorn.has(m)).map(zeile));
+  box.append(erweitert("modelle", [T("Alle {0}", alle.length), T("Nachsortieren"), T("Grafikkarte"), T("Im Speicher halten")],
+    modellFilterLeiste(), mehr, sortiererWahl(), modellOptionen()));
+  return box;
 }
 function zustand(unten, n, m, gruppe) {
   unten.replaceChildren();
@@ -568,12 +594,12 @@ function serverSeite() {
     teile.push(zwischen(T("Zugang ändern")));
   }
   teile.push(form);
-  teile.push(zwischen(T("Eigenen Server aufsetzen")),
+  teile.push(erweitert("server", [T("Eigenen Server aufsetzen")],
     el("div.gruppe-opt.aufsetzen", {},
       opt(T("Mit Docker"), T("Läuft auf jedem Rechner mit Docker: NAS, Mini-PC, Mietserver, Raspberry Pi 5."), befehl("docker compose up -d")),
       opt(T("Als Programm"), T("Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows."), befehl("ngr server --name Zuhause")),
       opt(T("Zugang für ein Gerät oder eine Person"), T("Zeigt einen neuen Schlüssel genau einmal. Rollen: lesen, schreiben, verwalten."), befehl("ngr zugang neu laptop schreiben")),
-      opt(T("Ganze Anleitung"), T("Mit Vorlage für Docker, https und Sicherung."), (() => { const b = el("button.btn.klein", {}, ico("ext"), T("Öffnen")); b.onclick = () => invoke("ordner_oeffnen", { pfad: ANLEITUNG }); return b; })())));
+      opt(T("Ganze Anleitung"), T("Mit Vorlage für Docker, https und Sicherung."), (() => { const b = el("button.btn.klein", {}, ico("ext"), T("Öffnen")); b.onclick = () => invoke("ordner_oeffnen", { pfad: ANLEITUNG }); return b; })()))));
   return teile;
 }
 
@@ -616,9 +642,9 @@ function modellOptionen() {
     const prog = el("input.eingabe", { value: E.frei_programme || "", placeholder: T("blender, premiere"), style: "width:230px", spellcheck: false });
     prog.onchange = () => speichern({ frei_programme: prog.value.trim() });
     const auch = opt(T("Auch für diese Programme"), T("Namen der Programme, mit Komma getrennt."), prog);
-    const lage = () => (S.aus ? T("Der Dienst läuft nicht.") : S.geladen ? T("Geladen ({0}).", TF(S.geraet)) : S.ruht ? T("Entladen: {0}.", TF(S.ruht)) : T("Nicht geladen."))
-      + (!S.aus && S.umfeld && S.umfeld.werkzeuge && S.umfeld.werkzeuge.length ? " " + T("Offen: {0}.", S.umfeld.werkzeuge.join(", ")) : "");
-    const fb = el("button.btn.klein", { text: T("Jetzt freigeben"), disabled: !!S.aus || !S.geladen });
+    const lage = () => (!S ? "" : S.aus ? T("Der Dienst läuft nicht.") : S.geladen ? T("Geladen ({0}).", TF(S.geraet)) : S.ruht ? T("Entladen: {0}.", TF(S.ruht)) : T("Nicht geladen."))
+      + (S && !S.aus && S.umfeld && S.umfeld.werkzeuge && S.umfeld.werkzeuge.length ? " " + T("Offen: {0}.", S.umfeld.werkzeuge.join(", ")) : "");
+    const fb = el("button.btn.klein", { text: T("Jetzt freigeben"), disabled: !S || !!S.aus || !S.geladen });
     const frei = opt(T("Speicher"), lage(), fb);
     fb.onclick = async () => {
       fb.disabled = true;
@@ -643,12 +669,6 @@ function modellOptionen() {
 }
 
 // --- finding: fine values of the search ------------------------------------------------------
-/** Profi values: more options on every page, off by default so the pages stay short. */
-let profi = localStorage.profi === "1";
-function profiSchalter() {
-  return el("label.profi", { title: T("Zeigt auf allen Seiten zusätzliche Werte zum Feinstellen. Die Standardwerte passen für die meisten.") }, el("span", { text: T("Profi-Werte") }),
-    schalter(profi, v => { profi = v; localStorage.profi = v ? "1" : "0"; zeigeBereich(aktiv); }));
-}
 function zwischen(text) { return el("div.zwischen", { text }); }
 let probeNeu = null;
 function feinSpeichern(teil) {
@@ -667,27 +687,6 @@ function regler(wert, min, max, schritt, zeige, beiWechsel) {
 }
 const feinRegler = (k, min, max, schritt, zeige) => regler(E.suche[k], min, max, schritt, zeige, v => feinSpeichern({ [k]: v }));
 const proz = v => Math.round(v * 100) + " %";
-// --- Claude Code -----------------------------------------------------------------------------
-function claudeOptionen() {
-  const g = el("div.gruppe-opt");
-  if (!L.claude_da) g.append(hinweis("info", T("Claude Code wurde auf diesem PC nicht gefunden. Die Einstellungen greifen, sobald es installiert ist.")));
-  g.append(opt(T("Mit Claude Code verbinden"), T("Trägt Neurogram in die Benutzer-Einstellungen von Claude Code ein. Ausschalten entfernt den Eintrag wieder."), feldSchalter("claude")));
-  const ausgabe = el("output");
-  const regler = el("input", { type: "range", min: 0, max: 10, value: E.einblenden_anzahl });
-  const neu = () => { const n = +regler.value; ausgabe.textContent = n ? `${n} ${n === 1 ? T("Stelle") : T("Stellen")} · ${token(n * (E.einblenden_zeichen + 90) / 4)}` : T("aus"); };
-  regler.oninput = neu;
-  regler.onchange = () => speichern({ einblenden_anzahl: +regler.value });
-  neu();
-  g.append(opt(T("Erinnerungen zu jeder Nachricht"), T("Bevor die KI deine Nachricht liest, sucht Neurogram passende Stellen und legt sie dazu."), el("div.regler", {}, regler, ausgabe)));
-  g.append(opt(T("Sparsam einblenden"), T("Nur sichere Treffer kommen als Text, schwächere als eine Titelzeile. In einer Sitzung kommt nichts doppelt. Die KI holt sich bei Bedarf mehr."), feldSchalter("einblenden_sparsam")));
-  g.append(opt(T("Länge je Stelle"), T("Längere Stellen geben mehr Zusammenhang, kosten aber mehr Token."),
-    feldSegment("einblenden_zeichen", [[300, T("kurz")], [600, T("mittel")], [1200, T("lang")]], neu)));
-  g.append(opt(T("Kern zu Sitzungsbeginn"), T("Die wichtigsten festen Fakten über dich (Seite „Kern“). Die KI bekommt sie einmal, wenn eine Sitzung startet."),
-    feldSegment("kern_token", [[500, "500"], [1500, "1.500"], [3000, "3.000"]]), el("span.leise.klein", { text: T("Token") }), feldSchalter("kern_an")));
-  g.append(opt(T("Werkzeuge für die KI"), el("span", {}, T("Die KI kann selbst nachschlagen") + " ", el("code", { text: "erinnern" }), T(", mehr Text holen") + " ", el("code", { text: "lesen" }), " " + T("und sich etwas merken") + " ", el("code", { text: "merken" }), "."), el("span.leise", { text: T("immer dabei") })));
-  return g;
-}
-
 // --- learning and condensing -----------------------------------------------------------------
 function schreiberWahl(k) {
   return feldSegment(k, [["aus", T("Aus")], ["claude", "Claude", !L.claude_da], ["lokal", T("Eigenes Modell")]], () => { schreiberBox && schreiberFelder(); wegeNeu(); });
@@ -785,16 +784,16 @@ function lernenOptionen() {
   wegLernen = el("div"); wegKarten = el("div");
   g.append(opt(T("Wünsche und Korrekturen merken"), T("Sagst du in einem Chat, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Ohne KI, ohne Konto, ohne Kosten."), feldSchalter("merksaetze")));
   g.append(opt(T("Mit KI aus Chats lernen"), T("Ein Schreiber liest jedes Gespräch einmal und trägt neue, dauerhaft gültige Fakten ein: Entscheidungen, Einstellungen, Abläufe. Startet erst ab dem Einschalten; ältere Chats bleiben unberührt."), schreiberWahl("lernen")));
-  g.append(el("div.weg-box", {}, wegLernen));
-  g.append(opt(T("Wie streng"), T("Streng: nur, was du ausdrücklich entschieden oder korrigiert hast. Großzügig: auch nützliche Erkenntnisse und Zusammenhänge."),
-    lernSegment("strenge", [["streng", T("Streng")], ["normal", T("Normal")], ["grosszuegig", T("Großzügig")]])));
+  const streng = opt(T("Wie streng"), T("Streng: nur, was du ausdrücklich entschieden oder korrigiert hast. Großzügig: auch nützliche Erkenntnisse und Zusammenhänge."),
+    lernSegment("strenge", [["streng", T("Streng")], ["normal", T("Normal")], ["grosszuegig", T("Großzügig")]]));
   g.append(opt(T("Übersichtskarten schreiben"), T("Hat sich in einem Bereich (z. B. „Projekte“) etwas geändert, wird eine kurze Übersicht dazu neu geschrieben. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab), schreiberWahl("verdichten")));
-  g.append(el("div.weg-box", {}, wegKarten));
   schreiberBox = el("div.gruppe-opt");
   g.append(schreiberBox);
   schreiberFelder();
   wegeNeu();
-  if (profi) g.append(zwischen(T("Profi-Werte")), lernenProfi());
+  g.append(erweitert("lernen", [T("Wie streng"), T("Fakten je Chat"), T("Arbeitszeit"), T("Sprache der Einträge")],
+    el("div.weg-box", {}, wegLernen, wegKarten), streng, lernenProfi()));
+  wegeNeu();
   g.append(hinweis("undo", T("Alles Gelernte steht auf der Seite „Gelernt“ und lässt sich dort einzeln zurücknehmen. Deine eigenen Notizen werden nie verändert.")));
   return g;
 }
@@ -808,134 +807,11 @@ function sprachWahl() {
   return s;
 }
 
-// ============================ wizard ============================
-const SEITEN = [
-  [T("Willkommen"), () => [
-    el("div.sprachecke", {}, ico("globe"), sprachWahl()),
-    el("h1", { text: T("Ein Gedächtnis für deine KI-Werkzeuge") }),
-    el("p.unter", { text: T("Neurogram merkt sich dein Wissen und gibt deiner KI bei jeder Frage die passenden Stellen.") }),
-    el("div.fluss", {},
-      el("div.knoten", {}, ico("folder", "gross"), el("b", { text: T("Dein Wissen") }), el("span", { text: T("Notizen, alte Chats") })), ico("arrow", "pfeil"),
-      el("div.knoten.akzent", {}, ico("logo", "gross"), el("b", { text: "Neurogram" }), el("span", { text: T("ordnet, verknüpft, findet") })), ico("arrow", "pfeil"),
-      el("div.knoten", {}, ico("chat", "gross"), el("b", { text: T("Claude Code, Codex, Gemini …") }), el("span", { text: T("bekommen nur das Passende") }))),
-    el("div.fakten", {},
-      el("div", {}, ico("lock"), el("b", { text: T("Lokal") }), el("span", { text: T("Alles bleibt auf diesem PC") })),
-      el("div", {}, ico("book"), el("b", { text: T("Reader") }), el("span", { text: T("Wissen lesen wie in Obsidian") })),
-      el("div", {}, ico("graph"), el("b", { text: T("Grafik") }), el("span", { text: T("Sehen, wie es wächst") }))),
-  ]],
-  [T("Wissen"), () => [el("h1", { text: T("Woher kommt das Wissen?") }), el("p.unter", { text: T("Neurogram liest nur. Deine Dateien bleiben unverändert.") }), wissenQuellen(),
-    hinweis("info", T("Nichts gewählt? Dann startet Neurogram leer und füllt sich über deine KI."))]],
-  [T("Suchmodell"), () => [el("h1", { text: T("Womit soll gesucht werden?") }), el("p.unter", { text: T("Das Suchmodell rechnet jeden Abschnitt einmal in Zahlen um. Später jederzeit wechselbar, auch gegen ein eigenes.") }), modellKarten(), modellOptionen()]],
-  ["Claude Code", () => [el("h1", { text: T("Was bekommt die KI?") }), el("p.unter", { text: T("Mehr Erinnerungen geben besseren Überblick, kosten aber Token.") }), claudeOptionen(),
-    hinweis("info", T("Codex, Gemini CLI, Cursor, Antigravity, Grok Build und andere verbindest du danach unter „KI-Werkzeuge“. Alle teilen sich dasselbe Gedächtnis."))]],
-  [T("Lernen"), () => [el("h1", { text: T("Soll Neurogram selbst dazulernen?") }), el("p.unter", { text: T("Dafür braucht es einen Schreiber, der Text versteht. Ohne Schreiber bleibt alles wie eingelesen.") }), lernenOptionen()]],
-  [T("Überblick"), () => [el("h1", { text: T("Das passiert jetzt") }), el("p.unter", { text: T("Mit „Einrichten“ geht es los. Das Fenster darf danach zu, es läuft im Hintergrund weiter.") }), ueberblick()]],
-  [T("Einrichten"), () => [el("h1", { text: T("Wird eingerichtet") }), el("p.unter", { text: T("Du kannst das Fenster schließen. Neurogram arbeitet im Infobereich unten rechts weiter.") }), ablauf()]],
-];
-function ueberblick() {
-  const t = el("table.tab");
-  const zeile = (i, a, b, c) => t.append(el("tr", {}, el("td", {}, ico(i)), el("td", { text: a }), el("td.leise", { text: b }), el("td.r", { text: c })));
-  if (E.suchmodell) {
-    const mi = modellInfo(E.suchmodell);
-    zeile("down", T("Suchmodell {0} {1}", mName(E.suchmodell), mi.da ? T("prüfen") : T("laden")), L.modelle_ordner, mi.da ? T("schon da") : groesse(mi.laden_mb));
-    if (E.nachsortieren) zeile("down", T("Nachsortierer {0}", modellInfo(E.sortierer).da ? T("prüfen") : T("laden")), L.modelle_ordner, modellInfo(E.sortierer).da ? T("schon da") : groesse(modellInfo(E.sortierer).laden_mb));
-  }
-  zeile("db", T("Wissensdatei anlegen"), L.daten, "");
-  const was = [E.notizen && T("{0} Notizen", zahl(L.notizen_zahl)), E.verlaeufe && T("{0} Chats", zahl(L.verlaeufe_zahl))].filter(Boolean).join(" und ");
-  if (was) zeile("folder", T("{0} einlesen", was), T("nur lesen"), "");
-  if (uebernehmen) zeile("db", T("Altes Gedächtnis übernehmen"), T("alte Datei bleibt"), "");
-  if (E.claude) zeile("plug", T("Mit Claude Code verbinden"), T("Benutzer-Einstellungen von Claude Code"), "");
-  const auto = schalter(E.autostart, v => (E.autostart = v));
-  auto.classList.add("mini");
-  t.append(el("tr", {}, el("td", {}, ico("play")), el("td", { text: L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten") }), el("td.leise", { text: T("nur für dein Konto") }), el("td.r", {}, auto)));
-  return el("div", {}, t, el("div", { style: "height:10px" }), hinweis("undo", T("Über „Apps“ in Windows lässt sich alles wieder entfernen. Deine Notizen bleiben unberührt.")));
-}
-const SCHRITTE = [
-  ["modelle", T("Suchmodell bereitstellen"), T("Damit Neurogram nach Bedeutung suchen kann, nicht nur nach Wörtern.")],
-  ["claude", T("Claude Code verbinden"), T("Claude bekommt ab jetzt passende Erinnerungen.")],
-  ["dienst", T("Hintergrund-Dienst starten"), T("Lädt das Suchmodell und hält es bereit.")],
-  ["einlesen", T("Wissen einlesen und verstehen"), T("Notizen und Chats werden in Abschnitte zerlegt und einmal umgerechnet. Dauert beim ersten Mal am längsten.")],
-];
-function ablauf() {
-  const ol = el("ol.ablauf");
-  for (const [id, t, s] of SCHRITTE) ol.append(el("li", { "data-s": id }, el("span.st"), el("div", {}, el("b", { text: t }), el("span", { text: s }), el("div.balken", { hidden: true }, el("i"))), el("em")));
-  return ol;
-}
-function schrittSetzen(id, stand, text, anteil) {
-  const li = $(`.ablauf li[data-s="${id}"]`);
-  if (!li) return;
-  const vorher = SCHRITTE.findIndex(s => s[0] === id);
-  $$(".ablauf li").forEach((x, i) => { if (i < vorher && !x.classList.contains("fertig")) { x.className = "fertig"; $(".st", x).replaceChildren(ico("check")); $(".balken", x).hidden = true; } });
-  li.className = stand;
-  $(".st", li).replaceChildren(stand === "fertig" ? ico("check") : stand === "laeuft" ? el("i.dreh") : "");
-  $("em", li).textContent = text || "";
-  const b = $(".balken", li);
-  b.hidden = !(stand === "laeuft" && anteil != null);
-  if (anteil != null) $("i", b).style.width = Math.round(anteil * 100) + "%";
-}
-
-let seite = 0;
-function assistent() {
-  imAssistent = true;
-  $("#assistent").hidden = false;
-  $("#a-version").textContent = T("Version") + " " + L.version;
-  const liste = $("#schrittliste"), punkte = $("#punkte");
-  SEITEN.forEach(([n]) => { liste.append(el("li", { text: n })); punkte.append(el("i")); });
-  $("#weiter").onclick = () => {
-    if (seite === SEITEN.length - 2) return einrichtenStarten();
-    if (seite === SEITEN.length - 1) return fertig();
-    zeige(seite + 1);
-  };
-  $("#zurueck").onclick = () => zeige(seite - 1);
-  zeige(0);
-}
-function zeige(n) {
-  seite = Math.max(0, Math.min(SEITEN.length - 1, n));
-  $$(".seite", $("#a-seiten")).forEach(s => s.remove());
-  const s = el("section.seite.an", {}, ...SEITEN[seite][1]());
-  $("#a-seiten").prepend(s);
-  $$("#schrittliste li").forEach((x, i) => { x.classList.toggle("an", i === seite); x.classList.toggle("fertig", i < seite); x.onclick = seite < SEITEN.length - 1 && i < SEITEN.length - 1 ? () => zeige(i) : null; });
-  $$("#punkte i").forEach((p, i) => p.classList.toggle("an", i === seite));
-  $("#zurueck").style.visibility = seite === 0 || seite === SEITEN.length - 1 ? "hidden" : "visible";
-  $("#weiter").textContent = [T("Los geht's"), T("Weiter"), T("Weiter"), T("Weiter"), T("Weiter"), T("Einrichten"), T("Im Hintergrund weiter")][seite];
-  $("#weiter").disabled = false;
-}
-let einrichtenLaeuft = false;
-function einrichtenStarten() {
-  zeige(SEITEN.length - 1);
-  einrichtenLaeuft = true;
-  if (!E.suchmodell) schrittSetzen("modelle", "fertig", T("ohne Modell"));
-  invoke("einrichten", { auswahl: { einstellungen: E, uebernehmen } });
-  // After the service started it reads the knowledge; follow its progress.
-  const uhr = setInterval(async () => {
-    if (!einrichtenLaeuft) return clearInterval(uhr);
-    const s = await invoke("status").catch(() => ({ aus: true }));
-    if (!$(".ablauf li[data-s=dienst].fertig")) return;
-    if (s.aus || !s.fortschritt) return schrittSetzen("einlesen", "laeuft", T("Warte auf den Hintergrund-Dienst …"));
-    const f = s.fortschritt;
-    if (f.laeuft) schrittSetzen("einlesen", "laeuft", TF(f.text) || T("Läuft …"), f.gesamt ? f.fertig / f.gesamt : null);
-    else if (s.letzter_fehler) {
-      schrittSetzen("einlesen", "", T("Fehler, neuer Versuch in einer Minute"));
-      const z = $(".seite.an .fehlerzeile") || $(".seite.an").appendChild(el("div.fehlerzeile"));
-      z.textContent = s.letzter_fehler;
-    }
-    else if (!s.letzter_abgleich) schrittSetzen("einlesen", "laeuft", T("Startet gleich …"));
-    else if (s.letzter_abgleich) {
-      $(".seite.an .fehlerzeile")?.remove();
-      schrittSetzen("einlesen", "fertig", T("{0} Abschnitte", zahl(s.abschnitte)));
-      $("#weiter").textContent = T("Fertig");
-      einrichtenLaeuft = false;
-    }
-  }, 1500);
-}
-function fertig() { location.reload(); }
-
 // ============================ settings ============================
 const BEREICHE = [
-  [null, [["uebersicht", T("Übersicht"), "home"]]],
-  [T("Wissen"), [["quellen", T("Quellen"), "folder"], ["server", T("Server"), "server"], ["kern", T("Kern"), "core"], ["gelernt", T("Gelernt"), "spark"]]],
-  [T("Suche"), [["modelle", T("Suchmodell"), "chip"], ["finden", T("Finden"), "search"], ["werkzeuge", T("KI-Werkzeuge"), "plug"], ["lernen", T("Lernen"), "learn"]]],
-  [T("Programm"), [["grafik", T("Live-Hintergrund"), "graph"], ["allgemein", T("Allgemein"), "gear"]]],
+  // what everyone needs; the rest works well as delivered and folds away
+  [null, [["uebersicht", T("Übersicht"), "home"], ["quellen", T("Quellen"), "folder"], ["gelernt", T("Gelernt"), "spark"], ["werkzeuge", T("KI-Werkzeuge"), "plug"], ["allgemein", T("Allgemein"), "gear"]]],
+  [T("Erweitert"), [["finden", T("Finden"), "search"], ["lernen", T("Lernen"), "learn"], ["kern", T("Kern"), "core"], ["modelle", T("Suchmodell"), "chip"], ["server", T("Server"), "server"], ["grafik", T("Live-Hintergrund"), "graph"]]],
 ];
 // pages of earlier versions that were renamed
 const UMBENANNT = { wissen: "quellen", team: "server", claude: "werkzeuge" };
@@ -947,7 +823,7 @@ function haupt() {
     $("#nav").append(box);
     if (gruppe) {
       const g = el("button.gruppe", { type: "button", "data-t": gruppe }, el("span", { text: gruppe }), ico("chev"));
-      g.onclick = () => gruppeKlick(box);
+      g.onclick = () => { localStorage.ng_nav_mehr = box.classList.contains("zu") ? "1" : "0"; navAnpassen(); };
       box.append(g);
     }
     for (const [id, t, i] of seiten) {
@@ -978,10 +854,9 @@ function haupt() {
   statusHolen();
   setInterval(statusHolen, 3000);
 }
-// The side bar adapts to the window: a rail of icons when it is slim, and when it is low
-// only one group stays open (the one with the current page, or the one clicked last).
+// The side bar adapts to the window: a rail of icons when it is slim. The group "Advanced" is folded
+// until someone opens it; the current page stays visible either way.
 const NAV_SCHMAL_AB = 820;
-let navOffen = null;
 function navAnpassen() {
   const leiste = $(".leiste"), nav = $("#nav"), wahl = localStorage.ng_nav_schmal;
   const schmal = wahl ? wahl === "1" : innerWidth < NAV_SCHMAL_AB;
@@ -990,28 +865,7 @@ function navAnpassen() {
   knopf.title = schmal ? T("Seitenleiste ausklappen: Namen der Seiten zeigen") : T("Seitenleiste einklappen: nur Symbole zeigen");
   knopf.setAttribute("aria-label", knopf.title);
   for (const b of $$("[data-t]", leiste)) b.title = schmal ? b.dataset.t : "";
-  let zu = [];
-  try { zu = JSON.parse(localStorage.ng_nav_zu || "[]"); } catch {}
-  const boxen = $$(".ngr", nav);
-  boxen.forEach((b, i) => b.classList.toggle("zu", zu.includes(i)));
-  nav.classList.remove("eng");
-  if (nav.scrollHeight > nav.clientHeight + 1) {
-    nav.classList.add("eng");
-    // the group of the current page; from the overview the first one
-    const mit = boxen.findIndex(b => $("button.an", b) && $(".gruppe", b));
-    const offen = navOffen ?? (mit >= 0 ? mit : boxen.findIndex(b => $(".gruppe", b)));
-    boxen.forEach((b, i) => b.classList.toggle("zu", !!$(".gruppe", b) && i !== offen));
-  }
-}
-function gruppeKlick(box) {
-  const nav = $("#nav"), i = $$(".ngr", nav).indexOf(box);
-  if (nav.classList.contains("eng")) navOffen = box.classList.contains("zu") ? i : -1;
-  else {
-    let zu = [];
-    try { zu = JSON.parse(localStorage.ng_nav_zu || "[]"); } catch {}
-    localStorage.ng_nav_zu = JSON.stringify(zu.includes(i) ? zu.filter(x => x !== i) : [...zu, i]);
-  }
-  navAnpassen();
+  for (const b of $$(".ngr", nav)) b.classList.toggle("zu", !!$(".gruppe", b) && localStorage.ng_nav_mehr !== "1");
 }
 function kopf(titel, text, ...rechts) {
   return el("div.kopf", {}, el("div", {}, el("h2", { text: titel }), text ? el("span.leise", { text }) : null), rechts.length ? el("div.zeile", {}, ...rechts) : null);
@@ -1019,7 +873,6 @@ function kopf(titel, text, ...rechts) {
 async function zeigeBereich(id) {
   aktiv = id;
   $$("#nav button").forEach(b => b.classList.toggle("an", b.dataset.b === id));
-  navOffen = null;
   navAnpassen();
   const sek = el("section.bereich.an", { id: "b-" + id });
   $("#bereiche").replaceChildren(sek);
@@ -1030,7 +883,7 @@ const BAU = {
   uebersicht: uebersichtSeite,
   modelle: () => [
     kopf(T("Suchmodell"), T("Rechnet jeden Abschnitt einmal in Zahlen um, damit die Suche Bedeutung versteht. Geladen wird erst, was du wählst; beim Wechsel wird einmal neu umgerechnet.")),
-    modellKarten(), sortiererWahl(), modellOptionen(),
+    modellKarten(),
   ],
   finden: findenSeite,
   werkzeuge: werkzeugeSeite,
@@ -1049,7 +902,7 @@ const BAU = {
     const fehler = /^Fehler/i.test(roh);
     const st = el("span.leise.klein.ellipse", { text: fehler ? "" : text, style: "max-width:300px", title: text });
     jetzt.disabled = false;
-    return [kopf(T("Lernen"), T("Neurogram ergänzt sein Wissen selbst. Nur wenn der PC an ist und die KI ruht."), st, jetzt, profiSchalter()),
+    return [kopf(T("Lernen"), T("Neurogram ergänzt sein Wissen selbst. Nur wenn der PC an ist und die KI ruht."), st, jetzt),
       fehler ? el("div.hinweis.warn", {}, ico("info"), el("span", { text })) : null, lernenOptionen()];
   },
   gelernt: gelerntSeite,
@@ -1066,22 +919,28 @@ const BAU = {
     return [
       kopf(T("Quellen"), T("Woher das Wissen kommt und wo es lebt. Deine Dateien werden nur gelesen."), lesen),
       wissenQuellen(),
-      zwischen(T("Wo dein Wissen lebt")),
-      ortKarte(),
-      el("div.gruppe-opt", {}, datei),
+      erweitert("quellen", [T("Wo dein Wissen lebt"), T("Als Markdown ausgeben"), T("Wissensdatei")], ortKarte(), datei),
     ];
   },
-  allgemein: () => [
+  allgemein: () => {
+    const dienst = opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf());
+    const steht = !!(S && S.aus);
+    const [sicherung, behalten] = sicherungZeilen();
+    return [
     kopf(T("Allgemein"), T("Wie Neurogram läuft.")),
     el("div.kompakt", {},
       opt(T("Sprache"), T("Die Sprache der Fenster und des Menüs. Was die KI bekommt, bleibt in der Sprache deiner Notizen."), sprachWahl()),
       opt(T("Aussehen"), T("Dunkel, hell oder wie dein System. Gilt für alle Fenster."), segment([["dunkel", T("Dunkel")], ["hell", T("Hell")], ["auto", T("System")]], THEMAWAHL, w => { E.thema = w; themaSetzen(w); })),
       opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
-      opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf()),
+      // the service only needs attention while it is off
+      steht ? dienst : null,
       opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
       ...updateZeilen(),
-      ...sicherungZeilen()),
-  ],
+      sicherung),
+    erweitert("allgemein", [steht ? null : T("Hintergrund-Dienst"), E.sicherung_ordner ? T("Kopien behalten") : null].filter(Boolean),
+      el("div.kompakt", {}, steht ? null : dienst, behalten)),
+    ];
+  },
 };
 /** The daily copy of the knowledge file: folder, how many copies are kept, and "now". */
 function sicherungZeilen() {
@@ -1263,8 +1122,7 @@ requestAnimationFrame(neuroLauf);
 
 hoeren("fortschritt", p => {
   if (imAssistent) {
-    if (p.schritt === "modelle") schrittSetzen("modelle", p.fertig >= p.gesamt && p.text === "Fertig" ? "fertig" : "laeuft", p.gesamt > 1 ? T("{0} von {1}", groesse(p.fertig / 1e6), groesse(p.gesamt / 1e6)) : "", p.gesamt > 1 ? p.fertig / p.gesamt : null);
-    else if (p.schritt === "claude" || p.schritt === "dienst") schrittSetzen(p.schritt, p.fertig >= p.gesamt ? "fertig" : "laeuft", p.fertig >= p.gesamt ? "" : TF(p.text));
+    einrichtungFortschritt(p);
     return;
   }
   if (p.schritt === "modelle" && laedt) {
@@ -1278,9 +1136,10 @@ hoeren("fortschritt", p => {
   }
 });
 hoeren("fehler", t => {
+  // the tutorial shows it on its page, where a message at the edge would cover the button
+  if (imAssistent && lage === "laeuft") return einrichtungFehler(t);
   melde(t, true);
   if (laedt) { laedt = null; nachLaden = null; if (aktiv === "modelle") zeigeBereich("modelle"); }
-  if (imAssistent) { const l = $(".ablauf li.laeuft"); if (l) { l.className = ""; $("em", l).textContent = T("Fehler"); } $(".seite.an").append(el("div.fehlerzeile", { text: t })); einrichtenLaeuft = false; }
 });
 
 (async () => {

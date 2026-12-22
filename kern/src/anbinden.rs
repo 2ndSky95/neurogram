@@ -59,6 +59,13 @@ const fn w(id: &'static str, name: &'static str, wurzel: Wurzel, erkennen: &'sta
     Werkzeug { id, name, wurzel, erkennen, dateien, form, hooks: Hooks::Keine, regeln: None }
 }
 
+/// Devin: ~/.config/devin on Linux and macOS, %APPDATA%\devin on Windows.
+const DEVIN: Werkzeug = if cfg!(windows) {
+    w("devin", "Devin", Wurzel::Konfig, &["devin"], &["devin/mcp_config.json"], Form::Json("mcpServers"))
+} else {
+    w("devin", "Devin", Wurzel::Heim, &[".config/devin"], &[".config/devin/mcp_config.json"], Form::Json("mcpServers"))
+};
+
 pub const LISTE: &[Werkzeug] = &[
     Werkzeug { hooks: Hooks::Codex, regeln: Some(".codex/AGENTS.md"), ..w("codex", "OpenAI Codex", Wurzel::Heim, &[".codex"], &[".codex/config.toml"], Form::Toml) },
     Werkzeug { hooks: Hooks::Gemini, regeln: Some(".gemini/GEMINI.md"), ..w("gemini", "Gemini CLI", Wurzel::Heim, &[".gemini"], &[".gemini/settings.json"], Form::Json("mcpServers")) },
@@ -67,7 +74,8 @@ pub const LISTE: &[Werkzeug] = &[
     w("grok", "Grok Build", Wurzel::Heim, &[".grok"], &[".grok/config.toml"], Form::Toml),
     w("copilot", "GitHub Copilot", Wurzel::Heim, &[".copilot"], &[".copilot/mcp-config.json"], Form::Copilot),
     w("vscode", "VS Code", Wurzel::Konfig, &["Code/User"], &["Code/User/mcp.json"], Form::Vscode),
-    w("windsurf", "Windsurf / Devin", Wurzel::Heim, &[".codeium/windsurf", ".config/devin"], &[".codeium/windsurf/mcp_config.json", ".config/devin/mcp_config.json"], Form::Json("mcpServers")),
+    w("windsurf", "Windsurf", Wurzel::Heim, &[".codeium/windsurf"], &[".codeium/windsurf/mcp_config.json"], Form::Json("mcpServers")),
+    DEVIN,
     w("opencode", "OpenCode", Wurzel::Heim, &[".config/opencode"], &[".config/opencode/opencode.json"], Form::Opencode),
     w("kiro", "Kiro", Wurzel::Heim, &[".kiro"], &[".kiro/settings/mcp.json"], Form::Json("mcpServers")),
     w("qwen", "Qwen Code", Wurzel::Heim, &[".qwen"], &[".qwen/settings.json"], Form::Json("mcpServers")),
@@ -81,19 +89,32 @@ pub struct Orte {
     /// Windows: where Claude Desktop from the Microsoft Store keeps what others have in the
     /// config folder (inside its package).
     pub paket: Option<PathBuf>,
+    /// CODEX_HOME: Codex keeps its files there instead of in ~/.codex.
+    pub codex: Option<PathBuf>,
 }
 
 impl Orte {
     /// Everything below one folder (tests, and NEUROGRAM_HEIM for trying things out safely).
     pub fn unter(heim: &Path) -> Self {
-        Orte { heim: heim.to_path_buf(), konfig: heim.join("konfig"), paket: None }
+        Orte { heim: heim.to_path_buf(), konfig: heim.join("konfig"), paket: None, codex: None }
     }
     pub fn echt() -> Self {
         if let Some(h) = std::env::var_os("NEUROGRAM_HEIM") {
             return Orte::unter(Path::new(&h));
         }
         let paket = if cfg!(windows) { dirs::data_local_dir().map(|d| d.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming")) } else { None };
-        Orte { heim: dirs::home_dir().unwrap_or_default(), konfig: dirs::config_dir().unwrap_or_default(), paket }
+        Orte { heim: dirs::home_dir().unwrap_or_default(), konfig: dirs::config_dir().unwrap_or_default(), paket, codex: std::env::var_os("CODEX_HOME").filter(|p| !p.is_empty()).map(PathBuf::from) }
+    }
+    /// A file or folder below the home folder, given with forward slashes.
+    pub(crate) fn im_heim(&self, rel: &str) -> PathBuf {
+        match (&self.codex, rel.strip_prefix(".codex")) {
+            (Some(c), Some("")) => c.clone(),
+            (Some(c), Some(r)) if r.starts_with('/') => c.join(&r[1..]),
+            _ => self.heim.join(rel),
+        }
+    }
+    fn ort(&self, w: &Werkzeug, rel: &str) -> PathBuf {
+        if w.wurzel == Wurzel::Heim { self.im_heim(rel) } else { self.basis(w).join(rel) }
     }
     fn basis(&self, w: &Werkzeug) -> &Path {
         if w.wurzel == Wurzel::Heim {
@@ -106,15 +127,15 @@ impl Orte {
         }
     }
     fn datei(&self, w: &Werkzeug) -> PathBuf {
-        let alle: Vec<PathBuf> = w.dateien.iter().map(|d| self.basis(w).join(d)).collect();
+        let alle: Vec<PathBuf> = w.dateien.iter().map(|d| self.ort(w, d)).collect();
         alle.iter().find(|p| p.is_file()).or_else(|| alle.iter().find(|p| p.parent().is_some_and(Path::is_dir))).unwrap_or(&alle[0]).clone()
     }
     fn da(&self, w: &Werkzeug) -> bool {
-        w.erkennen.iter().any(|d| self.basis(w).join(d).is_dir())
+        w.erkennen.iter().any(|d| self.ort(w, d).is_dir())
     }
     /// Codex keeps its hooks in a file of their own, Gemini CLI inside its settings.
     fn hook_datei(&self, w: &Werkzeug) -> PathBuf {
-        if w.hooks == Hooks::Codex { self.heim.join(".codex/hooks.json") } else { self.datei(w) }
+        if w.hooks == Hooks::Codex { self.im_heim(".codex/hooks.json") } else { self.datei(w) }
     }
 }
 
@@ -205,7 +226,8 @@ fn unter<'a>(v: &'a Value, weg: &[&str]) -> &'a Value {
 }
 
 fn unser_kopf(zeile: &str) -> bool {
-    let t = zeile.trim();
+    // the name may be quoted and the parts spaced: [ mcp_servers . "neurogram" ]
+    let t: String = zeile.chars().filter(|c| !matches!(c, '"' | '\'' | ' ' | '\t')).collect();
     t.starts_with("[mcp_servers.neurogram]") || t.starts_with("[mcp_servers.neurogram.")
 }
 
@@ -365,6 +387,39 @@ fn hooks_hat(o: &Orte, w: &Werkzeug) -> bool {
     w.hooks != Hooks::Keine && lesen(&o.hook_datei(w)).is_ok_and(|t| ist_unser(&t.replace("\\\"", "\""), "einblenden"))
 }
 
+/// Codex runs a hook only once the user has approved it, and notes that in its config:
+/// [hooks.state."<path of hooks.json>:<event>:<group>:<hook>"] with a trusted_hash.
+fn codex_frei(o: &Orte, w: &Werkzeug, ereignis: &str, wort: &str, name: &str) -> bool {
+    let p = o.hook_datei(w);
+    let Ok(v) = json_lesen(&p) else { return false };
+    let stelle = v["hooks"][ereignis].as_array().into_iter().flatten().enumerate().find_map(|(g, x)| {
+        x["hooks"].as_array()?.iter().position(|h| ist_unser(h["command"].as_str().unwrap_or(""), wort)).map(|i| (g, i))
+    });
+    let Some((g, i)) = stelle else { return false };
+    let gleich = |s: &str| {
+        let s = s.replace("\\\\", "/").replace('\\', "/");
+        if cfg!(windows) { s.to_lowercase() } else { s }
+    };
+    let gesucht = gleich(&format!("{}:{name}:{g}:{i}", p.display()));
+    let (mut drin, mut frei, mut aus) = (false, false, false);
+    for z in lesen(&o.datei(w)).unwrap_or_default().lines().map(str::trim) {
+        if z.starts_with('[') {
+            drin = z.starts_with("[hooks.state.") && gleich(z).trim_end_matches(']').trim_end_matches(['"', '\'']).ends_with(&gesucht);
+        } else if drin {
+            frei |= z.starts_with("trusted_hash");
+            aus |= z.replace(' ', "").starts_with("enabled=false");
+        }
+    }
+    frei && !aus
+}
+
+/// Our hooks are entered, but the assistant waits for the user's approval before it runs them.
+pub fn hooks_warten(o: &Orte, id: &str) -> bool {
+    LISTE.iter().find(|w| w.id == id && w.hooks == Hooks::Codex).is_some_and(|w| {
+        hooks_hat(o, w) && !(codex_frei(o, w, "UserPromptSubmit", "einblenden", "user_prompt_submit") && codex_frei(o, w, "SessionStart", "kern", "session_start"))
+    })
+}
+
 fn hooks_setzen(o: &Orte, w: &Werkzeug, an: bool) -> Result<()> {
     let p = o.hook_datei(w);
     if w.hooks == Hooks::Keine || (!an && !p.is_file()) {
@@ -446,7 +501,7 @@ pub fn stand(o: &Orte) -> Value {
         LISTE
             .iter()
             .map(|w| {
-                let regeln = w.regeln.map(|r| o.heim.join(r));
+                let regeln = w.regeln.map(|r| o.im_heim(r));
                 json!({
                     "id": w.id,
                     "name": w.name,
@@ -456,6 +511,7 @@ pub fn stand(o: &Orte) -> Value {
                     "datei": o.datei(w).components().collect::<PathBuf>(),
                     "hooks": w.hooks != Hooks::Keine,
                     "hooks_an": hooks_hat(o, w),
+                    "hooks_warten": hooks_warten(o, w.id),
                     "regeln": w.regeln.map(|r| r.rsplit('/').next().unwrap_or(r)),
                     "regeln_an": regeln.is_some_and(|p| lesen(&p).is_ok_and(|t| t.contains(R_ANFANG))),
                 })
@@ -476,7 +532,7 @@ pub fn setzen(o: &Orte, id: &str, an: bool, hooks: bool, regeln: bool) -> Result
     mcp_setzen(o, w, an)?;
     hooks_setzen(o, w, an && hooks)?;
     if let Some(r) = w.regeln {
-        regeln_setzen(&o.heim.join(r), an && regeln)?;
+        regeln_setzen(&o.im_heim(r), an && regeln)?;
     }
     Ok(())
 }
@@ -504,7 +560,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&o);
         std::fs::create_dir_all(o.join("heim")).unwrap();
         std::fs::create_dir_all(o.join("konfig")).unwrap();
-        Orte { heim: o.join("heim"), konfig: o.join("konfig"), paket: None }
+        Orte { heim: o.join("heim"), konfig: o.join("konfig"), paket: None, codex: None }
     }
     fn von<'a>(s: &'a Value, id: &str) -> &'a Value {
         s.as_array().unwrap().iter().find(|x| x["id"] == id).unwrap()
@@ -658,5 +714,72 @@ mod tests {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
         assert_eq!(v["hooks"], json!({"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes.sh"}]}]}));
         assert_eq!(v["theme"], "dunkel");
+    }
+
+    #[test]
+    fn devin_hat_seinen_eigenen_ort() {
+        let o = orte("devin");
+        let ordner = if cfg!(windows) { o.konfig.join("devin") } else { o.heim.join(".config/devin") };
+        std::fs::create_dir_all(&ordner).unwrap();
+        // left over from the time the editor was called Windsurf
+        std::fs::create_dir_all(o.heim.join(".codeium/windsurf")).unwrap();
+        assert_eq!(von(&stand(&o), "devin")["da"], true);
+        setzen(&o, "devin", true, false, false).unwrap();
+        assert!(ordner.join("mcp_config.json").is_file());
+        assert!(!o.heim.join(".codeium/windsurf/mcp_config.json").exists());
+        assert_eq!(von(&stand(&o), "windsurf")["verbunden"], false);
+    }
+
+    #[test]
+    fn codex_an_anderem_ort() {
+        let mut o = orte("codexhome");
+        let c = o.heim.join("eigen");
+        std::fs::create_dir_all(&c).unwrap();
+        o.codex = Some(c.clone());
+        assert_eq!(von(&stand(&o), "codex")["da"], true);
+        setzen(&o, "codex", true, true, true).unwrap();
+        for d in ["config.toml", "hooks.json", "AGENTS.md"] {
+            assert!(c.join(d).is_file(), "{d}");
+        }
+        assert!(!o.heim.join(".codex").exists());
+        assert_eq!(o.im_heim(".codexalt"), o.heim.join(".codexalt"));
+    }
+
+    #[test]
+    fn toml_kopf_in_anfuehrungszeichen() {
+        let o = orte("kopf");
+        let p = o.heim.join(".codex/config.toml");
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, "[mcp_servers.\"neurogram\"]\ncommand = \"alt\"\n\n[ mcp_servers . 'neurogram' . env ]\nA = \"1\"\n\n[mcp_servers.neurogram2]\ncommand = \"x\"\n").unwrap();
+        assert_eq!(von(&stand(&o), "codex")["verbunden"], true);
+        setzen(&o, "codex", true, false, false).unwrap();
+        let t = std::fs::read_to_string(&p).unwrap();
+        assert!(!t.contains("alt") && !t.contains("env"), "{t}");
+        assert_eq!(t.lines().filter(|z| unser_kopf(z)).count(), 1);
+        assert!(t.contains("[mcp_servers.neurogram2]"));
+    }
+
+    #[test]
+    fn codex_hooks_warten_auf_die_freigabe() {
+        let o = orte("frei");
+        let hooks = o.heim.join(".codex/hooks.json");
+        std::fs::create_dir_all(hooks.parent().unwrap()).unwrap();
+        std::fs::write(&hooks, r#"{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes.sh"}]}]}}"#).unwrap();
+        assert!(!hooks_warten(&o, "codex"));
+        setzen(&o, "codex", true, true, false).unwrap();
+        assert!(hooks_warten(&o, "codex"));
+        let p = o.heim.join(".codex/config.toml");
+        let ohne = std::fs::read_to_string(&p).unwrap();
+        // the way Codex writes it; a Windows path has its backslashes doubled
+        let pfad = hooks.display().to_string().replace('\\', "\\\\");
+        let frei = |stelle: &str, mehr: &str| format!("\n[hooks.state.\"{pfad}:{stelle}\"]\n{mehr}trusted_hash = \"sha256:00\"\n");
+        // the user's own hook comes first: only its approval is not ours
+        std::fs::write(&p, format!("{ohne}{}{}", frei("session_start:0:0", ""), frei("user_prompt_submit:0:0", ""))).unwrap();
+        assert!(hooks_warten(&o, "codex"));
+        std::fs::write(&p, format!("{ohne}{}{}", frei("session_start:1:0", ""), frei("user_prompt_submit:0:0", ""))).unwrap();
+        assert!(!hooks_warten(&o, "codex"));
+        std::fs::write(&p, format!("{ohne}{}{}", frei("session_start:1:0", "enabled = false\n"), frei("user_prompt_submit:0:0", ""))).unwrap();
+        assert!(hooks_warten(&o, "codex"));
+        assert!(!hooks_warten(&o, "gemini"));
     }
 }

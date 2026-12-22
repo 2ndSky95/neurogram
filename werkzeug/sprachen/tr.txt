@@ -1,4 +1,3 @@
-# Türkçe
 1	bugün
 2	dün
 3	Son 12 ay
@@ -284,15 +283,7 @@
 283	Not klasörü artık eşitlenmiyor. Değişmeden yerinde duruyor.
 284	Geçiş hiçbir şeye mal olmaz ve geri alınabilir. Önce ne olacağı açıklanır.
 285	Hizmet yanıt vermiyor:
-286	{0} seçildi · her oturum başında {1}
 287	hiçbir şey seçilmedi
-288	CLAUDE.md’yi değiştir
-289	CLAUDE.md dosyan yok. Hiçbir şey oluşturulmaz.
-290	Zaten Neurogram’ın kısa yönergesi.
-291	Zaten bir CLAUDE.md.old var. Önce onu kaldır, sonra bu adım çalışır.
-292	Şimdiki yönergenin adı CLAUDE.md.old olur. Yerine, Claude’a yalnızca Neurogram’ı nasıl kullanacağını söyleyen kısa bir İngilizce yönerge gelir.
-293	Claude neyi her zaman bilmeye devam etsin?
-294	Bunlar şimdiye kadar CLAUDE.md dosyanda duruyordu. İşaretli satırlar çekirdeğe girer ve her oturumda geçerli kalır. Not klasörüyle ilgili kurallara artık ihtiyacın yok.
 295	Şimdi geç
 296	İptal
 297	Şimdiye kadar asıl kaynak Markdown dosyaların, bilgi dosyası ise yalnızca onların arama diziniydi. Geçişten sonra durum tersine döner.
@@ -469,18 +460,8 @@
 468	“{0}” devralındı
 469	İçinde tokenizer.json ve bir ONNX ağı olan klasör; Hugging Face’ten geldiği haliyle de olur.
 470	Model klasörü
-471	Tüm sayfalarda ince ayar için ek değerler gösterir. Varsayılan değerler çoğu kişiye uyar.
 472	Claude Code bu bilgisayarda bulunamadı. Ayarlar, kurulur kurulmaz geçerli olur.
 473	Claude Code ile bağla
-474	Neurogram’ı Claude Code kullanıcı ayarlarına ekler. Kapatınca kayıt yeniden kaldırılır.
-475	Yapay zeka iletini okumadan önce Neurogram uygun yerleri arar ve ekler.
-476	Yalnızca kesin sonuçlar metin olarak gelir, zayıflar başlık satırı olarak. Bir oturumda hiçbir şey iki kez gelmez. Yapay zeka gerekirse daha fazlasını getirir.
-477	Seninle ilgili en önemli kalıcı olgular (“Çekirdek” sayfası). Yapay zeka bunları oturum başlarken bir kez alır.
-478	Yapay zeka için araçlar
-479	Yapay zeka kendi başvurabilir
-480	, daha fazla metin getirebilir
-481	ve bir şey hatırlayabilir
-482	her zaman dahil
 483	Kapalı
 484	Yapay zeka {0} dk sakin
 485	Claude Haiku sohbeti okur
@@ -573,35 +554,12 @@
 572	Dil
 573	Sistemle aynı ({0})
 574	Hoş geldin
-575	Yapay zeka araçların için bir bellek
-576	Neurogram bilgini hatırlar ve her soruda yapay zekana uygun yerleri verir.
 577	Senin bilgin
 578	Notlar, eski sohbetler
-579	düzenler, bağlar, bulur
-580	Claude Code, Codex, Gemini …
-581	yalnızca uygun olanı alır
-582	Yerel
-583	Her şey bu bilgisayarda kalır
-584	Bilgiyi Obsidian’daki gibi oku
-585	Nasıl büyüdüğünü izle
-586	Bilgi
-587	Bilgi nereden geliyor?
-588	Neurogram yalnızca okur. Dosyaların değişmeden kalır.
-589	Hiçbir şey seçmedin mi? O zaman Neurogram boş başlar ve yapay zekan aracılığıyla dolar.
 590	Arama modeli
-591	Neyle aransın?
-592	Arama modeli her bölümü bir kez sayılara çevirir. Sonradan her zaman değiştirilebilir, kendi modelinle de.
-593	Yapay zeka ne alır?
-594	Daha çok anı daha iyi genel bakış sağlar ama token harcar.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build ve diğerlerini sonradan “Yapay zeka araçları” bölümünden bağlarsın. Hepsi aynı belleği paylaşır.
 596	Öğrenme
-597	Neurogram kendi başına öğrensin mi?
-598	Bunun için metni anlayan bir yazman gerekir. Yazman olmadan her şey içe aktarıldığı gibi kalır.
 599	Genel bakış
 600	Şimdi şunlar olacak
-601	“Kur” ile başlar. Sonra pencere kapatılabilir; arka planda devam eder.
-602	Kuruluyor
-603	Pencereyi kapatabilirsin. Neurogram sağ alttaki bildirim alanında çalışmayı sürdürür.
 604	Arama modeli {0}: {1}
 605	denetle
 606	indir
@@ -620,14 +578,9 @@
 619	Neurogram yalnızca sözcüklere göre değil, anlama göre arayabilsin diye.
 620	Claude Code’u bağla
 621	Claude bundan sonra uygun anıları alır.
-622	Arka plan hizmetini başlat
-623	Arama modelini yükler ve hazır tutar.
-624	Bilgiyi içe aktar ve anla
-625	Notlar ve sohbetler bölümlere ayrılır ve bir kez hesaplanır. İlk seferde en uzun sürer.
 626	Sürüm
 627	Başlayalım
 628	İleri
-629	Arka planda devam et
 630	modelsiz
 631	Arka plan hizmeti bekleniyor …
 632	Sürüyor …
@@ -638,7 +591,6 @@
 637	Genel bakış
 638	Kaynaklar
 639	Arama
-640	Program
 641	Canlı arka plan
 642	Genel
 643	Arama anlamı kavrasın diye her bölümü bir kez sayılara çevirir. Yalnızca seçtiğin şey indirilir; değiştirince bir kez yeniden hesaplanır.
@@ -869,7 +821,6 @@
 871	Sunucunun erişim anahtarı eksik. Ayarlardan yeniden gir.
 872	Sunucuya ulaşılamıyor ({0}).
 873	Sunucu {0} hatasıyla yanıt veriyor. Adres doğru mu?
-874	Zaten bir CLAUDE.md.old var. Önce ona bak ve kaldır: {0}
 875	içe aktarıldı
 876	Yapay zeka araçları
 877	İşlemci
@@ -901,8 +852,6 @@
 903	Şimdi boşalt
 904	Bellek boş. Bir sonraki soru modeli yeniden yükler.
 905	Bellek
-906	Kenar çubuğunu genişlet
-907	Kenar çubuğunu daralt
 908	Görünüm
 909	Koyu, açık veya sistemin gibi. Tüm pencereler için geçerli.
 910	Koyu
@@ -1054,3 +1003,108 @@
 1057	bilgi dosyasında
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
+1060	Gelişmiş
+2001	Yedeklemem ne zaman çalışıyor?
+2002	Bilgisayar
+2003	Yedekleme: her gün saat 3’te harici diske.
+2004	Bilmiyorum. Ne zamana ayarlamıştın?
+2005	Her gün saat 3’te, harici diskine.
+2006	Mia’ya doğum gününde ne hediye edeyim?
+2007	Hediye fikirleri
+2008	Mia bir teleskop istiyor.
+2009	Mia nelerden hoşlanır?
+2010	Bir teleskop. Hediye fikirlerinde yazıyor.
+2011	Web sitesi için hangi rengi istiyorduk?
+2012	Web sitesi
+2013	Karar: lacivert, yeşil değil.
+2014	Bunu bilemem. Hangi renkti?
+2015	Lacivert. Yeşili istememiştiniz.
+2016	Neurogram olmadan
+2017	Neurogram ile
+2018	“{0}” notunda bulundu
+2019	Bilgisayarına uygun
+2020	Ne demek istediğini anlar: “araba” diye sorduğunda “otomobil” geçen yerleri de bulur.
+2021	Küçük ve tutumlu
+2022	Bu da ne demek istediğini anlar ama daha sık yanılır. Az bellek ister.
+2023	Yalnızca aynı kelimeler
+2024	Yalnızca tam olarak senin kelimelerinin geçtiği yerleri bulur. Neredeyse hiçbir şey istemez.
+2025	Kendi seçimin
+2026	Aşağıdaki listeden seçildi.
+2027	bir kez {0} indirir
+2028	{0} bellek kullanır
+2029	İndirilecek bir şey yok
+2030	Tüm modelleri göster (bilenler için)
+2031	Neurogram kendini oraya ekler. Kapatınca kayıt yine silinir.
+2032	Yapay zeka her mesajda ne kadar bilgi alsın?
+2033	Token, yapay zeka hizmetlerinin kullanımı saydığı birimdir. Daha çok bilgi, daha çok kullanım demektir.
+2034	Yapay zekaya “bundan sonra kısa cevap ver” dersen Neurogram bu cümleyi aklında tutar ve bir dahaki sefere ona hatırlatır.
+2035	Codex, Gemini CLI, Cursor veya başka bir program mı kullanıyorsun? Onu kurulumdan sonra “{0}” altında bağlarsın.
+2036	Ekran kartının belleği
+2037	Bellek (RAM)
+2038	neredeyse hiç
+2039	yaklaşık {0} / {1}
+2040	yaklaşık {0}
+2041	Yalnızca arama modeli yüklü olduğu sürece.
+2042	Bir arama modeli seçmedin.
+2043	Bir kez indirilir
+2044	hiçbir şey
+2045	Sonrasında arama internet olmadan da çalışır.
+2046	Gereken her şey zaten burada.
+2047	İlk okumada
+2048	çok iş
+2049	Bu sırada bilgisayarın daha gürültülü ve yavaş olabilir. Sonrasında Neurogram yalnızca yeni şeylere bakar.
+2050	Arama modelini hazır tut
+2051	Gerektiğinde: yalnızca yapay zeka programın açıkken veya bir şey sorduğunda yüklenir, 15 dakika sessizlikten sonra bellekten çıkar. O zaman ilk cevap birkaç saniye daha uzun sürer.
+2052	Gerektiğinde
+2053	Tam ekran bir oyun çalışıyorsa ve yapay zeka bir şey sormuyorsa Neurogram birkaç dakika sonra belleği boşaltır.
+2054	Kapalıyken Neurogram yalnızca sen onu açınca veya bağlı yapay zekana bir şey sorunca başlar. Onun ilk cevabı bu durumda henüz anılar olmadan gelebilir.
+2055	Arka plan yardımcısını başlat
+2056	Bu pencere kapalıyken bile yapay zekan için arar.
+2057	Bilgilerini oku
+2058	En uzun ilk seferde sürer. Beklemen gerekmez.
+2059	%{0} okundu
+2060	Bilgilerin hâlâ okunuyor ({0}). O zamana kadar yapay zeka her şeyi bulamaz.
+2061	Aklında tut: kahvemi şekersiz içerim.
+2062	Projelerim hakkında şimdiden ne biliyorsun?
+2063	Yapay zekana sor
+2064	Claude Code’u yeniden başlat ve örneğin şunu yaz:
+2065	Yapay zekanı bağla
+2066	Neurogram’ı aç ve programını “{0}” altında etkinleştir. O zamana kadar hiçbir yapay zeka bir şey almaz.
+2067	Bilgilerine göz at
+2068	Okuyucu, Neurogram’ın bildiği her şeyi gösterir. Grafik, bunların nasıl bağlandığını gösterir.
+2069	Neurogram nasıl kapatılır
+2071	Pencereyi kapatırsan Neurogram çalışmaya devam eder. Tamamen kapatmak için: saatin yanındaki simgeye sağ tıkla, sonra “{0}”.
+2072	Ardından bağlı yapay zekana bir şey sorarsan yardımcı kendiliğinden yeniden başlar.
+2073	Yapay zekan unutur. Neurogram ona hatırlatır.
+2074	Neurogram; Claude Code, Codex veya Gemini gibi yapay zeka programları için bir bellektir. Her soruda notlarından ve eski konuşmalarından uygun yerleri bulur ve yapay zekaya verir.
+2075	uygun yerleri bulur
+2076	Yapay zekan
+2077	senin bilgilerinle cevap verir
+2078	Sende kalır
+2079	Bilgilerin bu bilgisayarda durur. Yapay zekan yalnızca uygun yerleri alır.
+2080	Hiçbir şeyi değiştirmez
+2081	Notların ve sohbetlerin yalnızca okunur.
+2082	Risk yok
+2083	Burada seçtiğin her şeyi sonra değiştirebilirsin.
+2084	Sana nasıl yardım eder
+2085	Senin için ne değişir?
+2086	Bir soruya dokun ve cevapları karşılaştır. Bunlar yalnızca örnek.
+2087	Neurogram neleri okuyabilir?
+2088	Bilginin nereden geleceğini seç. Neurogram yalnızca okur, hiçbir dosyayı değiştirmez.
+2089	Notun yok mu? Sorun değil. Her şeyi boş bırak; Neurogram bundan sonra yapay zekandan aklında tutmasını istediklerini hatırlar.
+2090	Neurogram ne kadar iyi arasın?
+2091	Neurogram arama için senin bilgisayarında çalışan küçük bir yapay zeka modeli kullanır. Emin değil misin? Önerileni seç.
+2092	Yapay zekan ne alır?
+2093	Her zamanki gibi yazarsın. Neurogram uygun yerleri fark ettirmeden ekler.
+2094	Bilgisayarında ne çalışır?
+2095	Yapay zekan istediği an bir şeye bakabilsin diye arka planda küçük bir yardımcı çalışır. İhtiyacı olanlar:
+2096	Şu ana kadar hiçbir şey değiştirilmedi. Ancak “{0}” ile başlar.
+2097	Neurogram kuruluyor
+2098	Pencereyi kapatabilirsin, arka planda devam eder.
+2099	Başla
+2100	Tamam! Şimdi ne olacak
+2101	Neurogram kuruldu. Bilmen gereken üç şey:
+2102	Lütfen bekle …
+2103	Yeniden dene
+2104	Neurogram’ı aç
+2105	Arama modeli indirilemedi. Sebep çoğunlukla internettir. Yeniden dene ya da geri dönüp “{0}” seçeneğini seç.

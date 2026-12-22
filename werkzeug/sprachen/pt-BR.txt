@@ -1,4 +1,3 @@
-# Português (Brasil). Uma linha por texto: número, tabulação, tradução. Veja werkzeug/sprache.mjs.
 1	hoje
 2	ontem
 3	Os últimos 12 meses
@@ -284,15 +283,7 @@
 283	A pasta de notas não é mais sincronizada. Ela fica lá, inalterada.
 284	Mudar não custa nada e pode ser desfeito. Antes se explica o que acontece.
 285	O serviço não responde:
-286	{0} selecionadas · {1} a cada início de sessão
 287	nada selecionado
-288	Substituir CLAUDE.md
-289	Você não tem CLAUDE.md. Nada é criado.
-290	Já é a instrução curta do Neurogram.
-291	Já existe um CLAUDE.md.old. Tire-o do caminho primeiro; depois este passo funciona.
-292	Sua instrução atual é renomeada para CLAUDE.md.old. No lugar entra uma curta, em inglês, que só diz ao Claude como usar o Neurogram.
-293	O que o Claude deve continuar sabendo sempre?
-294	Isto estava até agora no seu CLAUDE.md. As linhas marcadas vão para o núcleo e continuam valendo em cada sessão. Regras sobre a pasta de notas não são mais necessárias.
 295	Mudar agora
 296	Cancelar
 297	Até agora seus arquivos Markdown são o original e o arquivo de conhecimento é só o índice de busca deles. Depois da mudança é o contrário.
@@ -469,18 +460,8 @@
 468	“{0}” incorporado
 469	Pasta com tokenizer.json e uma rede ONNX, também do jeito que vem do Hugging Face.
 470	Pasta de modelos
-471	Mostra em todas as páginas valores extras para ajuste fino. Os valores padrão servem para a maioria.
 472	O Claude Code não foi encontrado neste PC. As configurações valem assim que ele for instalado.
 473	Conectar ao Claude Code
-474	Registra o Neurogram nas configurações de usuário do Claude Code. Desligar remove a entrada.
-475	Antes de a IA ler sua mensagem, o Neurogram procura trechos adequados e os acrescenta.
-476	Só resultados seguros vêm como texto; os mais fracos, como linha de título. Numa sessão nada vem duas vezes. A IA busca mais se precisar.
-477	Os fatos fixos mais importantes sobre você (página “Núcleo”). A IA os recebe uma vez, quando a sessão começa.
-478	Ferramentas para a IA
-479	A IA pode consultar por conta própria
-480	, buscar mais texto
-481	e memorizar algo
-482	sempre incluído
 483	Desligado
 484	IA ociosa há {0} min
 485	Claude Haiku lê o chat
@@ -573,35 +554,12 @@
 572	Idioma
 573	Como o sistema ({0})
 574	Boas-vindas
-575	Uma memória para suas ferramentas de IA
-576	O Neurogram guarda seu conhecimento e dá à sua IA os trechos adequados a cada pergunta.
 577	Seu conhecimento
 578	Notas, chats antigos
-579	organiza, conecta, encontra
-580	Claude Code, Codex, Gemini …
-581	recebem só o que combina
-582	Local
-583	Tudo fica neste PC
-584	Ler o conhecimento como no Obsidian
-585	Veja como cresce
-586	Conhecimento
-587	De onde vem o conhecimento?
-588	O Neurogram só lê. Seus arquivos ficam inalterados.
-589	Nada escolhido? Então o Neurogram começa vazio e se enche por meio da sua IA.
 590	Modelo de busca
-591	Com o que buscar?
-592	O modelo de busca converte cada seção em números uma vez. Pode ser trocado depois a qualquer momento, inclusive por um seu.
-593	O que a IA recebe?
-594	Mais lembranças dão melhor visão geral, mas custam tokens.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build e outros você conecta depois em “Ferramentas de IA”. Todos compartilham a mesma memória.
 596	Aprendizado
-597	O Neurogram deve continuar aprendendo sozinho?
-598	Para isso é preciso um redator que entenda texto. Sem redator, tudo fica como foi importado.
 599	Resumo
 600	Isto acontece agora
-601	Com “Configurar” começa. Depois você pode fechar a janela; continua em segundo plano.
-602	Configurando
-603	Você pode fechar a janela. O Neurogram continua trabalhando na área de notificação, embaixo à direita.
 604	Modelo de busca {0} {1}
 605	verificar
 606	baixar
@@ -620,14 +578,9 @@
 619	Para que o Neurogram possa buscar pelo sentido, não só por palavras.
 620	Conectar o Claude Code
 621	A partir de agora o Claude recebe as lembranças adequadas.
-622	Iniciar o serviço em segundo plano
-623	Carrega o modelo de busca e o mantém pronto.
-624	Importar e compreender o conhecimento
-625	Notas e chats são divididos em seções e convertidos uma vez. Na primeira vez demora mais.
 626	Versão
 627	Vamos lá
 628	Avançar
-629	Continuar em segundo plano
 630	sem modelo
 631	Aguardando o serviço em segundo plano …
 632	Em andamento …
@@ -638,7 +591,6 @@
 637	Visão geral
 638	Fontes
 639	Busca
-640	Programa
 641	Fundo animado
 642	Geral
 643	Converte cada seção em números uma vez, para que a busca entenda o sentido. Só é baixado o que você escolher; ao trocar, tudo é convertido de novo uma vez.
@@ -768,12 +720,10 @@
 767	Rede na área de trabalho
 768	Seu papel de parede continua visível.
 769	Clique em uma tela ou
-770	Aparência
 771	Opacidade
 772	Tamanho dos pontos
 773	Ímã do mouse
 774	Um ponto se inclina suavemente em direção ao mouse.
-775	Esc fecha
 776	Neurogram
 777	Voltar
 778	Abrir Leitor
@@ -871,7 +821,6 @@
 871	Falta a chave de acesso do servidor. Informe-a de novo nas configurações.
 872	O servidor está inacessível ({0}).
 873	O servidor responde com o erro {0}. O endereço está correto?
-874	Já existe um CLAUDE.md.old. Veja-o e tire-o do caminho primeiro: {0}
 875	importados
 876	Ferramentas de IA
 877	Processador
@@ -903,8 +852,6 @@
 903	Liberar agora
 904	A memória está livre. A próxima pergunta carrega o modelo de novo.
 905	Memória em uso
-906	Expandir a barra lateral
-907	Recolher a barra lateral
 908	Aparência
 909	Escuro, claro ou como o seu sistema. Vale para todas as janelas.
 910	Escuro
@@ -1056,3 +1003,108 @@
 1057	no arquivo de conhecimento
 1058	Expandir a barra lateral: mostrar os nomes das páginas
 1059	Recolher a barra lateral: mostrar só os ícones
+1060	Avançado
+2001	Quando roda o meu backup?
+2002	Computador
+2003	Backup: todos os dias às 3h no HD externo.
+2004	Não sei. Quando você configurou?
+2005	Todos os dias às 3h, no seu HD externo.
+2006	O que dou para Mia de aniversário?
+2007	Ideias de presente
+2008	Mia quer um telescópio.
+2009	Do que Mia gosta?
+2010	Um telescópio. Está nas suas ideias de presente.
+2011	Que cor queríamos para o site?
+2012	Site
+2013	Decidido: azul-escuro, não verde.
+2014	Não tenho como saber. Que cor era?
+2015	Azul-escuro. Vocês não queriam verde.
+2016	Sem o Neurogram
+2017	Com o Neurogram
+2018	Encontrado na sua nota “{0}”
+2019	Combina com o seu computador
+2020	Entende o que você quer dizer: quem pergunta por “carro” também encontra “automóvel”.
+2021	Pequeno e leve
+2022	Também entende o que você quer dizer, mas erra com mais frequência. Precisa de pouca memória.
+2023	Só palavras iguais
+2024	Encontra só trechos que contêm exatamente as suas palavras. Não precisa de quase nada.
+2025	Sua própria escolha
+2026	Escolhido na lista abaixo.
+2027	baixa {0} uma única vez
+2028	ocupa {0} de memória
+2029	Nada para baixar
+2030	Ver todos os modelos (para especialistas)
+2031	O Neurogram se registra lá sozinho. Desativar remove o registro.
+2032	Quanto conhecimento a IA deve receber a cada mensagem?
+2033	Tokens são a unidade com que os serviços de IA contam o consumo. Mais conhecimento significa mais consumo.
+2034	Se você disser à IA “de agora em diante, responda curto”, o Neurogram guarda essa frase e a lembra na próxima vez.
+2035	Você usa Codex, Gemini CLI, Cursor ou outro programa? Conecte-o depois da configuração em “{0}”.
+2036	Memória da placa de vídeo
+2037	Memória RAM
+2038	quase nada
+2039	cerca de {0} de {1}
+2040	cerca de {0}
+2041	Só enquanto o modelo de busca está carregado.
+2042	Você não escolheu um modelo de busca.
+2043	Baixar uma vez
+2044	nada
+2045	Depois disso, a busca funciona também sem internet.
+2046	Tudo o que é preciso já está aqui.
+2047	Na primeira leitura
+2048	muito trabalho
+2049	Seu computador pode ficar mais barulhento e lento. Depois, o Neurogram só procura novidades.
+2050	Manter o modelo de busca pronto
+2051	Quando necessário: ele só é carregado quando seu programa de IA está aberto ou pergunta algo, e sai da memória após 15 minutos de calma. A primeira resposta leva então alguns segundos a mais.
+2052	Quando necessário
+2053	Se um jogo estiver em tela cheia e a IA não perguntar nada, o Neurogram libera a memória depois de alguns minutos.
+2054	Desativado, o Neurogram só inicia quando você o abre ou pergunta algo à sua IA conectada. A primeira resposta dela ainda pode vir sem lembranças.
+2055	Iniciar o ajudante em segundo plano
+2056	Ele busca para a sua IA, mesmo com esta janela fechada.
+2057	Ler o seu conhecimento
+2058	A primeira vez é a mais demorada. Você não precisa esperar.
+2059	{0} % lido
+2060	Seu conhecimento ainda está sendo lido ({0}). Até lá, a IA não encontra tudo.
+2061	Lembre-se: tomo meu café sem açúcar.
+2062	O que você já sabe sobre os meus projetos?
+2063	Pergunte à sua IA
+2064	Reinicie o Claude Code e escreva, por exemplo:
+2065	Conecte a sua IA
+2066	Abra o Neurogram e ative o seu programa em “{0}”. Antes disso, nenhuma IA recebe nada.
+2067	Explore o seu conhecimento
+2068	O Leitor mostra tudo o que o Neurogram conhece. O gráfico mostra como tudo se liga.
+2069	Como desligar o Neurogram
+2071	Se você fechar a janela, o Neurogram continua rodando. Para desligar de vez: clique com o botão direito no ícone ao lado do relógio e depois em “{0}”.
+2072	Se depois você perguntar algo à sua IA conectada, o ajudante volta sozinho.
+2073	Sua IA esquece. O Neurogram faz ela lembrar.
+2074	O Neurogram é uma memória para programas de IA como Claude Code, Codex ou Gemini. A cada pergunta, ele busca os trechos certos nas suas notas e conversas anteriores e os entrega à IA.
+2075	busca os trechos certos
+2076	Sua IA
+2077	responde com o seu conhecimento
+2078	Fica com você
+2079	Seu conhecimento está neste computador. Sua IA recebe só os trechos certos.
+2080	Não muda nada
+2081	Suas notas e chats são apenas lidos.
+2082	Sem risco
+2083	Tudo o que você escolher aqui pode ser mudado depois.
+2084	Como ele ajuda você
+2085	O que muda para você?
+2086	Toque em uma pergunta e compare as respostas. São só exemplos.
+2087	O que o Neurogram pode ler?
+2088	Escolha de onde vem o conhecimento. O Neurogram só lê e não muda nenhum arquivo.
+2089	Não tem notas? Sem problema. Deixe tudo vazio e, a partir de agora, o Neurogram lembra o que você pedir para a sua IA lembrar.
+2090	Quão bem o Neurogram deve buscar?
+2091	Para buscar, o Neurogram usa um pequeno modelo de IA que roda no seu computador. Na dúvida, fique com a recomendação.
+2092	O que a sua IA recebe?
+2093	Você escreve como sempre. O Neurogram acrescenta os trechos certos sem você notar.
+2094	O que roda no seu computador?
+2095	Um pequeno ajudante trabalha em segundo plano para a sua IA poder consultar a qualquer momento. Ele precisa disto:
+2096	Até aqui nada foi mudado. Só começa com “{0}”.
+2097	O Neurogram está sendo configurado
+2098	Você pode fechar a janela, continua em segundo plano.
+2099	Começar
+2100	Pronto! E agora?
+2101	O Neurogram está configurado. Três coisas que vale saber:
+2102	Aguarde …
+2103	Tentar de novo
+2104	Abrir o Neurogram
+2105	Não foi possível baixar o modelo de busca. Quase sempre o motivo é a internet. Tente de novo ou volte e escolha “{0}”.

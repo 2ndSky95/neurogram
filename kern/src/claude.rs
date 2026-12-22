@@ -45,7 +45,7 @@ pub fn einblenden(form: &str) {
 }
 
 fn einblenden_text(ereignis: &Value) -> Option<String> {
-    let frage = ereignis["prompt"].as_str().unwrap_or("").trim();
+    let frage = ohne_hook_text(ereignis["prompt"].as_str().unwrap_or(""));
     if von_der_app(frage) {
         return None; // a background task finished: not a question of the user's
     }
@@ -65,6 +65,16 @@ fn einblenden_text(ereignis: &Value) -> Option<String> {
             None
         }
     }
+}
+
+/// The user's own words. Gemini CLI called with -p puts what the session hook said in front of
+/// the prompt; searching with that text would drown the question.
+fn ohne_hook_text(frage: &str) -> &str {
+    let mut t = frage.trim();
+    while let Some((_, rest)) = t.strip_prefix("<hook_context>").and_then(|r| r.split_once("</hook_context>")) {
+        t = rest.trim();
+    }
+    t
 }
 
 /// Messages the assistant's app sends on its own (a background task finished, another session
@@ -300,7 +310,7 @@ fn kern_per_hook(client: &str) -> bool {
         });
     }
     let o = crate::anbinden::Orte::echt();
-    (k.contains("codex") && crate::anbinden::hooks_an(&o, "codex")) || (k.contains("gemini") && crate::anbinden::hooks_an(&o, "gemini"))
+    (k.contains("codex") && crate::anbinden::hooks_an(&o, "codex") && !crate::anbinden::hooks_warten(&o, "codex")) || (k.contains("gemini") && crate::anbinden::hooks_an(&o, "gemini"))
 }
 
 /// What an assistant is told when it connects. One without a session hook (Cursor, Copilot,
@@ -322,7 +332,7 @@ fn anleitung(client: &str) -> String {
 fn assistent(client: &str) -> String {
     let k = client.to_lowercase();
     for (teil, name) in [("claude", "Claude"), ("codex", "Codex"), ("gemini", "Gemini"), ("antigravity", "Antigravity"), ("cursor", "Cursor"), ("grok", "Grok"),
-        ("windsurf", "Windsurf"), ("opencode", "OpenCode"), ("copilot", "Copilot"), ("visual studio code", "VS Code"), ("vscode", "VS Code"), ("kiro", "Kiro"), ("qwen", "Qwen")] {
+        ("windsurf", "Windsurf"), ("devin", "Devin"), ("opencode", "OpenCode"), ("copilot", "Copilot"), ("visual studio code", "VS Code"), ("vscode", "VS Code"), ("kiro", "Kiro"), ("qwen", "Qwen")] {
         if k.contains(teil) {
             return name.into();
         }
@@ -555,5 +565,12 @@ mod app_meldungen {
         assert!(super::von_der_app("<task-notification>\n<task-id>x</task-id>"));
         assert!(super::von_der_app("[SYSTEM NOTIFICATION - NOT USER INPUT]"));
         assert!(!super::von_der_app("Wie richte ich das Backup ein?"));
+    }
+
+    #[test]
+    fn text_des_sitzungs_hooks_gehoert_nicht_zur_frage() {
+        assert_eq!(super::ohne_hook_text("<hook_context>Kern:\n- kurz</hook_context>\n\nWann läuft das Backup?"), "Wann läuft das Backup?");
+        assert_eq!(super::ohne_hook_text(" Was macht <hook_context>? "), "Was macht <hook_context>?");
+        assert_eq!(super::ohne_hook_text("<hook_context> ohne Ende"), "<hook_context> ohne Ende");
     }
 }

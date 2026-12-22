@@ -274,7 +274,7 @@ adresse_ip() {
 
 zeigen() { # address and key, ready to be passed on
   printf '\n    %s  http://%s:%s\n    %s  %s\n\n' "$(s "Adresse:  " "Address:")" "$(adresse_ip)" "$PORT" "$(s "Schlüssel:" "Key:    ")" "$1"
-  sag "In Neurogram unter Einstellungen → Server beides eintragen und auf „Verbindung prüfen“ klicken." "In Neurogram, open Settings → Server, enter both and click \"Check connection\"."
+  sag "In Neurogram unter Einstellungen → Server (je nach Version unter „Erweitert“) beides eintragen und auf „Verbindung prüfen“ klicken." "In Neurogram, open Settings → Server (in newer versions under \"Advanced\"), enter both and click \"Check connection\"."
   sag "Der Schlüssel wird nur jetzt gezeigt. Bitte gleich kopieren." "The key is shown only now. Please copy it right away."
 }
 
