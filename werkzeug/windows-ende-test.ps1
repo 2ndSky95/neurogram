@@ -48,7 +48,8 @@ function Warten([scriptblock]$auf, [string]$sonst, [int]$sek = 60) {
     Fort $sonst
 }
 function Laufend { Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'ngr.exe', 'neurogram.exe' -or $_.Name -like 'alt-?-ngr.exe' } }
-function Antwortet { & $ngr status 2>$null | Out-Null; $LASTEXITCODE -eq 0 }
+# through cmd: this PowerShell takes a line on the error output for a failure of its own
+function Antwortet { cmd /c "`"$ngr`" status >nul 2>nul"; $LASTEXITCODE -eq 0 }
 function Lies([string]$p) { [IO.File]::ReadAllText($p) }
 function Schreib([string]$p, [string]$t) { New-Item -ItemType Directory -Force (Split-Path $p) | Out-Null; [IO.File]::WriteAllText($p, $t) }
 # presses a button of the dialog that has it: 1 = next, install, remove, finish; 6 = yes; 7 = no
