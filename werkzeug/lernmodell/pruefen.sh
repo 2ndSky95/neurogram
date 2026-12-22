@@ -4,7 +4,7 @@
 set -euo pipefail
 NGR="$1"; MODELL="$2"
 HIER="$(cd "$(dirname "$0")" && pwd)"
-export NEUROGRAM_DATEN="${RUNNER_TEMP:-$(mktemp -d)}/lernmodell-daten"
+export NEUROGRAM_DATEN="${RUNNER_TEMP:-$(mktemp -d)}/Jörgs Lernmodell"   # umlauts and a space, as in many user names
 # the runners have no graphics card; Windows' stand-in for one is no help
 "$NGR" einstellen grafikkarte=nein > /dev/null
 echo "$(date +%T) Laden"
