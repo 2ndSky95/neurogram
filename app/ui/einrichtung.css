@@ -46,6 +46,9 @@
 .falteninhalt { display:flex; flex-direction:column; gap:10px; padding-top:8px; }
 .abschnitt { display:flex; flex-direction:column; gap:2px; margin-top:4px; }
 .abschnitt span { font-size:12px; color:var(--dim); }
+.programme { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px, 1fr)); gap:8px; }
+.programm { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
+.programm b { font-weight:600; overflow-wrap:anywhere; }
 /* what it takes from the machine */
 .bedarfe { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
 .bedarf { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:3px 9px; align-content:start; align-items:center; padding:13px 14px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }

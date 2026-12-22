@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="#download"><b>Download</b></a> ·
-  <a href="#quick-start-with-claude">Quick start</a> ·
+  <a href="#quick-start">Quick start</a> ·
   <a href="#features">Features</a> ·
   <a href="#search-models">Search models</a> ·
   <a href="#ai-tools">AI tools</a> ·
@@ -95,24 +95,24 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
 
 Requirements, file locations and uninstalling are under [Installation](#installation). What changed is in the [changelog](CHANGELOG.md).
 
-## Quick start with Claude
+## Quick start
 
-The easiest way is to let Claude Code set everything up. Open the matching prompt, copy it and paste it into Claude Code.
+The easiest way is to let your AI set everything up. Open the matching prompt, copy it and paste it into Claude Code, Codex, Gemini CLI or another AI tool that may run commands on your computer.
 
 <details>
 <summary><b>Install the app on a Windows PC</b></summary>
 
 ```text
-Install Neurogram, a long-term memory for Claude Code, on this Windows PC.
+Install Neurogram, a long-term memory for AI tools, on this Windows PC.
 
 1. Download the file Neurogram-Installer-<version>.exe from
    https://github.com/2ndSky95/neurogram/releases/latest into my Downloads folder.
 2. Start the installer and wait until I have confirmed the Windows prompt.
-3. Check with "C:\Program Files\Neurogram\ngr.exe" status whether the service is running,
-   and with "claude mcp list" whether neurogram is registered.
-4. Tell me what to choose in the setup assistant (notes folder, search model).
+3. Tell me what to choose in the setup assistant (notes folder, search model, AI programs).
    Recommend a search model that fits my graphics card and my RAM.
-5. Do not change my notes or my CLAUDE.md.
+4. Check with "C:\Program Files\Neurogram\ngr.exe" status whether the service is running,
+   and whether neurogram is listed among your own MCP servers after a restart.
+5. Do not change my notes or my rule files (CLAUDE.md, AGENTS.md, GEMINI.md).
 ```
 
 </details>
@@ -152,11 +152,11 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 **Knowledge**
 
 - **One file:** All knowledge lives in one `.ng` file. A double-click opens it in the reader.
-- **Use what you have:** Markdown folders with `[[wikilinks]]`, Claude Code transcripts and claude.ai exports are indexed. New and changed files are there within a minute.
+- **Use what you have:** Markdown folders with `[[wikilinks]]`, conversations from Claude Code and Codex, and claude.ai exports are indexed. New and changed files are there within a minute.
 - **Database instead of Markdown:** If you want, the knowledge file becomes the original, and the AI writes straight into it. See [below](#knowledge-in-the-database-instead-of-markdown).
 - **Learns by itself, without AI:** When you say in a conversation how something should be from now on, or correct the AI, Neurogram takes over your sentence word for word. That costs no tokens and needs no account.
 - **A core that fills itself:** At the start of every session the AI gets what matters most: your fixed lines, your wishes and corrections, a map of the memory and what changed recently. Every part can be switched off, and the space is limited.
-- **Learning with AI (optional):** A writer (Claude, or a model on your own computer) collects facts from conversations and condenses areas into overview cards. Strictness, amount, language, working hours and your own hints are adjustable. Off by default. Neurogram fetches the model on your computer (Qwen 3.5 with 4 or 9 billion parameters, 2.7 or 5.7 GB, Apache 2.0) and runs it itself with [llama.cpp](https://github.com/ggml-org/llama.cpp), only while it learns; it needs no tokens. With Claude it uses your quota: before you switch it on it says about how much, afterwards every run is listed with its tokens.
+- **Learning with AI (optional):** A writer (Claude, Codex, or a model on your own computer) collects facts from conversations and condenses areas into overview cards. Strictness, amount, language, working hours and your own hints are adjustable. Off by default. Neurogram fetches the model on your computer (Qwen 3.5 with 4 or 9 billion parameters, 2.7 or 5.7 GB, Apache 2.0) and runs it itself with [llama.cpp](https://github.com/ggml-org/llama.cpp), only while it learns; it needs no tokens. With Claude or Codex it uses your quota there: before you switch it on it says about how much, afterwards every run is listed with its tokens.
 - **History:** The overview shows per day or per month how often the memory was searched, how many tokens were delivered and saved compared with whole notes, and what was added.
 - **Protection of sensitive data:** Passwords, keys and tokens are removed while indexing.
 - **Everything can be undone:** Whatever the AI or Neurogram added, changed or deleted is listed under "Learned" and can be taken back.
@@ -254,7 +254,7 @@ The connection is tested with Claude Code. The other tools are connected accordi
 | RAM | 4 GB (small model) | 16 GB |
 | Graphics card | not needed | Windows: DirectML-capable (NVIDIA, AMD, Intel) with 4 GB |
 | Disk space | 0.5–3 GB depending on the search model, plus the knowledge file | SSD |
-| Software | an AI tool, for example Claude Code | – |
+| Software | an AI tool, for example Claude Code or Codex | – |
 
 **Windows**
 
@@ -406,7 +406,7 @@ By default the notes folder is the original and Neurogram only reads. Under *Set
 | | Notes folder (default) | Database |
 |---|---|---|
 | Original | the Markdown files | the knowledge file `.ng` |
-| Claude writes | only its own notes | every note, directly and precisely (`change`) |
+| The AI writes | only its own notes | every note, directly and precisely (`change`) |
 | Tokens when writing | read and write the whole file | only the changed passage |
 | Markdown files | are indexed continuously | stay untouched and are no longer read |
 
@@ -505,7 +505,7 @@ The source code is written with German identifiers and English comments.
 - **Online search model** (only if chosen): texts and questions go to the chosen provider.
 - **Server** (only if connected): questions go to your own server. As *Team*, your own knowledge is never uploaded, and the app writes there only on explicit request. As *My devices*, what is remembered lands there; notes only when you upload them.
 - **AI tools:** Neurogram adds only its own entry to their settings and leaves a file untouched that it cannot read safely.
-- **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude account, a model Neurogram runs on this machine, or an address of their choice.
+- **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude or Codex account, a model Neurogram runs on this machine, or an address of their choice.
 - Access keys are stored encrypted with the Windows account on Windows, and in the app's own settings file on Linux and macOS.
 - **Updates** (can be switched off under *General*): once a day Neurogram asks `api.github.com` for the newest release. The request carries only the program's name and version; GitHub sees your IP address as with any download. Nothing is installed without a click.
 - The desktop background shows no note names or content.

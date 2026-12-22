@@ -184,11 +184,8 @@
 184	např. Odpovídej česky a stručně.
 185	Odebrat řádek
 186	Jádro uloženo
-187	To nejdůležitější o tobě. Tvá AI to dostane na začátku každé relace, aniž by to hledala.
 188	Jádro je vypnuté. Zapni ho v „Nástroje AI“.
 189	Plní se samo
-190	Co jsi řekl(a)
-191	Tvoje trvalá přání a opravy z chatů, doslova. Jednotlivé záznamy řídíš v „Naučeno“.
 192	Mapa paměti
 193	Jaké oblasti existují a co v nich je. AI tak ví, na co se může ptát.
 194	Naposledy změněno
@@ -264,7 +261,6 @@
 264	Už se nesynchronizuje: originálem je databáze.
 265	Soubory Markdown, např. trezor Obsidianu. Jen se čte.
 266	Rozhovory Claude Code
-267	Jen tvoje otázky a odpovědi Clauda. Hesla a klíče se předem odstraní.
 268	Převzít starou paměť
 269	Ušetří nové přepočítávání. Starý soubor zůstane beze změny.
 270	nalezeno
@@ -279,19 +275,10 @@
 279	Originál
 280	Tvoje soubory Markdown jsou originál. Neurogram je každou minutu čte a hledá v nich.
 281	Databáze
-282	Soubor znalostí je originál. Claude čte, píše a mění přímo v něm, bez souborů.
 283	Složka poznámek se už nesynchronizuje. Leží tam beze změny.
 284	Přechod nic nestojí a dá se vrátit. Předem se vysvětlí, co se stane.
 285	Služba neodpovídá:
-286	vybráno {0} · {1} na začátku každé relace
 287	nic nevybráno
-288	Nahradit CLAUDE.md
-289	Nemáš žádný CLAUDE.md. Nic se nevytvoří.
-290	Už je to krátký pokyn od Neurogramu.
-291	CLAUDE.md.old už existuje. Nejdřív ho ukliď, pak tento krok půjde.
-292	Tvůj dosavadní pokyn se přejmenuje na CLAUDE.md.old. Na jeho místo přijde krátký anglický, který Claudovi říká už jen, jak používat Neurogram.
-293	Co má Claude vědět i nadále vždy?
-294	Tohle bylo dosud v tvém CLAUDE.md. Zaškrtnuté řádky přijdou do jádra a platí dál v každé relaci. Pravidla o složce poznámek už nepotřebuješ.
 295	Přejít teď
 296	Zrušit
 297	Dosud jsou originálem tvoje soubory Markdown a soubor znalostí je jen jejich vyhledávací rejstřík. Po přechodu je to naopak.
@@ -299,8 +286,6 @@
 299	Složka poznámek se přečte ještě jednou. Pak je všech {0} poznámek s plným textem v souboru znalostí.
 300	2. Soubor znalostí se stane originálem
 301	Složka se od té chvíle už nečte. Zůstane ležet beze změny; co v ní ještě změníš, už nedorazí.
-302	3. Claude pracuje přímo v databázi
-303	Pomocí nástrojů remember, change a delete. Šetří to tokeny: Claude už nemusí číst a zapisovat zpět celé soubory.
 304	4. Vše zůstává vratné
 305	Každá změna je v „Naučeno“ a dá se vrátit jednotlivě. „Exportovat jako Markdown“ z toho kdykoli znovu udělá soubory a cesta zpět ke složce zůstává otevřená.
 306	{0} starších poznámek ještě nemá plný text. Poslední synchronizace ho doplní.
@@ -468,27 +453,12 @@
 468	„{0}“ převzato
 469	Složka s tokenizer.json a sítí ONNX, i tak, jak přijde z Hugging Face.
 470	Složka modelů
-471	Ukáže na všech stránkách další hodnoty k doladění. Výchozí hodnoty většině vyhovují.
-472	Claude Code nebyl na tomto počítači nalezen. Nastavení začne platit, jakmile bude nainstalován.
-473	Připojit ke Claude Code
-474	Zapíše Neurogram do uživatelského nastavení Claude Code. Vypnutí záznam zase odstraní.
-475	Než AI přečte tvou zprávu, Neurogram vyhledá odpovídající místa a přiloží je.
-476	Jen jisté shody přijdou jako text, slabší jako řádek s názvem. V jedné relaci nepřijde nic dvakrát. AI si v případě potřeby vyžádá víc.
-477	Nejdůležitější pevná fakta o tobě (stránka „Jádro“). AI je dostane jednou, když začne relace.
-478	Nástroje pro AI
-479	AI může sama vyhledávat
-480	, vyžádat si víc textu
-481	a něco si zapamatovat
-482	vždy součástí
 483	Vyp.
 484	AI {0} min v klidu
-485	Claude Haiku čte chat
 486	Místní model čte chat
 487	Písař čte chat
-488	Chat v Claude Code
 489	až {0} nových faktů
 490	Složka „Neurogram › Gemerkt“
-491	Claude Haiku shrnuje
 492	Místní model shrnuje
 493	Písař shrnuje
 494	Oblast změněna
@@ -497,7 +467,6 @@
 497	Haiku (úsporný, doporučeno)
 498	Sonnet (důkladnější)
 499	Model Claude
-500	Běží přes tvoje předplatné Claude s Claude Code, bez nástrojů a bez přístupu k souborům. Spotřebuje něco z tvého limitu.
 501	např. qwen2.5:7b
 502	Klíč uložen
 503	Klíč, je-li potřeba
@@ -558,49 +527,23 @@
 558	Vlastní pokyn pro karty
 559	např. Odpovědnou osobu uvést jako první
 560	Pamatovat si přání a opravy
-561	Řekneš-li v chatu, jak má něco odteď být, nebo AI opravíš, Neurogram převezme tvou větu doslova. Bez AI, bez účtu, bez nákladů.
 562	Učit se z chatů pomocí AI
-563	Písař přečte každý rozhovor jednou a zapíše nová, trvale platná fakta: rozhodnutí, nastavení, postupy. Začne až od zapnutí; starší chaty zůstanou nedotčené.
 564	Jak přísně
 565	Přísně: jen to, co jsi výslovně rozhodl(a) nebo opravil(a). Velkoryse: i užitečné poznatky a souvislosti.
 566	Přísně
 567	Normálně
 568	Velkoryse
 569	Psát přehledové karty
-570	Když se v nějaké oblasti (např. „Projekty“) něco změnilo, krátký přehled k ní se napíše znovu. Oblasti s méně než {0} dokumenty žádný nedostanou.
 571	Vše naučené je na stránce „Naučeno“ a dá se tam jednotlivě vrátit. Tvoje vlastní poznámky se nikdy nemění.
 572	Jazyk
 573	Jako systém ({0})
 574	Vítej
-575	Paměť pro tvoje nástroje AI
-576	Neurogram si pamatuje tvoje znalosti a u každé otázky dá tvé AI odpovídající místa.
 577	Tvoje znalosti
 578	Poznámky, staré chaty
-579	třídí, propojuje, nachází
-580	Claude Code, Codex, Gemini …
-581	dostanou jen to, co sedí
-582	Místně
-583	Vše zůstává na tomto počítači
-584	Číst znalosti jako v Obsidianu
-585	Sledovat, jak rostou
-586	Znalosti
-587	Odkud znalosti pocházejí?
-588	Neurogram jen čte. Tvoje soubory zůstanou beze změny.
-589	Nic nevybráno? Pak Neurogram začne prázdný a plní se přes tvou AI.
 590	Vyhledávací model
-591	Čím se má hledat?
-592	Vyhledávací model přepočítá každý úsek jednou na čísla. Později ho lze kdykoli vyměnit, i za vlastní.
-593	Co AI dostane?
-594	Víc vzpomínek dává lepší přehled, ale stojí tokeny.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build a další připojíš potom v „Nástroje AI“. Všechny sdílejí stejnou paměť.
 596	Učení
-597	Má se Neurogram sám učit?
-598	Potřebuje k tomu písaře, který rozumí textu. Bez písaře zůstane vše tak, jak bylo načteno.
 599	Přehled
 600	Tohle se teď stane
-601	„Nastavit“ to spustí. Okno se pak smí zavřít, běží to dál na pozadí.
-602	Nastavuje se
-603	Okno můžeš zavřít. Neurogram pracuje dál v oznamovací oblasti vpravo dole.
 604	Vyhledávací model {0} {1}
 605	ověřit
 606	stáhnout
@@ -610,23 +553,15 @@
 610	{0} chatů
 611	načíst {0}
 612	starý soubor zůstává
-613	Uživatelské nastavení Claude Code
 614	Spouštět při přihlášení
 615	Spouštět s Windows
 616	jen pro tvůj účet
 617	Přes „Aplikace“ ve Windows lze vše zase odebrat. Tvoje poznámky zůstanou nedotčené.
 618	Připravit vyhledávací model
 619	Aby Neurogram mohl hledat podle významu, ne jen podle slov.
-620	Připojit Claude Code
-621	Claude odteď dostává odpovídající vzpomínky.
-622	Spustit službu na pozadí
-623	Načte vyhledávací model a drží ho připravený.
-624	Načíst znalosti a porozumět jim
-625	Poznámky a chaty se rozdělí na úseky a jednou přepočítají. Poprvé to trvá nejdéle.
 626	Verze
 627	Jdeme na to
 628	Dál
-629	Pokračovat na pozadí
 630	bez modelu
 631	Čekám na službu na pozadí …
 632	Běží …
@@ -637,12 +572,10 @@
 637	Přehled
 638	Zdroje
 639	Vyhledávání
-640	Program
 641	Živé pozadí
 642	Obecné
 643	Přepočítá každý úsek jednou na čísla, aby hledání rozumělo významu. Stáhne se jen to, co vybereš; při výměně se jednou přepočítá znovu.
 644	Spustit teď
-645	Neurogram si znalosti doplňuje sám. Jen když je počítač zapnutý a AI odpočívá.
 646	Načíst teď
 647	Načítání spuštěno
 648	Otevřít ve Čtečce
@@ -719,7 +652,6 @@
 719	Historie
 720	Cizí soubor znalostí, jen ke čtení
 721	Ze serveru „{0}“
-722	Rozhovor Claude Code
 723	{0} slov · {1} znaků
 724	{0} zpětných odkazů
 725	Všechny oblasti
@@ -777,7 +709,6 @@
 779	Otevřít Graf
 780	Připojuji …
 781	Soubory (postranní panel zap. a vyp.)
-782	Hledání tak, jak ho dělá Claude (Ctrl+K)
 783	Graf (Ctrl+G)
 784	Rychlé otevření (Ctrl+O)
 785	Otevřít nastavení Neurogramu
@@ -790,7 +721,6 @@
 792	Šířka čtení
 793	Změnit velikost písma
 794	Pravý panel zap. a vyp.
-795	Polož otázku tak, jak by ji položil Claude
 796	Hledat
 797	Hledání nachází podle významu, ne jen podle slov.
 798	Další shody
@@ -868,7 +798,6 @@
 871	Chybí přístupový klíč k serveru. Zadej ho znovu v nastavení.
 872	Server není dostupný ({0}).
 873	Server odpovídá chybou {0}. Je adresa správně?
-874	CLAUDE.md.old už existuje. Nejdřív si ho prohlédni a ukliď: {0}
 875	načteno
 876	Nástroje AI
 877	Procesor
@@ -900,8 +829,6 @@
 903	Uvolnit teď
 904	Paměť je volná. Další otázka model znovu načte.
 905	Paměť
-906	Rozbalit postranní panel
-907	Sbalit postranní panel
 908	Vzhled
 909	Tmavý, světlý nebo jako systém. Platí pro všechna okna.
 910	Tmavý
@@ -1060,7 +987,6 @@
 1203	Neurogram zabírá {0}.
 1204	Uvolněno místo pro {0}.
 1205	Upozornění při hraní
-1206	Objeví se jednou krátce, když spustíš hru a Claude nebo jiný nástroj AI je stále otevřený.
 1207	Na pozadí stále běží: {0}.
 1208	Neurogram pro to drží připraveno {0} paměti grafické karty.
 1209	Pokud se AI na něco zeptá, Neurogram si na chvíli vezme paměť grafické karty zpět.
@@ -1106,7 +1032,6 @@
 2032	Kolik znalostí má AI dostat ke každé zprávě?
 2033	Tokeny jsou jednotka, ve které služby AI počítají spotřebu. Více znalostí znamená vyšší spotřebu.
 2034	Když AI řekneš „odteď odpovídej krátce“, Neurogram si tu větu zapamatuje a příště jí ji připomene.
-2035	Používáš Codex, Gemini CLI, Cursor nebo jiný program? Připojíš ho po nastavení v části „{0}“.
 2036	Paměť grafické karty
 2037	Operační paměť
 2038	skoro nic
@@ -1135,7 +1060,6 @@
 2061	Zapamatuj si: kávu piju bez cukru.
 2062	Co už víš o mých projektech?
 2063	Zeptej se své AI
-2064	Spusť Claude Code znovu a napiš třeba:
 2065	Připoj svou AI
 2066	Otevři Neurogram a zapni svůj program v části „{0}“. Do té doby žádná AI nic nedostane.
 2067	Procházej své znalosti
@@ -1200,8 +1124,6 @@
 4008	Přibližně {0} tokenů na chat, nejvýše asi {1}.
 4009	Počet tvých chatů za posledních 30 dní: {0}, to by bylo přibližně {1} tokenů.
 4010	Vypnuto: nespotřebuje nic.
-4011	Spotřebovává tvůj limit Claude.
-4012	Nespotřebovává tvůj limit Claude.
 4013	Dnes
 4014	Posledních 30 dní
 4015	Celkem
@@ -1213,29 +1135,20 @@
 4021	přečteno {0} · napsáno {1}
 4022	z přečteného {0} z mezipaměti
 4023	Zobrazit posledních {0} běhů
-4024	Vlastní model: celkem {0} tokenů, ne od Claude.
-4025	Po každém běhu počítá sám Claude Code nebo vlastní model. Stojí-li před číslem „≈“, počet chyběl a číslo je odhad. Běhy před touto verzí nejsou zahrnuty. Kolik procent tvého limitu to je, záleží na tvém předplatném.
 4026	Zapnout
-4027	Nechat Claude pracovat na pozadí?
 4028	Co se stane
-4029	Když chat v Claude Code skončí, Claude ho přečte ještě jednou a zapíše nejvýše tolik faktů: {0}. Text kvůli tomu jde přes tvůj účet do Claude.
-4030	Claude čte názvy, nadpisy a začátky poznámek jedné oblasti a píše přehled. Text kvůli tomu jde přes tvůj účet do Claude.
 4031	Co to spotřebuje
 4032	Počítá se to do stejného limitu, se kterým sám pracuješ.
 4033	Jak to udržíš pod kontrolou
 4034	Každý běh pak stojí i s tokeny na stránce „Učení“. Tam v „Pokročilé“ omezíš počet chatů za den a kdykoli to zase vypneš.
 4035	Běží přes tvé předplatné Claude s Claude Code, bez nástrojů a bez přístupu k souborům. Sonnet zatěžuje limit víc než Haiku.
 4036	Řekneš-li v chatu, jak má něco odteď být, nebo opravíš AI, Neurogram převezme tvou větu doslova. Dělá to jen tvůj počítač: bez AI, 0 tokenů.
-4037	Claude nebo vlastní model přečte na pozadí každý nový chat z Claude Code jednou a zapíše trvale platná fakta. Chaty z doby před zapnutím zůstanou nedotčené.
-4038	Změní-li se něco v oblasti (např. „Projekty“), Claude nebo vlastní model na pozadí znovu napíše krátký přehled. Oblasti s méně než {0} dokumenty žádný nedostanou.
 4039	Co si Neurogram pamatuje z tvých chatů, kdo to dělá a kolik to spotřebuje.
-4040	Spotřebováno z limitu Claude
 4041	Co se učí
 4042	„Učení“ sbírá nové znalosti. „Jádro“ je něco jiného: na začátku každé relace předá tvé AI to nejdůležitější z nich.
 4043	Každý běh zvlášť
 5001	Na tomto počítači
 5002	Model pro učení
-5003	Běží na tomto počítači, bez tokenů Claude. Tvoje chaty ho neopouštějí. Paměť zabírá, jen když se učí.
 5004	Bez grafické karty počítá procesor a dlouhý rozhovor pak trvá mnoho minut.
 5005	Model pro učení ještě není stažený.
 5007	Dobrá střední cesta pro většinu počítačů.
@@ -1261,19 +1174,13 @@
 6009	{0} není dostupný
 6010	Hledání na tomto PC funguje dál. Zkontroluj, zda server běží a zda adresa a klíč níže souhlasí.
 6011	Znovu připojit
-6012	Claude Code není přihlášený
-6013	K učení používá Neurogram Claude Code na tomto PC a ten není přihlášený. Přihlášení v aplikaci Claude se k tomu nepočítá. „Přihlásit se“ otevře prohlížeč, kde to jednou potvrdíš.
 6014	Přihlásit se
 6015	Čeká se na prohlížeč …
-6016	Limit Claude je vyčerpaný
 6017	Nemusíš nic dělat. Neurogram to zkusí sám znovu.
-6018	Claude Code nebyl nalezen
-6019	K učení potřebuje Neurogram Claude Code na tomto PC. Nainstaluj ho, nebo níže nastav učení na „Vyp.“ či „Na tomto počítači“.
 6020	Tvůj jazykový model neodpovídá
 6021	Zkontroluj, zda jeho program běží a zda adresa a model níže souhlasí.
 6022	Učení teď nefunguje
 6023	Opraveno
-6024	Přihlášení už je otevřené v prohlížeči.
 6025	Pokračuje samo
 6026	Opravit zde
 6027	Přihlášení nebylo dokončeno.
@@ -1281,3 +1188,73 @@
 6029	Claude Code hlásí
 6030	Claude Code teď nemohl ověřit přihlášení. Neurogram to zkusí později.
 7001	spravovat vše
+9001	Nechat {0} pracovat na pozadí?
+9002	Když chat skončí, {0} ho přečte ještě jednou a zapíše nejvýše tolik faktů: {1}. Text kvůli tomu jde přes tvůj účet k {2}.
+9003	Tvoje chaty se čtou z: {0}.
+9004	{0} čte názvy, nadpisy a začátky poznámek jedné oblasti a píše přehled. Text kvůli tomu jde přes tvůj účet k {1}.
+9005	Používáš-li {0} s klíčem API místo předplatného, stojí každý běh peníze.
+9006	Otevře se tvůj prohlížeč
+9007	Tam se zobrazí přihlašovací stránka {0}.
+9008	Přihlásit se a potvrdit v prohlížeči
+9009	Použij účet, se kterým {0} běžně používáš. Heslo zadáváš jen tam, Neurogram ho nedostane.
+9010	Toto okno to pozná samo.
+9011	Vložit kód
+9012	Ukazuje prohlížeč kód? Vlož ho sem.
+9013	Otevřít prohlížeč znovu
+9014	Přihlášení k {0}
+9015	Přihlas se jednou a {0} se pak může učit za tebe.
+9016	Platí to pro {0} na tomto PC.
+9017	Přihlášení v aplikaci Claude se k tomu nepočítá.
+9018	Spouští se přihlášení …
+9019	Přihlášeno. Vše je připraveno.
+9020	Ověřuje se kód …
+9021	{0} není přihlášený
+9022	K učení používá Neurogram {0} na tomto PC a ten není přihlášený. „Přihlásit se“ tě provede třemi krátkými kroky.
+9023	Limit {0} je vyčerpaný
+9024	{0} nebyl nalezen
+9025	K učení potřebuje Neurogram {0} na tomto PC. Nainstaluj ho, nebo níže vyber jinou AI, „Na tomto počítači“ či „Vyp.“.
+9026	Konverzace {0}
+9027	Jen tvoje otázky a odpovědi od {0}. Hesla a klíče se předem odstraní.
+9028	Z každého běhu je asi {0} tokenů pokynů, které {1} vždy posílá sám.
+9029	Spotřebovává tvůj limit {0}.
+9030	Nespotřebovává žádný limit tvé AI.
+9031	Spotřebováno z limitu {0}
+9032	Spotřebováno z limitu tvé AI
+9033	Vlastní model: celkem {0} tokenů, bez limitu.
+9034	Po každém běhu počítá sama AI. Stojí-li před číslem „≈“, počet chyběl a číslo je odhad. Běhy před touto verzí nejsou zahrnuty. Kolik procent tvého limitu to je, záleží na tvém předplatném.
+9035	{0} čte chat
+9036	Chat s tvou AI
+9037	{0} shrnuje
+9038	Běží na tomto počítači a nestojí žádné tokeny. Tvoje chaty ho neopouštějí. Paměť zabírá, jen když se učí.
+9039	Model Codex
+9040	Běží přes tvé přihlášení ke Codexu, bez spouštění příkazů. Neurogram vždy použije nejnovější model zvolené velikosti. Větší zatěžuje limit víc.
+9041	Úsporný (doporučeno)
+9042	Důkladnější
+9043	AI podle tvého výběru přečte na pozadí každý nový chat jednou a zapíše trvale platná fakta. Chaty z doby před zapnutím zůstanou nedotčené.
+9044	Chaty z {0} Neurogram zatím nečte, takže se z nich ani nic nenaučí. Zapneš je v části „{1}“.
+9045	Změní-li se něco v oblasti (např. „Projekty“), AI podle tvého výběru na pozadí znovu napíše krátký přehled. Oblasti s méně než {0} dokumenty žádný nedostanou.
+9046	{0} nenalezen
+9047	Limit Claude je právě vyčerpaný. Neurogram to zkusí později.
+9048	Limit Codex je právě vyčerpaný. Neurogram to zkusí později.
+9049	Codex nenalezen
+9050	Codex teď nemohl ověřit přihlášení. Neurogram to zkusí později.
+9051	Codex skončil bez hlášení.
+9052	Codex hlásí
+9053	Codex po 15 minutách neodpověděl.
+9054	Claude Code není přihlášený. Spusť v terminálu „claude“ a zadej tam /login.
+9055	Codex není přihlášený. Zadej v terminálu „codex login“.
+9056	Objeví se jednou krátce, když spustíš hru a nějaký program AI je stále otevřený.
+9057	Na tomto PC nebyl nalezen žádný program AI. Jakmile tu nějaký bude, připojíš ho v Neurogramu v části „{0}“.
+9058	Která AI má dostat tvé znalosti?
+9059	Tyto programy jsou na tvém PC.
+9060	Chybí tu tvůj program? Další připojíš po nastavení v části „{0}“.
+9061	Připojit programy AI
+9062	Tvá AI odteď dostává vhodné vzpomínky.
+9063	{0} se nepodařilo připojit. Zkus to znovu v části „{1}“.
+9064	Spusť svůj program AI znovu a napiš třeba:
+9065	Soubor znalostí je originál. Tvá AI v něm přímo čte, píše a mění, bez souborů.
+9066	3. Tvá AI pracuje přímo v databázi
+9067	Pomocí nástrojů remember, change a delete. Šetří to tokeny: už nemusí číst a zapisovat zpět celé soubory.
+9068	Konverzace s {0}
+9069	Hledat tak, jak to dělá tvá AI (Ctrl+K)
+9070	Polož otázku tak, jak by ji položila tvá AI

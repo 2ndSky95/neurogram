@@ -14,7 +14,7 @@ use serde::Serialize;
 
 use crate::db::EIGEN;
 use crate::dienst::Dienst;
-use crate::einlesen::{self, VERLAUF_PRAEFIX};
+use crate::einlesen;
 use crate::pfade::Einstellungen;
 
 /// Kinds of memories. The first two come from the user's own words and belong into the core.
@@ -62,7 +62,7 @@ fn nutzer_nachrichten(inhalt: &str) -> Vec<(String, String)> {
             if let Some((true, z, t)) = offen.take() {
                 aus.push((z, t));
             }
-            offen = Some((wer.trim() != "Claude", zeit.trim().to_string(), String::new()));
+            offen = Some((!matches!(wer.trim(), "Claude" | "Codex"), zeit.trim().to_string(), String::new()));
         } else if let Some((_, _, t)) = offen.as_mut() {
             t.push_str(zeile);
             t.push('\n');
@@ -201,12 +201,13 @@ pub fn sichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<usize> {
     let tage = e.schreiber.rueckblick_tage.clamp(1, 3650) as i64;
     let ab = (chrono::Local::now() - chrono::Duration::days(tage)).format("%Y-%m-%d").to_string();
     let chats: Vec<(String, String, String, String)> = {
-        let mut st = con.prepare(
+        let mut st = con.prepare(&format!(
             "SELECT q.pfad, q.titel, q.inhalt, q.hash FROM quellen q LEFT JOIN gesichtet g ON g.pfad=q.pfad
-             WHERE q.pfad LIKE ?1 AND q.inhalt IS NOT NULL AND coalesce(q.geaendert,'') >= ?2 AND (g.hash IS NULL OR g.hash<>q.hash)
+             WHERE {} AND q.inhalt IS NOT NULL AND coalesce(q.geaendert,'') >= ?1 AND (g.hash IS NULL OR g.hash<>q.hash)
              ORDER BY q.geaendert DESC LIMIT 60",
-        )?;
-        st.query_map(params![format!("{VERLAUF_PRAEFIX}%"), ab], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?
+            einlesen::verlauf_sql("q.pfad")
+        ))?;
+        st.query_map(params![ab], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?
     };
     if chats.is_empty() {
         return Ok(0);
@@ -453,6 +454,7 @@ mod tests {
         let c = chat(&[
             ("Anna", "Das passiert immer, wenn ich das Fenster öffne."),
             ("Anna", "Bau bitte die Suche um und miss das Ergebnis."),
+            ("Codex", "Ab jetzt antworte ich immer auf Deutsch und kurz."),
             ("Claude", "Ab jetzt läuft der Dienst. Merk dir das nicht."),
             ("Anna", "```\nab jetzt\n```"),
         ]);

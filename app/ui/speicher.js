@@ -64,6 +64,6 @@ function spieleZeilen() {
   if (L.system && L.system !== "windows") return [];
   return [
     opt(T("Platz machen für Spiele"), T("Läuft ein Spiel oder ein Programm im Vollbild und die KI fragt nichts, gibt Neurogram Arbeits- und Grafikspeicher frei. Danach ist es von selbst wieder bereit."), feldSchalter("frei_vollbild")),
-    opt(T("Hinweis beim Spielen"), T("Meldet sich einmal kurz, wenn du ein Spiel startest und Claude oder ein anderes KI-Werkzeug noch offen ist."), feldSchalter("spiel_hinweis")),
+    opt(T("Hinweis beim Spielen"), T("Meldet sich einmal kurz, wenn du ein Spiel startest und ein KI-Programm noch offen ist."), feldSchalter("spiel_hinweis")),
   ];
 }

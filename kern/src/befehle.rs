@@ -37,6 +37,7 @@ const EINSTELLUNGEN: &[(&str, &str)] = &[
     ("models", "modelle"),
     ("database", "datenbank"),
     ("history", "verlaeufe"),
+    ("codex_history", "verlaeufe_codex"),
     ("gpu", "grafikkarte"),
     ("inject_from", "einblenden_ab"),
 ];

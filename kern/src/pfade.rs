@@ -296,6 +296,10 @@ pub struct Einstellungen {
     /// Read Claude Code conversations (~/.claude/projects).
     #[serde(default = "ja")]
     pub verlaeufe: bool,
+    /// Read Codex conversations (~/.codex/sessions). Off unless the user chose it: whoever comes
+    /// from an earlier version was never asked, and learning may hand these texts to an AI.
+    #[serde(default)]
+    pub verlaeufe_codex: bool,
     /// Hook + tools in Claude Code.
     #[serde(default = "ja")]
     pub claude: bool,
@@ -420,7 +424,7 @@ pub struct Einstellungen {
     /// Often-used documents rank a little higher.
     #[serde(default = "ja")]
     pub rang_nutzung: bool,
-    /// Who writes learned facts and overview cards: "aus", "claude", "eigen" (a model
+    /// Who writes learned facts and overview cards: "aus", "claude", "codex", "eigen" (a model
     /// Neurogram runs itself, `lern_modell`) or "lokal" (an address).
     #[serde(default = "aus")]
     pub lernen: String,
@@ -429,6 +433,10 @@ pub struct Einstellungen {
     /// Claude model for the helper (claude -p --model ...).
     #[serde(default = "haiku")]
     pub helfer_claude: String,
+    /// Codex model for the helper: "sparsam" (the small one) or "gruendlich". Codex names its
+    /// models anew every few months, so the name itself is looked up when it runs.
+    #[serde(default = "sparsam")]
+    pub helfer_codex: String,
     /// The model for "eigen", a name from `lernmodell::KATALOG`.
     #[serde(default = "lern_modell_standard")]
     pub lern_modell: String,
@@ -496,6 +504,9 @@ fn lern_modell_standard() -> String {
 }
 fn lokal_adresse_standard() -> String {
     "http://127.0.0.1:11434/v1".into()
+}
+fn sparsam() -> String {
+    "sparsam".into()
 }
 fn zehn() -> u32 {
     10
