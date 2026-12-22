@@ -25,9 +25,8 @@ jobs:
         include:
           - { lauf: ubuntu-24.04, name: linux-x86_64 }
           - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
-          - { lauf: macos-latest, name: macos-arm64 }
     runs-on: ${{ matrix.lauf }}
-    steps:
+    steps: &dienst
       - uses: actions/checkout@v4
       - run: rustup update stable && rustup default stable
       - uses: Swatinem/rust-cache@v2
@@ -54,9 +53,8 @@ jobs:
         include:
           - { lauf: ubuntu-24.04, name: linux-x86_64 }
           - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
-          - { lauf: macos-latest, name: macos-arm64 }
     runs-on: ${{ matrix.lauf }}
-    steps:
+    steps: &programm
       - uses: actions/checkout@v4
       - run: rustup update stable && rustup default stable
       - uses: Swatinem/rust-cache@v2
@@ -119,8 +117,8 @@ jobs:
       - name: Selbsttests des Programms
         if: ${{ !cancelled() }}
         run: cargo test --release --locked -p neurogram-app
-      # To try a state before it becomes a version; the release gets its installer separately.
-      - name: Installer zum Ausprobieren
+      # To try a state before it becomes a version; a version gets the same file as its installer.
+      - name: Installer
         working-directory: app
         shell: bash
         run: |
@@ -244,6 +242,25 @@ jobs:
         shell: powershell
         run: ./werkzeug/server-setup-test.ps1 ./Neurogram-Server-Setup.exe
 
+  # The Mac on its own: GitHub is often short of Mac machines, and a version must not wait for them.
+  dienst-mac:
+    name: Dienst ${{ matrix.name }}
+    strategy:
+      matrix:
+        include:
+          - { lauf: macos-latest, name: macos-arm64 }
+    runs-on: ${{ matrix.lauf }}
+    steps: *dienst
+
+  programm-mac:
+    name: Programm ${{ matrix.name }}
+    strategy:
+      matrix:
+        include:
+          - { lauf: macos-latest, name: macos-arm64 }
+    runs-on: ${{ matrix.lauf }}
+    steps: *programm
+
   freigabe:
     name: Dateien an die Version hängen
     if: startsWith(github.ref, 'refs/tags/v')
@@ -255,7 +272,27 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
-          pattern: '{ngr-*,programm-*,server-setup}'
+          pattern: '{ngr-linux-*,programm-linux-*,server-setup,testversion-windows}'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv Neurogram-Testversion.exe "Neurogram-Installer-${GITHUB_REF_NAME#v}.exe"
+          gh release upload "$GITHUB_REF_NAME" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"
+
+  # Both files for the Mac together, once both passed. The program offers an update only where
+  # the version has a file for the system (app/src/aktuell.rs), so nobody is sent to a missing one.
+  freigabe-mac:
+    name: Dateien für den Mac nachreichen
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [freigabe, dienst-mac, programm-mac]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          pattern: '*-macos-arm64'
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"
