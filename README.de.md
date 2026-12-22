@@ -173,6 +173,16 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 | **Grafik** | Das Gedächtnis als Netz. Lesen, Hinzufügen und Löschen werden sichtbar. Formen (Wolke, Kreis, Weit, Gehirn), Kräfte und Farben sind einstellbar. |
 | **Live-Hintergrund** | Nur Windows: die Netzansicht als Desktop-Hintergrund, auch transparent und über mehrere Monitore. Zeigt keine Namen. |
 
+**Fenster per Befehl öffnen**
+
+```text
+neurogram -settings    Einstellungen
+neurogram -graph       Grafik
+neurogram -reader      Reader
+```
+
+Das geht auch mit zwei Strichen. Läuft Neurogram schon, erscheint nur das Fenster, ein zweites Programm startet nicht. Unter Windows funktioniert der Befehl im Terminal und unter „Ausführen“ (Windows-Taste + R), nachdem Neurogram einmal geöffnet war; ein schon offenes Terminal dafür neu öffnen. Unter Linux geht er sofort. Auf dem Mac: `/Applications/Neurogram.app/Contents/MacOS/neurogram -graph`.
+
 - **27 Sprachen:** Die Fenster folgen der Sprache des Systems, sonst Englisch, und lassen sich umstellen. Die Übersetzungen sind maschinell erstellt; Korrekturen sind willkommen (`werkzeug/sprachen/`).
 - **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
 - **Designs:** Neurogram, Nordlicht, Papier, Neon, Kirschblüte und Kontrast, jedes dunkel und hell.

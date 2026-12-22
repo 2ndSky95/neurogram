@@ -1,9 +1,10 @@
 //! Neurogram windows + tray icon. The heavy work runs in the background service (ngr.exe dienst).
 //!
 //! Three ways in, one program:
-//!   neurogram.exe            Settings (first start: setup assistant)
-//!   neurogram.exe --reader   Reader: read and search the memory like notes, with the graph
-//!   neurogram.exe --grafik   Graph only: watch the memory grow
+//!   neurogram -settings   Settings (also without anything; first start: setup assistant)
+//!   neurogram -reader     Reader: read and search the memory like notes, with the graph
+//!   neurogram -graph      Graph only: watch the memory grow
+//! One or two dashes; the earlier `--grafik` keeps working.
 //! The reader and the graph only read the database; they never change it.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -389,6 +390,29 @@ fn endung_eintragen() -> anyhow::Result<()> {
     k.set_value("", &format!("\"{}\",0", exe.display()))?;
     let (k, _) = hkcu.create_subkey(r"Software\Classes\.ng")?;
     k.set_value("", &"Neurogram.Wissen")?;
+    Ok(())
+}
+
+/// So that typing `neurogram -graph` works: in a terminal through a small file in the folder for
+/// app commands, which Windows has on every account's search path; in "Run" (Win+R) through the
+/// list of programs. Both only for this account, and both go when Neurogram is removed.
+#[cfg(windows)]
+fn befehl_eintragen() -> anyhow::Result<()> {
+    let exe = std::env::current_exe()?;
+    let hkcu = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER);
+    let (k, _) = hkcu.create_subkey(r"Software\Microsoft\Windows\CurrentVersion\App Paths\neurogram.exe")?;
+    k.set_value("", &exe.display().to_string())?;
+    let Some(datei) = dirs::data_local_dir().map(|d| pfade::befehl_datei(&d)) else { return Ok(()) };
+    // a file of the same name that somebody else put there stays
+    if datei.parent().is_some_and(Path::is_dir) && (!datei.exists() || pfade::befehl_ist_unser(&datei)) {
+        std::fs::write(&datei, format!("@rem {}\r\n@start \"\" \"{}\" %*\r\n", pfade::BEFEHL_MARKE, exe.display()))?;
+    }
+    Ok(())
+}
+
+/// Elsewhere the package puts the program on the search path (Linux), or the README says how (Mac).
+#[cfg(not(windows))]
+fn befehl_eintragen() -> anyhow::Result<()> {
     Ok(())
 }
 
@@ -1317,6 +1341,22 @@ fn zeigen(app: &AppHandle) {
     }
 }
 
+/// The windows asked for on the command line, by their inner names.
+fn gewuenscht(args: &[String]) -> Vec<&'static str> {
+    args.iter()
+        .skip(1)
+        .filter_map(|a| {
+            let n = a.strip_prefix('-')?;
+            match n.strip_prefix('-').unwrap_or(n).to_ascii_lowercase().as_str() {
+                "settings" | "einstellungen" => Some("haupt"),
+                "reader" => Some("reader"),
+                "graph" | "grafik" => Some("grafik"),
+                _ => None,
+            }
+        })
+        .collect()
+}
+
 /// Reader window for a knowledge file opened by double click (not the user's own memory).
 fn datei_fenster(app: &AppHandle, pfad: &Path) {
     static NR: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -1345,17 +1385,19 @@ fn aus_argumenten(app: &AppHandle, args: &[String]) -> bool {
     }
     if args.iter().any(|a| a == "--live") {
         // quick switch for a shortcut or hotkey: live wallpaper on or off
-        wand::umschalten(app);
-        true
-    } else if args.iter().any(|a| a == "--reader") {
-        fenster(app, "reader");
-        true
-    } else if args.iter().any(|a| a == "--grafik") {
-        fenster(app, "grafik");
-        true
-    } else {
-        false
+        let a = app.clone();
+        let _ = app.run_on_main_thread(move || wand::umschalten(&a));
+        return true;
     }
+    let fenster_liste = gewuenscht(args);
+    for wer in &fenster_liste {
+        if *wer == "haupt" {
+            zeigen(app);
+        } else {
+            fenster(app, wer);
+        }
+    }
+    !fenster_liste.is_empty()
 }
 
 fn main() {
@@ -1365,9 +1407,13 @@ fn main() {
     // a test instance with its own data folder may run next to the installed program
     if std::env::var_os("NEUROGRAM_DATEN").is_none() {
         bau = bau.plugin(tauri_plugin_single_instance::init(|app, argv, _| {
-            if !aus_argumenten(app, &argv) && !argv.iter().any(|a| a == "--hintergrund") {
-                zeigen(app);
-            }
+            // on a thread of its own: making a window inside this call can hang on Windows
+            let app = app.clone();
+            std::thread::spawn(move || {
+                if !aus_argumenten(&app, &argv) && !argv.iter().any(|a| a == "--hintergrund") {
+                    zeigen(&app);
+                }
+            });
         }));
     }
     bau.plugin(tauri_plugin_dialog::init())
@@ -1444,6 +1490,7 @@ fn main() {
             let e = Einstellungen::laden();
             if installiert_fuer() != "entwicklung" {
                 let _ = endung_eintragen();
+                let _ = befehl_eintragen();
             }
             if e.eingerichtet {
                 std::thread::spawn(|| {
@@ -1478,4 +1525,23 @@ fn main() {
                 ende::weg();
             }
         });
+}
+
+#[cfg(test)]
+mod befehl_tests {
+    use super::gewuenscht;
+
+    fn g(a: &[&str]) -> Vec<&'static str> {
+        gewuenscht(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>())
+    }
+
+    #[test]
+    fn windows_on_the_command_line() {
+        assert_eq!(g(&["neurogram", "-settings"]), ["haupt"]);
+        assert_eq!(g(&["neurogram", "--Graph", "-reader"]), ["grafik", "reader"]);
+        assert_eq!(g(&["neurogram", "--grafik"]), ["grafik"]);
+        // the program's own path, other switches and bare words ask for nothing
+        assert!(g(&["-graph"]).is_empty());
+        assert!(g(&["neurogram", "graph", "--hintergrund", "---reader", "-"]).is_empty());
+    }
 }

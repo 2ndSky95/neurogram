@@ -657,6 +657,18 @@ pub fn programm() -> PathBuf {
     std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default()
 }
 
+/// The first line of our command file on Windows, so that only our own one is replaced or removed.
+pub const BEFEHL_MARKE: &str = "Neurogram: written by the program";
+
+/// The file behind the command `neurogram` of one Windows account (`lokal`: its local app data).
+pub fn befehl_datei(lokal: &Path) -> PathBuf {
+    lokal.join("Microsoft").join("WindowsApps").join("neurogram.cmd")
+}
+
+pub fn befehl_ist_unser(datei: &Path) -> bool {
+    std::fs::read_to_string(datei).is_ok_and(|t| t.contains(BEFEHL_MARKE))
+}
+
 /// Appends one line to the log (best effort).
 pub fn melden(text: &str) {
     use std::io::Write;

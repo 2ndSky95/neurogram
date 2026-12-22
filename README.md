@@ -176,6 +176,16 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 | **Graph** | The memory as a network. Reading, adding and deleting become visible. Shapes (Cloud, Circle, Wide, Brain), forces and colours are adjustable. |
 | **Live wallpaper** | Windows only: the graph as a desktop background, also transparent and across several monitors. Shows no names. |
 
+**Open a window from the command line**
+
+```text
+neurogram -settings    Settings
+neurogram -graph       Graph
+neurogram -reader      Reader
+```
+
+Two dashes work too. If Neurogram is already running, only the window appears; no second program starts. On Windows the command works in a terminal and in "Run" (Windows key + R) once Neurogram has been opened; reopen a terminal that was already open. On Linux it works right away. On a Mac: `/Applications/Neurogram.app/Contents/MacOS/neurogram -graph`.
+
 - **27 languages:** The windows follow the system language, English otherwise, and can be switched. The translations are machine-made; corrections are welcome (`werkzeug/sprachen/`).
 - **Light or dark:** Dark mode, light mode or follow the system.
 - **Designs:** Neurogram, Northern lights, Paper, Neon, Cherry blossom and Contrast, each in dark and light.
