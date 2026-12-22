@@ -13,6 +13,7 @@
 //! CPU: dynamic shapes, exact lengths.
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
+use std::time::Duration;
 
 use anyhow::{Result, anyhow};
 use serde::{Deserialize, Serialize};
@@ -111,6 +112,32 @@ impl Bauart {
     }
 }
 
+/// How hard a network may work the machine.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Takt {
+    /// Processor threads; 0 = one per core.
+    pub faeden: usize,
+    /// Reading in rests after every portion, for this multiple of the time it took.
+    pub pause: f32,
+}
+
+impl Takt {
+    pub const VOLL: Self = Self { faeden: 0, pause: 0.0 };
+    /// Reading in: one thread, and half of the time nothing at all.
+    pub const HINTERGRUND: Self = Self { faeden: 1, pause: 1.0 };
+
+    /// A question somebody waits for: a quarter of the cores, two at most.
+    pub fn frage() -> Self {
+        let kerne = std::thread::available_parallelism().map_or(2, |n| n.get());
+        Self { faeden: (kerne / 4).clamp(1, 2), pause: 0.0 }
+    }
+
+    pub fn ruhe(&self, gerechnet: Duration, gpu: bool) -> Duration {
+        // a graphics card goes to full power for every batch, so it gets twice the rest
+        gerechnet.mul_f32(self.pause * if gpu { 2.0 } else { 1.0 }).min(Duration::from_secs(20))
+    }
+}
+
 static UMGEBUNG: OnceLock<ort::environment::Environment> = OnceLock::new();
 
 fn umgebung() -> Result<&'static ort::environment::Environment> {
@@ -155,8 +182,13 @@ fn gpu_sitzung(datei: &Path, zeilen: usize, laenge: usize) -> Result<Session> {
     Ok(o!(b.commit_from_file(datei)))
 }
 
-fn cpu_sitzung(datei: &Path) -> Result<Session> {
+fn cpu_sitzung(datei: &Path, faeden: usize) -> Result<Session> {
     let b = o!(Session::builder(umgebung()?));
+    // threads that wait for work sleep instead of running in circles
+    let mut b = o!(b.with_config_entry("session.intra_op.allow_spinning", "0"));
+    if faeden > 0 {
+        b = o!(b.with_intra_threads(faeden));
+    }
     let mut b = o!(b.with_optimization_level(GraphOptimizationLevel::Level3));
     Ok(o!(b.commit_from_file(datei)))
 }
@@ -184,7 +216,7 @@ pub struct Netz {
 
 impl Netz {
     /// `zeilen` x `laenge`: the fixed shape on the GPU (batch rows x tokens).
-    pub fn laden(ordner: &Path, gpu: bool, zeilen: usize, laenge: usize) -> Result<Self> {
+    pub fn laden(ordner: &Path, gpu: bool, zeilen: usize, laenge: usize, faeden: usize) -> Result<Self> {
         let bau = Bauart::lesen(ordner);
         let laenge = laenge.min(MAX_TOKEN).min(bau.max_token.max(8));
         let mut tok = Tokenizer::from_file(ordner.join("tokenizer.json")).map_err(|e| anyhow!("{e}"))?;
@@ -201,9 +233,9 @@ impl Netz {
             Some(Ok(s)) => (s, true, "Grafikkarte"),
             Some(Err(e)) => {
                 crate::pfade::melden(&format!("Grafikkarte nicht nutzbar, nehme den Prozessor: {e}"));
-                (cpu_sitzung(&bau.cpu_pfad(ordner))?, false, "Prozessor")
+                (cpu_sitzung(&bau.cpu_pfad(ordner), faeden)?, false, "Prozessor")
             }
-            None => (cpu_sitzung(&bau.cpu_pfad(ordner))?, false, "Prozessor"),
+            None => (cpu_sitzung(&bau.cpu_pfad(ordner), faeden)?, false, "Prozessor"),
         };
         let ein: Vec<String> = sitzung.inputs().iter().map(|i| i.name().to_string()).collect();
         if let Some(fremd) = ein.iter().find(|n| !matches!(n.as_str(), "input_ids" | "attention_mask" | "token_type_ids" | "position_ids")) {
@@ -304,7 +336,10 @@ impl Netz {
         let mut reihen: Vec<usize> = (0..kod.len()).collect();
         reihen.sort_by_key(|&i| kod[i].get_ids().len());
         let mut aus = vec![0f32; kod.len() * breite];
-        for teil in reihen.chunks(self.zeilen.max(1)) {
+        // On the processor every row is padded to the longest of its batch: small batches of
+        // texts of like length save a quarter of the work.
+        let stapel = if self.gpu { self.zeilen } else { self.zeilen.min(4) }.max(1);
+        for teil in reihen.chunks(stapel) {
             let (zeilen, l) = if self.gpu {
                 (self.zeilen, self.laenge)
             } else {
@@ -321,6 +356,11 @@ impl Netz {
 
     pub fn gpu(&self) -> bool {
         self.gpu
+    }
+
+    /// Longest text in tokens it reads without cutting it.
+    pub fn laenge(&self) -> usize {
+        self.laenge
     }
 
     /// Embedding of stored texts: one normalised vector per text.
@@ -473,11 +513,11 @@ pub enum Einbetter {
 
 impl Einbetter {
     /// A model folder: static table or network.
-    pub fn laden(ordner: &Path, gpu: bool) -> Result<Self> {
+    pub fn laden(ordner: &Path, gpu: bool, faeden: usize) -> Result<Self> {
         if ist_statisch(ordner) {
             Ok(Self::Statisch(Statisch::laden(ordner)?))
         } else {
-            Ok(Self::Netz(Netz::laden(ordner, gpu, 1, 256)?))
+            Ok(Self::Netz(Netz::laden(ordner, gpu, 1, if gpu { 256 } else { MAX_TOKEN }, faeden)?))
         }
     }
 
@@ -489,7 +529,8 @@ impl Einbetter {
             let a = e.such_anbieter.as_ref().ok_or_else(|| anyhow!("Keine Schnittstelle eingetragen."))?;
             Ok(Some(Self::Fern(crate::fern::Fern::neu(a)?)))
         } else {
-            Ok(Some(Self::laden(&e.modelle().join(&e.suchmodell), e.grafikkarte)?))
+            let takt = if e.volle_leistung() { Takt::VOLL } else { Takt::frage() };
+            Ok(Some(Self::laden(&e.modelle().join(&e.suchmodell), e.grafikkarte, takt.faeden)?))
         }
     }
 
@@ -540,5 +581,21 @@ pub fn art(ordner: &Path) -> Option<&'static str> {
         Some(if sortierer { "sortierer" } else { "netz" })
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn leise_laesst_dem_rechner_luft() {
+        assert!((1..=2).contains(&Takt::frage().faeden));
+        let s = Duration::from_secs(1);
+        assert_eq!(Takt::VOLL.ruhe(s, true), Duration::ZERO);
+        assert_eq!(Takt::HINTERGRUND.ruhe(s, false), s);
+        assert_eq!(Takt::HINTERGRUND.ruhe(s, true), 2 * s);
+        // a machine that was asleep in between does not rest for hours afterwards
+        assert_eq!(Takt::HINTERGRUND.ruhe(3600 * s, false), 20 * s);
     }
 }

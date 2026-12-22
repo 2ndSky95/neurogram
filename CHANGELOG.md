@@ -48,6 +48,14 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Changed
 
+**A message to the AI no longer makes the computer loud**
+- Before, every message made a second, large model (the reranker) read up to 20 passages (graphics card: 24) with all cores. That is about fifty times the work of the search itself. It now runs only when you ask for it. Measured on a processor with 4 cores: 3.1 s of processor time per message before, 0.24 s now (96,032 sections; with 156 notes alone 3.35 s and 0.05 s). The tool `recall` finds the exact answer as often as before (48 of 50 questions). Recalling by itself finds slightly less (40 instead of 42 of 50) and shows something for 2 of 20 unrelated messages instead of none.
+- One new choice, *How hard may Neurogram work your computer?*, under *General* and in the setup: *Quiet* (default), *Brief* (also gives the memory back right after the search) and *Full* (reranker and all cores, as before). **Existing installations start with *Quiet* too**; choose *Full* to get the earlier behaviour back. Servers always work with full power. In the terminal: `ngr set power=quiet|brief|full`.
+- *Quiet* and *Brief* read new notes and chats in slowly: one processor thread, a pause after every small portion, low priority, notes before chats and the newest first. With many chats the first run can take hours instead of minutes. What is done is searchable every few minutes, a note the AI writes meanwhile is found at once, and reading pauses while a game is running.
+- A learning model on your own computer uses fewer cores and low priority, except with *Full*.
+- The setup no longer downloads the reranker unless *Full* is chosen.
+- The effect on a graphics card has not been measured yet, only on a processor.
+
 **New installations free the memory while no AI tool is in use**
 - The search model is loaded once a coding tool is open and leaves the memory 15 minutes after the last question when none is. Before, it stayed loaded all the time. Existing installations and servers keep their setting.
 - *Make room for games* moved from *Search model* to *General*.

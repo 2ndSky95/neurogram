@@ -1261,3 +1261,14 @@
 9071	Se muistaa, mitkä keskustelut vielä puuttuvat, ja oppii niistä myöhemmin. Mitään ei katoa, eikä tietokoneesi laske sen sijasta.
 9072	Vielä opittavana: {0}.
 9073	Toiveesi ja korjauksesi se muistaa edelleen, siihen ei tarvita tekoälyä.
+10001	hieman kärsivällisyyttä
+10002	Neurogram lukee hitaasti ja taukoja pitäen, jotta tietokoneesi pysyy hiljaisena. Jos keskusteluja on paljon, se voi kestää tunteja. Voit hakea jo sitä ennen.
+10003	Tämän käyttöönotto asettaa Neurogramin tilaan ”{0}”: jokainen kysymys vaatii silloin paljon enemmän laskentatehoa.
+10004	Täysi
+10005	Suositus. Kysymys työllistää tietokonettasi vain hetken. Uudet muistiinpanot ja keskustelut Neurogram lukee hitaasti ja taukoja pitäen.
+10006	Hakee yhtä säästeliäästi kuin ”{0}” ja vapauttaa muistin heti haun jälkeen. Seuraava kysymys lataa hakumallin uudelleen: se kestää muutaman sekunnin ja vaatii enemmän tehoa kuin itse haku.
+10007	Hiljainen
+10008	Toinen malli tarkistaa parhaat osumat vielä kerran, ja uusi sisältö luetaan mahdollisimman nopeasti. Tietokoneesi voi tulla äänekkääksi jokaisen kysymyksen aikana.
+10009	Kuinka paljon Neurogram saa laskea?
+10010	Lyhyt
+10011	vapautettu heti haun jälkeen

@@ -373,7 +373,7 @@ function zustand(unten, n, m, gruppe) {
   if (laedt === n) { unten.append(el("span.zustand", { text: T("Lädt …") }), el("div.leistebalken.wachs", {}, el("i", { style: "width:0%" }))); return; }
   if (m.da) {
     unten.append(el("span.zustand.da", { text: T("Auf der Platte ·") + " " + groesse(m.mb) }));
-    const benutzt = gruppe === "sortierer" ? E.sortierer === n && E.nachsortieren : E.suchmodell === n;
+    const benutzt = gruppe === "sortierer" ? E.sortierer === n && sortiert() : E.suchmodell === n;
     if (!benutzt) {
       const weg = el("button.btn.klein.leer", { text: T("Entfernen"), title: T("Löscht nur die Modell-Dateien, nicht dein Wissen.") });
       weg.onclick = async e => {
@@ -615,9 +615,29 @@ function serverSeite() {
 }
 
 // --- reranker and options --------------------------------------------------------------------
+/** The second model works only with full power (kern/src/pfade.rs, `sortiert`). */
+const sortiert = () => E.leistung === "voll" && E.nachsortieren;
+const sortiererSchalter = nachher => schalter(sortiert(), v => { speichern(v ? { nachsortieren: true, leistung: "voll" } : { nachsortieren: false }); nachher && nachher(v); });
+const sortiererText = () => T("Einschalten stellt Neurogram auf „{0}“: Jede Frage kostet dann viel mehr Rechenkraft.", T("Voll"));
+/** How hard Neurogram may work this computer: three steps, the sentence below says what the chosen one does. */
+function leistungWahl(nachher) {
+  const texte = {
+    leise: T("Empfohlen. Eine Frage beschäftigt deinen Rechner nur einen Augenblick. Neue Notizen und Chats liest Neurogram langsam und mit Pausen ein."),
+    kurz: T("Sucht so sparsam wie „{0}“ und gibt den Speicher gleich nach der Suche wieder frei. Die nächste Frage lädt das Suchmodell dann neu: Das dauert ein paar Sekunden und kostet mehr Kraft als die Suche.", T("Leise")),
+    voll: T("Ein zweites Modell prüft die besten Treffer noch einmal, und Neues wird so schnell wie möglich eingelesen. Dein Rechner kann dabei bei jeder Frage laut werden."),
+  };
+  const text = el("span", { text: texte[E.leistung] || texte.leise });
+  return opt(T("Wie viel darf Neurogram rechnen?"), text, segment([["leise", T("Leise")], ["kurz", T("Kurz")], ["voll", T("Voll")]], texte[E.leistung] ? E.leistung : "leise", v => {
+    speichern({ leistung: v });
+    text.textContent = texte[v];
+    nachher && nachher();
+    // full power uses the second model: fetch it if it is not there yet
+    if (!imAssistent && sortiert() && E.suchmodell && !modellInfo(E.sortierer).da) laden(E.sortierer);
+  }));
+}
 let sortBox = null;
 function sortiererZeile() {
-  if (sortBox) sortBox.classList.toggle("aus", E.suchmodell === "" || !E.nachsortieren);
+  if (sortBox) sortBox.classList.toggle("aus", E.suchmodell === "" || !sortiert());
 }
 function waehleSortierer(n) {
   $$('.mz[data-g="sortierer"]', sortBox).forEach(x => x.classList.toggle("an", x.dataset.n === n));
@@ -626,8 +646,8 @@ function waehleSortierer(n) {
 }
 function sortiererWahl() {
   const g = el("div.mliste");
-  const kopf = opt(T("Nachsortieren"), T("Ein zweites Modell liest die besten Treffer noch einmal zusammen mit der Frage und bringt die wirklich passenden nach vorn. Bestimmt auch, wie sicher ein Treffer ist."),
-    feldSchalter("nachsortieren", v => { sortiererZeile(); if (v && !imAssistent && !modellInfo(E.sortierer).da) laden(E.sortierer); }));
+  const kopf = opt(T("Nachsortieren"), T("Ein zweites Modell liest die besten Treffer noch einmal zusammen mit der Frage und bringt die wirklich passenden nach vorn. Bestimmt auch, wie sicher ein Treffer ist.") + " " + sortiererText(),
+    sortiererSchalter(v => { sortiererZeile(); if (v && !imAssistent && !modellInfo(E.sortierer).da) laden(E.sortierer); }));
   sortBox = el("div.mliste.unter");
   for (const m of L.modelle.filter(m => m.rolle === "sortierer")) sortBox.append(modellZeile(m, "sortierer", E.sortierer === m.name, waehleSortierer));
   g.append(kopf, sortBox);
@@ -637,7 +657,7 @@ function sortiererWahl() {
 function modellOptionen() {
   const g = el("div.kompakt");
   const gk = L.grafikkarten[0];
-  if (imAssistent) g.append(opt(T("Nachsortieren"), T("Ein zweites Modell liest die besten Treffer noch einmal genau. +0,5 s und 1,1 GB."), feldSchalter("nachsortieren")));
+  if (imAssistent) g.append(opt(T("Nachsortieren"), T("Ein zweites Modell liest die besten Treffer noch einmal genau. +0,5 s und 1,1 GB.") + " " + sortiererText(), sortiererSchalter()));
   g.append(opt(T("Grafikkarte"), gk ? T("{0} · etwa 10× schneller", gk) : T("Keine passende erkannt. Es rechnet der Prozessor."),
     gk ? feldSchalter("grafikkarte") : el("span.leise", { text: T("nicht verfügbar") })));
   if (!imAssistent) {
@@ -670,7 +690,8 @@ function modellOptionen() {
       catch (e) { melde(TF(String(e)), true); }
     };
     const eigen = opt(T("Eigenes Modell"), T("Ordner mit tokenizer.json und einem ONNX-Netz, auch so, wie er von Hugging Face kommt."), b);
-    g.append(wecken, halten, wach, auch, frei, eigen,
+    // "kurz" decides both by itself
+    g.append(...(E.leistung === "kurz" ? [] : [wecken, halten, wach]), auch, frei, eigen,
       el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Modelle-Ordner") }), el("span.pfad.ellipse", { text: L.modelle_ordner, title: L.modelle_ordner })), el("div.steuer", {}, ordnerKnopf(L.modelle_ordner))));
   }
   return g;
@@ -1081,6 +1102,7 @@ const BAU = {
       // the service only needs attention while it is off
       steht ? dienst : null,
       opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
+      E.suchmodell ? leistungWahl() : null,
       ...spieleZeilen(),
       ...updateZeilen(),
       sicherung),
@@ -1250,7 +1272,7 @@ function teileZeigen() {
       : S.geladen ? ["modell", "modelle", T("Modell"), "ok", T("{0} ist geladen ({1}).", name, TF(S.geraet))]
       : S.ruht ? ["modell", "modelle", T("Modell"), "aus", T("{0} ist entladen: {1}. Der Speicher ist frei.", name, TF(S.ruht))]
       : ["modell", "modelle", T("Modell"), "aus", T("{0} ist entladen und lädt bei der nächsten Frage.", name)]);
-    if (S.suchmodell && E.nachsortieren) teile.push(["sortierer", "modelle", T("Nachsortierer"), S.nachsortierer ? "ok" : "aus", S.nachsortierer ? T("Geladen ({0}).", TF(S.nachsortierer)) : T("Entladen, lädt bei der nächsten Frage.")]);
+    if (S.suchmodell && sortiert()) teile.push(["sortierer", "modelle", T("Nachsortierer"), S.nachsortierer ? "ok" : "aus", S.nachsortierer ? T("Geladen ({0}).", TF(S.nachsortierer)) : T("Entladen, lädt bei der nächsten Frage.")]);
     const lernt = E.lernen !== "aus" || E.verdichten !== "aus" || E.merksaetze !== false;
     teile.push(["lernen", "lernen", T("Lernen"), !lernt ? "aus" : problem("lernen") ? (problem("lernen").warten ? "wartet" : "rot") : S.helfer_laeuft ? "arbeitet" : "ok", !lernt ? T("Lernen ist aus.") : problem("lernen") ? problem("lernen").titel : TF(S.helfer || "Alles aktuell")]);
     if (S.geteilt) teile.push(["server", "server", T("Server"), S.geteilt.fehler ? "rot" : "ok", S.geteilt.fehler ? T("{0} nicht erreichbar: {1}", S.geteilt.name, TF(S.geteilt.fehler)) : T("{0} ist verbunden.", S.geteilt.name)]);

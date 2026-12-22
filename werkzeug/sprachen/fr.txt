@@ -1261,3 +1261,14 @@
 9071	Il retient quels chats manquent encore et les rattrape ensuite. Rien n’est perdu, et ton PC ne calcule pas à la place.
 9072	Reste à apprendre : {0}.
 9073	Il continue de retenir tes souhaits et corrections, aucune IA n’est nécessaire pour cela.
+10001	un peu de patience
+10002	Neurogram lit lentement et avec des pauses pour que ton ordinateur reste silencieux. Avec beaucoup de discussions, cela peut durer des heures. Tu peux déjà chercher avant la fin.
+10003	L’activer règle Neurogram sur « {0} » : chaque question demande alors beaucoup plus de calcul.
+10004	Complet
+10005	Recommandé. Une question n’occupe ton ordinateur qu’un instant. Neurogram lit les nouvelles notes et discussions lentement et avec des pauses.
+10006	Cherche aussi sobrement que « {0} » et libère la mémoire juste après la recherche. La question suivante recharge alors le modèle de recherche : cela prend quelques secondes et plus de puissance que la recherche elle-même.
+10007	Silencieux
+10008	Un second modèle vérifie encore une fois les meilleurs résultats, et les nouveautés sont lues le plus vite possible. Ton ordinateur peut devenir bruyant à chaque question.
+10009	Combien Neurogram peut-il calculer ?
+10010	Bref
+10011	libéré juste après la recherche
