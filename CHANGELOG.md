@@ -30,6 +30,10 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 **Designs to choose from**
 - Under *General* there are five new designs next to the usual one: *Northern lights*, *Paper*, *Neon*, *Cherry blossom* and *Contrast*. They change colours, roundness and, for *Paper*, the lettering of the headings, in the settings, the reader and the graph. Each comes in dark and light and shows a small preview. Nothing changes until you pick one.
 
+**A problem at the bottom left leads to its solution**
+- When something is wrong (Claude Code not signed in, own language model, search model, server or background service not answering), the line at the bottom left says so. A click opens the right page, where a highlighted box explains it and offers the button that helps, such as *Sign in now*. The box goes away by itself once it works again.
+- A used-up Claude plan is shown in yellow, not red: it passes by itself.
+
 ### Changed
 
 **New installations free the memory while no AI tool is in use**
@@ -64,6 +68,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - Learning with AI switched off and on again also read the conversations from the time in between, and reading everything in afresh made old conversations count as new. Both used tokens nobody expected. Now only conversations that went on after switching it on are read.
 - The setup no longer starts over when its last button is pressed while the search model is still downloading.
 - A notes folder chosen during the setup shows its number of notes in the overview.
+- "Claude Code is not signed in" no longer appears for a used-up plan or a short network problem, and it goes away soon after signing in instead of after up to six hours (on a Mac: with *Try again*).
+- An error of the search model or the server no longer stays on show after it is solved.
+- On a Mac, Claude Code installed with Homebrew is found.
 - Opening the settings window directly on *Search model* showed an empty page.
 - Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
 - Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.

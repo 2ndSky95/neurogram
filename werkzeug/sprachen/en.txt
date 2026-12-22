@@ -1249,4 +1249,34 @@
 5016	The learning model needs "Microsoft Visual C++ Redistributable" (x64). It is free from Microsoft.
 5017	The learning model does not answer: {0}
 5018	Learning was interrupted to free memory.
+6001	The background service is not running
+6002	Without it your AI gets nothing from memory, and nothing new is read in.
+6003	Start service
+6004	The search model does not load
+6005	Until then Neurogram only searches for the same words.
+6006	Download
+6007	Try again
+6008	Trying …
+6009	{0} cannot be reached
+6010	Searching on this PC goes on as usual. Check that the server is running and that the address and key below are correct.
+6011	Reconnect
+6012	Claude Code is not signed in
+6013	For learning, Neurogram uses Claude Code on this PC, and it is not signed in. Being signed in to the Claude app does not count for this. “Sign in now” opens your browser, where you confirm once.
+6014	Sign in now
+6015	Waiting for the browser …
+6016	Claude usage limit reached
+6017	You don't need to do anything. Neurogram will try again by itself.
+6018	Claude Code was not found
+6019	For learning, Neurogram needs Claude Code on this PC. Install it, or set learning below to “Off” or “On this computer”.
+6020	Your language model does not answer
+6021	Check that its program is running and that the address and model below are correct.
+6022	Learning is not working right now
+6023	Fixed
+6024	The sign-in is already open in the browser.
+6025	Continues by itself
+6026	Fix it here
+6027	The sign-in was not completed.
+6028	Claude Code stopped without a message.
+6029	Claude Code reports
+6030	Claude Code could not check the sign-in just now. Neurogram will try again later.
 7001	manage everything

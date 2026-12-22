@@ -803,6 +803,12 @@ async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?
 }
 
+/// Signs in to Claude Code in the browser; answers when that is done or given up.
+#[tauri::command(async)]
+async fn claude_anmelden() -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(|| kern::claude::anmelden().map_err(f)).await.map_err(f)?
+}
+
 #[tauri::command(async)]
 fn dienst_starten() {
     std::thread::spawn(|| client::sicher_starten(Duration::from_secs(180)));
@@ -1316,7 +1322,7 @@ fn main() {
         .plugin(tauri::plugin::Builder::<tauri::Wry>::new("ngsprache").js_init_script(sprache::start_skript()).build())
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
-            dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
+            dienst_starten, claude_anmelden, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
             bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
         ])
         .setup(move |app| {

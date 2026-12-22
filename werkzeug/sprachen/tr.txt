@@ -1247,4 +1247,34 @@
 5016	Öğrenme modeli için “Microsoft Visual C++ Redistributable” (x64) eksik. Microsoft’tan ücretsiz indirilebilir.
 5017	Öğrenme modeli yanıt vermiyor: {0}
 5018	Bellek boşaltmak için öğrenme yarıda kesildi.
+6001	Arka plan hizmeti çalışmıyor
+6002	O olmadan yapay zekân bellekten hiçbir şey almaz ve yeni hiçbir şey okunmaz.
+6003	Hizmeti başlat
+6004	Arama modeli yüklenmiyor
+6005	O zamana kadar Neurogram yalnızca aynı sözcükleri arar.
+6006	İndir
+6007	Yeniden dene
+6008	Deneniyor …
+6009	{0} erişilebilir değil
+6010	Bu bilgisayardaki arama normal şekilde sürüyor. Sunucunun çalıştığını ve aşağıdaki adres ile anahtarın doğru olduğunu denetle.
+6011	Yeniden bağlan
+6012	Claude Code'da oturum açılmamış
+6013	Neurogram öğrenmek için bu bilgisayardaki Claude Code'u kullanır ve orada oturum açılmamış. Claude uygulamasındaki oturum bunun için geçerli değildir. “Şimdi oturum aç” tarayıcını açar, orada bir kez onaylarsın.
+6014	Şimdi oturum aç
+6015	Tarayıcı bekleniyor …
+6016	Claude kotası doldu
+6017	Bir şey yapman gerekmiyor. Neurogram kendiliğinden yeniden dener.
+6018	Claude Code bulunamadı
+6019	Öğrenmek için Neurogram'ın bu bilgisayarda Claude Code'a ihtiyacı var. Onu yükle ya da aşağıda öğrenmeyi “Kapalı” veya “Bu bilgisayarda” olarak ayarla.
+6020	Dil modelin yanıt vermiyor
+6021	Programının çalıştığını ve aşağıdaki adres ile modelin doğru olduğunu denetle.
+6022	Öğrenme şu anda çalışmıyor
+6023	Düzeltildi
+6024	Oturum açma sayfası tarayıcıda zaten açık.
+6025	Kendiliğinden sürer
+6026	Buradan düzelt
+6027	Oturum açma tamamlanmadı.
+6028	Claude Code ileti vermeden durdu.
+6029	Claude Code bildiriyor
+6030	Claude Code şu anda oturumu denetleyemedi. Neurogram daha sonra yeniden dener.
 7001	her şeyi yönetme

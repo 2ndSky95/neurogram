@@ -1247,4 +1247,34 @@
 5016	A tanulómodellnek hiányzik a „Microsoft Visual C++ Redistributable” (x64). A Microsofttól ingyenesen letölthető.
 5017	A tanulómodell nem válaszol: {0}
 5018	A tanulás megszakadt, hogy memória szabaduljon fel.
+6001	A háttérszolgáltatás nem fut
+6002	Nélküle az MI-d semmit sem kap a memóriából, és semmi új nem kerül beolvasásra.
+6003	Szolgáltatás indítása
+6004	A keresőmodell nem töltődik be
+6005	Addig a Neurogram csak azonos szavakra keres.
+6006	Letöltés
+6007	Újrapróbálás
+6008	Próbálkozás …
+6009	{0} nem érhető el
+6010	A keresés ezen a gépen továbbra is működik. Ellenőrizd, hogy fut-e a szerver, és hogy az alábbi cím és kulcs helyes-e.
+6011	Újracsatlakozás
+6012	A Claude Code nincs bejelentkezve
+6013	A tanuláshoz a Neurogram az ezen a gépen lévő Claude Code-ot használja, és az nincs bejelentkezve. A Claude alkalmazásban történt bejelentkezés ehhez nem számít. A „Bejelentkezés most” megnyitja a böngészőt, ahol egyszer jóváhagyod.
+6014	Bejelentkezés most
+6015	Várakozás a böngészőre …
+6016	A Claude-keret elfogyott
+6017	Nincs teendőd. A Neurogram magától újra megpróbálja.
+6018	A Claude Code nem található
+6019	A tanuláshoz a Neurogramnak szüksége van a Claude Code-ra ezen a gépen. Telepítsd, vagy állítsd a tanulást lent erre: „Ki” vagy „Ezen a számítógépen”.
+6020	A nyelvi modelled nem válaszol
+6021	Ellenőrizd, hogy fut-e a programja, és hogy az alábbi cím és modell helyes-e.
+6022	A tanulás most nem működik
+6023	Megoldva
+6024	A bejelentkezés már meg van nyitva a böngészőben.
+6025	Magától folytatódik
+6026	Javítás itt
+6027	A bejelentkezés nem fejeződött be.
+6028	A Claude Code üzenet nélkül leállt.
+6029	A Claude Code jelzése
+6030	A Claude Code most nem tudta ellenőrizni a bejelentkezést. A Neurogram később újra megpróbálja.
 7001	minden kezelése

@@ -96,6 +96,23 @@ if (!window.__TAURI__) {
     for (let i = 0; i < 8; i++) neu(`Lose ${i + 1}`, `${bereiche[i % 7]}/Lose ${i + 1}.md`);
     return { knoten, kanten, chats: [] };
   }
+  // ?stoerung=anmelden|kontingent|fehlt|lokal|sonst|modell|server|dienst: how a problem looks
+  let STOERUNG = new URLSearchParams(location.search).get("stoerung");
+  if (["anmelden", "kontingent", "fehlt", "sonst"].includes(STOERUNG)) einst.lernen = "claude";
+  if (STOERUNG === "lokal") einst.lernen = "lokal";
+  const stoerung = () => {
+    const lernen = (art, text) => ({ helfer: "Fehler: " + text, helfer_fehler: { art, text } });
+    switch (STOERUNG) {
+      case "anmelden": return lernen("anmelden", "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.");
+      case "kontingent": return lernen("kontingent", "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.");
+      case "fehlt": return lernen("fehlt", "Claude Code nicht gefunden");
+      case "lokal": return lernen("lokal", "Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: io: Connection refused");
+      case "sonst": return lernen("sonst", "Claude Code hat ohne Meldung abgebrochen.");
+      case "modell": return { geladen: false, geraet: null, modell_fehler: "Suchmodell BGE-M3 nicht geladen: model.onnx" };
+      case "server": return { geteilt: { name: "Werkstatt", suchen: true, schreiben: false, fehler: "Der Server ist nicht erreichbar (timeout: connect)." } };
+      default: return {};
+    }
+  };
   window.probe = async (c, a = {}) => {
     switch (c) {
       case "lage": return { einstellungen: einst, benutzer: "Anna", programm: "C:\\Program Files\\Neurogram", installiert_fuer: "benutzer", daten: "C:\\Users\\Anna\\AppData\\Local\\Neurogram", datenbank: "C:\\Users\\Anna\\AppData\\Local\\Neurogram\\neurogram.ng", datenbank_mb: 812, modelle_ordner: "C:\\ProgramData\\Neurogram\\modelle", modelle: [
@@ -115,9 +132,11 @@ if (!window.__TAURI__) {
           {"name": "mein-modell", "titel": "mein-modell", "rolle": "suche", "da": true, "art": "netz", "mb": 420, "bekannt": false}], lernmodelle: lernmodelle, lern_vorschlag: location.search.includes("schwach") ? "qwen3.5-4b" : "qwen3.5-9b", grafikkarten: location.search.includes("schwach") ? [] : ["NVIDIA GeForce RTX 3060"], grafikspeicher_mb: location.search.includes("schwach") ? null : 12288, arbeitsspeicher_mb: location.search.includes("schwach") ? 4096 : 32768, notizen_zahl: 156, notizen_mb: 4, verlaeufe_ordner: "C:\\Users\\Anna\\.claude\\projects", verlaeufe_zahl: 214, verlaeufe_mb: 380, alte_db: null, autostart: true, claude_da: true, version: "0.2.0" };
       case "speicher_frei": frei = true; return true;
       case "spiel_stand": return { spiel: "Cyberpunk 2077", werkzeuge: ["Claude"], geladen: SPIEL === "belegt", speicher: { gesamt_mb: 12115, eigen_mb: SPIEL === "belegt" ? 2210 : 96 } };
-      case "status": return { version: "0.5.0", laeuft_seit_s: 11400, nachsortierer: frei ? null : "Grafikkarte", umfeld: { werkzeuge: ["claude", "codex"], spiel: SPIEL ? { name: "Cyberpunk 2077", allein: false } : null, im_weg: SPIEL ? "„Cyberpunk 2077“ läuft" : null },
+      case "status": if (STOERUNG === "dienst") return { aus: true };
+        return { version: "0.5.0", laeuft_seit_s: 11400, nachsortierer: frei ? null : "Grafikkarte", umfeld: { werkzeuge: ["claude", "codex"], spiel: SPIEL ? { name: "Cyberpunk 2077", allein: false } : null, im_weg: SPIEL ? "„Cyberpunk 2077“ läuft" : null },
         speicher: location.search.includes("schwach") ? null : { karte: "NVIDIA GeForce RTX 3060", gesamt_mb: 12115, eigen_mb: frei ? 96 : 2210 }, ki_vor_s: location.search.includes("kiaktiv") ? 20 : 4000, ruht: frei ? (SPIEL ? "„Cyberpunk 2077“ läuft" : "von Hand freigegeben") : null,
-        suchmodell: "bge-m3", geraet: frei ? null : "Grafikkarte", geladen: !frei, quellen: { wissen: 156, chat: 1834 }, eigene: 12, abschnitte: 95455, abschnitte_im_speicher: 95455, dinge: 405, verbindungen: 1947, kern: kern.length, geteilt: location.search.includes("team") ? { name: "Werkstatt", suchen: true, schreiben: false, fehler: null } : null, gelernt_neu: 3, letzter_abgleich: "2026-12-17 10:20:00", fortschritt: { text: "", fertig: 0, gesamt: 0, laeuft: false }, helfer: "Wartet, bis die KI ruht" };
+        suchmodell: "bge-m3", geraet: frei ? null : "Grafikkarte", geladen: !frei, quellen: { wissen: 156, chat: 1834 }, eigene: 12, abschnitte: 95455, abschnitte_im_speicher: 95455, dinge: 405, verbindungen: 1947, kern: kern.length, geteilt: location.search.includes("team") ? { name: "Werkstatt", suchen: true, schreiben: false, fehler: null } : null, gelernt_neu: 3, letzter_abgleich: "2026-12-17 10:20:00", fortschritt: { text: "", fertig: 0, gesamt: 0, laeuft: false }, helfer: "Wartet, bis die KI ruht", ...stoerung() };
+      case "claude_anmelden": await new Promise(r => setTimeout(r, 1500)); STOERUNG = null; return null;
       case "ordner_zahl": return { zahl: 156, mb: 4 };
       case "dokumente": return doks.map(({ inhalt, ...d }) => d);
       case "dokument": {

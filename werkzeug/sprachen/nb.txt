@@ -1247,4 +1247,34 @@
 5016	Læringsmodellen mangler «Microsoft Visual C++ Redistributable» (x64). Den er gratis hos Microsoft.
 5017	Læringsmodellen svarer ikke: {0}
 5018	Læringen ble avbrutt for å frigjøre minne.
+6001	Bakgrunnstjenesten kjører ikke
+6002	Uten den får AI-en din ingenting fra minnet, og ingenting nytt leses inn.
+6003	Start tjenesten
+6004	Søkemodellen lastes ikke
+6005	Inntil da søker Neurogram bare etter de samme ordene.
+6006	Last ned
+6007	Prøv igjen
+6008	Prøver …
+6009	{0} kan ikke nås
+6010	Søket på denne PC-en fortsetter som vanlig. Sjekk at serveren kjører, og at adressen og nøkkelen nedenfor stemmer.
+6011	Koble til igjen
+6012	Claude Code er ikke logget inn
+6013	Til læring bruker Neurogram Claude Code på denne PC-en, og det er ikke logget inn. Innloggingen i Claude-appen teller ikke her. «Logg inn nå» åpner nettleseren, der du bekrefter én gang.
+6014	Logg inn nå
+6015	Venter på nettleseren …
+6016	Claude-kvoten er brukt opp
+6017	Du trenger ikke gjøre noe. Neurogram prøver igjen av seg selv.
+6018	Claude Code ble ikke funnet
+6019	Til læring trenger Neurogram Claude Code på denne PC-en. Installer det, eller sett læringen nedenfor til «Av» eller «På denne datamaskinen».
+6020	Språkmodellen din svarer ikke
+6021	Sjekk at programmet dens kjører, og at adressen og modellen nedenfor stemmer.
+6022	Læringen fungerer ikke akkurat nå
+6023	Løst
+6024	Innloggingen er allerede åpen i nettleseren.
+6025	Fortsetter av seg selv
+6026	Løs det her
+6027	Innloggingen ble ikke fullført.
+6028	Claude Code stoppet uten melding.
+6029	Claude Code melder
+6030	Claude Code kunne ikke kontrollere innloggingen akkurat nå. Neurogram prøver igjen senere.
 7001	administrere alt

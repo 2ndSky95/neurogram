@@ -1247,4 +1247,34 @@
 5016	Oppimismallilta puuttuu ”Microsoft Visual C++ Redistributable” (x64). Sen saa ilmaiseksi Microsoftilta.
 5017	Oppimismalli ei vastaa: {0}
 5018	Oppiminen keskeytettiin muistin vapauttamiseksi.
+6001	Taustapalvelu ei ole käynnissä
+6002	Ilman sitä tekoälysi ei saa muistista mitään eikä mitään uutta lueta.
+6003	Käynnistä palvelu
+6004	Hakumalli ei lataudu
+6005	Siihen asti Neurogram hakee vain samoja sanoja.
+6006	Lataa
+6007	Yritä uudelleen
+6008	Yritetään …
+6009	{0} ei ole tavoitettavissa
+6010	Haku tällä tietokoneella toimii normaalisti. Tarkista, että palvelin on käynnissä ja että alla olevat osoite ja avain ovat oikein.
+6011	Yhdistä uudelleen
+6012	Claude Codeen ei ole kirjauduttu
+6013	Oppimiseen Neurogram käyttää tämän tietokoneen Claude Codea, eikä siihen ole kirjauduttu. Kirjautuminen Claude-sovelluksessa ei riitä tähän. ”Kirjaudu nyt” avaa selaimen, jossa vahvistat kerran.
+6014	Kirjaudu nyt
+6015	Odotetaan selainta …
+6016	Claude-kiintiö on käytetty
+6017	Sinun ei tarvitse tehdä mitään. Neurogram yrittää itse uudelleen.
+6018	Claude Codea ei löytynyt
+6019	Oppimiseen Neurogram tarvitsee Claude Coden tälle tietokoneelle. Asenna se tai aseta oppiminen alla arvoon ”Pois” tai ”Tällä tietokoneella”.
+6020	Kielimallisi ei vastaa
+6021	Tarkista, että sen ohjelma on käynnissä ja että alla olevat osoite ja malli ovat oikein.
+6022	Oppiminen ei juuri nyt onnistu
+6023	Korjattu
+6024	Kirjautuminen on jo auki selaimessa.
+6025	Jatkuu itsestään
+6026	Korjaa tästä
+6027	Kirjautumista ei viety loppuun.
+6028	Claude Code keskeytyi ilman ilmoitusta.
+6029	Claude Code ilmoittaa
+6030	Claude Code ei voinut juuri nyt tarkistaa kirjautumista. Neurogram yrittää myöhemmin uudelleen.
 7001	hallita kaikkea

@@ -1249,4 +1249,34 @@
 5016	Il manque « Microsoft Visual C++ Redistributable » (x64) au modèle d’apprentissage. Il est gratuit chez Microsoft.
 5017	Le modèle d’apprentissage ne répond pas : {0}
 5018	L’apprentissage a été interrompu pour libérer de la mémoire.
+6001	Le service en arrière-plan ne fonctionne pas
+6002	Sans lui, ton IA ne reçoit rien de la mémoire et rien de nouveau n'est lu.
+6003	Démarrer le service
+6004	Le modèle de recherche ne se charge pas
+6005	En attendant, Neurogram ne cherche que les mêmes mots.
+6006	Télécharger
+6007	Réessayer
+6008	Nouvel essai …
+6009	{0} est injoignable
+6010	La recherche sur ce PC continue normalement. Vérifie que le serveur fonctionne et que l'adresse et la clé ci-dessous sont correctes.
+6011	Se reconnecter
+6012	Claude Code n'est pas connecté
+6013	Pour apprendre, Neurogram utilise Claude Code sur ce PC, et il n'est pas connecté à ton compte. La connexion dans l'application Claude ne compte pas pour cela. « Se connecter maintenant » ouvre ton navigateur, où tu confirmes une fois.
+6014	Se connecter maintenant
+6015	En attente du navigateur …
+6016	Quota Claude épuisé
+6017	Tu n'as rien à faire. Neurogram réessaiera tout seul.
+6018	Claude Code est introuvable
+6019	Pour apprendre, Neurogram a besoin de Claude Code sur ce PC. Installe-le ou règle l'apprentissage ci-dessous sur « Désactivé » ou « Sur cet ordinateur ».
+6020	Ton modèle de langage ne répond pas
+6021	Vérifie que son programme fonctionne et que l'adresse et le modèle ci-dessous sont corrects.
+6022	L'apprentissage ne fonctionne pas pour le moment
+6023	Résolu
+6024	La connexion est déjà ouverte dans le navigateur.
+6025	Reprend tout seul
+6026	Corriger ici
+6027	La connexion n'a pas été terminée.
+6028	Claude Code s'est arrêté sans message.
+6029	Claude Code signale
+6030	Claude Code n'a pas pu vérifier la connexion pour le moment. Neurogram réessaiera plus tard.
 7001	tout gérer

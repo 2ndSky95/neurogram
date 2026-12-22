@@ -1247,4 +1247,34 @@
 5016	Modelu pro učení chybí „Microsoft Visual C++ Redistributable“ (x64). U Microsoftu je zdarma.
 5017	Model pro učení neodpovídá: {0}
 5018	Učení bylo přerušeno, aby se uvolnila paměť.
+6001	Služba na pozadí neběží
+6002	Bez ní tvoje AI nedostane z paměti nic a nic nového se nenačítá.
+6003	Spustit službu
+6004	Vyhledávací model se nenačítá
+6005	Do té doby Neurogram hledá jen stejná slova.
+6006	Stáhnout
+6007	Zkusit znovu
+6008	Zkouší se …
+6009	{0} není dostupný
+6010	Hledání na tomto PC funguje dál. Zkontroluj, zda server běží a zda adresa a klíč níže souhlasí.
+6011	Znovu připojit
+6012	Claude Code není přihlášený
+6013	K učení používá Neurogram Claude Code na tomto PC a ten není přihlášený. Přihlášení v aplikaci Claude se k tomu nepočítá. „Přihlásit se“ otevře prohlížeč, kde to jednou potvrdíš.
+6014	Přihlásit se
+6015	Čeká se na prohlížeč …
+6016	Limit Claude je vyčerpaný
+6017	Nemusíš nic dělat. Neurogram to zkusí sám znovu.
+6018	Claude Code nebyl nalezen
+6019	K učení potřebuje Neurogram Claude Code na tomto PC. Nainstaluj ho, nebo níže nastav učení na „Vyp.“ či „Na tomto počítači“.
+6020	Tvůj jazykový model neodpovídá
+6021	Zkontroluj, zda jeho program běží a zda adresa a model níže souhlasí.
+6022	Učení teď nefunguje
+6023	Opraveno
+6024	Přihlášení už je otevřené v prohlížeči.
+6025	Pokračuje samo
+6026	Opravit zde
+6027	Přihlášení nebylo dokončeno.
+6028	Claude Code skončil bez hlášení.
+6029	Claude Code hlásí
+6030	Claude Code teď nemohl ověřit přihlášení. Neurogram to zkusí později.
 7001	spravovat vše

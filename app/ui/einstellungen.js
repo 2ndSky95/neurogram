@@ -1009,6 +1009,7 @@ async function zeigeBereich(id) {
   $("#bereiche").replaceChildren(sek);
   const bau = BAU[id];
   if (bau) sek.append(...(await bau()).filter(Boolean));
+  problemZeigen();
 }
 const BAU = {
   uebersicht: uebersichtSeite,
@@ -1029,16 +1030,15 @@ const BAU = {
       try { const r = await invoke("dienst", { pfad: "/helfer", daten: {} }); melde(r.text || T("Fertig")); } catch (e) { melde(TF(String(e)), true); }
       zeigeBereich("lernen");
     };
+    // what went wrong stands in its own box at the top of the page (probleme.js)
     const roh = k ? k.helfer || "" : "";
-    const text = TF(roh);
-    const fehler = /^Fehler/i.test(roh);
-    const st = el("span.leise.klein.ellipse", { text: fehler ? "" : text, style: "max-width:300px", title: text });
+    const text = /^Fehler/i.test(roh) ? "" : TF(roh);
+    const st = el("span.leise.klein.ellipse", { text, style: "max-width:300px", title: text });
     jetzt.disabled = false;
     bilanzBox = el("div.bilanz"); laufBox = el("div.laeufe");
     const optionen = lernenOptionen();
     kostenZeigen();
     return [kopf(T("Lernen"), T("Was sich Neurogram aus deinen Chats merkt, wer das erledigt und wie viel es verbraucht."), st, jetzt),
-      fehler ? el("div.hinweis.warn", {}, ico("info"), el("span", { text })) : null,
       zwischen(T("Vom Claude-Kontingent verbraucht")), bilanzBox,
       zwischen(T("Was gelernt wird")), optionen,
       seitenHinweis("core", T("„Lernen“ sammelt neues Wissen. Der „Kern“ ist etwas anderes: Er gibt deiner KI zu Beginn jeder Sitzung das Wichtigste davon mit."), "kern", T("Kern")),
@@ -1192,6 +1192,7 @@ function dienstKnopf() { const b = el("button.btn.klein", { id: "dienst-knopf", 
 
 async function statusHolen() {
   S = await invoke("status").catch(() => ({ aus: true }));
+  problemeNeu();
   if (S.aus) lageText = [T("Dienst aus"), T("Die KI bekommt nichts")];
   else if (S.fortschritt && S.fortschritt.laeuft) {
     const f = S.fortschritt;
@@ -1199,6 +1200,7 @@ async function statusHolen() {
   } else lageText = [T("Bereit"), S.suchmodell ? mName(S.suchmodell) + (S.geladen ? " · " + TF(S.geraet) : " " + T("· entladen")) : T("nur Stichwörter")];
   teileZeigen();
   speicherZeigen();
+  problemZeigen();
   // the overview may have been built while the service was still starting: keep its numbers live
   if (!S.aus) for (const [k, v] of [[T("Notizen"), S.quellen?.wissen], [T("Chats"), S.quellen?.chat], [T("Abschnitte"), S.abschnitte], [T("Verbindungen"), S.verbindungen]]) {
     const b = $(`.kachel[data-k="${k}"] b`);
@@ -1221,16 +1223,18 @@ const RUHIG = matchMedia("(prefers-reduced-motion: reduce)");
 const svgEl = (tag, attr = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attr)) e.setAttribute(k, v); return e; };
 let neuro = new Map(), neuroBaender = [], neuroUeber = null, lageText = ["", ""], neuroZuletzt = 0;
 function lageZeigen() {
-  const box = $("#status .lage"), n = neuroUeber && neuro.get(neuroUeber);
-  $("b", box).textContent = n ? n.name : lageText[0];
-  $("span", box).textContent = n ? n.text : lageText[1];
+  const box = $("#status .lage"), n = neuroUeber && neuro.get(neuroUeber), p = PROBLEME[0];
+  const [oben, unten] = n ? [n.name, n.text] : p ? [p.titel, p.warten ? T("Geht von selbst weiter") : T("Hier beheben")] : lageText;
+  $("b", box).textContent = oben;
+  $("span", box).textContent = unten;
   box.title = n ? n.text : "";
 }
 function teileZeigen() {
   const dauer = s => s >= 86400 ? T("{0} Tagen", Math.floor(s / 86400)) : s >= 3600 ? T("{0} h", Math.floor(s / 3600)) : T("{0} min", Math.max(1, Math.floor(s / 60)));
   const liest = S.fortschritt && S.fortschritt.laeuft;
+  const problem = id => PROBLEME.find(p => p.id === id);
   const teile = [];
-  teile.push(S.aus ? ["dienst", "allgemein", T("Dienst"), "aus", T("Der Hintergrund-Dienst läuft nicht.")]
+  teile.push(S.aus ? ["dienst", "allgemein", T("Dienst"), problem("dienst") ? "rot" : "aus", T("Der Hintergrund-Dienst läuft nicht.")]
     : ["dienst", "allgemein", T("Dienst"), liest ? "arbeitet" : "ok", liest ? T("Liest gerade ein.") : T("Läuft seit {0} · Version {1}", dauer(S.laeuft_seit_s || 0), S.version || "")]);
   if (!S.aus) {
     const name = S.suchmodell ? mName(S.suchmodell) : "";
@@ -1241,7 +1245,7 @@ function teileZeigen() {
       : ["modell", "modelle", T("Modell"), "aus", T("{0} ist entladen und lädt bei der nächsten Frage.", name)]);
     if (S.suchmodell && E.nachsortieren) teile.push(["sortierer", "modelle", T("Nachsortierer"), S.nachsortierer ? "ok" : "aus", S.nachsortierer ? T("Geladen ({0}).", TF(S.nachsortierer)) : T("Entladen, lädt bei der nächsten Frage.")]);
     const lernt = E.lernen !== "aus" || E.verdichten !== "aus" || E.merksaetze !== false;
-    teile.push(["lernen", "lernen", T("Lernen"), !lernt ? "aus" : /^Fehler/i.test(S.helfer || "") ? "rot" : S.helfer_laeuft ? "arbeitet" : "ok", !lernt ? T("Lernen ist aus.") : TF(S.helfer || "Alles aktuell")]);
+    teile.push(["lernen", "lernen", T("Lernen"), !lernt ? "aus" : problem("lernen") ? (problem("lernen").warten ? "wartet" : "rot") : S.helfer_laeuft ? "arbeitet" : "ok", !lernt ? T("Lernen ist aus.") : problem("lernen") ? problem("lernen").titel : TF(S.helfer || "Alles aktuell")]);
     if (S.geteilt) teile.push(["server", "server", T("Server"), S.geteilt.fehler ? "rot" : "ok", S.geteilt.fehler ? T("{0} nicht erreichbar: {1}", S.geteilt.name, TF(S.geteilt.fehler)) : T("{0} ist verbunden.", S.geteilt.name)]);
   }
   const netz = $("#teile");
@@ -1254,8 +1258,9 @@ function teileZeigen() {
       const g = svgEl("g", { tabindex: 0, role: "button" }), titel = svgEl("title"), kreis = svgEl("circle", { class: "k", r });
       g.append(titel, svgEl("circle", { class: "fl", r: r + 4.5 }), kreis);
       const rein = () => { neuroUeber = id; lageZeigen(); }, raus = () => { if (neuroUeber === id) { neuroUeber = null; lageZeigen(); } };
-      g.addEventListener("click", () => zeigeBereich(wohin));
-      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zeigeBereich(wohin); } });
+      const hin = e => { e.preventDefault(); e.stopPropagation(); const p = PROBLEME.find(p => p.id === id); p ? zumProblem(p) : zeigeBereich(wohin); };
+      g.addEventListener("click", hin);
+      g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") hin(e); });
       g.addEventListener("pointerenter", rein); g.addEventListener("focus", rein);
       g.addEventListener("pointerleave", raus); g.addEventListener("blur", raus);
       punkte.append(g);
