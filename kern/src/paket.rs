@@ -29,21 +29,24 @@ fn ist_privat(echt: &Path) -> bool {
     teile.windows(4).any(|t| t[0] == "packages" && t[2] == "localcache" && t[3] == "local")
 }
 
-/// Do this process's new files land in a private copy? Tried out with a small file. With
+/// Do this process's new files land in a private copy? Tried out with a small file, next to the
+/// data folder and in it: what is new directly below %LOCALAPPDATA% is always redirected, what is
+/// new in an existing folder only once the package has a private folder of that name. With
 /// NEUROGRAM_DATEN the data lies in a folder of its own, so nothing here applies.
 pub fn umgeleitet() -> bool {
     if !cfg!(windows) || std::env::var_os("NEUROGRAM_DATEN").is_some_and(|p| !p.is_empty()) {
         return false;
     }
     let daten = pfade::daten();
-    let Some(ort) = [daten.as_path(), daten.parent().unwrap_or(&daten)].into_iter().find(|o| o.is_dir()) else { return false };
-    let probe = ort.join(format!("neurogram-probe-{}.tmp", std::process::id()));
-    if std::fs::write(&probe, "").is_err() {
-        return false;
-    }
-    let r = private_kopie(&probe).is_some();
-    let _ = std::fs::remove_file(&probe);
-    r
+    [daten.parent(), Some(daten.as_path())].into_iter().flatten().filter(|o| o.is_dir()).any(|ort| {
+        let probe = ort.join(format!("neurogram-probe-{}.tmp", std::process::id()));
+        if std::fs::write(&probe, "").is_err() {
+            return false;
+        }
+        let r = private_kopie(&probe).is_some();
+        let _ = std::fs::remove_file(&probe);
+        r
+    })
 }
 
 /// Does this process see a private dienst.json in place of the real one?

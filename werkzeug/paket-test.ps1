@@ -5,10 +5,9 @@ param([string]$Ngr)
 $ErrorActionPreference = 'Stop'
 $Ngr = (Resolve-Path $Ngr).Path
 $daten = "$env:LOCALAPPDATA\Neurogram"
-if (Test-Path "$daten\einstellungen.json") { throw 'Hier ist Neurogram schon eingerichtet.' }
+if (Test-Path $daten) { throw 'Hier gibt es Neurogram schon.' }
 $t = Join-Path $env:RUNNER_TEMP 'paket'
-New-Item -ItemType Directory $t, $daten -Force | Out-Null
-'{"suchmodell":"","nachsortieren":false,"verlaeufe":false}' | Set-Content "$daten\einstellungen.json" -Encoding ascii
+New-Item -ItemType Directory $t -Force | Out-Null
 
 '== Paket anmelden'
 $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock'
@@ -56,8 +55,14 @@ function Alte([int]$port) {
 }
 
 '== Wird hier überhaupt umgeleitet?'
+# As on a real computer: the folder was first made from inside the app, the program came later.
+# (With only the real folder there, Windows would put new files into that one.)
+Drinnen "mkdir `"$daten`"" | Out-Null
+if (-not (Test-Path $privat) -or (Test-Path $daten)) { throw 'Das Paket leitet nicht um: Der Test prüft so nichts.' }
+New-Item -ItemType Directory $daten | Out-Null
+'{"suchmodell":"","nachsortieren":false,"verlaeufe":false}' | Set-Content "$daten\einstellungen.json" -Encoding ascii
 Drinnen "echo x > `"$daten\umleitung.txt`"" | Out-Null
-if (-not (Test-Path "$privat\umleitung.txt") -or (Test-Path "$daten\umleitung.txt")) { throw 'Das Paket leitet nicht um: Der Test prüft so nichts.' }
+if (-not (Test-Path "$privat\umleitung.txt") -or (Test-Path "$daten\umleitung.txt")) { throw 'Neue Dateien landen nicht in der privaten Kopie.' }
 
 '== Start aus dem Paket landet draußen'
 Drinnen "`"$Ngr`" dienst" | Out-Null
