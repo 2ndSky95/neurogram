@@ -391,6 +391,11 @@ fn starten(e: &Einstellungen) -> Result<()> {
     if !e.grafikkarte {
         c.args(["--device", "none"]);
     }
+    if !e.volle_leistung() {
+        // half of the cores (most have two threads each), and everything else goes first
+        let faeden = std::thread::available_parallelism().map_or(2, |n| n.get()) / 4;
+        c.args(["--threads", &faeden.max(2).to_string(), "--prio", "-1"]);
+    }
     c.env("LLAMA_API_KEY", &schluessel).current_dir(programm.parent().unwrap_or(&modelle));
     c.stdin(Stdio::null()).stdout(aus.try_clone()?).stderr(aus);
     ohne_fenster(&mut c);

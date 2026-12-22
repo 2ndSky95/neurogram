@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Measures what the README states under "Leistung": tokens, hits and response time.
 
-Usage: messen.py <path to ngr> --modelle <folder> [--modell bge-m3] [--gespraeche 1833] [--karte] [--json file]
+Usage: messen.py <path to ngr> --modelle <folder> [--modell bge-m3] [--leistung leise|kurz|voll] [--fragen fragen-2.json]
+                 [--gespraeche 1833] [--karte] [--json file]
        --modell ""  = keyword search only
+
+On Linux it also measures the load: processor seconds the service takes per question.
 
 Everything runs in a temporary folder with made-up notes (notizen.txt, plus generated ones up to
 156 as in the measurement of 0.2); no real notes, no Claude settings are touched. The questions go
@@ -114,6 +117,15 @@ def gestoppt(f):
     return r, time.perf_counter() - t
 
 
+def prozessor(pid):
+    """Processor seconds a process has used so far (Linux only)."""
+    try:
+        f = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()
+        return (int(f[11]) + int(f[12])) / os.sysconf("SC_CLK_TCK")
+    except OSError:
+        return None
+
+
 def zahlen(texte):
     t = [len(x) / 4 for x in texte if x]
     return {"mittel": round(statistics.mean(t)), "kleinste": round(min(t)), "groesste": round(max(t))} if t else None
@@ -130,6 +142,8 @@ def main():
     a.add_argument("--modell", default="bge-m3")
     a.add_argument("--gespraeche", type=int, default=0)
     a.add_argument("--anzahl", type=int, help="hits asked for by the tool (default: what the program does by itself)")
+    a.add_argument("--leistung", choices=["leise", "kurz", "voll"], default="leise", help="how hard the program may work (default: what a new installation has)")
+    a.add_argument("--fragen", default="fragen.json", help="file with the questions, next to this script")
     a.add_argument("--karte", action="store_true", help="use the graphics card")
     a.add_argument("--json", help="also write every answer to this file")
     a = a.parse_args()
@@ -142,9 +156,9 @@ def main():
     # up to 0.2 the data folder could only be moved through XDG_DATA_HOME
     umgebung = {**os.environ, "NEUROGRAM_DATEN": str(daten), "XDG_DATA_HOME": str(t / "daten"), "HOME": str(t / "heim"), "NEUROGRAM_VERLAEUFE": str(t / "leer")}
     (daten / "einstellungen.json").write_text(json.dumps({
-        "notizen": str(t / "notizen"), "modelle": str(Path(a.modelle).resolve()), "suchmodell": a.modell, "grafikkarte": a.karte,
+        "notizen": str(t / "notizen"), "modelle": str(Path(a.modelle).resolve()), "suchmodell": a.modell, "grafikkarte": a.karte, "leistung": a.leistung,
         "verlaeufe": False, "claude": False, "autostart": False, "updates": False, "eingerichtet": True, "port": 0}), encoding="utf-8")
-    fragen = json.loads((HIER / "fragen.json").read_text(encoding="utf-8"))
+    fragen = json.loads((HIER / a.fragen).read_text(encoding="utf-8"))
     dienst = None
     try:
         _, einlesen = gestoppt(lambda: subprocess.run([ngr, "einlesen"], env=umgebung, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
@@ -158,7 +172,7 @@ def main():
             if time.time() > ende or dienst.poll() is not None:
                 sys.exit("Der Dienst startet nicht: " + (daten / "protokoll.log").read_text(encoding="utf-8"))
             time.sleep(0.5)
-        if a.modell and not (s["geladen"] and s["nachsortierer"]):
+        if a.leistung == "voll" and a.modell and not (s["geladen"] and s["nachsortierer"]):
             sys.exit("Suchmodell oder Nachsortierer fehlt: " + (daten / "protokoll.log").read_text(encoding="utf-8"))
 
         def einblenden(frage, nr):
@@ -170,14 +184,17 @@ def main():
         einzeln = []
         for nr, (frage, antwort) in enumerate(fragen["genaue_antwort"]):
             wt, ws = gestoppt(lambda: w.erinnern(frage, **mehr))
+            vorher = prozessor(dienst.pid)
             ht, hs = gestoppt(lambda: einblenden(frage, nr))
+            last = None if vorher is None else prozessor(dienst.pid) - vorher
             einzeln.append({"frage": frage, "werkzeug": wt, "werkzeug_s": ws, "werkzeug_ok": any(x in wt for x in antwort),
-                            "hook": ht, "hook_s": hs, "hook_ok": any(x in ht for x in antwort)})
+                            "hook": ht, "hook_s": hs, "hook_last": last, "hook_ok": any(x in ht for x in antwort)})
         passend = [einblenden(f, f"p{i}") for i, f in enumerate(fragen["passend"])]
         unpassend = [einblenden(f, f"u{i}") for i, f in enumerate(fragen["unpassend"])]
         w.p.stdin.close()
         erg = {
             "version": s["version"], "modell": a.modell or "ohne", "geraet": s["geraet"], "abschnitte": s["abschnitte"], "einlesen_s": round(einlesen, 1),
+            "leistung": a.leistung, "prozessor_s_je_nachricht": zeiten([e["hook_last"] for e in einzeln]) if einzeln[0]["hook_last"] is not None else None,
             "werkzeug": {"richtig": sum(e["werkzeug_ok"] for e in einzeln), "token": zahlen([e["werkzeug"] for e in einzeln]), "sekunden": zeiten([e["werkzeug_s"] for e in einzeln])},
             "hook": {"richtig": sum(e["hook_ok"] for e in einzeln), "token": zahlen([e["hook"] for e in einzeln] + passend), "sekunden": zeiten([e["hook_s"] for e in einzeln]),
                      "passend_eingeblendet": sum(map(bool, passend)), "unpassend_eingeblendet": sum(map(bool, unpassend))},

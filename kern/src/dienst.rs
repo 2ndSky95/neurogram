@@ -7,7 +7,7 @@
 //! their memory back after a quiet time or while a game needs it (see the memory keeper below).
 use std::io::Read;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::{Duration, Instant};
 
@@ -17,11 +17,16 @@ use serde_json::{Value, json};
 
 use crate::einlesen::{self, Rechner};
 use crate::helfer;
-use crate::modell::{Einbetter, Netz};
+use crate::modell::{Einbetter, Netz, Takt};
 use crate::pfade::{self, Einstellungen};
 use crate::suche::{self, Anfrage, Index};
 
 const ABGLEICH: Duration = Duration::from_secs(60);
+/// "kurz": the models leave the memory this long after the last question. One message often
+/// brings several searches within seconds, and loading costs more than searching.
+const KURZ_HALTEN: Duration = Duration::from_secs(20);
+/// Reading in much at once: after this long what is done so far becomes searchable.
+const RUNDE: Duration = Duration::from_secs(180);
 use crate::client::{VERSION, adresse_datei, anfrage};
 
 fn schluessel_neu() -> String {
@@ -69,6 +74,8 @@ pub struct Dienst {
     /// The team's server did not answer: when, and why. It is left alone for a minute then.
     geteilt_aus: Arc<Mutex<Option<(Instant, String)>>>,
     import: Mutex<()>,
+    /// How many wait to write while an import runs: it lets them in after its next batch.
+    schreiber_warten: AtomicUsize,
     fortschritt: Mutex<Fortschritt>,
     pub helfer_text: Mutex<String>,
     letzter_abgleich: Mutex<Option<String>>,
@@ -84,6 +91,8 @@ enum Ruht {
     Wartet(&'static str),
     /// unused for the chosen quiet time
     Ruhe,
+    /// "kurz": given back right after the search
+    Kurz,
     /// a game or a named program needed the memory
     ImWeg(String),
     /// the user pressed "free memory now"
@@ -95,6 +104,7 @@ impl Ruht {
         match self {
             Ruht::Wartet(t) => t.to_string(),
             Ruht::Ruhe => "Ruhezeit".into(),
+            Ruht::Kurz => "nach der Suche gleich freigegeben".into(),
             Ruht::ImWeg(t) => t.clone(),
             Ruht::Hand => "von Hand freigegeben".into(),
         }
@@ -173,6 +183,7 @@ impl Dienst {
         let einb = self.einb.lock().unwrap_or_else(|p| p.into_inner()).take().is_some();
         let sort = self.sort.lock().unwrap_or_else(|p| p.into_inner()).take().is_some();
         if einb || sort {
+            crate::system::speicher_zurueck();
             pfade::melden(&format!("Suchmodelle entladen ({})", grund.text()));
             *self.ruht.lock().unwrap() = Some(grund);
         }
@@ -180,12 +191,12 @@ impl Dienst {
     }
 
     fn sortierer(&self) -> Option<Arc<Netz>> {
-        if !self.e.nachsortieren || self.e.suchmodell.is_empty() || self.e.sortierer.is_empty() {
+        if !self.e.sortiert() {
             return None;
         }
         let mut g = self.sort.lock().unwrap();
         if g.is_none() {
-            match Netz::laden(&self.e.modelle().join(&self.e.sortierer), self.e.grafikkarte, 32, 160) {
+            match Netz::laden(&self.e.modelle().join(&self.e.sortierer), self.e.grafikkarte, 32, 160, 0) {
                 Ok(s) => *g = Some(Arc::new(s)),
                 Err(f) => pfade::melden(&format!("Nachsortierer nicht geladen: {f}")),
             }
@@ -212,17 +223,52 @@ impl Dienst {
     }
 
     /// What the importer needs to turn sections into vectors.
-    fn rechner<'a>(&self, einb: &'a Option<Arc<Einbetter>>) -> Rechner<'a> {
+    fn rechner<'a>(&self, einb: &'a Option<Arc<Einbetter>>, halt: &'a dyn Fn() -> bool) -> Rechner<'a> {
         // Not in memory: the importer loads what it needs itself, on the device the model ran on
         // last, but never on the graphics card while a game needs it.
         let gpu = match einb {
             Some(x) => x.geraet() == "Grafikkarte",
             None => *self.geraet_zuletzt.lock().unwrap() == "Grafikkarte" && self.umfeld.lock().unwrap().im_weg.is_none(),
         };
-        Rechner { modelle: self.e.modelle(), modell: self.e.suchmodell.clone(), id: self.e.vektor_id().unwrap_or_default(), gpu, abfrage: einb.as_deref() }
+        Rechner { modelle: self.e.modelle(), modell: self.e.suchmodell.clone(), id: self.e.vektor_id().unwrap_or_default(), gpu, abfrage: einb.as_deref(), takt: if self.e.volle_leistung() { Takt::VOLL } else { Takt::HINTERGRUND }, hoechstens: usize::MAX, schon: 0, halt }
     }
 
+    /// Reads in what is new. Much at once goes in rounds: in between, what is done so far
+    /// becomes searchable and whoever wants to write a note gets the database.
     fn abgleichen(&self, alles_neu: bool) -> Result<(einlesen::Ergebnis, Vec<String>)> {
+        let mut summe = einlesen::Ergebnis::default();
+        let mut meldungen = Vec::new();
+        let mut erste = true;
+        loop {
+            let (r, m) = self.runde(alles_neu && erste, summe.vektoren)?;
+            meldungen.extend(m);
+            summe = einlesen::Ergebnis {
+                neu: summe.neu + r.neu,
+                entfernt: summe.entfernt + r.entfernt,
+                gleich: if erste { r.gleich } else { summe.gleich },
+                vektoren: summe.vektoren + r.vektoren,
+                offen: r.offen,
+            };
+            erste = false;
+            if r.offen == 0 {
+                return Ok((summe, meldungen));
+            }
+            // Slow reading can last for hours. A game that starts meanwhile gets the machine to
+            // itself, and as nothing is running then, the memory keeper can free the models too.
+            while self.einlesen_ruht() {
+                self.fortschritt.lock().unwrap_or_else(|p| p.into_inner()).laeuft = false;
+                std::thread::sleep(Duration::from_secs(5));
+            }
+            // the lock is not fair: without a gap the next round would take it again at once
+            std::thread::sleep(Duration::from_millis(300));
+        }
+    }
+
+    fn einlesen_ruht(&self) -> bool {
+        !self.e.volle_leistung() && self.im_weg().is_some()
+    }
+
+    fn runde(&self, alles_neu: bool, schon: usize) -> Result<(einlesen::Ergebnis, Vec<String>)> {
         // A panic in an earlier run must not lock the importer for good.
         let _sperre = self.import.lock().unwrap_or_else(|p| p.into_inner());
         let meldungen = Mutex::new(Vec::new());
@@ -230,11 +276,13 @@ impl Dienst {
             meldungen.lock().unwrap_or_else(|p| p.into_inner()).push(t.to_string());
             *self.fortschritt.lock().unwrap_or_else(|p| p.into_inner()) = Fortschritt { text: t.into(), fertig: f, gesamt: g, laeuft: true };
         };
+        let beginn = Instant::now();
+        let halt = || self.schreiber_warten.load(Ordering::SeqCst) > 0 || beginn.elapsed() > RUNDE || self.einlesen_ruht();
         let lauf = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| -> Result<einlesen::Ergebnis> {
             let con = crate::db::oeffnen(&self.db)?;
             // a model behind an address costs no memory here; a local one stays at rest
             let einb = if alles_neu || self.e.suchmodell == pfade::FERN { self.einbetter() } else { self.einbetter_wach() };
-            let r = self.rechner(&einb);
+            let r = Rechner { schon, ..self.rechner(&einb, &halt) };
             let erg = einlesen::importieren(&con, &self.e, &r, alles_neu, &melden)?;
             if erg.neu > 0 || erg.entfernt > 0 || erg.vektoren > 0 || alles_neu {
                 self.index_neu(&con)?;
@@ -242,7 +290,11 @@ impl Dienst {
             }
             Ok(erg)
         }));
-        self.fortschritt.lock().unwrap_or_else(|p| p.into_inner()).laeuft = false;
+        if matches!(&lauf, Ok(Ok(e)) if e.vektoren > 0) {
+            crate::system::speicher_zurueck();
+        }
+        // more to come: it still counts as running
+        self.fortschritt.lock().unwrap_or_else(|p| p.into_inner()).laeuft = matches!(&lauf, Ok(Ok(e)) if e.offen > 0);
         let erg = match lauf {
             Ok(r) => r,
             Err(p) => {
@@ -258,6 +310,9 @@ impl Dienst {
             }
         };
         *self.letzter_fehler.lock().unwrap_or_else(|p| p.into_inner()) = None;
+        if erg.offen > 0 {
+            return Ok((erg, meldungen.into_inner().unwrap_or_else(|p| p.into_inner())));
+        }
         *self.letzter_abgleich.lock().unwrap() = Some(chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string());
         Ok((erg, meldungen.into_inner().unwrap_or_else(|p| p.into_inner())))
     }
@@ -265,14 +320,20 @@ impl Dienst {
     /// After own documents changed: vectors for the new text, then a fresh index.
     pub fn nachziehen(&self, con: &Connection) -> Result<()> {
         let einb = self.einbetter();
-        let r = self.rechner(&einb);
+        // While much is being read in, only the newest: that is what was just written.
+        let hoechstens = if self.importiert_gerade() { 16 } else { usize::MAX };
+        let takt = if self.e.volle_leistung() { Takt::VOLL } else { Takt::frage() }; // somebody waits
+        let r = Rechner { hoechstens, takt, ..self.rechner(&einb, &|| false) };
         einlesen::vektoren_berechnen(con, &r, &|_, _, _| {})?;
         self.index_neu(con)
     }
 
     /// Runs `f` on a writing connection while no import runs, then updates vectors and index.
     pub fn schreiben<T>(&self, f: impl FnOnce(&Connection) -> Result<T>) -> Result<T> {
-        let _sperre = self.import.lock().unwrap();
+        self.schreiber_warten.fetch_add(1, Ordering::SeqCst);
+        let sperre = self.import.lock();
+        self.schreiber_warten.fetch_sub(1, Ordering::SeqCst);
+        let _sperre = sperre.unwrap_or_else(|p| p.into_inner());
         let con = crate::db::oeffnen(&self.db)?;
         let t = f(&con)?;
         if let Err(f) = self.nachziehen(&con) {
@@ -806,7 +867,10 @@ impl Dienst {
             "/bauteil" => suche::bauteil(&self.lesen.lock().unwrap(), d["name"].as_str().unwrap_or("")),
             "/verbindungen" => suche::verbindungen(&self.lesen.lock().unwrap(), d["name"].as_str().unwrap_or("")),
             "/import" => {
-                let (erg, meldungen) = self.abgleichen(d["neu"].as_bool().unwrap_or(false))?;
+                let neu = d["neu"].as_bool().unwrap_or(false);
+                // Slow reading can take hours, and only four threads answer requests: this one
+                // does the first round, the watcher goes on with the rest.
+                let (erg, meldungen) = if self.e.volle_leistung() { self.abgleichen(neu)? } else { self.runde(neu, 0)? };
                 Ok(json!({"ergebnis": erg, "meldungen": meldungen}))
             }
             "/sichern" => {
@@ -869,7 +933,11 @@ pub fn starten(draussen: bool, anstoss: bool) -> Result<()> {
 
 /// The service; with `offen` it also answers over the network (`ngr server`).
 pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
-    let e = Einstellungen::laden();
+    let mut e = Einstellungen::laden();
+    if offen.is_some() {
+        // nobody sits next to a server, and many ask it at once
+        e.leistung = "voll".into();
+    }
     let t = Instant::now();
     // Only one service per user. An OS file lock is taken before anything heavy is loaded, so a
     // second start exits at once even while the first is still loading its models (it does not
@@ -906,6 +974,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
         fein: RwLock::new(e.suche.clone()),
         geteilt_aus: Arc::new(Mutex::new(None)),
         import: Mutex::new(()),
+        schreiber_warten: AtomicUsize::new(0),
         fortschritt: Mutex::new(Fortschritt::default()),
         helfer_text: Mutex::new(String::new()),
         letzter_abgleich: Mutex::new(None),
@@ -920,7 +989,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
     let geraet = if let Some(g) = im_weg {
         *d.ruht.lock().unwrap() = Some(Ruht::ImWeg(g));
         "noch nicht geladen"
-    } else if e.modell_laden == "bedarf" {
+    } else if e.modell_laden == "bedarf" || e.leistung == "kurz" {
         *d.ruht.lock().unwrap() = Some(Ruht::Wartet("wartet auf die erste Frage"));
         "noch nicht geladen"
     } else if e.modell_laden == "werkzeug" && !werkzeug {
@@ -948,6 +1017,9 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
     // Watcher: keeps the memory in step with the notes and conversations.
     let w = d.clone();
     std::thread::spawn(move || {
+        if !w.e.volle_leistung() {
+            crate::system::faden_leise();
+        }
         loop {
             if let Err(f) = w.abgleichen(false) {
                 pfade::melden(&format!("Abgleich fehlgeschlagen: {f}"));
@@ -961,8 +1033,14 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
     let w = d.clone();
     std::thread::spawn(move || {
         let mut werkzeug_vorher = !w.umfeld.lock().unwrap().werkzeuge.is_empty();
+        let kurz = w.e.leistung == "kurz";
         loop {
-            std::thread::sleep(Duration::from_secs(20));
+            for _ in 0..4 {
+                std::thread::sleep(Duration::from_secs(5));
+                if kurz && w.benutzt.lock().unwrap().elapsed() > KURZ_HALTEN {
+                    w.entladen(Ruht::Kurz);
+                }
+            }
             let u = crate::system::umfeld(&w.e);
             *w.umfeld.lock().unwrap() = u.clone();
             let werkzeug = !u.werkzeuge.is_empty();
@@ -985,7 +1063,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                 {
                     w.entladen(Ruht::Ruhe);
                 }
-            } else if u.im_weg.is_none() && !w.e.suchmodell.is_empty() {
+            } else if u.im_weg.is_none() && !w.e.suchmodell.is_empty() && !kurz {
                 let grund = w.ruht.lock().unwrap().clone();
                 let wecken = match grund {
                     // the game is over: be ready again, as the user set it up
@@ -993,7 +1071,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                     // a coding tool was just opened
                     Some(Ruht::Wartet(_)) | Some(Ruht::Ruhe) => w.e.modell_laden == "werkzeug" && werkzeug && !werkzeug_vorher,
                     // freed by hand, or it could not be loaded: only a request loads it
-                    Some(Ruht::Hand) | None => false,
+                    Some(Ruht::Hand) | Some(Ruht::Kurz) | None => false,
                 };
                 if wecken {
                     w.einbetter();

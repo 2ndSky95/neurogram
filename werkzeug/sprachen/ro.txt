@@ -1259,6 +1259,17 @@
 9071	Reține ce conversații mai lipsesc și învață din ele mai târziu. Nu se pierde nimic, iar PC-ul tău nu calculează în locul lui.
 9072	Mai sunt de învățat: {0}.
 9073	Reține în continuare dorințele și corecturile tale, pentru asta nu e nevoie de AI.
+10001	puțină răbdare
+10002	Neurogram citește încet și cu pauze, ca să rămână calculatorul tău silențios. Cu multe conversații poate dura ore. Poți căuta deja înainte să termine.
+10003	Activarea trece Neurogram pe „{0}”: fiecare întrebare cere atunci mult mai multă putere de calcul.
+10004	Complet
+10005	Recomandat. O întrebare îți ocupă calculatorul doar o clipă. Neurogram citește notițele și conversațiile noi încet și cu pauze.
+10006	Caută la fel de economic ca „{0}” și eliberează memoria imediat după căutare. Următoarea întrebare încarcă din nou modelul de căutare: durează câteva secunde și cere mai multă putere decât căutarea în sine.
+10007	Silențios
+10008	Un al doilea model verifică încă o dată cele mai bune rezultate, iar noutățile sunt citite cât mai repede. Calculatorul tău poate deveni zgomotos la fiecare întrebare.
+10009	Cât poate calcula Neurogram?
+10010	Scurt
+10011	eliberat imediat după căutare
 11001	Atunci totul este oprit, și în fundal. IA ta lucrează normal mai departe, dar nu are memorie până când deschizi din nou Neurogram.
 11002	Lasă-l să ruleze
 11003	Închide complet

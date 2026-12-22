@@ -1259,6 +1259,17 @@
 9071	Pamięta, których czatów jeszcze brakuje, i nauczy się z nich później. Nic nie przepada, a twój komputer nie liczy w zastępstwie.
 9072	Pozostało do nauki: {0}.
 9073	Twoje życzenia i poprawki zapamiętuje nadal, do tego nie potrzeba AI.
+10001	trochę cierpliwości
+10002	Neurogram czyta powoli i z przerwami, żeby komputer pozostał cichy. Przy wielu czatach może to potrwać godziny. Szukać możesz już wcześniej.
+10003	Włączenie ustawia Neurogram na „{0}”: każde pytanie wymaga wtedy znacznie więcej mocy obliczeniowej.
+10004	Pełna moc
+10005	Zalecane. Pytanie zajmuje komputer tylko przez chwilę. Nowe notatki i czaty Neurogram czyta powoli i z przerwami.
+10006	Szuka równie oszczędnie jak „{0}” i zwalnia pamięć zaraz po wyszukiwaniu. Następne pytanie wczytuje model wyszukiwania od nowa: trwa to kilka sekund i wymaga więcej mocy niż samo wyszukiwanie.
+10007	Cicho
+10008	Drugi model jeszcze raz sprawdza najlepsze trafienia, a nowości są wczytywane jak najszybciej. Komputer może być głośny przy każdym pytaniu.
+10009	Ile może obliczać Neurogram?
+10010	Krótko
+10011	zwolniono zaraz po wyszukiwaniu
 11001	Wtedy wszystko jest wyłączone, także w tle. Twoja AI pracuje dalej normalnie, ale nie ma pamięci, dopóki nie otworzysz znowu Neurogramu.
 11002	Zostaw włączony
 11003	Zakończ całkowicie
