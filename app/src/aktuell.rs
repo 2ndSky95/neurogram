@@ -33,14 +33,20 @@ pub fn neuer(dort: &str, hier: &str) -> bool {
     !d.is_empty() && d > h
 }
 
+/// Is this file of a release the program for this system?
+fn passt(name: &str, system: &str, rechner: &str) -> bool {
+    match system {
+        "windows" => name.starts_with("Neurogram-Installer-") && name.ends_with(".exe"),
+        "macos" => name.starts_with("Neurogram-macos-"),
+        _ => name.starts_with(&format!("Neurogram-{system}-{rechner}.")),
+    }
+}
+
 /// Reads GitHub's answer: the version, and on Windows the installer with its checksum.
 fn auswerten(antwort: &Value, hier: &str) -> Value {
     let dort = antwort["tag_name"].as_str().unwrap_or("").trim_start_matches(['v', 'V']).to_string();
-    let installer = antwort["assets"].as_array().into_iter().flatten().find(|a| {
-        let n = a["name"].as_str().unwrap_or("");
-        cfg!(windows) && n.starts_with("Neurogram-Installer-") && n.ends_with(".exe")
-    });
-    let datei = installer.and_then(|a| {
+    let fuer_uns = antwort["assets"].as_array().into_iter().flatten().find(|a| passt(a["name"].as_str().unwrap_or(""), std::env::consts::OS, std::env::consts::ARCH));
+    let datei = fuer_uns.filter(|_| cfg!(windows)).and_then(|a| {
         let url = a["browser_download_url"].as_str().filter(|u| u.starts_with(DATEIEN))?;
         let summe = a["digest"].as_str()?.strip_prefix("sha256:").filter(|s| s.len() == 64 && s.chars().all(|c| c.is_ascii_hexdigit()))?;
         Some(json!({"name": a["name"], "url": url, "sha256": summe.to_lowercase(), "groesse": a["size"]}))
@@ -48,7 +54,8 @@ fn auswerten(antwort: &Value, hier: &str) -> Value {
     json!({
         "hier": hier,
         "dort": dort,
-        "neu": neuer(&dort, hier),
+        // the files for a system can follow later: until then there is nothing to offer here
+        "neu": fuer_uns.is_some() && neuer(&dort, hier),
         "datei": datei,
         "zeit": chrono::Local::now().format("%Y-%m-%d %H:%M").to_string(),
     })
@@ -188,6 +195,7 @@ mod tests {
         let antwort = json!({"tag_name": "v9.0.0", "assets": [
             {"name": "ngr-linux-x86_64.tar.gz", "browser_download_url": format!("{DATEIEN}v9.0.0/ngr-linux-x86_64.tar.gz"), "digest": format!("sha256:{summe}"), "size": 5},
             {"name": "Neurogram-Installer-9.0.0.exe", "browser_download_url": format!("{DATEIEN}v9.0.0/Neurogram-Installer-9.0.0.exe"), "digest": format!("sha256:{summe}"), "size": 7},
+            {"name": "Neurogram-linux-x86_64.deb"}, {"name": "Neurogram-linux-aarch64.deb"}, {"name": "Neurogram-macos-arm64.dmg"},
         ]});
         let s = auswerten(&antwort, "0.5.0");
         assert_eq!(s["neu"], true);
@@ -204,6 +212,19 @@ mod tests {
         let ohne = json!({"tag_name": "v9.0.0", "assets": [{"name": "Neurogram-Installer-9.0.0.exe", "browser_download_url": format!("{DATEIEN}v9.0.0/Neurogram-Installer-9.0.0.exe")}]});
         assert!(auswerten(&ohne, "0.5.0")["datei"].is_null());
         assert_eq!(auswerten(&antwort, "9.0.0")["neu"], false);
+        // a version without a file for this system is not offered yet
+        let noch_nicht = json!({"tag_name": "v9.0.0", "assets": [{"name": "Neurogram-Server-Setup.exe"}, {"name": "ngr-linux-x86_64.tar.gz"}, {"name": "ngr-macos-arm64.tar.gz"}]});
+        assert_eq!(auswerten(&noch_nicht, "0.5.0")["neu"], false);
+    }
+
+    #[test]
+    fn datei_fuers_system() {
+        let hat = |n: &str| [("windows", "x86_64"), ("linux", "x86_64"), ("linux", "aarch64"), ("macos", "aarch64")].map(|(s, r)| passt(n, s, r));
+        assert_eq!(hat("Neurogram-Installer-9.0.0.exe"), [true, false, false, false]);
+        assert_eq!(hat("Neurogram-linux-x86_64.rpm"), [false, true, false, false]);
+        assert_eq!(hat("Neurogram-linux-aarch64.deb"), [false, false, true, false]);
+        assert_eq!(hat("Neurogram-macos-arm64.dmg"), [false, false, false, true]);
+        assert_eq!(hat("Neurogram-Server-Setup.exe"), [false; 4]);
     }
 
     #[test]

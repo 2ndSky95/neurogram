@@ -73,6 +73,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Fixed
 
+- Windows: installing a new version over a running Neurogram left the old service in place, without saying so, whenever it or an assistant's tool was in use. The files are now replaced while they run.
+- Some small spacings in the windows were ignored in the installed program.
+- An update is only offered once the version has a file for your system. The files for the Mac can come a little later than the others.
 - **"Service does not start" in the Claude desktop app on Windows, although it was running.** Windows keeps new files of everything the Claude app starts in a private copy. A service started from there left its address file in that copy, and after a restart the old copy hid the real one. The service now always starts outside the app, and an outdated copy is removed by itself. If the service runs but refuses the connection, the message says so.
 - **The service stayed off after it was restarted twice within three minutes**, for example by changing two settings one after the other. The tools reported "service does not start" until the three minutes were over.
 - **Learning reported "Claude Code is not signed in" although it was.** A service started from inside the Claude app inherited the app's own short-lived sign-in and used it for learning. It now uses only the sign-in of Claude Code on this computer.
