@@ -79,3 +79,27 @@ jobs:
         with:
           name: windows-test
           path: bilder
+  klick:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          LAUF="$(gh api "repos/$GH_REPO/actions/artifacts?name=testversion-windows&per_page=100" --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$GITHUB_REF_NAME\")][0].workflow_run.id // empty")"
+          gh run download "$LAUF" --name testversion-windows --dir test
+          gh release download --pattern 'Neurogram-Installer-*.exe' --dir alt
+      - shell: powershell
+        run: ./werkzeug/windows-ende-test.ps1 test/Neurogram-Testversion.exe (Get-Item alt/*.exe).FullName bilder
+      - if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($d in Get-ChildItem bilder/*.png -ErrorAction SilentlyContinue) {
+            $b = [Drawing.Image]::FromFile($d.FullName); $m = New-Object IO.MemoryStream
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "BILD $($d.BaseName) " + [Convert]::ToBase64String($m.ToArray()); $b.Dispose()
+          }

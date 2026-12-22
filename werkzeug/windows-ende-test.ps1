@@ -58,10 +58,16 @@ function Schreib([string]$p, [string]$t) { New-Item -ItemType Directory -Force (
 function Druck([int]$id, [string]$was, [int]$sek = 90) {
     $d = Warten { [F]::Dialoge() | Where-Object { [F]::Knopf($_, $id) -ne [IntPtr]::Zero } | Select-Object -First 1 } "Kein Knopf für: $was" $sek
     Start-Sleep -Milliseconds 500; Bild $was
-    [F]::PostMessage([F]::Knopf($d, $id), 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+    # WM_COMMAND as if the button had been pressed: a simulated click is lost when the window is not in front
+    [F]::PostMessage($d, 0x111, [IntPtr]$id, [F]::Knopf($d, $id)) | Out-Null
     Start-Sleep -Milliseconds 700
 }
 function Feld([string]$text) { Warten { foreach ($d in [F]::Dialoge()) { [F]::Kinder($d) | Where-Object { [F]::Text($_) -like $text } | Select-Object -First 1 } } "Nicht zu sehen: $text" 30 }
+# ticks a box or picks a choice
+function Haken([string]$text) {
+    $h = Feld $text
+    Warten { [F]::SendMessage($h, 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null; [F]::SendMessage($h, 0xF0, [IntPtr]::Zero, [IntPtr]::Zero) -eq [IntPtr]1 } "Lässt sich nicht wählen: $text" 10 | Out-Null
+}
 function Still([string]$datei) { $p = Start-Process $datei '/S' -PassThru -Wait; if ($p.ExitCode) { Fort "$datei endet mit $($p.ExitCode)" } }
 # answers all pages up to the end of an installation
 function Durch([System.Diagnostics.Process]$p, [string]$was) {
@@ -122,7 +128,7 @@ Gut 'Beenden: nichts läuft mehr, erst das Öffnen startet es wieder'
 '== Neu installieren und dabei „Deinstallieren“ wählen, dann doch alles behalten'
 $p = Start-Process $Neu -PassThru
 Druck 1 'neu-willkommen'
-[F]::SendMessage((Feld 'Deinstalliere Neurogram*'), 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+Haken 'Deinstalliere Neurogram*'
 Druck 1 'neu-wahl'; Druck 1 'neu-deinstallieren'; Druck 6 'neu-gleich-wieder'
 Durch $p 'neu'
 if (-not (Eingetragen)) { Fort 'Einträge sind beim Neuinstallieren verloren gegangen' }
@@ -133,7 +139,7 @@ Gut 'Neu installieren behält alles'
 '== Deinstallieren, während eine KI offen ist; das Wissen soll bleiben'
 $ki = New-Object Diagnostics.Process; $ki.StartInfo = New-Object Diagnostics.ProcessStartInfo $ngr, 'mcp'; $ki.StartInfo.UseShellExecute = $false; $ki.StartInfo.RedirectStandardInput = $true; $ki.Start() | Out-Null
 Start-Process "$prog\uninstall.exe"
-[F]::SendMessage((Feld 'Auch mein gelerntes Wissen*'), 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+Haken 'Auch mein gelerntes Wissen*'
 Druck 1 'weg-frage'; Druck 7 'weg-wirklich'
 Druck 1 'weg-fertig'
 Warten { -not (Test-Path $prog) } 'Der Programmordner bleibt' 30 | Out-Null
@@ -147,7 +153,7 @@ if ((Lies "$daten\einstellungen.json") -notmatch '"eingerichtet":\s*false') { Fo
 Einrichten
 Start-Process $app '--hintergrund'; Warten { Antwortet } 'Es läuft nicht' | Out-Null
 Start-Process "$prog\uninstall.exe"
-[F]::SendMessage((Feld 'Auch mein gelerntes Wissen*'), 0xF5, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+Haken 'Auch mein gelerntes Wissen*'
 Druck 1 'ganz-frage'; Druck 6 'ganz-wirklich'; Druck 1 'ganz-fertig'
 Warten { -not (Test-Path $prog) } 'Der Programmordner bleibt' 30 | Out-Null
 Urzustand 'Ohne Wissen'
