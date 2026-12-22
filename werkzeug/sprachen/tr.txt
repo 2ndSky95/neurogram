@@ -1,4 +1,3 @@
-# Türkçe
 1	bugün
 2	dün
 3	Son 12 ay
@@ -461,7 +460,6 @@
 468	“{0}” devralındı
 469	İçinde tokenizer.json ve bir ONNX ağı olan klasör; Hugging Face’ten geldiği haliyle de olur.
 470	Model klasörü
-471	Tüm sayfalarda ince ayar için ek değerler gösterir. Varsayılan değerler çoğu kişiye uyar.
 472	Claude Code bu bilgisayarda bulunamadı. Ayarlar, kurulur kurulmaz geçerli olur.
 473	Claude Code ile bağla
 483	Kapalı
@@ -558,7 +556,6 @@
 574	Hoş geldin
 577	Senin bilgin
 578	Notlar, eski sohbetler
-586	Bilgi
 590	Arama modeli
 596	Öğrenme
 599	Genel bakış
@@ -594,7 +591,6 @@
 637	Genel bakış
 638	Kaynaklar
 639	Arama
-640	Program
 641	Canlı arka plan
 642	Genel
 643	Arama anlamı kavrasın diye her bölümü bir kez sayılara çevirir. Yalnızca seçtiğin şey indirilir; değiştirince bir kez yeniden hesaplanır.
@@ -1007,6 +1003,7 @@
 1057	bilgi dosyasında
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
+1060	Gelişmiş
 2001	Yedeklemem ne zaman çalışıyor?
 2002	Bilgisayar
 2003	Yedekleme: her gün saat 3’te harici diske.

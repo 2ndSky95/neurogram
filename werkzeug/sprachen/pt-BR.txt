@@ -1,4 +1,3 @@
-# Português (Brasil). Uma linha por texto: número, tabulação, tradução. Veja werkzeug/sprache.mjs.
 1	hoje
 2	ontem
 3	Os últimos 12 meses
@@ -461,7 +460,6 @@
 468	“{0}” incorporado
 469	Pasta com tokenizer.json e uma rede ONNX, também do jeito que vem do Hugging Face.
 470	Pasta de modelos
-471	Mostra em todas as páginas valores extras para ajuste fino. Os valores padrão servem para a maioria.
 472	O Claude Code não foi encontrado neste PC. As configurações valem assim que ele for instalado.
 473	Conectar ao Claude Code
 483	Desligado
@@ -558,7 +556,6 @@
 574	Boas-vindas
 577	Seu conhecimento
 578	Notas, chats antigos
-586	Conhecimento
 590	Modelo de busca
 596	Aprendizado
 599	Resumo
@@ -594,7 +591,6 @@
 637	Visão geral
 638	Fontes
 639	Busca
-640	Programa
 641	Fundo animado
 642	Geral
 643	Converte cada seção em números uma vez, para que a busca entenda o sentido. Só é baixado o que você escolher; ao trocar, tudo é convertido de novo uma vez.
@@ -1007,6 +1003,7 @@
 1057	no arquivo de conhecimento
 1058	Expandir a barra lateral: mostrar os nomes das páginas
 1059	Recolher a barra lateral: mostrar só os ícones
+1060	Avançado
 2001	Quando roda o meu backup?
 2002	Computador
 2003	Backup: todos os dias às 3h no HD externo.

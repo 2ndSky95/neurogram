@@ -1,4 +1,3 @@
-# Bahasa Indonesia
 1	hari ini
 2	kemarin
 3	12 bulan terakhir
@@ -461,7 +460,6 @@
 468	“{0}” diambil alih
 469	Folder berisi tokenizer.json dan jaringan ONNX, juga dalam bentuk aslinya dari Hugging Face.
 470	Folder model
-471	Menampilkan nilai tambahan untuk penyetelan halus di semua halaman. Nilai bawaan cocok untuk kebanyakan orang.
 472	Claude Code tidak ditemukan di PC ini. Pengaturan berlaku begitu ia terpasang.
 473	Hubungkan dengan Claude Code
 483	Mati
@@ -558,7 +556,6 @@
 574	Selamat datang
 577	Pengetahuanmu
 578	Catatan, obrolan lama
-586	Pengetahuan
 590	Model pencarian
 596	Pembelajaran
 599	Gambaran umum
@@ -594,7 +591,6 @@
 637	Ringkasan
 638	Sumber
 639	Pencarian
-640	Program
 641	Latar hidup
 642	Umum
 643	Mengubah setiap bagian menjadi angka satu kali agar pencarian memahami makna. Hanya yang kamu pilih yang diunduh; saat berganti, semuanya dihitung ulang satu kali.
@@ -1007,6 +1003,7 @@
 1057	di berkas pengetahuan
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
+1060	Lanjutan
 2001	Kapan cadanganku berjalan?
 2002	Komputer
 2003	Cadangan: setiap hari pukul 3 ke disk eksternal.

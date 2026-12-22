@@ -1,4 +1,3 @@
-# Svenska
 1	i dag
 2	i går
 3	De senaste 12 månaderna
@@ -461,7 +460,6 @@
 468	”{0}” övertagen
 469	Mapp med tokenizer.json och ett ONNX-nät, även så som den kommer från Hugging Face.
 470	Modellmapp
-471	Visar extra värden för finjustering på alla sidor. Standardvärdena passar de flesta.
 472	Claude Code hittades inte på den här datorn. Inställningarna gäller så snart det är installerat.
 473	Anslut till Claude Code
 483	Av
@@ -558,7 +556,6 @@
 574	Välkommen
 577	Din kunskap
 578	Anteckningar, gamla chattar
-586	Kunskap
 590	Sökmodell
 596	Inlärning
 599	Överblick
@@ -594,7 +591,6 @@
 637	Översikt
 638	Källor
 639	Sökning
-640	Program
 641	Livebakgrund
 642	Allmänt
 643	Räknar om varje avsnitt till tal en gång, så att sökningen förstår innebörd. Bara det du väljer laddas ned; vid byte räknas allt om en gång.
@@ -1007,6 +1003,7 @@
 1057	i kunskapsfilen
 1058	Fäll ut sidofältet: visa sidornas namn
 1059	Fäll in sidofältet: visa bara symboler
+1060	Avancerat
 2001	När körs min säkerhetskopia?
 2002	Dator
 2003	Säkerhetskopia: varje dag klockan 3 till den externa disken.

@@ -1,4 +1,3 @@
-# Norsk bokmål
 1	i dag
 2	i går
 3	De siste 12 månedene
@@ -461,7 +460,6 @@
 468	«{0}» overtatt
 469	Mappe med tokenizer.json og et ONNX-nett, også slik den kommer fra Hugging Face.
 470	Modellmappe
-471	Viser ekstra verdier for finjustering på alle sider. Standardverdiene passer for de fleste.
 472	Claude Code ble ikke funnet på denne PC-en. Innstillingene gjelder så snart det er installert.
 473	Koble til Claude Code
 483	Av
@@ -558,7 +556,6 @@
 574	Velkommen
 577	Din kunnskap
 578	Notater, gamle chatter
-586	Kunnskap
 590	Søkemodell
 596	Læring
 599	Overblikk
@@ -594,7 +591,6 @@
 637	Oversikt
 638	Kilder
 639	Søk
-640	Program
 641	Live-bakgrunn
 642	Generelt
 643	Regner om hvert avsnitt til tall én gang, slik at søket forstår betydning. Bare det du velger, lastes ned; ved bytte regnes alt om én gang.
@@ -1007,6 +1003,7 @@
 1057	i kunnskapsfilen
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
+1060	Avansert
 2001	Når kjører sikkerhetskopien min?
 2002	Datamaskin
 2003	Sikkerhetskopi: hver dag klokken 3 til den eksterne disken.

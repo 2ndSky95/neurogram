@@ -1,4 +1,3 @@
-# Suomi
 1	tänään
 2	eilen
 3	Viimeiset 12 kuukautta
@@ -461,7 +460,6 @@
 468	”{0}” otettu käyttöön
 469	Kansio, jossa on tokenizer.json ja ONNX-verkko, myös sellaisenaan Hugging Facesta.
 470	Mallikansio
-471	Näyttää kaikilla sivuilla lisäarvoja hienosäätöön. Oletusarvot sopivat useimmille.
 472	Claude Codea ei löytynyt tältä tietokoneelta. Asetukset tulevat voimaan, kun se on asennettu.
 473	Yhdistä Claude Codeen
 483	Pois
@@ -558,7 +556,6 @@
 574	Tervetuloa
 577	Sinun tietosi
 578	Muistiinpanot, vanhat keskustelut
-586	Tieto
 590	Hakumalli
 596	Oppiminen
 599	Yleiskuva
@@ -594,7 +591,6 @@
 637	Yleiskatsaus
 638	Lähteet
 639	Haku
-640	Ohjelma
 641	Elävä tausta
 642	Yleiset
 643	Muuntaa jokaisen jakson kerran luvuiksi, jotta haku ymmärtää merkityksen. Ladataan vain se, minkä valitset; vaihdettaessa kaikki lasketaan kerran uudelleen.
@@ -1007,6 +1003,7 @@
 1057	tietotiedostossa
 1058	Laajenna sivupalkki: näytä sivujen nimet
 1059	Pienennä sivupalkki: näytä vain kuvakkeet
+1060	Lisäasetukset
 2001	Milloin varmuuskopiointini tehdään?
 2002	Tietokone
 2003	Varmuuskopiointi: joka päivä kello 3 ulkoiselle levylle.

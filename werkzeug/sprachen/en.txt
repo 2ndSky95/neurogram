@@ -1,4 +1,3 @@
-# English (US). One line per text: number, tab, translation. See werkzeug/sprache.mjs.
 1	today
 2	yesterday
 3	The last 12 months
@@ -461,7 +460,6 @@
 468	“{0}” taken over
 469	Folder with tokenizer.json and an ONNX network, also just as it comes from Hugging Face.
 470	Models folder
-471	Shows additional values for fine-tuning on all pages. The defaults fit most people.
 472	Claude Code was not found on this PC. The settings take effect as soon as it is installed.
 473	Connect with Claude Code
 483	Off
@@ -558,7 +556,6 @@
 574	Welcome
 577	Your knowledge
 578	Notes, old chats
-586	Knowledge
 590	Search model
 596	Learning
 599	Summary
@@ -594,7 +591,6 @@
 637	Overview
 638	Sources
 639	Search
-640	Program
 641	Live wallpaper
 642	General
 643	Converts every section into numbers once so that the search understands meaning. Only what you choose is downloaded; when you switch, everything is converted once again.
@@ -1007,6 +1003,7 @@
 1057	in the knowledge file
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
+1060	Advanced
 2001	When does my backup run?
 2002	Computer
 2003	Backup: every day at 3 am to the external drive.

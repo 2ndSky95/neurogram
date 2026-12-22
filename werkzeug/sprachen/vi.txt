@@ -1,4 +1,3 @@
-# Tiếng Việt
 1	hôm nay
 2	hôm qua
 3	12 tháng gần đây
@@ -461,7 +460,6 @@
 468	Đã tiếp nhận “{0}”
 469	Một thư mục có tokenizer.json và một mạng ONNX, kể cả đúng như khi lấy từ Hugging Face.
 470	Thư mục mô hình
-471	Hiện thêm các giá trị để tinh chỉnh trên mọi trang. Giá trị mặc định phù hợp với hầu hết mọi người.
 472	Không tìm thấy Claude Code trên máy này. Các cài đặt sẽ có hiệu lực ngay khi nó được cài.
 473	Kết nối với Claude Code
 483	Tắt
@@ -558,7 +556,6 @@
 574	Chào mừng
 577	Tri thức của bạn
 578	Ghi chú, trò chuyện cũ
-586	Tri thức
 590	Mô hình tìm kiếm
 596	Học
 599	Tổng quát
@@ -594,7 +591,6 @@
 637	Tổng quan
 638	Nguồn
 639	Tìm kiếm
-640	Chương trình
 641	Nền động
 642	Chung
 643	Chuyển mỗi đoạn thành con số một lần để tìm kiếm hiểu được nghĩa. Chỉ tải những gì bạn chọn; khi đổi sẽ tính lại một lần.
@@ -1007,6 +1003,7 @@
 1057	trong tệp tri thức
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
+1060	Nâng cao
 2001	Bản sao lưu của tôi chạy khi nào?
 2002	Máy tính
 2003	Sao lưu: mỗi ngày lúc 3 giờ sáng vào ổ cứng ngoài.

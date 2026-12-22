@@ -1,4 +1,3 @@
-# Français. Une ligne par texte : numéro, tabulation, traduction. Voir werkzeug/sprache.mjs.
 1	aujourd’hui
 2	hier
 3	Les 12 derniers mois
@@ -461,7 +460,6 @@
 468	« {0} » repris
 469	Dossier avec tokenizer.json et un réseau ONNX, aussi tel qu’il vient de Hugging Face.
 470	Dossier des modèles
-471	Affiche sur toutes les pages des valeurs supplémentaires pour le réglage fin. Les valeurs par défaut conviennent à la plupart.
 472	Claude Code est introuvable sur ce PC. Les réglages s’appliqueront dès qu’il sera installé.
 473	Connecter à Claude Code
 483	Désactivé
@@ -558,7 +556,6 @@
 574	Bienvenue
 577	Tes connaissances
 578	Notes, anciens chats
-586	Connaissances
 590	Modèle de recherche
 596	Apprentissage
 599	Récapitulatif
@@ -594,7 +591,6 @@
 637	Vue d’ensemble
 638	Sources
 639	Recherche
-640	Programme
 641	Fond animé
 642	Général
 643	Convertit chaque section en nombres, une seule fois, pour que la recherche comprenne le sens. Seul ce que tu choisis est téléchargé ; en cas de changement, tout est reconverti une fois.
@@ -1007,6 +1003,7 @@
 1057	dans le fichier de connaissances
 1058	Déplier le volet : afficher les noms des pages
 1059	Replier le volet : afficher seulement les icônes
+1060	Avancé
 2001	Quand se fait ma sauvegarde ?
 2002	Ordinateur
 2003	Sauvegarde : tous les jours à 3 h sur le disque externe.

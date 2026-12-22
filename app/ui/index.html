@@ -43,7 +43,19 @@
   .mliste.unter.aus { opacity:.5; }
   .mz[hidden] { display:none; }
   /* fine values */
-  .profi { display:flex; gap:8px; align-items:center; font-size:12px; color:var(--dim); cursor:pointer; white-space:nowrap; }
+  /* the fold "Advanced": one quiet line that names what is inside */
+  .mehr > summary { display:flex; gap:8px; align-items:center; padding:9px 12px; border:1px dashed var(--bd2); border-radius:8px; color:var(--dim); font-size:12px; cursor:pointer; list-style:none; min-width:0; }
+  .mehr > summary::-webkit-details-marker { display:none; }
+  .mehr > summary b { color:var(--tx); font-weight:500; flex:none; }
+  .mehr > summary .ellipse { color:var(--faint); min-width:0; }
+  .mehr > summary .ico { width:12px; height:12px; flex:none; transition:transform .15s; }
+  .mehr[open] > summary .ico { transform:rotate(90deg); }
+  [dir=rtl] .mehr:not([open]) > summary .ico { transform:scaleX(-1); }
+  @media (hover:hover) { .mehr > summary:hover { border-color:var(--acc-50); } }
+  .mehrinhalt { display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+  .mehrknopf { text-transform:none; letter-spacing:0; font-weight:400; }
+  .mehrknopf .ico { width:11px; height:11px; transition:transform .15s; }
+  .mehrknopf.an .ico { transform:rotate(90deg); }
   .zwischen { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:6px 2px 0; }
   .regler.kurz input { width:120px; }
   .regler.kurz output { width:112px; color:var(--tx); }
@@ -128,18 +140,18 @@
   .kompakt { columns:1; column-gap:8px; }
   .kompakt > * { break-inside:avoid; margin:0 0 8px; }
   .kompakt .opt { padding:10px 12px; gap:12px; }
-  /* side bar: groups fold, one at a time when the window is low; a narrow rail when it is slim */
+  /* side bar: the group "Advanced" folds; a narrow rail when the window is slim */
   .leiste { flex:none; min-height:0; transition:width .15s; }
-  .leiste nav { min-height:0; overflow-y:auto; scrollbar-width:none; }
-  .leiste nav::-webkit-scrollbar { display:none; }
+  .leiste .platz { flex:none; padding:8px 12px; border-top:1px solid var(--bd); }
+  .leiste .platz:empty { display:none; }
+  .leiste nav { min-height:0; overflow-y:auto; scrollbar-width:thin; }
   .ngr { display:flex; flex-direction:column; gap:2px; }
   .leiste nav button.gruppe { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:9px 10px 3px; gap:6px; background:none; }
-  .leiste nav button.gruppe .ico { width:11px; height:11px; margin-inline-start:auto; transform:rotate(90deg); transition:transform .15s; opacity:0; }
-  .leiste nav.eng button.gruppe .ico, .ngr.zu button.gruppe .ico { opacity:1; }
+  .leiste nav button.gruppe .ico { width:11px; height:11px; margin-inline-start:auto; transform:rotate(90deg); transition:transform .15s; }
   .ngr.zu button.gruppe .ico { transform:none; }
   [dir=rtl] .ngr.zu button.gruppe .ico { transform:scaleX(-1); }
   .ngr.zu > button[data-b]:not(.an) { display:none; }
-  @media (hover:hover) { .leiste nav button.gruppe:hover { background:none; color:var(--dim); } .leiste nav button.gruppe:hover .ico { opacity:1; } }
+  @media (hover:hover) { .leiste nav button.gruppe:hover { background:none; color:var(--dim); } }
   .leiste nav button span:first-of-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .marke > span { flex:1; }
   .marke .icoknopf { width:28px; height:28px; border-color:var(--bd); color:var(--dim); background:var(--card); }
@@ -251,6 +263,7 @@
   #b-uebersicht .bild .saeulen { flex:1; height:auto; min-height:30px; }
   #b-uebersicht .stapel { min-height:0; }
   #b-uebersicht .zwei { min-height:0; }
+  #b-uebersicht .zwei.eine { grid-template-columns:minmax(0, 1fr); }
   #b-uebersicht .zwei.weg { visibility:hidden; }
   #b-uebersicht .zwei .karte { display:flex; flex-direction:column; min-height:0; min-width:0; overflow:hidden; }
   #b-uebersicht .zwei .liste { flex:1; min-height:0; display:flex; flex-direction:column; flex-wrap:wrap; align-content:flex-start; overflow:hidden; }
@@ -369,6 +382,8 @@
   <aside class="leiste">
     <div class="marke"><svg class="ico"><use href="#i-logo"/></svg><span>Neurogram</span><button class="icoknopf" id="nav-knopf"><svg class="ico"><use href="#i-leiste"/></svg></button></div>
     <nav id="nav"></nav>
+    <!-- a place on every page for a small live display (graphics memory); takes no room while empty -->
+    <div class="platz" id="speicher-platz"></div>
     <div class="oeffner">
       <button id="o-reader"><svg class="ico"><use href="#i-book"/></svg><span>Reader öffnen</span></button>
       <button id="o-grafik"><svg class="ico"><use href="#i-graph"/></svg><span>Grafik öffnen</span></button>

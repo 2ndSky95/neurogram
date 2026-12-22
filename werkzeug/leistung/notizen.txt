@@ -1,0 +1,270 @@
+=== Technik/Heimserver.md
+# Heimserver
+## Hardware
+Der Heimserver ist ein gebrauchter Mini-PC mit sechs Kernen und 64 GB Arbeitsspeicher. Er steht im Abstellraum auf dem oberen Regalbrett, damit die Lüfter Luft bekommen. Im Leerlauf zieht er 19 Watt, unter Last etwa 65. Die Systemplatte ist eine NVMe mit 1 TB, dazu kommen zwei Festplatten mit je 8 TB im Spiegel. Gekauft wurde er im März 2025 für 340 Euro.
+## Dienste
+- Fotosammlung: LXC 114, Adresse 10.20.0.14
+- Dokumentenarchiv: LXC 117, Adresse 10.20.0.17
+- Musik: LXC 121, Adresse 10.20.0.21
+- Hausautomation: VM 130, Adresse 10.20.0.30
+Alle Dienste starten nach einem Stromausfall von selbst, die Hausautomation zuerst.
+## Wartung
+Aktualisiert wird am ersten Samstag im Monat, vorher immer ein Schnappschuss. Nach einem Kernel-Update braucht die VM einen Neustart, weil sonst der USB-Stick für Zigbee nicht erkannt wird. [[Datensicherung]]
+=== Technik/Datensicherung.md
+# Datensicherung
+## Ablauf
+Jede Nacht um 02:40 Uhr sichert der Heimserver alle Container auf die externe Platte. Danach geht eine verschlüsselte Kopie zu Tante Ilse, dort hängt ein Raspberry Pi mit einer 4-TB-Platte am Router. Die Übertragung dauert meist 25 Minuten, nach großen Foto-Importen auch mal drei Stunden.
+## Aufbewahrung
+Behalten werden sieben tägliche, vier wöchentliche und zwölf monatliche Stände. Ältere werden sonntags gelöscht. Der Schlüssel für die Kopie außer Haus liegt ausgedruckt im Ordner "Versicherungen", zweites Fach.
+## Probe
+Zweimal im Jahr wird eine Wiederherstellung geübt, zuletzt am 14.09.2026. Dabei fiel auf, dass die Datenbank des Dokumentenarchivs vorher angehalten werden muss, sonst ist die Kopie unbrauchbar. Das Skript macht das jetzt selbst. [[Heimserver]]
+=== Technik/Heimnetz.md
+# Heimnetz
+## Aufbau
+Der Router steht im Flur, dahinter ein Switch mit 16 Ports im Abstellraum. Es gibt drei getrennte Netze: 10.20.0.0 für eigene Geräte, 10.30.0.0 für Gäste und 10.40.0.0 für Kameras und Steckdosen. Geräte aus dem Kameranetz kommen nicht ins Internet.
+## Funk
+Zwei Zugangspunkte, einer im Flur und einer im Dachgeschoss. Der obere funkt auf Kanal 44, der untere auf Kanal 100. Vorher lagen beide auf demselben Kanal, da brachen Videoanrufe im Arbeitszimmer ständig ab.
+## Namensauflösung
+Werbung filtert ein kleiner Dienst auf 10.20.0.5. Fällt er aus, geht im ganzen Haus scheinbar "das Internet nicht". Dann im Router vorübergehend 9.9.9.9 eintragen.
+=== Technik/Drucker.md
+# Drucker
+## Einrichtung
+Der Laserdrucker im Arbeitszimmer hat die feste Adresse 10.20.0.60. Unter Linux läuft er ohne Treiber über IPP, unter Windows muss der Universaltreiber PCL 6 genommen werden. Mit dem PostScript-Treiber kommen Umlaute als Kästchen heraus.
+## Verbrauch
+Toner ist der Typ TN-2420, er reicht für etwa 3.000 Seiten. Nachgekauft wird, sobald die Anzeige unter 15 Prozent fällt. Die Trommel hält länger und wurde bisher einmal getauscht, im Februar 2026.
+=== Technik/Hausautomation.md
+# Hausautomation
+## Regeln
+- Rollläden fahren bei Sonnenuntergang herunter, im Sommer aber nicht vor 21:30 Uhr.
+- Ist ein Fenster länger als zehn Minuten offen, regelt der Heizkörper im selben Raum herunter.
+- Wenn niemand zu Hause ist, gehen alle Lichter nach fünf Minuten aus.
+## Sensoren
+Die Temperaturfühler laufen mit Knopfzellen CR2450 und halten rund 18 Monate. Der Wassermelder unter der Spüle meldet sich mit einem Ton und schickt eine Nachricht aufs Handy. Er wurde nach dem Schaden vom November 2025 angeschafft.
+## Bekannte Macken
+Der Bewegungsmelder im Treppenhaus löst aus, wenn die Heizung anspringt, weil er zu nah am Rohr sitzt. Bis er umgehängt ist, ist seine Empfindlichkeit auf "niedrig" gestellt.
+=== Technik/Notebook.md
+# Notebook
+## Gerät
+Ein 14-Zoll-Notebook mit 32 GB Arbeitsspeicher, gekauft im Mai 2024. Die Garantie läuft bis 11.05.2027, die Rechnung liegt im Dokumentenarchiv unter "Elektronik 2024".
+## Einstellungen
+Der Akku wird nur bis 80 Prozent geladen. Für längere Reisen lässt sich das im Energiemenü für einen Tag aufheben. Der Ruhezustand ist ausgeschaltet, weil das Gerät danach das Funknetz nicht mehr findet; stattdessen wird es ganz heruntergefahren.
+=== Technik/Kamera Einfahrt.md
+# Kamera Einfahrt
+## Gerät
+Die Kamera über dem Garagentor filmt nur die eigene Einfahrt, der Gehweg ist in der Software geschwärzt. Sie wird über das Netzwerkkabel mit Strom versorgt.
+## Aufzeichnung
+Aufgenommen wird nur bei Bewegung. Die Clips bleiben 72 Stunden auf dem Heimserver und werden danach überschrieben. Nachts reagierte sie anfangs auf jede Motte, seitdem wird nur noch bei Menschen und Autos gemeldet.
+=== Haus/Heizung.md
+# Heizung
+## Anlage
+Gas-Brennwerttherme von 2017 im Keller, 20 kW, mit einem Warmwasserspeicher von 150 Litern. Der Anlagendruck soll zwischen 1,5 und 1,8 bar liegen. Sinkt er unter 1,2, geht die Therme auf Störung und zeigt F22.
+## Wartung
+Die Firma Brandl kommt einmal im Jahr, möglichst im September, bevor alle anrufen. Kosten zuletzt 189 Euro. Der Monteur bat darum, den Keller vorher auszuräumen, damit er an die Rückseite kommt.
+## Einstellungen
+Vorlauf 52 Grad bei minus zehn Grad draußen. Nachts wird auf 17 Grad abgesenkt, im Bad nur auf 19. Seit der Änderung der Heizkurve im Januar 2026 ist der Verbrauch um rund zwölf Prozent gefallen.
+=== Haus/Dach und Rinne.md
+# Dach und Rinne
+## Zustand
+Das Dach wurde 2009 neu gedeckt, die Ziegel sind in Ordnung. Am Übergang zum Schornstein ist die Bleischürze an einer Ecke hochgebogen, bei Westwind kommt dort etwas Wasser durch. Der Dachdecker Hollmann hat es im April 2026 provisorisch abgedichtet und rät, das bis Herbst 2027 richtig zu machen.
+## Pflege
+Die Regenrinne wird jeden November vom Laub befreit, am besten nach dem letzten Blätterfall der Birke. Die Leiter dafür leiht Nachbar Jürgen, sie muss mindestens sechs Meter lang sein.
+=== Haus/Küche.md
+# Küche
+## Geräte
+Die Spülmaschine zeigt E24, wenn der Ablaufschlauch geknickt ist. Meist reicht es, sie ein Stück vorzuziehen und den Schlauch zu richten. Der Kühlschrank ist auf 6 Grad gestellt, das Gefrierfach auf minus 18.
+## Arbeitsplatte
+Massive Eiche, geölt. Zweimal im Jahr mit Hartwachsöl nachbehandeln: dünn auftragen, 20 Minuten warten, abnehmen, über Nacht trocknen lassen. Lappen danach ausgebreitet im Freien trocknen, sie können sich selbst entzünden.
+## Maße
+Die Nische für den Kühlschrank ist 56,5 cm breit und 178 cm hoch. Geräte mit Schlepptür passen nicht, weil die Front fest verschraubt ist.
+=== Haus/Farben.md
+# Farben
+## Räume
+- Wohnzimmer: Innenfarbe "Leinen 04", matt, zwei Eimer zu zehn Litern
+- Schlafzimmer: "Salbei hell", matt
+- Flur: scheuerbeständig, Reinweiß, Klasse 1
+- Kinderzimmer: "Morgennebel", die Wand am Fenster in "Tiefsee"
+## Tipps
+Vor dem Streichen im Flur muss die alte Farbe mit Sperrgrund behandelt werden, dort schlägt ein alter Nikotinfleck durch. Reste stehen beschriftet im Keller, links neben der Therme. Das Wohnzimmer hat 62 Quadratmeter Wandfläche.
+=== Haus/Strom.md
+# Strom
+## Zähler und Vertrag
+Der Zähler hängt im Keller hinter der Tür. Der Vertrag beim Stadtwerk läuft bis 28.02.2027 und kostet 29,4 Cent je Kilowattstunde bei 11,90 Euro Grundgebühr. Kündigungsfrist ist ein Monat zum Ende.
+## Sicherungen
+Reihe eins sichert Küche und Bad, Reihe zwei die Wohnräume. Der Herd hängt an F7 bis F9. Fällt der Schutzschalter bei Regen, ist fast immer die Außensteckdose an der Terrasse feucht geworden.
+## Solar
+Acht Module auf der Garage, zusammen 3,4 Kilowatt. An sonnigen Tagen reicht das ab zehn Uhr für das ganze Haus.
+=== Haus/Versicherungen.md
+# Versicherungen
+## Übersicht
+- Wohngebäude: Alte Provinzial, 612 Euro im Jahr, mit Elementarschäden
+- Hausrat: 148 Euro, Fahrräder bis 3.000 Euro mitversichert
+- Haftpflicht: Familie, 71 Euro, Schlüsselverlust eingeschlossen
+## Schaden vom November 2025
+Der Zulauf der Spüle war undicht, der Schrankboden und das Parkett davor sind aufgequollen. Schadennummer 25-77310. Erstattet wurden 2.140 Euro, die Selbstbeteiligung betrug 150 Euro. Fotos vor dem Aufräumen zu machen hat sehr geholfen.
+=== Garten/Gemüsebeet.md
+# Gemüsebeet
+## Plan 2026
+Beet eins: Tomaten, Basilikum. Beet zwei: Zucchini und Mangold. Beet drei: Buschbohnen, danach Feldsalat. Kartoffeln kommen nicht mehr ins Beet, weil sie zwei Jahre hintereinander Krautfäule hatten.
+## Tomaten
+Die Sorte "Ochsenherz" trug am besten, "Harzfeuer" platzte nach jedem Regen. Ausgepflanzt wird erst nach dem 15. Mai. Gegossen wird morgens und nur an der Wurzel, zweimal pro Woche kräftig statt täglich wenig. Gedüngt wird alle 14 Tage mit Brennnesseljauche, eins zu zehn verdünnt.
+## Schnecken
+Schneckenkorn hilft nur, wenn es vor den ersten warmen Regentagen liegt. Besser wirkte der Kupferstreifen um das Hochbeet.
+=== Garten/Obstbäume.md
+# Obstbäume
+## Bestand
+Ein Apfelbaum "Boskoop", eine Birne "Conference" und eine Süßkirsche an der Grenze zu Familie Reuter. Die Kirsche wurde 2021 gepflanzt und trug 2026 zum ersten Mal richtig.
+## Schnitt
+Apfel und Birne werden Ende Februar geschnitten, die Kirsche direkt nach der Ernte im Sommer, weil sie sonst harzt. Schnittflächen über drei Zentimeter nicht verstreichen, nur glatt nachschneiden.
+=== Garten/Rasenmäher.md
+# Rasenmäher
+## Akkumäher
+Der Mäher nutzt zwei Akkus mit 36 Volt, eine Ladung reicht für etwa 300 Quadratmeter. Zum Überwintern die Akkus mit halber Ladung ins Haus holen, nicht in der Garage lassen.
+## Messer
+Das Messer wird jedes Frühjahr geschliffen. Die Schraube hat 17 Millimeter und wird mit 40 Newtonmeter angezogen. Vorher den Sicherheitsschlüssel abziehen.
+=== Auto/Kombi.md
+# Kombi
+## Daten
+Erstzulassung 08/2019, Diesel, 110 kW. Das Öl muss die Freigabe 507 00 haben, es passen 4,7 Liter hinein. Reifendruck beladen 2,9 bar hinten, sonst 2,4 rundum.
+## Werkstatt
+Die freie Werkstatt Yilmaz macht Inspektion und Bremsen. Letzte Inspektion bei 98.400 km im Juni 2026, die nächste ist bei 128.000 km fällig. Der Zahnriemen kommt erst bei 210.000 km dran. Der TÜV gilt bis 08/2027.
+## Macken
+Die Heckklappe schließt bei Frost nicht ganz, dann zeigt das Auto während der Fahrt eine offene Tür an. Etwas Silikonfett auf die Dichtung hilft für einen Winter.
+=== Auto/Winterreifen.md
+# Winterreifen
+## Lagerung
+Die Winterräder liegen beim Reifenhändler Kolb, Platz C-112, 45 Euro je Saison. Den Termin für den Wechsel schon im September ausmachen, im Oktober ist alles voll.
+## Zustand
+Größe 205/55 R16, gekauft im Herbst 2023. Restprofil bei der letzten Messung 5,8 Millimeter vorn und 6,4 hinten. Unter vier Millimetern werden sie ersetzt.
+=== Rad/Tourenrad.md
+# Tourenrad
+## Teile
+Kette mit elf Gängen, Kassette 11-42, hydraulische Scheibenbremsen. Beläge sind der Typ B05S. Die Kette wird bei 0,75 Prozent Längung getauscht, das war bisher alle 3.500 Kilometer.
+## Einstellungen
+Sattelhöhe 74,5 cm ab Mitte Tretlager. Vorn 3,2 bar, hinten 3,6 bar, mit Gepäck jeweils etwas mehr. Das Knacken beim Antreten kam nicht vom Tretlager, sondern von der Sattelstütze: ausbauen, reinigen, dünn fetten.
+=== Reisen/Norwegen 2025.md
+# Norwegen 2025
+## Route
+Mit der Fähre von Hirtshals nach Kristiansand, dann über Odda bis Geiranger und zurück durchs Landesinnere. 17 Tage, 3.150 Kilometer. Die Nachtfähre muss man vier Monate vorher buchen, sonst gibt es keine Kabine.
+## Unterkünfte
+Am besten war die Hütte am Eidfjord bei Familie Solheim, 95 Euro die Nacht, mit Boot. Der Platz in Geiranger war überlaufen und laut.
+## Lehren
+Maut wird über das Kennzeichen abgerechnet, vorher online anmelden spart Ärger. Mückenspray vor Ort kaufen, das deutsche wirkte nicht. Regenhosen für alle einpacken, nicht nur Jacken.
+=== Reisen/Packliste.md
+# Packliste
+## Immer
+Reiseapotheke, Ladegeräte, Steckdosenleiste, Kopien der Ausweise, Taschenlampe. Die Steckdosenleiste spart Adapter, weil dann einer für alles reicht.
+## Zelten
+Zelt, Unterlage, Hammer, Ersatzheringe, Kocher und zwei Kartuschen. Die Isomatte von Mara verliert Luft, das Flickzeug liegt im blauen Beutel. Schlafsäcke nach der Reise lüften und locker lagern, nicht im Packsack.
+=== Familie/Geburtstage.md
+# Geburtstage
+## Liste
+- Mara: 3. Juni, wünscht sich dieses Jahr einen Tuschkasten mit 24 Farben
+- Opa Heinz: 19. Oktober, trinkt gern Kräuterlikör, bitte keine Pralinen (Zucker)
+- Tante Ilse: 27. Januar, sammelt Postkarten mit Leuchttürmen
+- Jonas: 8. August, Größe 44, mag Brettspiele für zwei
+## Merken
+Opa Heinz hört am Telefon schlecht, lieber vormittags anrufen. Für Kindergeburtstage hat sich eine Schatzsuche im Garten bewährt, länger als drei Stunden sollte es nicht dauern.
+=== Familie/Schule Mara.md
+# Schule Mara
+## Kontakt
+Klassenlehrerin ist Frau Demir, Sprechzeit donnerstags um 13:15 Uhr nach Anmeldung. Krankmeldungen bis 7:45 Uhr über die App, ein Anruf reicht nicht.
+## Termine
+Schwimmen ist montags, dafür braucht sie Badekappe und ein Vorhängeschloss. Die Klassenfahrt geht vom 10. bis 14. Mai 2027 nach Juist, 285 Euro, die Anzahlung von 80 Euro ist überwiesen.
+=== Familie/Hund.md
+# Hund
+## Futter
+Bruno bekommt zweimal täglich 180 Gramm Trockenfutter mit Lamm. Huhn verträgt er nicht, davon kratzt er sich die Pfoten wund. Leckerlis zählen mit, beim Training also abends weniger.
+## Tierarzt
+Praxis Dr. Vogt, Termine am besten per E-Mail. Die nächste Impfung ist im März 2027 fällig. Gewicht zuletzt 23,6 Kilo, sie möchte ihn bei 22 sehen. Vor dem Krallenschneiden hilft ein langer Spaziergang.
+=== Projekte/Gartenhaus.md
+# Gartenhaus
+## Stand
+Das Fundament aus Punktfundamenten ist fertig, neun Stück, 80 cm tief. Im Frühjahr 2027 folgt der Rahmen aus Lärche. Das Bauamt verlangt für diese Größe keine Genehmigung, aber drei Meter Abstand zur Grenze.
+## Entscheidungen
+Das Dach wird ein Pultdach mit fünf Grad Neigung und Trapezblech, kein Gründach, weil die Statik sonst teurer wird. Strom kommt über ein Erdkabel mit fünf mal 2,5 Quadrat in 60 cm Tiefe, darüber Warnband.
+## Kosten
+Geplant sind 4.800 Euro, ausgegeben bisher 1.265 Euro für Beton, Hülsen und den Leihbagger.
+=== Projekte/Vereinsseite.md
+# Vereinsseite
+## Technik
+Die Seite des Rudervereins wird aus Markdown-Dateien erzeugt und liegt bei einem kleinen Anbieter in Freiburg. Veröffentlicht wird mit jedem Stand auf dem Hauptzweig, das dauert knapp zwei Minuten. Die Bilder werden vorher auf 1600 Pixel verkleinert.
+## Zuständig
+Texte liefert Karin, Fotos macht Osman. Das Impressum darf nur der Vorstand ändern. Die Domain wird jährlich im August verlängert und kostet 14 Euro.
+## Entscheidung gegen WordPress
+Im Februar 2026 abgestimmt: kein WordPress mehr, weil niemand die Erweiterungen pflegen wollte und die alte Seite zweimal gehackt wurde.
+=== Projekte/Wetterstation.md
+# Wetterstation
+## Aufbau
+Ein ESP32 mit Fühler für Temperatur, Feuchte und Luftdruck in einem weißen Gehäuse an der Nordseite des Schuppens. Er sendet alle fünf Minuten und schläft dazwischen, so hält der Akku etwa sieben Monate.
+## Probleme
+Im ersten Sommer zeigte sie bis zu vier Grad zu viel, weil das Gehäuse nachmittags Sonne abbekam. Seit dem doppelten Dach stimmt der Wert auf ein halbes Grad. Der Regenmesser verstopft durch Spinnweben, alle paar Wochen nachsehen.
+=== Arbeit/Regeln fürs Programmieren.md
+# Regeln fürs Programmieren
+## Stil
+Kleine Änderungen, eine Sache je Commit. Die Meldung sagt, warum etwas geändert wurde, nicht nur was. Kommentare auf Englisch, Namen auf Deutsch, so ist es im ganzen Projekt.
+## Prüfen
+Vor jedem Zusammenführen laufen alle Tests. Ein Test, der manchmal scheitert, wird sofort repariert oder mit Begründung entfernt, nie einfach wiederholt. Neue Abhängigkeiten nur nach Rücksprache.
+## Freigaben
+Veröffentlicht wird nie freitags. Eine Freigabe braucht zwei Leute, eine Person davon darf nicht am Code beteiligt gewesen sein.
+=== Arbeit/Lager-App.md
+# Lager-App
+## Überblick
+Die App zeigt den Bestand der drei Lager Nord, Hafen und Messe. Datenbank ist PostgreSQL 16, die Oberfläche ist mit Svelte gebaut. Etwa 40 Leute nutzen sie täglich, die meisten auf Handscannern.
+## Entscheidung Zwischenspeicher
+Redis wurde im Mai 2026 wieder ausgebaut. Die Abfragen sind mit einem passenden Index schnell genug, und zweimal standen veraltete Bestände auf den Scannern.
+## Störungen
+Wenn die Scanner nichts mehr buchen, ist meist das Zertifikat des Funknetzes abgelaufen. Es wird jährlich am 30. April erneuert, zuständig ist Priya aus der Netzwerkgruppe.
+=== Arbeit/Berichte.md
+# Berichte
+## Monatsbericht
+Er geht bis zum dritten Werktag an Frau Oster, immer als PDF und höchstens zwei Seiten. Zahlen zuerst, danach die Begründung. Diagramme ohne 3D-Effekte, das hat sie ausdrücklich gewünscht.
+## Quellen
+Die Umsätze kommen aus dem Export "VK_Monat", die Retouren aus der Lager-App. Vor dem Zusammenführen müssen Stornos herausgerechnet werden, sonst stehen sie doppelt darin.
+=== Arbeit/Besprechungen.md
+# Besprechungen
+## Regelmäßig
+- Montag 9:30 Uhr: Planung der Woche, höchstens 20 Minuten
+- Mittwoch 14:00 Uhr: Technikrunde, nur wenn Themen eingetragen sind
+- Freitag: keine Termine, der Tag ist für ruhiges Arbeiten gedacht
+## Vereinbarungen
+Wer einlädt, schreibt vorher zwei Sätze zum Ziel. Ohne Ziel darf man absagen. Protokolle stehen am selben Tag im gemeinsamen Ordner und nennen zu jeder Aufgabe genau eine Person.
+=== Kochen/Brot.md
+# Brot
+## Grundrezept
+500 Gramm Weizenmehl 1050, 350 Gramm Wasser, 100 Gramm Sauerteig, 11 Gramm Salz. Kneten, zwei Stunden bei Raumtemperatur dehnen und falten, dann über Nacht in den Kühlschrank.
+## Backen
+Im Gusstopf bei 250 Grad, 25 Minuten mit Deckel und 20 ohne. Der Topf muss mit aufheizen. Kerntemperatur am Ende 96 Grad. Wird die Kruste zu dunkel, die letzten zehn Minuten auf 220 zurückstellen.
+## Sauerteig
+Der Ansatz heißt Gustav und wird freitags gefüttert, eins zu fünf zu fünf. Eine getrocknete Reserve liegt in der Teedose.
+=== Kochen/Lieblingsessen.md
+# Lieblingsessen
+## Für viele Gäste
+Linsencurry für zehn: 1 Kilo rote Linsen, vier Dosen Kokosmilch, 200 Gramm Currypaste. Lässt sich am Vortag kochen und schmeckt dann besser. Jonas isst keine Nüsse, also den Cashew-Topping getrennt stellen.
+## Schnell
+Nudeln mit Zitrone und Ricotta, 15 Minuten. Mara mag es ohne Pfeffer. Ofengemüse mit Feta geht nebenbei, 200 Grad, 35 Minuten.
+=== Gesundheit/Laufen.md
+# Laufen
+## Plan
+Ziel ist der Halbmarathon am 18. April 2027 unter zwei Stunden. Dreimal pro Woche: dienstags Tempo, donnerstags locker, sonntags lang. Jede vierte Woche ein Drittel weniger.
+## Erfahrungen
+Schuhe nach 800 Kilometern tauschen, danach schmerzt das linke Knie. Die Einlagen aus dem Sanitätshaus Weber halfen nicht, kräftige Hüfte schon: zweimal je Woche Seitstütz. Gel erst ab 90 Minuten, die Sorte mit Koffein vertrage ich nicht.
+=== Finanzen/Steuer.md
+# Steuer
+## Unterlagen
+Die Erklärung für 2026 muss bis 31. Juli 2027 abgegeben sein. Belege sammelt das Dokumentenarchiv unter dem Etikett "Steuer". Fehlen darf nicht: Handwerkerrechnungen mit getrenntem Lohnanteil, Spenden, Fahrten zur Arbeit.
+## Arbeitszimmer
+Angesetzt wird die Tagespauschale von sechs Euro, höchstens 210 Tage. Ein Kalender mit den Tagen im Homeoffice liegt bei den Belegen. Im letzten Bescheid fehlte die Pauschale zuerst, der Einspruch hatte Erfolg.
+=== Finanzen/Abos.md
+# Abos
+## Laufend
+- Musik für die Familie: 17,99 Euro im Monat
+- Zeitung digital: 12,90 Euro, zum Quartal kündbar
+- Speicher in der Cloud: 2,99 Euro, wird nicht mehr gebraucht, sobald die Fotosammlung umgezogen ist
+## Gekündigt
+Das Fitnessstudio endet am 31.03.2027. Die Filmplattform wurde im Juli beendet, weil kaum jemand geschaut hat. Bestätigungen immer als PDF ablegen.
+=== Musik/Klavier.md
+# Klavier
+## Instrument
+Das Klavier wird jedes Jahr im Oktober gestimmt, von Herrn Lindqvist, 110 Euro. Luftfeuchte im Zimmer zwischen 45 und 60 Prozent halten, dafür steht im Winter ein Verdunster daneben.
+## Üben
+Zwanzig Minuten täglich bringen mehr als zwei Stunden am Sonntag. Derzeit: Schumanns "Von fremden Ländern", linke Hand einzeln, Tempo 72. Danach folgt eine leichte Nocturne.

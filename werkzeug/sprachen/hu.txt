@@ -1,4 +1,3 @@
-# Magyar
 1	ma
 2	tegnap
 3	Elmúlt 12 hónap
@@ -461,7 +460,6 @@
 468	„{0}” átvéve
 469	Mappa tokenizer.json fájllal és egy ONNX-hálóval, úgy is, ahogy a Hugging Face-ről jön.
 470	Modellmappa
-471	Minden oldalon további értékeket mutat a finomhangoláshoz. Az alapértékek a legtöbbeknek megfelelnek.
 472	A Claude Code nem található ezen a PC-n. A beállítások akkor lépnek életbe, amint telepítve van.
 473	Összekapcsolás a Claude Code-dal
 483	Ki
@@ -558,7 +556,6 @@
 574	Üdvözlünk
 577	A te tudásod
 578	Jegyzetek, régi csevegések
-586	Tudás
 590	Keresőmodell
 596	Tanulás
 599	Áttekintés
@@ -594,7 +591,6 @@
 637	Áttekintés
 638	Források
 639	Keresés
-640	Program
 641	Élő háttér
 642	Általános
 643	Minden szakaszt egyszer számokká alakít, hogy a keresés értse a jelentést. Csak az töltődik le, amit kiválasztasz; váltáskor egyszer újraszámolódik.
@@ -1007,6 +1003,7 @@
 1057	a tudásfájlban
 1058	Oldalsáv kibontása: az oldalak nevének mutatása
 1059	Oldalsáv összecsukása: csak az ikonok mutatása
+1060	Speciális
 2001	Mikor fut a biztonsági mentésem?
 2002	Számítógép
 2003	Biztonsági mentés: minden nap 3 órakor a külső lemezre.

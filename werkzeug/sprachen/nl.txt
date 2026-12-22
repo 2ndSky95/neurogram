@@ -1,4 +1,3 @@
-# Nederlands
 1	vandaag
 2	gisteren
 3	De laatste 12 maanden
@@ -461,7 +460,6 @@
 468	‘{0}’ overgenomen
 469	Map met tokenizer.json en een ONNX-netwerk, ook zoals hij van Hugging Face komt.
 470	Modellenmap
-471	Toont op alle pagina’s extra waarden om fijn af te stellen. De standaardwaarden passen voor de meesten.
 472	Claude Code is op deze pc niet gevonden. De instellingen werken zodra het geïnstalleerd is.
 473	Met Claude Code verbinden
 483	Uit
@@ -558,7 +556,6 @@
 574	Welkom
 577	Jouw kennis
 578	Notities, oude chats
-586	Kennis
 590	Zoekmodel
 596	Leren
 599	Overzicht
@@ -594,7 +591,6 @@
 637	Overzicht
 638	Bronnen
 639	Zoeken
-640	Programma
 641	Live-achtergrond
 642	Algemeen
 643	Rekent elk fragment één keer om in getallen, zodat het zoeken betekenis begrijpt. Gedownload wordt pas wat je kiest; bij een wissel wordt één keer opnieuw omgerekend.
@@ -1007,6 +1003,7 @@
 1057	in het kennisbestand
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
+1060	Geavanceerd
 2001	Wanneer loopt mijn back-up?
 2002	Computer
 2003	Back-up: elke dag om 3 uur naar de externe schijf.

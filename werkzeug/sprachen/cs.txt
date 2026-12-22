@@ -1,4 +1,3 @@
-# Čeština
 1	dnes
 2	včera
 3	Posledních 12 měsíců
@@ -461,7 +460,6 @@
 468	„{0}“ převzato
 469	Složka s tokenizer.json a sítí ONNX, i tak, jak přijde z Hugging Face.
 470	Složka modelů
-471	Ukáže na všech stránkách další hodnoty k doladění. Výchozí hodnoty většině vyhovují.
 472	Claude Code nebyl na tomto počítači nalezen. Nastavení začne platit, jakmile bude nainstalován.
 473	Připojit ke Claude Code
 483	Vyp.
@@ -558,7 +556,6 @@
 574	Vítej
 577	Tvoje znalosti
 578	Poznámky, staré chaty
-586	Znalosti
 590	Vyhledávací model
 596	Učení
 599	Přehled
@@ -594,7 +591,6 @@
 637	Přehled
 638	Zdroje
 639	Vyhledávání
-640	Program
 641	Živé pozadí
 642	Obecné
 643	Přepočítá každý úsek jednou na čísla, aby hledání rozumělo významu. Stáhne se jen to, co vybereš; při výměně se jednou přepočítá znovu.
@@ -1007,6 +1003,7 @@
 1057	v souboru znalostí
 1058	Rozbalit postranní panel: zobrazit názvy stránek
 1059	Sbalit postranní panel: zobrazit jen ikony
+1060	Pokročilé
 2001	Kdy běží moje záloha?
 2002	Počítač
 2003	Záloha: každý den ve 3 hodiny na externí disk.

@@ -1,4 +1,3 @@
-# Polski
 1	dzisiaj
 2	wczoraj
 3	Ostatnie 12 miesięcy
@@ -461,7 +460,6 @@
 468	Przejęto „{0}”
 469	Folder z tokenizer.json i siecią ONNX, także w takiej postaci, w jakiej przychodzi z Hugging Face.
 470	Folder modeli
-471	Pokazuje na wszystkich stronach dodatkowe wartości do dostrajania. Wartości domyślne pasują większości.
 472	Nie znaleziono Claude Code na tym komputerze. Ustawienia zadziałają, gdy zostanie zainstalowany.
 473	Połącz z Claude Code
 483	Wył.
@@ -558,7 +556,6 @@
 574	Witaj
 577	Twoja wiedza
 578	Notatki, stare czaty
-586	Wiedza
 590	Model wyszukiwania
 596	Nauka
 599	Przegląd
@@ -594,7 +591,6 @@
 637	Przegląd
 638	Źródła
 639	Wyszukiwanie
-640	Program
 641	Żywe tło
 642	Ogólne
 643	Przelicza każdy fragment raz na liczby, żeby wyszukiwanie rozumiało znaczenie. Pobierane jest dopiero to, co wybierzesz; przy zmianie wszystko przelicza się raz od nowa.
@@ -1007,6 +1003,7 @@
 1057	w pliku wiedzy
 1058	Rozwiń pasek boczny: pokaż nazwy stron
 1059	Zwiń pasek boczny: pokaż tylko ikony
+1060	Zaawansowane
 2001	Kiedy robi się moja kopia zapasowa?
 2002	Komputer
 2003	Kopia zapasowa: codziennie o 3:00 na dysk zewnętrzny.

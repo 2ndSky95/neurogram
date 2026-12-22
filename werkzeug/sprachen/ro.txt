@@ -1,4 +1,3 @@
-# Română
 1	azi
 2	ieri
 3	Ultimele 12 luni
@@ -461,7 +460,6 @@
 468	„{0}” preluat
 469	Dosar cu tokenizer.json și o rețea ONNX, chiar și așa cum vine de la Hugging Face.
 470	Dosarul modelului
-471	Arată pe toate paginile valori suplimentare pentru reglaj fin. Valorile implicite se potrivesc celor mai mulți.
 472	Claude Code nu a fost găsit pe acest PC. Setările se aplică de îndată ce este instalat.
 473	Conectează cu Claude Code
 483	Oprit
@@ -558,7 +556,6 @@
 574	Bun venit
 577	Cunoștințele tale
 578	Notițe, conversații vechi
-586	Cunoștințe
 590	Model de căutare
 596	Învățare
 599	Privire de ansamblu
@@ -594,7 +591,6 @@
 637	Ansamblu
 638	Surse
 639	Căutare
-640	Program
 641	Fundal animat
 642	General
 643	Transformă o dată fiecare secțiune în numere, pentru ca și căutarea să înțeleagă sensul. Se descarcă doar ce alegi; la schimbare se recalculează o dată.
@@ -1007,6 +1003,7 @@
 1057	în fișierul de cunoștințe
 1058	Extinde bara laterală: arată numele paginilor
 1059	Restrânge bara laterală: arată doar pictogramele
+1060	Avansat
 2001	Când se face copia mea de rezervă?
 2002	Calculator
 2003	Copie de rezervă: în fiecare zi la ora 3 pe discul extern.

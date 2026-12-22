@@ -1,4 +1,3 @@
-# Italiano
 1	oggi
 2	ieri
 3	Gli ultimi 12 mesi
@@ -461,7 +460,6 @@
 468	«{0}» acquisito
 469	Cartella con tokenizer.json e una rete ONNX, anche così come arriva da Hugging Face.
 470	Cartella dei modelli
-471	Mostra in tutte le pagine valori aggiuntivi per la regolazione fine. I valori standard vanno bene per la maggior parte.
 472	Claude Code non è stato trovato su questo PC. Le impostazioni valgono appena è installato.
 473	Collega a Claude Code
 483	Spento
@@ -558,7 +556,6 @@
 574	Benvenuto
 577	La tua conoscenza
 578	Note, vecchie chat
-586	Conoscenza
 590	Modello di ricerca
 596	Apprendimento
 599	Panoramica
@@ -594,7 +591,6 @@
 637	Panoramica
 638	Fonti
 639	Ricerca
-640	Programma
 641	Sfondo animato
 642	Generale
 643	Converte ogni sezione una volta in numeri, perché la ricerca capisca il significato. Viene scaricato solo ciò che scegli; al cambio si ricalcola una volta.
@@ -1007,6 +1003,7 @@
 1057	nel file della conoscenza
 1058	Espandi la barra laterale: mostra i nomi delle pagine
 1059	Comprimi la barra laterale: mostra solo le icone
+1060	Avanzate
 2001	Quando parte il mio backup?
 2002	Computer
 2003	Backup: ogni giorno alle 3 sul disco esterno.

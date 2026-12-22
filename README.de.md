@@ -39,7 +39,7 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><b>400–750 Token</b><br><sub>pro Anfrage statt 7.000–45.000 beim Lesen ganzer Notizen</sub></td>
+    <td align="center" width="25%"><b>350–750 Token</b><br><sub>pro Suche statt 7.000–45.000 beim Lesen ganzer Notizen</sub></td>
     <td align="center" width="25%"><b>Unter 1 Sekunde</b><br><sub>bis die passenden Stellen bei der KI sind</sub></td>
     <td align="center" width="25%"><b>Ein Gedächtnis für alle</b><br><sub>Claude Code, Codex, Gemini CLI, Cursor und jedes Werkzeug mit MCP</sub></td>
     <td align="center" width="25%"><b>Lokal</b><br><sub>Ohne Server und Online-Modell verlässt nichts den Rechner</sub></td>
@@ -65,7 +65,7 @@ Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum
     <td width="50%" valign="top"><img src="docs/bilder/grafik.png" alt="Grafik"><br><b>Grafik</b><br><sub>Das Gedächtnis als Netz, im Fenster oder als Live-Hintergrund. Form, Kräfte und Farben sind einstellbar.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/bilder/finden.png" alt="Finden"><br><b>Finden</b><br><sub>Vier Stufen von Sparsam bis Maximal, jede mit ihrer Obergrenze an Token. Profi-Werte auf Wunsch.</sub></td>
+    <td valign="top"><img src="docs/bilder/finden.png" alt="Finden"><br><b>Finden</b><br><sub>Vier Stufen von Sparsam bis Maximal, jede mit ihrer Obergrenze an Token. Alles Feine liegt unter „Erweitert“.</sub></td>
     <td valign="top"><img src="docs/bilder/suchmodell.png" alt="Suchmodelle"><br><b>Suchmodelle</b><br><sub>Ein Katalog für schwache und starke Rechner. Neurogram zeigt, was zum eigenen Gerät passt.</sub></td>
   </tr>
   <tr>
@@ -129,7 +129,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
    und zeig ihn mir genau einmal. Er gehört der Verwaltung.
 5. Frag mich, welche Geräte oder Personen Zugang bekommen sollen, und lege je einen eigenen an:
    docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
-6. Nenne mir die Adresse für Einstellungen → Server (http://<IP>:47800) und weise mich
+6. Nenne mir die Adresse für Einstellungen → Erweitert → Server (http://<IP>:47800) und weise mich
    darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
 
@@ -139,9 +139,9 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 **Suchen und Einblenden**
 
-- **Automatisches Einblenden:** Ein Hook ergänzt jede Nachricht um die passenden Stellen (typisch 300–500 Token). Schwächere Treffer erscheinen nur als Titelzeile, in einer Sitzung kommt nichts doppelt.
+- **Automatisches Einblenden:** Ein Hook ergänzt jede Nachricht um die passenden Stellen (in der [Messung](#leistung) 75–190 Token). Schwächere Treffer erscheinen nur als Titelzeile, in einer Sitzung kommt nichts doppelt.
 - **Auch anders formulierte Fragen:** Passt eine Stelle dem Sinn nach, ohne dass die Suche sicher ist, nennt Neurogram sie als „vielleicht passend“: die beste mit kurzem Text, wenn sonst nichts sicher ist, weitere als Titelzeile. Das kostet nur wenige Token.
-- **Vier Stufen statt vieler Regler:** Sparsam, Ausgewogen, Gründlich, Maximal. Jede Stufe zeigt, wie viele Token sie höchstens kostet. Wer will, stellt jeden Wert einzeln ein (Profi-Werte).
+- **Vier Stufen statt vieler Regler:** Sparsam, Ausgewogen, Gründlich, Maximal. Jede Stufe zeigt, wie viele Token sie höchstens kostet. Wer will, stellt unter „Erweitert“ jeden Wert einzeln ein.
 - **Ausprobieren mit Bilanz:** Eine Probefrage zeigt, was die KI bekäme, wie viele Token das sind und wie viel die ganzen Notizen gekostet hätten.
 - **Hybride Suche:** Bedeutungssuche, Wortsuche (SQLite FTS5), Karteikarten ganzer Notizen, verlinkte Nachbarn und Nachsortieren kombiniert.
 - **Läuft durch:** Verliert die Grafikkarte die Modelle (Treiber-Update, Ruhezustand), lädt der Dienst sie selbst neu, notfalls auf dem Prozessor.
@@ -171,7 +171,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 
 | Fenster | Beschreibung |
 |---|---|
-| **Einstellungen** | Einrichtungs-Assistent und alle Optionen. Profi-Werte lassen sich ein- und ausblenden. |
+| **Einstellungen** | Einrichtungs-Assistent und alle Optionen. Vorn steht, was jeder braucht; der Rest liegt unter „Erweitert“. |
 | **Reader** | Eigenes Fenster mit eigenem Symbol: Ordnerbaum, Reiter, Schnellwahl, Suche mit Filtern, Gliederung, Rückverweise, Nachbarschaft als Netz, Grafik-Ansicht. Seitenleisten lassen sich ziehen und ausblenden. |
 | **Grafik** | Das Gedächtnis als Netz. Lesen, Hinzufügen und Löschen werden sichtbar. Formen (Wolke, Kreis, Weit, Gehirn), Kräfte und Farben sind einstellbar. |
 | **Live-Hintergrund** | Nur Windows: die Netzansicht als Desktop-Hintergrund, auch transparent und über mehrere Monitore. Zeigt keine Namen. |
@@ -213,7 +213,7 @@ Zum Nachsortieren der besten Treffer gibt es zwei Modelle: **BGE Reranker v2 M3*
 
 **Größere Modelle und Anbieter**
 
-Noch größere Modelle (Qwen3 Embedding 0.6B bis 8B, NVIDIA NV-Embed, E5-Mistral) laufen nicht direkt in Neurogram, sondern über eine Schnittstelle. Unter *Suchmodell → Schnittstelle* lässt sich jede OpenAI-kompatible Adresse eintragen:
+Noch größere Modelle (Qwen3 Embedding 0.6B bis 8B, NVIDIA NV-Embed, E5-Mistral) laufen nicht direkt in Neurogram, sondern über eine Schnittstelle. Unter *Suchmodell → Erweitert → Über eine Schnittstelle* lässt sich jede OpenAI-kompatible Adresse eintragen:
 
 | Anbieter | Ort | Hinweis |
 |---|---|---|
@@ -238,7 +238,7 @@ Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf 
 | Grok Build (Terminal) | ja | – | `~/.grok/config.toml` |
 | GitHub Copilot (Befehlszeile und Agenten in VS Code) | ja | – | `~/.copilot/mcp-config.json` |
 | OpenCode | ja | – | `~/.config/opencode/opencode.json` (neues und älteres Format) |
-| VS Code (eigene Datei), Windsurf / Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
+| VS Code (eigene Datei), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
 | Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr verbinden` |
 
 Ohne automatisches Einblenden schlägt die KI selbst nach (`erinnern`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
@@ -269,7 +269,7 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 | Suchmodelle (gemeinsam für alle Benutzer) | `%PROGRAMDATA%\Neurogram\modelle` |
 | Wissensdatei (pro Benutzer) | `%LOCALAPPDATA%\Neurogram\neurogram.ng` |
 | Claude-Code-Anbindung (Hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
-| Autostart | Windows-Anmeldung, Symbol im Infobereich |
+| Autostart (standardmäßig aus) | Windows-Anmeldung, Symbol im Infobereich |
 
 **Deinstallation:** über *Windows-Einstellungen → Apps*. Hooks, MCP-Einträge aller verbundenen Werkzeuge und Autostart werden entfernt, die Wissensdatei bleibt erhalten.
 
@@ -369,7 +369,7 @@ Wer etwas geschrieben hat, legt der Server anhand des Schlüssels fest, nicht di
 
 ### Programm verbinden
 
-Im Programm unter *Einstellungen → Server* zuerst *Meine Geräte* oder *Team* wählen, dann Adresse und Schlüssel eintragen und auf *Verbindung prüfen* klicken. Danach lässt sich einstellen, wie viele Treffer vom Server dazukommen und ob dort geschrieben wird.
+Im Programm unter *Einstellungen → Erweitert → Server* zuerst *Meine Geräte* oder *Team* wählen, dann Adresse und Schlüssel eintragen und auf *Verbindung prüfen* klicken. Danach lässt sich einstellen, wie viele Treffer vom Server dazukommen und ob dort geschrieben wird.
 
 ### https
 
@@ -387,7 +387,7 @@ Zu sichern ist der Datenordner (`/daten` im Container). Für eine saubere Kopie 
 
 ## Wissen in der Datenbank statt in Markdown
 
-Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Einstellungen → Quellen → Wo dein Wissen lebt* lässt sich das umdrehen. Ein Fenster erklärt vorher jeden Schritt.
+Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Einstellungen → Quellen → Erweitert* lässt sich das umdrehen. Ein Fenster erklärt vorher jeden Schritt.
 
 | | Notiz-Ordner (Standard) | Datenbank |
 |---|---|---|
@@ -421,9 +421,23 @@ ngr beenden                          Dienst und Fenster beenden
 
 ## Leistung
 
-Gemessen mit Version 0.2 auf Windows 11 mit RTX 2080 Ti und BGE-M3. Datenbestand: 156 Notizen und 1.833 Gespräche (etwa 95.600 Abschnitte, Wissensdatei etwa 720 MB).
+**Version 0.6.6 gegen 0.2, gleiche Testdaten.** Gemessen am 21.12.2026 unter Linux auf einem Prozessor mit 4 Kernen, mit BGE-M3 und Nachsortierer. Datenbestand: 156 erfundene Notizen und 1.833 erfundene Gespräche (96.032 Abschnitte).
 
-| Kennzahl | Wert |
+| Kennzahl | 0.2 | 0.6.6 |
+|---|---|---|
+| Token je Suche mit `erinnern` | im Mittel 300 (166–416) | im Mittel 521 (347–739) |
+| Treffer mit Text je Suche (Standard) | 3 | 5, dazu bis zu 3 kurze |
+| Genaue Antwort im gelieferten Text, 20 Fragen | 14 / 20 | 19 / 20 |
+| Dasselbe ohne Suchmodell (nur Wortsuche) | 13 / 20 | 14 / 20 |
+| Token je Nachricht beim automatischen Einblenden | im Mittel 123 (54–180) | im Mittel 126 (75–186) |
+| Eingeblendet bei passenden / unpassenden Nachrichten | 11 / 15, 0 / 6 | 12 / 15, 0 / 6 |
+| Antwortzeit je Suche (nur Prozessor) | 1,0 s | 0,94 s |
+
+Token sind Zeichen geteilt durch 4, wie im Programm. Wie viele es im Alltag sind, hängt von der Länge der eigenen Notizen ab. Nachmessen: `python3 werkzeug/leistung/messen.py <Pfad zu ngr> --modelle <Ordner> --gespraeche 1833`.
+
+**Ältere Messung mit 0.1 und 0.2.** Diese Werte stammen von Windows 11 mit RTX 2080 Ti und echten Daten (156 Notizen, 1.833 Gespräche, etwa 95.600 Abschnitte). Sie sind mit 0.6.6 nicht nachgemessen und mit der Tabelle oben nicht direkt vergleichbar.
+
+| Kennzahl | Wert (0.1 / 0.2) |
 |---|---|
 | Antwortzeit pro Anfrage (Grafikkarte) | 0,74–1,19 s, meist 0,85 s |
 | Antwortzeit pro Anfrage (nur Prozessor) | etwa 5,3 s |
@@ -432,12 +446,7 @@ Gemessen mit Version 0.2 auf Windows 11 mit RTX 2080 Ti und BGE-M3. Datenbestand
 | Einblenden nur bei Bedarf: passende / unpassende Nachrichten | 14 / 15 eingeblendet, 0 / 6 eingeblendet |
 | Erstes Einlesen mit allen Vektoren | etwa 19 min, einmalig |
 | Grafikspeicher | etwa 2,2 GB |
-
-| | Notizen lesen lassen | Neurogram |
-|---|---|---|
-| Token pro Anfrage | etwa 7.000–45.000 | etwa 400–750 |
-| Wartezeit | etwa 17–19 s | unter 1 s |
-| Ältere Gespräche | praktisch nicht erreichbar | vollständig durchsuchbar |
+| Notizen von der KI lesen lassen, zum Vergleich | etwa 7.000–45.000 Token, 17–19 s |
 
 ## Aus dem Quellcode bauen
 
@@ -469,7 +478,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 | `kern/` | Dienst, Suche, Einlesen, Server, Anbindung der KI-Werkzeuge (`ngr`) |
 | `app/` | Fenster (Tauri): Einstellungen, Reader, Grafik, Live-Hintergrund |
 | `setup-huelle/` | Oberfläche des Installers |
-| `werkzeug/` | Modell-Export, Server-Selbsttest, Bau-Helfer für Linux und macOS |
+| `werkzeug/` | Modell-Export, Server-Selbsttest, Leistungsmessung, Bau-Helfer für Linux und macOS |
 
 ## Datenschutz
 

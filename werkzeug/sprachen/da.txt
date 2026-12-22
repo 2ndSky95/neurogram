@@ -1,4 +1,3 @@
-# Dansk
 1	i dag
 2	i går
 3	De seneste 12 måneder
@@ -461,7 +460,6 @@
 468	„{0}“ overtaget
 469	Mappe med tokenizer.json og et ONNX-net, også sådan som den kommer fra Hugging Face.
 470	Modelmappe
-471	Viser ekstra værdier til finjustering på alle sider. Standardværdierne passer til de fleste.
 472	Claude Code blev ikke fundet på denne pc. Indstillingerne virker, så snart det er installeret.
 473	Forbind med Claude Code
 483	Fra
@@ -558,7 +556,6 @@
 574	Velkommen
 577	Din viden
 578	Noter, gamle chats
-586	Viden
 590	Søgemodel
 596	Læring
 599	Overblik
@@ -594,7 +591,6 @@
 637	Oversigt
 638	Kilder
 639	Søgning
-640	Program
 641	Live-baggrund
 642	Generelt
 643	Omregner hvert afsnit én gang til tal, så søgningen forstår betydning. Der hentes kun det, du vælger; ved et skift omregnes der én gang på ny.
@@ -1007,6 +1003,7 @@
 1057	i vidensfilen
 1058	Fold sidebjælken ud: vis sidernes navne
 1059	Fold sidebjælken sammen: vis kun symboler
+1060	Avanceret
 2001	Hvornår kører min sikkerhedskopi?
 2002	Computer
 2003	Sikkerhedskopi: hver dag kl. 3 til den eksterne harddisk.
