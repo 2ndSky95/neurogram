@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use anyhow::{Result, anyhow};
 use serde_json::{Value, json};
 
-use crate::pfade;
+use crate::{paket, pfade};
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -19,9 +19,40 @@ fn adresse() -> Result<(u16, String)> {
     Ok((v["port"].as_u64().unwrap_or(0) as u16, v["schluessel"].as_str().unwrap_or("").to_string()))
 }
 
+/// The service's answer to a wrong key.
+pub const ABGEWIESEN: &str = "nicht erlaubt";
+
 /// One request to this user's service.
 pub fn anfrage(pfad: &str, daten: &Value, zeit: Duration) -> Result<Value> {
-    let (port, schluessel) = adresse()?;
+    mit_heilung(|| senden(adresse()?, pfad, daten, zeit), |f| veraltet(f) && paket::verdeckung_loesen())
+}
+
+fn ist_abgewiesen(f: &anyhow::Error) -> bool {
+    f.to_string() == ABGEWIESEN
+}
+
+/// Does this failure say that dienst.json is out of date? The key was refused, or a private copy
+/// (see `paket`) names a port where nobody listens any more. A service that is only slow, or that
+/// answered with an error of its own, is no reason to touch the file.
+fn veraltet(f: &anyhow::Error) -> bool {
+    if ist_abgewiesen(f) {
+        return true;
+    }
+    f.downcast_ref::<ureq::Error>().is_some()
+        && paket::verdeckt()
+        && adresse().is_ok_and(|(port, _)| std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_secs(3)).is_err())
+}
+
+/// If an old copy was hiding the real file and could be taken away, the request is sent once
+/// more. It was refused or never arrived, so nothing runs twice.
+fn mit_heilung(senden: impl Fn() -> Result<Value>, heilen: impl Fn(&anyhow::Error) -> bool) -> Result<Value> {
+    match senden() {
+        Err(f) if heilen(&f) => senden(),
+        r => r,
+    }
+}
+
+fn senden((port, schluessel): (u16, String), pfad: &str, daten: &Value, zeit: Duration) -> Result<Value> {
     let agent: ureq::Agent = ureq::Agent::config_builder()
         .timeout_global(Some(zeit))
         .http_status_as_error(false)
@@ -42,9 +73,25 @@ pub fn laeuft() -> bool {
     anfrage("/status", &json!({}), Duration::from_secs(2)).is_ok()
 }
 
+/// The service runs but refuses the key this process reads: starting it again would not help.
+pub fn abgewiesen() -> bool {
+    anfrage("/status", &json!({}), Duration::from_secs(2)).is_err_and(|f| ist_abgewiesen(&f))
+}
+
+/// Marks a start under way, so that not every prompt starts the service once more while it loads.
+fn startsperre() -> PathBuf {
+    pfade::daten().join(".start")
+}
+
+/// The service is up. Without this a service that ends again within three minutes (new settings
+/// restart it) would not be started any more, and every tool reported that it does not start.
+pub fn start_fertig() {
+    let _ = std::fs::remove_file(startsperre());
+}
+
 /// Starts the service in the background (no window) without waiting.
 pub fn anstossen() {
-    let sperre = pfade::daten().join(".start");
+    let sperre = startsperre();
     if std::fs::metadata(&sperre)
         .and_then(|m| m.modified())
         .ok()
@@ -63,7 +110,8 @@ pub fn anstossen() {
         use std::os::windows::process::CommandExt;
         c.creation_flags(0x0800_0000 | 0x0000_0200); // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
     }
-    let _ = c.spawn();
+    // it outlives the session that starts it
+    let _ = crate::umgebung::ohne_sitzung(&mut c).spawn();
 }
 
 /// Starts the service if needed and waits until it answers.
@@ -71,13 +119,62 @@ pub fn sicher_starten(warten: Duration) -> bool {
     if laeuft() {
         return true;
     }
-    anstossen();
     let t = Instant::now();
     while t.elapsed() < warten {
+        // again each time: it does nothing while a start is under way
+        anstossen();
         std::thread::sleep(Duration::from_millis(500));
         if laeuft() {
             return true;
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use std::cell::Cell;
+
+    use super::*;
+
+    fn lauf(antworten: &[Result<i32, &str>], heilt: bool) -> (Result<Value>, usize, usize) {
+        let (n, h) = (Cell::new(0), Cell::new(0));
+        let r = mit_heilung(
+            || {
+                n.set(n.get() + 1);
+                antworten[n.get() - 1].map(|z| json!(z)).map_err(|f| anyhow!("{f}"))
+            },
+            |f| {
+                veraltet(f) && {
+                    h.set(h.get() + 1);
+                    heilt
+                }
+            },
+        );
+        (r, n.get(), h.get())
+    }
+
+    #[test]
+    fn veralteter_schluessel_wird_einmal_geheilt() {
+        let (r, n, h) = lauf(&[Err(ABGEWIESEN), Ok(1)], true);
+        assert_eq!((r.unwrap(), n, h), (json!(1), 2, 1));
+        // still refused afterwards: no endless loop
+        let (r, n, h) = lauf(&[Err(ABGEWIESEN), Err(ABGEWIESEN)], true);
+        assert!(ist_abgewiesen(&r.unwrap_err()));
+        assert_eq!((n, h), (2, 1));
+        // nothing was hiding the file
+        let (r, n, _) = lauf(&[Err(ABGEWIESEN)], false);
+        assert!(ist_abgewiesen(&r.unwrap_err()));
+        assert_eq!(n, 1);
+    }
+
+    #[test]
+    fn andere_fehler_loeschen_nichts() {
+        for a in [Ok(1), Err("Zeit abgelaufen"), Err("unbekannt")] {
+            let (_, n, h) = lauf(&[a], true);
+            assert_eq!((n, h), (1, 0));
+        }
+        // the real file, not a private copy: a dead port is only a service that is not running
+        assert!(!veraltet(&ureq::Error::ConnectionFailed.into()));
+    }
 }

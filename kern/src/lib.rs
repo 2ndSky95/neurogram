@@ -7,11 +7,13 @@ pub mod grafikspeicher;
 pub mod katalog;
 pub mod lernmodell;
 pub mod namen;
+pub mod paket;
 pub mod pfade;
 pub mod regeln;
 pub mod sichern;
 pub mod sprache;
 pub mod system;
+pub mod umgebung;
 #[cfg(feature = "rechnen")]
 pub mod dienst;
 #[cfg(feature = "rechnen")]
