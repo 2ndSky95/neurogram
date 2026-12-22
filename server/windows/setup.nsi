@@ -13,6 +13,8 @@ OutFile "${AUS}"
 InstallDir "$PROGRAMFILES64\Neurogram-Server"
 RequestExecutionLevel admin
 SetCompressor /SOLID lzma
+; straight on to the page with the key once everything runs (after an error the list stays open)
+AutoCloseWindow true
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey ProductName "Neurogram-Server"
 VIAddVersionKey FileDescription "Neurogram-Server Setup"
