@@ -1054,6 +1054,7 @@
 1058	Rozbalit postranní panel: zobrazit názvy stránek
 1059	Sbalit postranní panel: zobrazit jen ikony
 1060	Pokročilé
+1061	Ještě jeden krok: při příštím spuštění se {0} zeptá, zda smí nové hooky běžet („Hooks need review“). Povol je tam; teprve pak Neurogram přidává vzpomínky sám.
 1201	Paměť grafické karty
 1202	Neurogram teď nic nezabírá.
 1203	Neurogram zabírá {0}.

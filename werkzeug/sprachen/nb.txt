@@ -1054,6 +1054,7 @@
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
 1060	Avansert
+1061	Ett steg til: Ved neste oppstart spør {0} om de nye hookene får kjøre («Hooks need review»). Godkjenn dem der; først da legger Neurogram til minner av seg selv.
 1201	Grafikkminne
 1202	Neurogram bruker ingenting akkurat nå.
 1203	Neurogram bruker {0}.

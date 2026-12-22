@@ -27,7 +27,7 @@ if (!window.__TAURI__) {
   if (VOLL || location.search.includes("lernen")) einst.lernen = "eigen";
   if (VOLL) einst.sicherung_ordner = "D:\\Sicherungen\\Neurogram";
   const probeWz = [
-    { id: "codex", name: "OpenAI Codex", da: true, verbunden: true, datei: "C:\\Users\\Anna\\.codex\\config.toml", hooks: true, hooks_an: true, regeln: "AGENTS.md", regeln_an: false },
+    { id: "codex", name: "OpenAI Codex", da: true, verbunden: true, datei: "C:\\Users\\Anna\\.codex\\config.toml", hooks: true, hooks_an: true, hooks_warten: true, regeln: "AGENTS.md", regeln_an: false },
     { id: "gemini", name: "Gemini CLI", da: true, verbunden: false, datei: "C:\\Users\\Anna\\.gemini\\settings.json", hooks: true, hooks_an: false, regeln: "GEMINI.md", regeln_an: false },
     { id: "antigravity", name: "Google Antigravity", da: false, verbunden: false, datei: "C:\\Users\\Anna\\.gemini\\config\\mcp_config.json", hooks: false, hooks_an: false, regeln: null, regeln_an: false },
     { id: "cursor", name: "Cursor", da: true, verbunden: false, datei: "C:\\Users\\Anna\\.cursor\\mcp.json", hooks: false, hooks_an: false, regeln: null, regeln_an: false },

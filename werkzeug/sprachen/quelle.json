@@ -997,6 +997,7 @@
 "1058":"Seitenleiste ausklappen: Namen der Seiten zeigen",
 "1059":"Seitenleiste einklappen: nur Symbole zeigen",
 "1060":"Erweitert",
+"1061":"Noch ein Schritt: Beim nächsten Start fragt {0}, ob die neuen Hooks laufen dürfen („Hooks need review“). Stimme dort zu, erst dann blendet Neurogram Erinnerungen von selbst ein.",
 "1201":"Grafikspeicher",
 "1202":"Neurogram belegt gerade nichts.",
 "1203":"Neurogram belegt {0}.",

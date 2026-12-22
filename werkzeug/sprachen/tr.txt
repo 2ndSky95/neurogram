@@ -1054,6 +1054,7 @@
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
 1060	Gelişmiş
+1061	Bir adım daha: {0} bir sonraki açılışında yeni hook'ların çalışıp çalışamayacağını sorar (“Hooks need review”). Orada onayla; Neurogram anıları ancak ondan sonra kendiliğinden ekler.
 1201	Grafik belleği
 1202	Neurogram şu anda hiç kullanmıyor.
 1203	Neurogram {0} kullanıyor.

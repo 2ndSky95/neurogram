@@ -1054,6 +1054,7 @@
 1058	Extinde bara laterală: arată numele paginilor
 1059	Restrânge bara laterală: arată doar pictogramele
 1060	Avansat
+1061	Încă un pas: la următoarea pornire, {0} întreabă dacă noile hook-uri pot rula („Hooks need review”). Aprobă-le acolo; abia apoi Neurogram adaugă singur amintiri.
 1201	Memorie grafică
 1202	Neurogram nu ocupă nimic acum.
 1203	Neurogram ocupă {0}.

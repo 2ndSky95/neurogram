@@ -1056,6 +1056,7 @@
 1058	Expandir la barra lateral: mostrar los nombres de las páginas
 1059	Contraer la barra lateral: mostrar solo los iconos
 1060	Avanzado
+1061	Falta un paso: la próxima vez que se inicie, {0} preguntará si los nuevos hooks pueden ejecutarse («Hooks need review»). Acéptalos; solo entonces Neurogram añade recuerdos por sí solo.
 1201	Memoria gráfica
 1202	Neurogram no usa nada ahora mismo.
 1203	Neurogram usa {0}.

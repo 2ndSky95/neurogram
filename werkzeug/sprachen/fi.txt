@@ -1054,6 +1054,7 @@
 1058	Laajenna sivupalkki: näytä sivujen nimet
 1059	Pienennä sivupalkki: näytä vain kuvakkeet
 1060	Lisäasetukset
+1061	Vielä yksi vaihe: seuraavalla käynnistyksellä {0} kysyy, saako uudet hookit suorittaa (”Hooks need review”). Hyväksy ne siellä; vasta sitten Neurogram lisää muistoja itsestään.
 1201	Näytönohjaimen muisti
 1202	Neurogram ei käytä sitä juuri nyt.
 1203	Neurogram käyttää {0}.
