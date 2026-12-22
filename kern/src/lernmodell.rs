@@ -348,8 +348,8 @@ pub fn wecken() {
 /// Graphics memory the running model holds, in MB (0 = none).
 pub fn grafik_mb() -> u64 {
     let (pid, geschaetzt) = match &*sperre(&LAUFEND) {
-        Some(l) if l.karte => (l.kind.id(), eintrag(&l.name).map_or(0, |e| e.speicher_mb as u64)),
-        _ => return 0,
+        Some(l) => (l.kind.id(), if l.karte { eintrag(&l.name).map_or(0, |e| e.speicher_mb as u64) } else { 0 }),
+        None => return 0,
     };
     #[cfg(windows)]
     if let Some(mb) = windows::grafik_mb(pid) {

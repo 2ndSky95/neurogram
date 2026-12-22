@@ -7,7 +7,9 @@ HIER="$(cd "$(dirname "$0")" && pwd)"
 export NEUROGRAM_DATEN="${RUNNER_TEMP:-$(mktemp -d)}/lernmodell-daten"
 # the runners have no graphics card; Windows' stand-in for one is no help
 "$NGR" einstellen grafikkarte=nein > /dev/null
+echo "$(date +%T) Laden"
 "$NGR" lernmodell "$MODELL" --holen
+echo "$(date +%T) Lernen"
 aus="$("$NGR" lernmodell "$MODELL" "$HIER/gespraech.txt")" || { echo "$aus"; tail -40 "$NEUROGRAM_DATEN/lernmodell.log"; exit 1; }
 echo "$aus"
 for wort in PostgreSQL 9310; do
@@ -17,4 +19,4 @@ done
 sleep 2
 if [ "${RUNNER_OS:-}" = Windows ]; then laeuft="$(tasklist | grep -i llama-server || true)"; else laeuft="$(pgrep -f llama-server || true)"; fi
 [ -z "$laeuft" ] || { echo "FEHLER: Das Lernmodell läuft noch."; exit 1; }
-grep -iE "build|version|offload|device|n_ctx |memory|buffer size" "$NEUROGRAM_DATEN/lernmodell.log" | head -30 || true
+echo "--- Protokoll"; head -60 "$NEUROGRAM_DATEN/lernmodell.log"; echo "---"; tail -15 "$NEUROGRAM_DATEN/lernmodell.log"
