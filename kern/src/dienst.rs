@@ -262,7 +262,9 @@ impl Dienst {
             if !self.modelle_neu(&f) {
                 pfade::melden(&format!("Geschrieben, aber noch ohne Vektoren: {f}"));
             }
-            self.index_neu(&con)?;
+            if let Err(f) = self.index_neu(&con) {
+                pfade::melden(&format!("Geschrieben, aber der Suchindex ist noch alt: {f}"));
+            }
         }
         Ok(t)
     }

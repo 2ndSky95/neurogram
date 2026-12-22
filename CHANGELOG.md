@@ -19,6 +19,11 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 ### Fixed
 
 - Opening the settings window directly on *Search model* showed an empty page.
+- Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
+- Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.
+- Codex: `CODEX_HOME` is respected, and an existing entry `[mcp_servers."neurogram"]` is replaced instead of making the file unreadable.
+- Gemini CLI called with `-p` gets memories again.
+- `merken`, `aendern` and `loeschen` no longer report an error when the change was saved but the search model is missing.
 
 ## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
 
