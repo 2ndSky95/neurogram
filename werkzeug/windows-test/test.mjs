@@ -41,10 +41,11 @@ const schirm = n => { try { ps("bild", bildname(n)); } catch (e) { console.log("
 const lies = d => JSON.parse(fs.readFileSync(d, "utf8").replace(/^\uFEFF/, ""));
 async function bis(was, tun, sek = 60) {
   const ende = Date.now() + sek * 1000;
+  let grund = "";
   for (;;) {
-    const w = await Promise.resolve().then(tun).catch(() => null);
+    const w = await Promise.resolve().then(tun).catch(e => { grund = String(e.message || e).replace(/\s+/g, " ").slice(0, 300); });
     if (w) return w;
-    if (Date.now() > ende) throw new Error(`Nach ${sek} s nicht: ${was}`);
+    if (Date.now() > ende) throw new Error(`Nach ${sek} s nicht: ${was}${grund && " (" + grund + ")"}`);
     await warte(700);
   }
 }
@@ -59,7 +60,11 @@ async function installieren(datei, was) {
 let prog = null, browser = null, meldungen = [];
 async function starten(env = {}, args = []) {
   prog = spawn(APP, args, { env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222", ...env }, stdio: "ignore" });
-  browser = await bis("Fenster des Programms", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 90);
+  browser = await bis("Fenster des Programms", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 90).catch(e => {
+    console.log("Programm beendet:", prog.exitCode, "| Fenster:", offen().join(" | "));
+    console.log(spawnSync("powershell", ["-NoProfile", "-Command", "Get-CimInstance Win32_Process | Where-Object Name -match 'neurogram|ngr|msedgewebview2' | ForEach-Object { $_.ProcessId, $_.CommandLine -join ' ' }; Get-NetTCPConnection -State Listen | Where-Object LocalPort -in 9222,47800 | Out-String"], { encoding: "utf8" }).stdout.slice(0, 6000));
+    throw e;
+  });
   const s = await seite("index.html");
   s.on("pageerror", e => meldungen.push(e.message));
   s.on("console", m => m.type() === "error" && meldungen.push(m.text()));

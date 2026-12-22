@@ -56,6 +56,16 @@ jobs:
         if: ${{ !cancelled() }}
         shell: bash
         run: cat bilder/bericht.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Bilder ins Protokoll
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($d in Get-ChildItem bilder/*.png) {
+            $b = [Drawing.Image]::FromFile($d.FullName); $m = New-Object IO.MemoryStream
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "BILD $($d.BaseName) " + [Convert]::ToBase64String($m.ToArray()); $b.Dispose()
+          }
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
