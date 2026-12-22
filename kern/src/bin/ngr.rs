@@ -211,6 +211,9 @@ fn main() -> Result<()> {
                     let hat = |x: &str| a.iter().any(|y| y == x);
                     anbinden::setzen(&orte, id, befehl == "verbinden", hat("--hooks"), hat("--hinweis"))?;
                     println!("{}", if befehl == "verbinden" { "Verbunden. Das Werkzeug einmal neu starten." } else { "Getrennt." });
+                    if anbinden::hooks_warten(&orte, id) {
+                        println!("Codex fragt beim nächsten Start nach den neuen Hooks („Hooks need review“). Erst nach der Freigabe blendet Neurogram dort von selbst ein.");
+                    }
                 }
                 None => {
                     println!("{:<16} {:<20} {:<12} {}", "Kürzel", "Werkzeug", "Stand", "Datei");
