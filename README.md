@@ -39,7 +39,7 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><b>400–750 tokens</b><br><sub>per request instead of 7,000–45,000 for reading whole notes</sub></td>
+    <td align="center" width="25%"><b>350–750 tokens</b><br><sub>per search instead of 7,000–45,000 for reading whole notes</sub></td>
     <td align="center" width="25%"><b>Under 1 second</b><br><sub>until the matching passages reach the AI</sub></td>
     <td align="center" width="25%"><b>One memory for all</b><br><sub>Claude Code, Codex, Gemini CLI, Cursor and any tool that speaks MCP</sub></td>
     <td align="center" width="25%"><b>Local</b><br><sub>Without a server or an online model, nothing leaves your machine</sub></td>
@@ -142,7 +142,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 **Search and recall**
 
-- **Automatic recall:** A hook adds the matching passages to every message (typically 300–500 tokens). Weaker hits appear only as a title line, and nothing comes twice in one session.
+- **Automatic recall:** A hook adds the matching passages to every message (75–190 tokens in the [measurement](#performance)). Weaker hits appear only as a title line, and nothing comes twice in one session.
 - **Differently worded questions too:** If a passage fits by meaning but the search is not certain, Neurogram names it as "possibly matching": the best one with a short text when nothing else is certain, further ones as a title line. That costs only a few tokens.
 - **Four levels instead of many sliders:** Economical, Balanced, Thorough, Maximum. Every level shows the most it can cost in tokens. If you want, set every value yourself under "Advanced".
 - **Try it with a balance sheet:** A test question shows what the AI would get, how many tokens that is and what the whole notes would have cost.
@@ -425,9 +425,23 @@ ngr beenden                          stop the service and the windows
 
 ## Performance
 
-Measured with version 0.2 on Windows 11 with an RTX 2080 Ti and BGE-M3. Data: 156 notes and 1,833 conversations (about 95,600 sections, knowledge file about 720 MB).
+**Version 0.6.6 against 0.2, same test data.** Measured on 2026-12-21 under Linux on a processor with 4 cores, with BGE-M3 and the reranker. Data: 156 made-up notes and 1,833 made-up conversations (96,032 sections).
 
-| Figure | Value |
+| Figure | 0.2 | 0.6.6 |
+|---|---|---|
+| Tokens per search with `erinnern` | 300 on average (166–416) | 521 on average (347–739) |
+| Hits with text per search (default) | 3 | 5, plus up to 3 short ones |
+| Exact answer in the text handed over, 20 questions | 14 / 20 | 19 / 20 |
+| The same without a search model (keyword search only) | 13 / 20 | 14 / 20 |
+| Tokens per message with automatic recall | 123 on average (54–180) | 126 on average (75–186) |
+| Recalled for matching / unrelated messages | 11 / 15, 0 / 6 | 12 / 15, 0 / 6 |
+| Response time per search (processor only) | 1.0 s | 0.94 s |
+
+Tokens are characters divided by 4, as in the program. How many it is in daily use depends on the length of your own notes. To measure again: `python3 werkzeug/leistung/messen.py <path to ngr> --modelle <folder> --gespraeche 1833`.
+
+**Older measurement with 0.1 and 0.2.** These values come from Windows 11 with an RTX 2080 Ti and real data (156 notes, 1,833 conversations, about 95,600 sections). They have not been measured again with 0.6.6 and cannot be compared directly with the table above.
+
+| Figure | Value (0.1 / 0.2) |
 |---|---|
 | Response time per request (graphics card) | 0.74–1.19 s, mostly 0.85 s |
 | Response time per request (processor only) | about 5.3 s |
@@ -436,12 +450,7 @@ Measured with version 0.2 on Windows 11 with an RTX 2080 Ti and BGE-M3. Data: 15
 | Recall only when needed: matching / unrelated messages | 14 / 15 recalled, 0 / 6 recalled |
 | First indexing with all vectors | about 19 min, once |
 | Video memory | about 2.2 GB |
-
-| | Letting the AI read notes | Neurogram |
-|---|---|---|
-| Tokens per request | about 7,000–45,000 | about 400–750 |
-| Waiting time | about 17–19 s | under 1 s |
-| Older conversations | practically out of reach | fully searchable |
+| Letting the AI read the notes, for comparison | about 7,000–45,000 tokens, 17–19 s |
 
 ## Building from source
 
@@ -473,7 +482,7 @@ Every commit on `main` is built and tested automatically: the service for Linux 
 | `kern/` | Service, search, indexing, server, connection of the AI tools (`ngr`) |
 | `app/` | Windows (Tauri): settings, reader, graph, live wallpaper |
 | `setup-huelle/` | Interface of the installer |
-| `werkzeug/` | Model export, server self-test, build helpers for Linux and macOS, translations |
+| `werkzeug/` | Model export, server self-test, performance measurement, build helpers for Linux and macOS, translations |
 
 The source code is written with German identifiers and English comments.
 
