@@ -1259,6 +1259,17 @@
 9071	Ia mengingat obrolan mana yang belum dipelajari dan mempelajarinya nanti. Tidak ada yang hilang, dan PC-mu tidak menghitung sebagai gantinya.
 9072	Masih harus dipelajari: {0}.
 9073	Keinginan dan koreksimu tetap diingat, untuk itu tidak perlu AI.
+10001	perlu sedikit sabar
+10002	Neurogram membaca perlahan dan dengan jeda agar komputermu tetap senyap. Jika obrolannya banyak, ini bisa memakan waktu berjam-jam. Kamu sudah bisa mencari sebelum selesai.
+10003	Mengaktifkan ini mengatur Neurogram ke “{0}”: setiap pertanyaan lalu butuh daya komputasi jauh lebih besar.
+10004	Penuh
+10005	Disarankan. Satu pertanyaan hanya menyibukkan komputermu sesaat. Neurogram membaca catatan dan obrolan baru perlahan dan dengan jeda.
+10006	Mencari sehemat “{0}” dan langsung mengosongkan memori setelah pencarian. Pertanyaan berikutnya memuat ulang model pencarian: butuh beberapa detik dan lebih banyak daya daripada pencariannya sendiri.
+10007	Senyap
+10008	Model kedua memeriksa hasil terbaik sekali lagi, dan hal baru dibaca secepat mungkin. Komputermu bisa menjadi bising pada setiap pertanyaan.
+10009	Seberapa banyak Neurogram boleh menghitung?
+10010	Singkat
+10011	dikosongkan langsung setelah pencarian
 11001	Semuanya lalu mati, juga di latar belakang. AI-mu tetap bekerja seperti biasa, tetapi tidak punya ingatan sampai kamu membuka Neurogram lagi.
 11002	Biarkan berjalan
 11003	Keluar sepenuhnya

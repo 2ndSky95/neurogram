@@ -199,7 +199,7 @@ The search model turns text into numbers, so the search finds by meaning and not
 | Potion (three sizes) | MinishLab | word table | 31–530 MB | any machine, very fast | MIT |
 | No model | – | – | – | keyword search only | – |
 
-Two models are available for reranking the best hits: **BGE Reranker v2 M3** (BAAI) and **GTE Reranker Base** (Alibaba).
+Two models are available for reranking the best hits: **BGE Reranker v2 M3** (BAAI) and **GTE Reranker Base** (Alibaba). Reranking is by far the hardest work of a search, so it only runs with full power (see below).
 
 **What fits which machine?**
 
@@ -208,7 +208,15 @@ Two models are available for reranking the best hits: **BGE Reranker v2 M3** (BA
 | Raspberry Pi 5 with 4 GB | Potion Multilingual or Multilingual E5 Small |
 | Raspberry Pi 5 with 8 GB | Multilingual E5 Small |
 | PC without a graphics card | Multilingual E5 Small or Arctic Embed M 2.0 |
-| Gaming PC with 8–12 GB of video memory | BGE-M3 with reranker (takes about 2.2 GB, the rest stays free for other AI) |
+| Gaming PC with 8–12 GB of video memory | BGE-M3; with full power also the reranker (together about 2.2 GB, the rest stays free for other AI) |
+
+**How hard may Neurogram work your computer?** One choice under *General* and in the setup:
+
+| Step | What it does |
+|---|---|
+| Quiet (default) | One small calculation per question. New notes and chats are read in slowly, with pauses. |
+| Brief | Searches as sparingly, and gives the memory back 20 seconds after the last question. The next question loads the model again, which takes a few seconds and costs more than the search itself. |
+| Full | The reranker checks the best hits again, and new things are read in as fast as possible. The computer can get loud with every question. |
 
 **Larger models and providers**
 
@@ -427,6 +435,7 @@ ngr status                                       state of the service
 ngr search "question"                            test the search
 ngr index [--full]                               start indexing (--full: from scratch)
 ngr set notes=D:\Notes                           change a setting
+ngr set power=quiet                              how hard it may work: quiet, brief or full
 ngr model <name> [--download]                    load and check a search model (--download: download it)
 ngr catalog                                      names of all loadable models
 ngr connect [tool] [--hooks] [--note]            list the AI tools or connect one
@@ -439,6 +448,19 @@ ngr cleanup [--knowledge]                        before removing: undo everythin
 ```
 
 ## Performance
+
+**The next version: work per message.** Measured on 2026-12-22 under Linux on a processor with 4 cores, without a graphics card, with BGE-M3. Same made-up data as below (96,032 sections), 50 questions with an exact answer. *Before* is the development state right before this change; *Full* still works that way.
+
+| Figure | Before | Quiet (new default) |
+|---|---|---|
+| Processor time per message | 3.1 s | 0.24 s |
+| Cores busy during it | 3.9 of 4 | 1.9 of 4 |
+| Response time per message | 0.8 s | 0.13 s |
+| Exact answer recalled by itself | 42 / 50 | 40 / 50 |
+| Exact answer with the tool `recall` | 48 / 50 | 48 / 50 |
+| Recalled for matching / unrelated messages | 22 / 25, 0 / 20 | 20 / 25, 2 / 20 |
+
+With the 156 notes alone it is 3.35 s before and 0.05 s now. How much quieter a graphics card gets has not been measured.
 
 **Version 0.6.6 against 0.2, same test data.** Measured on 2026-12-21 under Linux on a processor with 4 cores, with BGE-M3 and the reranker. Data: 156 made-up notes and 1,833 made-up conversations (96,032 sections).
 

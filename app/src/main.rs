@@ -283,7 +283,7 @@ fn schluessel_schuetzen(klar: String) -> String {
 #[tauri::command(async)]
 fn modell_loeschen(name: String) -> Result<(), String> {
     let e = Einstellungen::laden();
-    if e.suchmodell == name || (e.nachsortieren && e.sortierer == name) {
+    if e.suchmodell == name || (e.sortiert() && e.sortierer == name) {
         return Err("Dieses Modell ist gerade in Benutzung.".into());
     }
     std::fs::remove_dir_all(e.modelle().join(name)).map_err(f)
@@ -463,8 +463,8 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 28] = [
-    "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "verlaeufe_codex", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
+const DIENST_FELDER: [&str; 29] = [
+    "leistung", "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "verlaeufe_codex", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
     "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "helfer_codex", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
@@ -745,7 +745,7 @@ fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
     if !e.suchmodell.is_empty() {
         melden(app, "modelle", "Suchmodell prüfen", 0, 1);
         modell_holen(app, &e.modelle(), &e.suchmodell.clone(), e.grafikkarte)?;
-        if e.nachsortieren {
+        if e.sortiert() {
             modell_holen(app, &e.modelle(), &e.sortierer.clone(), e.grafikkarte)?;
         }
     }

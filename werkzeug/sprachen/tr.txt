@@ -1259,6 +1259,17 @@
 9071	Hangi sohbetlerin eksik olduğunu aklında tutar ve onlardan sonra öğrenir. Hiçbir şey kaybolmaz ve onun yerine bilgisayarın hesap yapmaz.
 9072	Öğrenilmeyi bekleyen: {0}.
 9073	Dileklerini ve düzeltmelerini hatırlamaya devam eder, bunun için yapay zekâ gerekmez.
+10001	biraz sabır
+10002	Neurogram, bilgisayarın sessiz kalsın diye yavaş ve ara vererek okur. Çok sohbet varsa bu saatler sürebilir. Bitmeden de arama yapabilirsin.
+10003	Bunu açmak Neurogram’ı “{0}” ayarına getirir: her soru o zaman çok daha fazla işlem gücü ister.
+10004	Tam
+10005	Önerilir. Bir soru bilgisayarını yalnızca bir an meşgul eder. Neurogram yeni notları ve sohbetleri yavaş ve ara vererek okur.
+10006	“{0}” kadar tutumlu arar ve belleği aramadan hemen sonra boşaltır. Sonraki soru arama modelini yeniden yükler: bu birkaç saniye sürer ve aramanın kendisinden daha fazla güç ister.
+10007	Sessiz
+10008	İkinci bir model en iyi sonuçları bir kez daha denetler ve yeni şeyler olabildiğince hızlı okunur. Bilgisayarın her soruda gürültülü olabilir.
+10009	Neurogram ne kadar işlem yapabilir?
+10010	Kısa
+10011	aramadan hemen sonra boşaltıldı
 11001	O zaman arka planda da her şey kapalıdır. Yapay zekân normal çalışmaya devam eder ama Neurogram'ı yeniden açana kadar hafızası olmaz.
 11002	Çalışmaya devam etsin
 11003	Tamamen kapat

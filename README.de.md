@@ -198,7 +198,7 @@ Das Suchmodell rechnet Texte in Zahlen um, damit die Suche nach Bedeutung findet
 | Ohne Modell | – | – | – | reine Wortsuche | – |
 <!-- modelle:ende -->
 
-Zum Nachsortieren der besten Treffer gibt es zwei Modelle: **BGE Reranker v2 M3** (BAAI) und **GTE Reranker Base** (Alibaba).
+Zum Nachsortieren der besten Treffer gibt es zwei Modelle: **BGE Reranker v2 M3** (BAAI) und **GTE Reranker Base** (Alibaba). Das Nachsortieren ist mit Abstand die schwerste Arbeit einer Suche und läuft deshalb nur mit voller Leistung (siehe unten).
 
 **Was passt zu welchem Rechner?**
 
@@ -207,7 +207,15 @@ Zum Nachsortieren der besten Treffer gibt es zwei Modelle: **BGE Reranker v2 M3*
 | Raspberry Pi 5 mit 4 GB | Potion Multilingual oder Multilingual E5 Small |
 | Raspberry Pi 5 mit 8 GB | Multilingual E5 Small |
 | PC ohne Grafikkarte | Multilingual E5 Small oder Arctic Embed M 2.0 |
-| Gaming-PC mit 8–12 GB Grafikspeicher | BGE-M3 mit Nachsortierer (belegt etwa 2,2 GB, der Rest bleibt für andere KI frei) |
+| Gaming-PC mit 8–12 GB Grafikspeicher | BGE-M3; mit voller Leistung auch der Nachsortierer (zusammen etwa 2,2 GB, der Rest bleibt für andere KI frei) |
+
+**Wie viel darf Neurogram rechnen?** Eine Wahl unter *Allgemein* und in der Einrichtung:
+
+| Stufe | Was sie tut |
+|---|---|
+| Leise (Standard) | Eine kleine Rechnung je Frage. Neue Notizen und Chats werden langsam und mit Pausen eingelesen. |
+| Kurz | Sucht genauso sparsam und gibt den Speicher 20 Sekunden nach der letzten Frage frei. Die nächste Frage lädt das Modell neu: Das dauert ein paar Sekunden und kostet mehr als die Suche selbst. |
+| Voll | Der Nachsortierer prüft die besten Treffer noch einmal, und Neues wird so schnell wie möglich eingelesen. Der Rechner kann bei jeder Frage laut werden. |
 
 **Größere Modelle und Anbieter**
 
@@ -424,6 +432,7 @@ ngr status                                       Zustand des Dienstes
 ngr search "frage"                               Suche testen
 ngr index [--full]                               Einlesen anstoßen (--full: komplett neu)
 ngr set notes=D:\Notizen                         Einstellung ändern
+ngr set power=quiet                              wie viel es rechnen darf: quiet, brief oder full
 ngr model <name> [--download]                    Ein Suchmodell laden und prüfen
 ngr catalog                                      Namen aller ladbaren Modelle
 ngr connect [werkzeug] [--hooks] [--note]        KI-Werkzeuge zeigen oder eines verbinden
@@ -436,6 +445,19 @@ ngr cleanup [--knowledge]                        vor dem Entfernen: alles zurüc
 ```
 
 ## Leistung
+
+**Die nächste Version: Arbeit je Nachricht.** Gemessen am 22.12.2026 unter Linux auf einem Prozessor mit 4 Kernen, ohne Grafikkarte, mit BGE-M3. Gleicher erfundener Datenbestand wie unten (96.032 Abschnitte), 50 Fragen mit genauer Antwort. *Vorher* ist der Entwicklungsstand direkt vor dieser Änderung; *Voll* arbeitet weiter so.
+
+| Kennzahl | Vorher | Leise (neuer Standard) |
+|---|---|---|
+| Rechenzeit des Prozessors je Nachricht | 3,1 s | 0,24 s |
+| Dabei beschäftigte Kerne | 3,9 von 4 | 1,9 von 4 |
+| Antwortzeit je Nachricht | 0,8 s | 0,13 s |
+| Genaue Antwort von selbst eingeblendet | 42 / 50 | 40 / 50 |
+| Genaue Antwort mit dem Werkzeug `recall` | 48 / 50 | 48 / 50 |
+| Eingeblendet bei passenden / unpassenden Nachrichten | 22 / 25, 0 / 20 | 20 / 25, 2 / 20 |
+
+Mit den 156 Notizen allein sind es vorher 3,35 s und jetzt 0,05 s. Wie viel leiser eine Grafikkarte wird, ist noch nicht gemessen.
 
 **Version 0.6.6 gegen 0.2, gleiche Testdaten.** Gemessen am 21.12.2026 unter Linux auf einem Prozessor mit 4 Kernen, mit BGE-M3 und Nachsortierer. Datenbestand: 156 erfundene Notizen und 1.833 erfundene Gespräche (96.032 Abschnitte).
 

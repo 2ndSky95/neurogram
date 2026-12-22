@@ -1259,6 +1259,17 @@
 9071	It remembers which chats are still missing and learns from them later. Nothing is lost, and your PC does not do the work instead.
 9072	Still to learn from: {0}.
 9073	It keeps remembering your wishes and corrections, no AI is needed for that.
+10001	a little patience
+10002	Neurogram reads slowly and with pauses so that your computer stays quiet. With many chats this can take hours. You can already search before it is done.
+10003	Switching this on sets Neurogram to “{0}”: every question then takes much more computing power.
+10004	Full
+10005	Recommended. A question keeps your computer busy for only a moment. Neurogram reads new notes and chats slowly and with pauses.
+10006	Searches as sparingly as “{0}” and frees the memory right after the search. The next question then loads the search model again: that takes a few seconds and more power than the search itself.
+10007	Quiet
+10008	A second model checks the best hits once more, and new things are read in as fast as possible. Your computer can get loud with every question.
+10009	How hard may Neurogram work your computer?
+10010	Brief
+10011	freed right after the search
 11001	Then everything is off, in the background too. Your AI works on as usual but has no memory until you open Neurogram again.
 11002	Keep running
 11003	Quit completely

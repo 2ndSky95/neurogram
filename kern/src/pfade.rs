@@ -372,6 +372,11 @@ pub struct Einstellungen {
     /// The team's server with shared knowledge (None = only the own memory).
     #[serde(default)]
     pub server: Option<Geteilt>,
+    /// How hard Neurogram may work the computer: "leise" (one small calculation per question,
+    /// reading in slowly with pauses), "kurz" (the same, and the memory is free again right
+    /// after the search) or "voll" (with the reranker and every core).
+    #[serde(default = "leise")]
+    pub leistung: String,
     /// Minutes the models stay loaded without requests; 0 = always.
     #[serde(default = "fuenfzehn")]
     pub modell_halten_min: u32,
@@ -459,6 +464,9 @@ pub struct Einstellungen {
 
 fn design_standard() -> String {
     "neurogram".into()
+}
+fn leise() -> String {
+    "leise".into()
 }
 fn mit_werkzeug() -> String {
     "werkzeug".into()
@@ -577,6 +585,16 @@ impl Einstellungen {
         self.wissen_ort == "datenbank" || self.notizen.is_none()
     }
 
+    pub fn volle_leistung(&self) -> bool {
+        self.leistung == "voll"
+    }
+
+    /// The reranker reads the best hits again. It is about fifty times the work of the search
+    /// itself, so it needs the user's consent to full power as well as its own switch.
+    pub fn sortiert(&self) -> bool {
+        self.volle_leistung() && self.nachsortieren && !self.suchmodell.is_empty() && !self.sortierer.is_empty()
+    }
+
     /// The window a click on the icon next to the clock opens. Before the setup is done there is
     /// only the tutorial, which lives in the settings window.
     pub fn symbol_fenster(&self) -> &str {
@@ -684,6 +702,21 @@ mod tests {
             assert_eq!(Einstellungen::aus_datei(&datei).autostart, an, "{inhalt}");
         }
         let _ = std::fs::remove_dir_all(&ordner);
+    }
+
+    #[test]
+    fn nachsortiert_wird_nur_mit_voller_leistung() {
+        for (inhalt, ja) in [
+            // settings from before this choice, with the reranker on as it always was
+            (r#"{"eingerichtet": true, "nachsortieren": true}"#, false),
+            (r#"{"leistung": "kurz"}"#, false),
+            (r#"{"leistung": "voll"}"#, true),
+            (r#"{"leistung": "voll", "nachsortieren": false}"#, false),
+            (r#"{"leistung": "voll", "suchmodell": ""}"#, false),
+        ] {
+            let e: Einstellungen = serde_json::from_str(inhalt).unwrap();
+            assert_eq!(e.sortiert(), ja, "{inhalt}");
+        }
     }
 
     #[test]

@@ -1259,6 +1259,17 @@
 9071	Nó nhớ những cuộc trò chuyện nào còn thiếu và sẽ học sau. Không mất gì cả, và PC của bạn không phải tính toán thay.
 9072	Còn chờ học: {0}.
 9073	Nó vẫn ghi nhớ mong muốn và chỉnh sửa của bạn, việc đó không cần AI.
+10001	cần chút kiên nhẫn
+10002	Neurogram đọc chậm và có nghỉ để máy tính của bạn luôn yên tĩnh. Nếu có nhiều cuộc trò chuyện, việc này có thể mất hàng giờ. Bạn vẫn có thể tìm kiếm trước khi xong.
+10003	Bật mục này sẽ chuyển Neurogram sang “{0}”: mỗi câu hỏi khi đó cần nhiều sức tính toán hơn hẳn.
+10004	Tối đa
+10005	Khuyên dùng. Một câu hỏi chỉ làm máy tính của bạn bận trong chốc lát. Neurogram đọc ghi chú và cuộc trò chuyện mới một cách chậm rãi và có nghỉ.
+10006	Tìm kiếm tiết kiệm như “{0}” và giải phóng bộ nhớ ngay sau khi tìm. Câu hỏi tiếp theo sẽ tải lại mô hình tìm kiếm: mất vài giây và tốn sức hơn chính việc tìm kiếm.
+10007	Yên tĩnh
+10008	Mô hình thứ hai kiểm tra lại các kết quả tốt nhất, và nội dung mới được đọc nhanh nhất có thể. Máy tính của bạn có thể ồn ở mỗi câu hỏi.
+10009	Neurogram được tính toán bao nhiêu?
+10010	Ngắn
+10011	giải phóng ngay sau khi tìm
 11001	Khi đó mọi thứ đều tắt, kể cả chạy nền. AI của bạn vẫn làm việc bình thường nhưng không có trí nhớ cho đến khi bạn mở lại Neurogram.
 11002	Để chạy tiếp
 11003	Thoát hẳn

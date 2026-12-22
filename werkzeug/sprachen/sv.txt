@@ -1259,6 +1259,17 @@
 9071	Det kommer ihåg vilka chattar som saknas och lär sig av dem senare. Inget går förlorat, och din dator räknar inte i stället.
 9072	Kvar att lära av: {0}.
 9073	Dina önskemål och rättelser kommer det ihåg som vanligt, det kräver ingen AI.
+10001	lite tålamod
+10002	Neurogram läser långsamt och med pauser så att din dator förblir tyst. Med många chattar kan det ta timmar. Du kan söka redan innan det är klart.
+10003	När du slår på detta ställs Neurogram på ”{0}”: varje fråga kräver då mycket mer beräkningskraft.
+10004	Full
+10005	Rekommenderas. En fråga sysselsätter din dator bara ett ögonblick. Nya anteckningar och chattar läser Neurogram långsamt och med pauser.
+10006	Söker lika sparsamt som ”{0}” och frigör minnet direkt efter sökningen. Nästa fråga laddar då sökmodellen på nytt: det tar några sekunder och kräver mer kraft än själva sökningen.
+10007	Tyst
+10008	En andra modell kontrollerar de bästa träffarna en gång till, och nytt läses in så snabbt som möjligt. Din dator kan bli högljudd vid varje fråga.
+10009	Hur mycket får Neurogram beräkna?
+10010	Kort
+10011	frigjort direkt efter sökningen
 11001	Då är allt avstängt, även i bakgrunden. Din AI arbetar som vanligt men har inget minne förrän du öppnar Neurogram igen.
 11002	Låt det vara igång
 11003	Avsluta helt
