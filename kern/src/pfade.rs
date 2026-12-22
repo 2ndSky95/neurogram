@@ -299,6 +299,8 @@ pub struct Einstellungen {
     /// Hook + tools in Claude Code.
     #[serde(default = "ja")]
     pub claude: bool,
+    /// Start with the computer. Off for a new installation (`neu`); a settings file from before
+    /// this field was written means yes, as it always did.
     #[serde(default = "ja")]
     pub autostart: bool,
     /// Folder for the daily copy of the knowledge file. None = no backup.
@@ -506,10 +508,20 @@ impl Default for Einstellungen {
 
 impl Einstellungen {
     pub fn laden() -> Self {
-        std::fs::read_to_string(einstellungen_datei())
-            .ok()
-            .and_then(|s| serde_json::from_str(&s).ok())
-            .unwrap_or_default()
+        Self::aus_datei(&einstellungen_datei())
+    }
+
+    fn aus_datei(datei: &Path) -> Self {
+        match std::fs::read_to_string(datei) {
+            Ok(s) => serde_json::from_str(&s).unwrap_or_default(),
+            Err(f) if f.kind() == std::io::ErrorKind::NotFound => Self::neu(),
+            Err(_) => Self::default(),
+        }
+    }
+
+    /// Where a new installation starts: nothing runs by itself until the user wants it.
+    fn neu() -> Self {
+        Self { autostart: false, ..Self::default() }
     }
 
     pub fn speichern(&self) -> anyhow::Result<()> {
@@ -598,6 +610,24 @@ mod tests {
         assert_eq!(entschuetzen("klar:6162").as_deref(), Some("ab"));
         assert_eq!(entschuetzen("unsinn"), None);
         assert_eq!(entschuetzen("dpapi:zz"), None);
+    }
+
+    #[test]
+    fn autostart_nur_bei_neuen_aus() {
+        let ordner = std::env::temp_dir().join(format!("neurogram-autostart-{}", std::process::id()));
+        std::fs::create_dir_all(&ordner).unwrap();
+        let datei = ordner.join("einstellungen.json");
+        let _ = std::fs::remove_file(&datei);
+        assert!(!Einstellungen::aus_datei(&datei).autostart, "new installation");
+        for (inhalt, an) in [
+            (r#"{"eingerichtet": true}"#, true),
+            (r#"{"eingerichtet": true, "autostart": true}"#, true),
+            (r#"{"eingerichtet": true, "autostart": false}"#, false),
+        ] {
+            std::fs::write(&datei, inhalt).unwrap();
+            assert_eq!(Einstellungen::aus_datei(&datei).autostart, an, "{inhalt}");
+        }
+        let _ = std::fs::remove_dir_all(&ordner);
     }
 
     #[test]

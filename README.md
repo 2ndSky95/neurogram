@@ -39,7 +39,7 @@
 
 <table>
   <tr>
-    <td align="center" width="25%"><b>400–750 tokens</b><br><sub>per request instead of 7,000–45,000 for reading whole notes</sub></td>
+    <td align="center" width="25%"><b>350–750 tokens</b><br><sub>per search instead of 7,000–45,000 for reading whole notes</sub></td>
     <td align="center" width="25%"><b>Under 1 second</b><br><sub>until the matching passages reach the AI</sub></td>
     <td align="center" width="25%"><b>One memory for all</b><br><sub>Claude Code, Codex, Gemini CLI, Cursor and any tool that speaks MCP</sub></td>
     <td align="center" width="25%"><b>Local</b><br><sub>Without a server or an online model, nothing leaves your machine</sub></td>
@@ -68,7 +68,7 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
     <td width="50%" valign="top"><img src="docs/bilder/en/graph.png" alt="Graph"><br><b>Graph</b><br><sub>The memory as a network, in a window or as a live wallpaper. Shape, forces and colours are adjustable.</sub></td>
   </tr>
   <tr>
-    <td valign="top"><img src="docs/bilder/en/retrieval.png" alt="Retrieval"><br><b>Retrieval</b><br><sub>Four levels from Economical to Maximum, each with its token ceiling. Expert values on request.</sub></td>
+    <td valign="top"><img src="docs/bilder/en/retrieval.png" alt="Retrieval"><br><b>Retrieval</b><br><sub>Four levels from Economical to Maximum, each with its token ceiling. Everything finer is under "Advanced".</sub></td>
     <td valign="top"><img src="docs/bilder/en/search-model.png" alt="Search models"><br><b>Search models</b><br><sub>A catalogue for weak and strong machines. Neurogram shows what fits your device.</sub></td>
   </tr>
   <tr>
@@ -132,7 +132,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
    and show it to me exactly once. It belongs to the administrator.
 5. Ask me which devices or people should get access and create one key for each:
    docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
-6. Tell me the address for Settings → Server (http://<IP>:47800) and point out that
+6. Tell me the address for Settings → Advanced → Server (http://<IP>:47800) and point out that
    without https the server should only be reachable inside my own network.
 ```
 
@@ -142,9 +142,9 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 **Search and recall**
 
-- **Automatic recall:** A hook adds the matching passages to every message (typically 300–500 tokens). Weaker hits appear only as a title line, and nothing comes twice in one session.
+- **Automatic recall:** A hook adds the matching passages to every message (75–190 tokens in the [measurement](#performance)). Weaker hits appear only as a title line, and nothing comes twice in one session.
 - **Differently worded questions too:** If a passage fits by meaning but the search is not certain, Neurogram names it as "possibly matching": the best one with a short text when nothing else is certain, further ones as a title line. That costs only a few tokens.
-- **Four levels instead of many sliders:** Economical, Balanced, Thorough, Maximum. Every level shows the most it can cost in tokens. If you want, set every value yourself (expert values).
+- **Four levels instead of many sliders:** Economical, Balanced, Thorough, Maximum. Every level shows the most it can cost in tokens. If you want, set every value yourself under "Advanced".
 - **Try it with a balance sheet:** A test question shows what the AI would get, how many tokens that is and what the whole notes would have cost.
 - **Hybrid search:** Semantic search, keyword search (SQLite FTS5), index cards of whole notes, linked neighbours and reranking combined.
 - **Keeps running:** If the graphics card loses the models (driver update, sleep), the service reloads them itself, on the processor if necessary.
@@ -174,7 +174,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 
 | Window | Description |
 |---|---|
-| **Settings** | Setup assistant and all options. Expert values can be shown and hidden. |
+| **Settings** | Setup assistant and all options. What everyone needs is up front; the rest is under "Advanced". |
 | **Reader** | A window of its own with its own icon: folder tree, tabs, quick switcher, search with filters, outline, backlinks, neighbourhood as a graph, graph view. Side bars can be dragged and hidden. |
 | **Graph** | The memory as a network. Reading, adding and deleting become visible. Shapes (Cloud, Circle, Wide, Brain), forces and colours are adjustable. |
 | **Live wallpaper** | Windows only: the graph as a desktop background, also transparent and across several monitors. Shows no names. |
@@ -183,7 +183,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 - **Light or dark:** Dark mode, light mode or follow the system.
 - **Backup:** choose a folder under *General* and Neurogram writes a complete, checked copy of the knowledge file into it once a day, while it keeps running. The newest 1 to 7 copies are kept. Put the folder where your own backup picks it up.
 - **Updates:** Neurogram asks GitHub once a day for a new version and shows it under *General*. On Windows one click downloads the installer, checks it against the checksum of the release and installs it. Can be switched off.
-- **Makes room:** While a game or a full-screen program is running and the AI is not asking anything, Neurogram frees RAM and video memory. The search model loads at start, together with the coding tool or with the first question, as you choose.
+- **Makes room:** Neurogram shows how much graphics memory it holds and frees it at a click. While a game (in a window too) or a full-screen program runs and the AI asks nothing, it makes room by itself. If an AI tool is still open when a game starts, a short note says so (can be turned off). The display, finding games and the note are for Windows. The search model loads at startup, with the coding tool or with the first question, as you choose.
 
 ## Search models
 
@@ -214,7 +214,7 @@ Two models are available for reranking the best hits: **BGE Reranker v2 M3** (BA
 
 **Larger models and providers**
 
-Even larger models (Qwen3 Embedding 0.6B to 8B, NVIDIA NV-Embed, E5-Mistral) do not run inside Neurogram itself but through an interface. Under *Search model → Interface* you can enter any OpenAI-compatible address:
+Even larger models (Qwen3 Embedding 0.6B to 8B, NVIDIA NV-Embed, E5-Mistral) do not run inside Neurogram itself but through an interface. Under *Search model → Advanced* you can enter any OpenAI-compatible address:
 
 | Provider | Where | Note |
 |---|---|---|
@@ -239,7 +239,7 @@ Under *Settings → AI tools* Neurogram shows which tools it finds on the machin
 | Grok Build (terminal) | yes | – | `~/.grok/config.toml` |
 | GitHub Copilot (command line and agents in VS Code) | yes | – | `~/.copilot/mcp-config.json` |
 | OpenCode | yes | – | `~/.config/opencode/opencode.json` (new and older format) |
-| VS Code (own file), Windsurf / Devin, Kiro, Qwen Code, Claude Desktop | yes | – | the respective MCP file |
+| VS Code (own file), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | yes | – | the respective MCP file |
 | Any other tool with MCP | yes | – | entry to copy in the app, or with `ngr verbinden` |
 
 Without automatic recall the AI looks things up itself (`erinnern`). For Codex and Gemini CLI, Neurogram can add a short, marked hint to `AGENTS.md` or `GEMINI.md`.
@@ -271,7 +271,7 @@ The installer itself is currently German only; the app that it installs follows 
 | Search models (shared by all users) | `%PROGRAMDATA%\Neurogram\modelle` |
 | Knowledge file (per user) | `%LOCALAPPDATA%\Neurogram\neurogram.ng` |
 | Claude Code connection (hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
-| Autostart | Windows sign-in, icon in the notification area |
+| Autostart (off by default) | Windows sign-in, icon in the notification area |
 
 **Uninstalling:** through *Windows Settings → Apps*. Hooks, the MCP entries of all connected tools and the autostart are removed; the knowledge file stays.
 
@@ -371,7 +371,7 @@ Who wrote something is decided by the server from the key, not by the request.
 
 ### Connecting the app
 
-In the app under *Settings → Server*, first choose *My devices* or *Team*, then enter address and key and click *Check connection*. After that you can set how many hits the server adds and whether the app writes there.
+In the app under *Settings → Advanced → Server*, first choose *My devices* or *Team*, then enter address and key and click *Check connection*. After that you can set how many hits the server adds and whether the app writes there.
 
 ### https
 
@@ -389,7 +389,7 @@ Back up the data folder (`/daten` in the container). For a clean copy, stop the 
 
 ## Knowledge in the database instead of Markdown
 
-By default the notes folder is the original and Neurogram only reads. Under *Settings → Sources → Where your knowledge lives* you can turn that around. A window explains every step beforehand.
+By default the notes folder is the original and Neurogram only reads. Under *Settings → Sources → Advanced* you can turn that around. A window explains every step beforehand.
 
 | | Notes folder (default) | Database |
 |---|---|---|
@@ -425,9 +425,23 @@ ngr beenden                          stop the service and the windows
 
 ## Performance
 
-Measured with version 0.2 on Windows 11 with an RTX 2080 Ti and BGE-M3. Data: 156 notes and 1,833 conversations (about 95,600 sections, knowledge file about 720 MB).
+**Version 0.6.6 against 0.2, same test data.** Measured on 2026-12-21 under Linux on a processor with 4 cores, with BGE-M3 and the reranker. Data: 156 made-up notes and 1,833 made-up conversations (96,032 sections).
 
-| Figure | Value |
+| Figure | 0.2 | 0.6.6 |
+|---|---|---|
+| Tokens per search with `erinnern` | 300 on average (166–416) | 521 on average (347–739) |
+| Hits with text per search (default) | 3 | 5, plus up to 3 short ones |
+| Exact answer in the text handed over, 20 questions | 14 / 20 | 19 / 20 |
+| The same without a search model (keyword search only) | 13 / 20 | 14 / 20 |
+| Tokens per message with automatic recall | 123 on average (54–180) | 126 on average (75–186) |
+| Recalled for matching / unrelated messages | 11 / 15, 0 / 6 | 12 / 15, 0 / 6 |
+| Response time per search (processor only) | 1.0 s | 0.94 s |
+
+Tokens are characters divided by 4, as in the program. How many it is in daily use depends on the length of your own notes. To measure again: `python3 werkzeug/leistung/messen.py <path to ngr> --modelle <folder> --gespraeche 1833`.
+
+**Older measurement with 0.1 and 0.2.** These values come from Windows 11 with an RTX 2080 Ti and real data (156 notes, 1,833 conversations, about 95,600 sections). They have not been measured again with 0.6.6 and cannot be compared directly with the table above.
+
+| Figure | Value (0.1 / 0.2) |
 |---|---|
 | Response time per request (graphics card) | 0.74–1.19 s, mostly 0.85 s |
 | Response time per request (processor only) | about 5.3 s |
@@ -436,12 +450,7 @@ Measured with version 0.2 on Windows 11 with an RTX 2080 Ti and BGE-M3. Data: 15
 | Recall only when needed: matching / unrelated messages | 14 / 15 recalled, 0 / 6 recalled |
 | First indexing with all vectors | about 19 min, once |
 | Video memory | about 2.2 GB |
-
-| | Letting the AI read notes | Neurogram |
-|---|---|---|
-| Tokens per request | about 7,000–45,000 | about 400–750 |
-| Waiting time | about 17–19 s | under 1 s |
-| Older conversations | practically out of reach | fully searchable |
+| Letting the AI read the notes, for comparison | about 7,000–45,000 tokens, 17–19 s |
 
 ## Building from source
 
@@ -473,7 +482,7 @@ Every commit on `main` is built and tested automatically: the service for Linux 
 | `kern/` | Service, search, indexing, server, connection of the AI tools (`ngr`) |
 | `app/` | Windows (Tauri): settings, reader, graph, live wallpaper |
 | `setup-huelle/` | Interface of the installer |
-| `werkzeug/` | Model export, server self-test, build helpers for Linux and macOS, translations |
+| `werkzeug/` | Model export, server self-test, performance measurement, build helpers for Linux and macOS, translations |
 
 The source code is written with German identifiers and English comments.
 

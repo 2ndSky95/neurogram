@@ -1054,6 +1054,7 @@
 1057	i kunskapsfilen
 1058	Fäll ut sidofältet: visa sidornas namn
 1059	Fäll in sidofältet: visa bara symboler
+1060	Avancerat
 1201	Grafikminne
 1202	Neurogram använder inget just nu.
 1203	Neurogram använder {0}.

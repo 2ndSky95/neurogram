@@ -1054,6 +1054,7 @@
 1057	di berkas pengetahuan
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
+1060	Lanjutan
 1201	Memori grafis
 1202	Neurogram sedang tidak memakai apa pun.
 1203	Neurogram memakai {0}.

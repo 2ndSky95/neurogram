@@ -261,9 +261,13 @@ impl Dienst {
         let con = crate::db::oeffnen(&self.db)?;
         let t = f(&con)?;
         if let Err(f) = self.nachziehen(&con) {
-            // what was written stays; its vectors follow with the next run of the watcher
+            // what was written stays and is found by its words; its vectors follow with the next
+            // run of the watcher. An error here would make the assistant save it a second time.
             if !self.modelle_neu(&f) {
-                return Err(f);
+                pfade::melden(&format!("Geschrieben, aber noch ohne Vektoren: {f}"));
+            }
+            if let Err(f) = self.index_neu(&con) {
+                pfade::melden(&format!("Geschrieben, aber der Suchindex ist noch alt: {f}"));
             }
         }
         Ok(t)

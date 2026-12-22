@@ -1054,6 +1054,7 @@
 1057	v souboru znalostí
 1058	Rozbalit postranní panel: zobrazit názvy stránek
 1059	Sbalit postranní panel: zobrazit jen ikony
+1060	Pokročilé
 1201	Paměť grafické karty
 1202	Neurogram teď nic nezabírá.
 1203	Neurogram zabírá {0}.

@@ -1054,6 +1054,7 @@
 1057	bilgi dosyasında
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
+1060	Gelişmiş
 1201	Grafik belleği
 1202	Neurogram şu anda hiç kullanmıyor.
 1203	Neurogram {0} kullanıyor.

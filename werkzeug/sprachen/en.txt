@@ -1056,6 +1056,7 @@
 1057	in the knowledge file
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
+1060	Advanced
 1201	Graphics memory
 1202	Neurogram is using none right now.
 1203	Neurogram is using {0}.

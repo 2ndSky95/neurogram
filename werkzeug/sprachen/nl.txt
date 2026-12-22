@@ -1054,6 +1054,7 @@
 1057	in het kennisbestand
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
+1060	Geavanceerd
 1201	Grafisch geheugen
 1202	Neurogram gebruikt nu niets.
 1203	Neurogram gebruikt {0}.

@@ -1056,6 +1056,7 @@
 1057	dans le fichier de connaissances
 1058	Déplier le volet : afficher les noms des pages
 1059	Replier le volet : afficher seulement les icônes
+1060	Avancé
 1201	Mémoire graphique
 1202	Neurogram n'en utilise pas en ce moment.
 1203	Neurogram utilise {0}.

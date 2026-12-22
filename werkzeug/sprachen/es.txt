@@ -1056,6 +1056,7 @@
 1057	en el archivo de conocimiento
 1058	Expandir la barra lateral: mostrar los nombres de las páginas
 1059	Contraer la barra lateral: mostrar solo los iconos
+1060	Avanzado
 1201	Memoria gráfica
 1202	Neurogram no usa nada ahora mismo.
 1203	Neurogram usa {0}.

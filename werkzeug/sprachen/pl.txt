@@ -1054,6 +1054,7 @@
 1057	w pliku wiedzy
 1058	Rozwiń pasek boczny: pokaż nazwy stron
 1059	Zwiń pasek boczny: pokaż tylko ikony
+1060	Zaawansowane
 1201	Pamięć karty graficznej
 1202	Neurogram teraz nic nie zajmuje.
 1203	Neurogram zajmuje {0}.

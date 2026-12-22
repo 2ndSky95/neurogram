@@ -2,6 +2,40 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### New
+
+**Graphics memory at a glance, and out of the way while you play** (Windows)
+- The side bar shows on every page how much memory the graphics card has and how much of it Neurogram holds, with a button to free it at once.
+- Games are found in a window and borderless too, by the folder they were installed to (Steam, Epic, GOG, Riot, Xbox, EA, Ubisoft, Rockstar) or by Windows' own list. Before, only a game in exclusive full screen counted; a borderless one waited ten minutes. The memory is freed once the AI has asked nothing for two minutes.
+- A small note when a game starts while Claude or another AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
+
+### Changed
+
+**New installations free the memory while no AI tool is in use**
+- The search model is loaded once a coding tool is open and leaves the memory 15 minutes after the last question when none is. Before, it stayed loaded all the time. Existing installations and servers keep their setting.
+- *Make room for games* moved from *Search model* to *General*.
+
+**The settings window shows less at once**
+- The side bar has five pages (*Overview*, *Sources*, *Learned*, *AI tools*, *General*) instead of eleven. *Retrieval*, *Learning*, *Core*, *Search model*, *Server* and *Live wallpaper* are in the group "Advanced", folded until you open it.
+- Every page starts with what most people need. The rest is in one fold, "Advanced", whose line names what is inside. Nothing was removed, and each fold remembers whether it is open.
+- *Overview*: four tiles, the two charts and what was learned last. "Advanced" brings back every number.
+- *Search model*: one suggestion per kind of computer and the model in use; the whole catalogue is in the fold.
+- The switch "Expert values" is gone: these values are in the folds of *Retrieval* and *Learning*. Whoever had it switched on finds the folds open.
+
+**Autostart is off for new installations**
+- New installations no longer start with the computer by themselves. The switch is on the last page of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+
+### Fixed
+
+- Opening the settings window directly on *Search model* showed an empty page.
+- Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
+- Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.
+- Codex: `CODEX_HOME` is respected, and an existing entry `[mcp_servers."neurogram"]` is replaced instead of making the file unreadable.
+- Gemini CLI called with `-p` gets memories again.
+- `merken`, `aendern` and `loeschen` no longer report an error when the change was saved but the search model is missing.
+
 ## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
 
 ### New

@@ -52,8 +52,10 @@ function verlaufKarte(v) {
     const feld = (a, b, c) => el("div.zf", {}, el("span", { text: a }), el("b", { text: b }), c ? el("em", { text: c }) : null);
     box.replaceChildren(
       el("h3", {}, ico("kalender"), zeitArt === "monat" ? T("Die letzten 12 Monate") : T("Die letzten 30 Tage"), el("span.wachs"),
+        (() => { const b = el("button.btn.klein.leer.mehrknopf" + (uebersichtMehr ? ".an" : ""), { "aria-expanded": String(uebersichtMehr) }, ico("chev"), T("Erweitert"));
+          b.onclick = () => { uebersichtMehr = !uebersichtMehr; localStorage.ng_mehr_uebersicht = uebersichtMehr ? "1" : "0"; zeigeBereich("uebersicht"); }; return b; })(),
         segment([["tag", T("Pro Tag")], ["monat", T("Pro Monat")]], zeitArt, a => { zeitArt = a; localStorage.uebersicht_zeit = a; bauen(); })),
-      el("div.zahlen", {},
+      !uebersichtMehr ? "" : el("div.zahlen", {},
         feld(T("Anfragen"), zahl(sum("anfragen")), T("Einblenden, Nachschlagen, Kern")),
         feld(T("Geliefert"), "≈ " + zahl(gel), T("Token an deine KI")),
         feld(T("Gespart"), "≈ " + zahl(gesp), gel + gesp ? T("Token · {0} % weniger als ganze Notizen", Math.round(gesp / (gel + gesp) * 100)) : T("Token gegenüber ganzen Notizen")),
@@ -113,6 +115,8 @@ async function aufgaben() {
   return karten.length ? el("div.aufgaben", {}, ...karten) : null;
 }
 
+// the short overview, or every number the service counts
+let uebersichtMehr = localStorage.ng_mehr_uebersicht === "1";
 let uebersichtLuecke = false;
 async function uebersichtSeite() {
   const [g, k, v, kern, auf] = await Promise.all([
@@ -139,9 +143,9 @@ async function uebersichtSeite() {
     if (!k.wartet.length && !k.fertig.length) kartenListe.append(el("li.leise", { text: T("Noch keine Bereiche mit 3 oder mehr Dokumenten.") }));
   }
   const oeffner = (wer, i, t, u) => { const b = el("button", {}, ico(i), el("span", {}, el("b", { text: t }), el("em", { text: u }))); b.onclick = () => invoke("fenster_oeffnen", { wer }); return b; };
-  const unten = el("div.zwei", {},
+  const unten = el("div.zwei" + (uebersichtMehr ? "" : ".eine"), {},
     el("div.karte", {}, el("h3", {}, ico("spark"), T("Zuletzt gelernt")), lernListe),
-    el("div.karte", {}, el("h3", {}, ico("cards"), T("Übersichtskarten")), kartenListe));
+    uebersichtMehr ? el("div.karte", {}, el("h3", {}, ico("cards"), T("Übersichtskarten")), kartenListe) : null);
   // a list without room for one row steps back instead of showing a cut-off card
   new ResizeObserver(() => unten.classList.toggle("weg", unten.clientHeight < 74)).observe(unten);
   return [
@@ -149,12 +153,12 @@ async function uebersichtSeite() {
     el("div.kacheln", {},
       kachel(T("Notizen"), zahl(s.quellen?.wissen), s.eigene ? T("+ {0} von Neurogram", zahl(s.eigene)) : inDatenbank() ? T("in der Wissensdatei") : T("aus deinem Ordner"), "quellen"),
       kachel(T("Chats"), zahl(s.quellen?.chat), T("eingelesene Gespräche"), "quellen"),
-      kachel(T("Abschnitte"), zahl(s.abschnitte), E.suchmodell ? mName(E.suchmodell) : T("nur Stichwörter"), "modelle"),
-      kachel(T("Verbindungen"), zahl(s.verbindungen), T("{0} Dinge erkannt", zahl(s.dinge))),
+      uebersichtMehr && kachel(T("Abschnitte"), zahl(s.abschnitte), E.suchmodell ? mName(E.suchmodell) : T("nur Stichwörter"), "modelle"),
+      uebersichtMehr && kachel(T("Verbindungen"), zahl(s.verbindungen), T("{0} Dinge erkannt", zahl(s.dinge))),
       kachel(T("Heute an deine KI"), heute ? zahl(heute.anfragen) + "×" : "–", heute && heute.anfragen ? T("≈ {0} Token geliefert", zahl(heute.geliefert)) : T("noch nichts gefragt"), "finden"),
-      kachel(T("Kern"), kernTok != null ? "≈ " + zahl(kernTok) : "–", E.kern_an ? T("von {0} Token je Sitzung", zahl(E.kern_token)) : T("ausgeschaltet"), "kern"),
+      uebersichtMehr && kachel(T("Kern"), kernTok != null ? "≈ " + zahl(kernTok) : "–", E.kern_an ? T("von {0} Token je Sitzung", zahl(E.kern_token)) : T("ausgeschaltet"), "kern"),
       kachel(T("Gelernt"), zahl(offen.length), T("Einträge von Neurogram und deiner KI"), "gelernt"),
-      kachel(T("Wissensdatei"), groesse(L.datenbank_mb), T("eine Datei, liegt nur bei dir"), "quellen")),
+      uebersichtMehr && kachel(T("Wissensdatei"), groesse(L.datenbank_mb), T("eine Datei, liegt nur bei dir"), "quellen")),
     v ? verlaufKarte(v) : hinweis("info", T("Der Hintergrund-Dienst antwortet nicht. Starten unter „Allgemein“.")),
     el("div.grosse-oeffner", {}, oeffner("reader", "book", T("Reader"), T("Wissen lesen, durchsuchen, verlinkt folgen")), oeffner("grafik", "graph", T("Grafik"), T("Sehen, wie dein Gedächtnis wächst"))),
     unten,
@@ -229,8 +233,10 @@ function findenSeite() {
   const fs = (k, wahlen) => segment(wahlen, E.suche[k], v => feinSpeichern({ [k]: v }));
   const stellen = v => v === 0 ? T("aus") : `${v} ${v === 1 ? T("Stelle") : T("Stellen")}`;
   const teile = [
-    kopf(T("Finden"), T("Wie viel Wissen bei deiner KI ankommt und wie gesucht wird. Änderungen gelten sofort."), profiSchalter()),
+    kopf(T("Finden"), T("Wie viel Wissen bei deiner KI ankommt und wie gesucht wird. Änderungen gelten sofort.")),
     stufenWahl(), findenProbe(),
+  ];
+  const fein = [
     zwischen(T("Zu jeder Nachricht (automatisch)")),
     el("div.kompakt", {},
       opt(T("Stellen je Nachricht"), T("So viele passende Stellen legt Neurogram vor jede deiner Nachrichten. 0 schaltet das Einblenden aus."), er("einblenden_anzahl", 0, 12, 1, stellen)),
@@ -257,21 +263,20 @@ function findenSeite() {
       opt(T("Häufig Genutztes nach oben"), T("Was die KI oft bekommt, rückt bei ähnlich guten Treffern ein paar Plätze vor."), feldSchalter("rang_nutzung")),
       opt(T("Doppeltes weglassen"), T("Fast gleiche Stellen (z. B. dieselbe Regel in zwei Notizen) kommen nur einmal."), schalter(E.suche.doppelt > 0, v => feinSpeichern({ doppelt: v ? 0.92 : 0 })))),
   ];
-  if (profi) {
-    const zurueck = el("button.btn.klein", {}, ico("undo"), T("Standardwerte"));
-    zurueck.onclick = () => {
-      const [, , , e, s] = STUFEN[1];
-      speichern({ ...e, einblenden_min_woerter: 3, rang_nutzung: true, suche: { ...s, bedeutung: 1, chats: 0.8, neues: 0, karten: 5, nachbarn: 3, stichwort: 0, doppelt: 0.92, fakten: true, karten_bonus: STANDARD_BONUS } });
-      zeigeBereich("finden");
-    };
-    teile.push(zwischen(T("Profi-Werte")), el("div.kompakt", {},
-      opt(T("Kandidaten je Liste"), T("So viele Stellen liefern Wort- und Bedeutungssuche jeweils, bevor gemischt wird. Standard 60."), feinRegler("breite", 20, 300, 10, v => T("{0} Stellen", v))),
-      opt(T("Nachsortierer liest"), T("So viele der gemischten Kandidaten liest der Nachsortierer genau. Je 8 Stellen etwa 0,1 s auf der Grafikkarte. Standard 24."), feinRegler("kandidaten", 8, 96, 4, v => T("{0} Stellen", v))),
-      opt(T("Notizen als Ganzes"), T("Jede Notiz hat eine Karteikarte (Titel, Ordner, Überschriften, Anfang). So viele der passendsten Notizen bringen ihre besten Stellen mit. Standard 5."), feinRegler("karten", 0, 20, 1, v => v === 0 ? T("aus") : T("{0} Notizen", v))),
-      opt(T("Gewicht der ganzen Notiz"), T("Passt eine Notiz als Ganzes zur Frage, zählen ihre Stellen mehr. Bei 100 % zählt die Stelle der passendsten Notiz doppelt. Standard 100 %."), feinRegler("karten_bonus", 0, 2, 0.1, v => v === 0 ? T("aus") : proz(v))),
-      opt(T("Verlinkte Notizen mitnehmen"), T("Notizen, auf die die besten Treffer verweisen, kommen als Kandidaten dazu. Standard 3."), feinRegler("nachbarn", 0, 12, 1, v => v === 0 ? T("aus") : T("bis {0}", v))),
-      opt(T("Zurücksetzen"), T("Alle Werte dieser Seite wieder auf den Auslieferungszustand."), zurueck)));
-  }
+  const zurueck = el("button.btn.klein", {}, ico("undo"), T("Standardwerte"));
+  zurueck.onclick = () => {
+    const [, , , e, s] = STUFEN[1];
+    speichern({ ...e, einblenden_min_woerter: 3, rang_nutzung: true, suche: { ...s, bedeutung: 1, chats: 0.8, neues: 0, karten: 5, nachbarn: 3, stichwort: 0, doppelt: 0.92, fakten: true, karten_bonus: STANDARD_BONUS } });
+    zeigeBereich("finden");
+  };
+  fein.push(zwischen(T("Profi-Werte")), el("div.kompakt", {},
+    opt(T("Kandidaten je Liste"), T("So viele Stellen liefern Wort- und Bedeutungssuche jeweils, bevor gemischt wird. Standard 60."), feinRegler("breite", 20, 300, 10, v => T("{0} Stellen", v))),
+    opt(T("Nachsortierer liest"), T("So viele der gemischten Kandidaten liest der Nachsortierer genau. Je 8 Stellen etwa 0,1 s auf der Grafikkarte. Standard 24."), feinRegler("kandidaten", 8, 96, 4, v => T("{0} Stellen", v))),
+    opt(T("Notizen als Ganzes"), T("Jede Notiz hat eine Karteikarte (Titel, Ordner, Überschriften, Anfang). So viele der passendsten Notizen bringen ihre besten Stellen mit. Standard 5."), feinRegler("karten", 0, 20, 1, v => v === 0 ? T("aus") : T("{0} Notizen", v))),
+    opt(T("Gewicht der ganzen Notiz"), T("Passt eine Notiz als Ganzes zur Frage, zählen ihre Stellen mehr. Bei 100 % zählt die Stelle der passendsten Notiz doppelt. Standard 100 %."), feinRegler("karten_bonus", 0, 2, 0.1, v => v === 0 ? T("aus") : proz(v))),
+    opt(T("Verlinkte Notizen mitnehmen"), T("Notizen, auf die die besten Treffer verweisen, kommen als Kandidaten dazu. Standard 3."), feinRegler("nachbarn", 0, 12, 1, v => v === 0 ? T("aus") : T("bis {0}", v))),
+    opt(T("Zurücksetzen"), T("Alle Werte dieser Seite wieder auf den Auslieferungszustand."), zurueck)));
+  teile.push(erweitert("finden", [T("Zu jeder Nachricht (automatisch)"), T("Wenn die KI selbst nachschlägt"), T("Wie gesucht wird")], ...fein));
   return teile;
 }
 
@@ -317,17 +322,15 @@ async function kernSeite() {
   return [
     kopf(T("Kern"), T("Das Wichtigste über dich. Deine KI bekommt es zu Beginn jeder Sitzung, ohne danach zu suchen."), zaehler, balken),
     E.kern_an ? null : hinweis("info", T("Der Kern ist ausgeschaltet. Einschalten unter „KI-Werkzeuge“.")),
-    zwischen(T("Füllt sich selbst")),
-    el("div.kompakt", {},
+    zwischen(T("Deine festen Zeilen (stehen immer ganz oben)")),
+    box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
+    zwischen(T("Das bekommt die KI gerade")),
+    vorschau,
+    erweitert("kern", [T("Füllt sich selbst"), T("Platz"), T("Regeln übernehmen")], el("div.kompakt", {},
       schalterTeil("kern_gelernt", T("Was du gesagt hast"), T("Deine dauerhaften Wünsche und Korrekturen aus den Chats, wörtlich. Einzelnes steuerst du unter „Gelernt“.")),
       schalterTeil("kern_karte", T("Landkarte des Gedächtnisses"), T("Welche Bereiche es gibt und was darin liegt. So weiß die KI, wonach sie fragen kann.")),
       schalterTeil("kern_neu", T("Zuletzt geändert"), T("Die Notizen der letzten zwei Wochen, als eine Zeile.")),
-      opt(T("Platz"), T("Mehr Platz fasst mehr, kostet aber in jeder Sitzung Token."), segment([[500, "500"], [1500, "1.500"], [3000, "3.000"], [6000, "6.000"]], E.kern_token, v => { speichern({ kern_token: v }); setTimeout(zeigen, 500); }), el("span.leise.klein", { text: T("Token") }))),
-    zwischen(T("Deine festen Zeilen (stehen immer ganz oben)")),
-    box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
-    el("div.kompakt", {}, regelnZeile()),
-    zwischen(T("Das bekommt die KI gerade")),
-    vorschau,
+      opt(T("Platz"), T("Mehr Platz fasst mehr, kostet aber in jeder Sitzung Token."), segment([[500, "500"], [1500, "1.500"], [3000, "3.000"], [6000, "6.000"]], E.kern_token, v => { speichern({ kern_token: v }); setTimeout(zeigen, 500); }), el("span.leise.klein", { text: T("Token") })), regelnZeile())),
   ];
 }
 
@@ -425,7 +428,7 @@ async function werkzeugeSeite() {
   return [
     kopf(T("KI-Werkzeuge"), T("Welche Programme dein Gedächtnis nutzen. Alle teilen sich dasselbe Wissen.")),
     box,
-    zwischen(T("Ein anderes Werkzeug")),
+    erweitert("werkzeuge", [T("Ein anderes Werkzeug"), T("Kern zu Sitzungsbeginn"), T("Regeln übernehmen")],
     el("div.karte.wzandere", {}, el("div", {}, el("b", { text: T("Jedes Werkzeug mit MCP") }),
       el("span.leise", { text: T("Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr verbinden“.") })),
       el("pre", { text: r.schnipsel }), kopie),
@@ -434,6 +437,6 @@ async function werkzeugeSeite() {
       opt(T("Kern zu Sitzungsbeginn"), T("Das Wichtigste über dich, einmal je Sitzung. Inhalt und Platz unter „Kern“."), feldSchalter("kern_an")),
       regelnZeile(),
       opt(T("Erinnerungen zu jeder Nachricht"), T("Wie viele Stellen, wie lang und ab welcher Sicherheit: unter „Finden“."),
-        (() => { const b = el("button.btn.klein", {}, ico("search"), T("Finden öffnen")); b.onclick = () => zeigeBereich("finden"); return b; })())),
+        (() => { const b = el("button.btn.klein", {}, ico("search"), T("Finden öffnen")); b.onclick = () => zeigeBereich("finden"); return b; })()))),
   ];
 }

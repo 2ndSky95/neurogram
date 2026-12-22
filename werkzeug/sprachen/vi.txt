@@ -1054,6 +1054,7 @@
 1057	trong tệp tri thức
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
+1060	Nâng cao
 1201	Bộ nhớ đồ họa
 1202	Neurogram hiện không dùng chút nào.
 1203	Neurogram đang dùng {0}.

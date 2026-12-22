@@ -1054,6 +1054,7 @@
 1057	i kunnskapsfilen
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
+1060	Avansert
 1201	Grafikkminne
 1202	Neurogram bruker ingenting akkurat nå.
 1203	Neurogram bruker {0}.

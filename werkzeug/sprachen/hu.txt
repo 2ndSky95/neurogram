@@ -1054,6 +1054,7 @@
 1057	a tudásfájlban
 1058	Oldalsáv kibontása: az oldalak nevének mutatása
 1059	Oldalsáv összecsukása: csak az ikonok mutatása
+1060	Speciális
 1201	Grafikus memória
 1202	A Neurogram most nem foglal semmit.
 1203	A Neurogram {0} memóriát foglal.

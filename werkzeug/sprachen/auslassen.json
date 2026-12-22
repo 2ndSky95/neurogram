@@ -1,6 +1,7 @@
 [
  "unknown language: {0}",
  "Abgleich: {0}",
+ "Geschrieben, aber noch ohne Vektoren: {0}",
  "interner Fehler: {0}",
  "nr fehlt",
  "text fehlt",
@@ -41,5 +42,4 @@
  "Geteiltes Wissen nicht erreichbar, eine Minute Pause: {0}",
  "Server nicht erreichbar, hier gemerkt: {0}",
  "Dateien prüfen: 0 von {0}",
- "title: none | text: "
-]
+ "title: none | text: ", "Geschrieben, aber der Suchindex ist noch alt: {0}"]
