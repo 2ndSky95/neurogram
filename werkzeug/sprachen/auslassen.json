@@ -42,5 +42,8 @@
  "Geteiltes Wissen nicht erreichbar, eine Minute Pause: {0}",
  "Server nicht erreichbar, hier gemerkt: {0}",
  "Dateien prüfen: 0 von {0}",
- "title: none | text: "
+ "title: none | text: ",
+ "Geschrieben, aber der Suchindex ist noch alt: {0}",
+ "unknown design: {0}"
 ]
+

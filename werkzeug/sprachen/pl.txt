@@ -1055,3 +1055,15 @@
 1058	Rozwiń pasek boczny: pokaż nazwy stron
 1059	Zwiń pasek boczny: pokaż tylko ikony
 1060	Zaawansowane
+3001	Motyw
+3002	Kolory i kształty wszystkich okien. Każdy motyw jest dostępny w wersji ciemnej i jasnej.
+3003	Przejrzysty i spokojny
+3004	Zorza polarna
+3005	Zieleń i fiolet na nocnym niebie
+3006	Papier
+3007	Ciepły, tytuły pismem książkowym
+3008	Intensywny i świetlisty
+3009	Kwiat wiśni
+3010	Miękki i zaokrąglony
+3011	Kontrast
+3012	Wyjątkowo czytelny

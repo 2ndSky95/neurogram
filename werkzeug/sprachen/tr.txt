@@ -1055,3 +1055,15 @@
 1058	Kenar çubuğunu genişlet: sayfa adlarını göster
 1059	Kenar çubuğunu daralt: yalnızca simgeleri göster
 1060	Gelişmiş
+3001	Tasarım
+3002	Tüm pencerelerin renkleri ve biçimleri. Her tasarımın koyu ve açık hali vardır.
+3003	Sade ve sakin
+3004	Kuzey ışıkları
+3005	Gece göğünde yeşil ve mor
+3006	Kâğıt
+3007	Sıcak, başlıklar kitap yazısıyla
+3008	Canlı ve parlak
+3009	Kiraz çiçeği
+3010	Yumuşak ve yuvarlak
+3011	Kontrast
+3012	Okuması özellikle kolay

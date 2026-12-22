@@ -1057,3 +1057,15 @@
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
 1060	Advanced
+3001	Design
+3002	Colours and shapes of all windows. Every design comes in dark and light.
+3003	Clear and calm
+3004	Northern lights
+3005	Green and violet in the night sky
+3006	Paper
+3007	Warm, headings in book lettering
+3008	Bold and glowing
+3009	Cherry blossom
+3010	Soft and round
+3011	Contrast
+3012	Especially easy to read

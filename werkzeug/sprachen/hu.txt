@@ -1055,3 +1055,15 @@
 1058	Oldalsáv kibontása: az oldalak nevének mutatása
 1059	Oldalsáv összecsukása: csak az ikonok mutatása
 1060	Speciális
+3001	Stílus
+3002	Az összes ablak színei és formái. Minden stílus elérhető sötétben és világosban.
+3003	Letisztult és nyugodt
+3004	Sarki fény
+3005	Zöld és ibolya az éjszakai égen
+3006	Papír
+3007	Meleg, könyvbetűs címekkel
+3008	Erőteljes és ragyogó
+3009	Cseresznyevirág
+3010	Lágy és kerek
+3011	Kontraszt
+3012	Különösen jól olvasható

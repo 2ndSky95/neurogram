@@ -1055,3 +1055,15 @@
 1058	Extinde bara laterală: arată numele paginilor
 1059	Restrânge bara laterală: arată doar pictogramele
 1060	Avansat
+3001	Stil
+3002	Culorile și formele tuturor ferestrelor. Fiecare stil există în variantă întunecată și luminoasă.
+3003	Clar și liniștit
+3004	Aurora boreală
+3005	Verde și violet pe cerul nopții
+3006	Hârtie
+3007	Cald, titluri cu litere de carte
+3008	Intens și luminos
+3009	Floare de cireș
+3010	Moale și rotunjit
+3011	Contrast
+3012	Deosebit de ușor de citit

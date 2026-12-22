@@ -1055,3 +1055,15 @@
 1058	Laajenna sivupalkki: näytä sivujen nimet
 1059	Pienennä sivupalkki: näytä vain kuvakkeet
 1060	Lisäasetukset
+3001	Ulkoasu
+3002	Kaikkien ikkunoiden värit ja muodot. Jokainen ulkoasu on saatavana tummana ja vaaleana.
+3003	Selkeä ja rauhallinen
+3004	Revontulet
+3005	Vihreää ja violettia yötaivaalla
+3006	Paperi
+3007	Lämmin, otsikot kirjafontilla
+3008	Voimakas ja hehkuva
+3009	Kirsikankukka
+3010	Pehmeä ja pyöreä
+3011	Kontrasti
+3012	Erityisen helppolukuinen

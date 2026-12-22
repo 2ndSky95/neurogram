@@ -1055,3 +1055,15 @@
 1058	Fold ut sidefeltet: vis navnene på sidene
 1059	Fold sammen sidefeltet: vis bare symboler
 1060	Avansert
+3001	Design
+3002	Farger og former i alle vinduer. Hvert design finnes i mørk og lys.
+3003	Klart og rolig
+3004	Nordlys
+3005	Grønt og fiolett på nattehimmelen
+3006	Papir
+3007	Varmt, overskrifter med bokskrift
+3008	Kraftig og lysende
+3009	Kirsebærblomst
+3010	Mykt og rundt
+3011	Kontrast
+3012	Spesielt lett å lese

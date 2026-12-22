@@ -1055,3 +1055,15 @@
 1058	Zijbalk uitklappen: namen van de pagina’s tonen
 1059	Zijbalk inklappen: alleen symbolen tonen
 1060	Geavanceerd
+3001	Ontwerp
+3002	Kleuren en vormen van alle vensters. Elk ontwerp is er in donker en licht.
+3003	Helder en rustig
+3004	Noorderlicht
+3005	Groen en violet aan de nachthemel
+3006	Papier
+3007	Warm, titels in boekletters
+3008	Krachtig en stralend
+3009	Kersenbloesem
+3010	Zacht en rond
+3011	Contrast
+3012	Bijzonder goed leesbaar

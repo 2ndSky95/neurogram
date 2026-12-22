@@ -1055,3 +1055,15 @@
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
 1060	Nâng cao
+3001	Thiết kế
+3002	Màu sắc và hình dạng của mọi cửa sổ. Mỗi thiết kế đều có bản tối và bản sáng.
+3003	Rõ ràng và êm dịu
+3004	Bắc cực quang
+3005	Xanh lục và tím trên bầu trời đêm
+3006	Giấy
+3007	Ấm áp, tiêu đề bằng chữ in sách
+3008	Mạnh mẽ và rực sáng
+3009	Hoa anh đào
+3010	Mềm mại và tròn trịa
+3011	Tương phản
+3012	Đặc biệt dễ đọc

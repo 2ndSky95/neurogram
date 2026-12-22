@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Neurogram Reader</title>
 <link rel="stylesheet" href="basis.css">
+<link rel="stylesheet" href="designs.css">
 <style>
   .app { flex:1; display:flex; min-width:0; --links:270px; --rechts:260px; --lesebreite:780px; }
   /* ribbon: what the window shows */
@@ -128,7 +129,7 @@
   @keyframes ziel { 0%, 35% { background:var(--acc-10); box-shadow:0 0 0 6px var(--acc-10); } 100% { background:transparent; box-shadow:0 0 0 6px transparent; } }
 
   /* graph view: the real graph window, shown inside */
-  #grafikrahmen { width:100%; height:100%; border:0; display:block; background:#05070a; }
+  #grafikrahmen { width:100%; height:100%; border:0; display:block; background:var(--tief); }
   .netzhinweis { position:absolute; left:12px; bottom:10px; font-size:11px; color:var(--faint); pointer-events:none; }
 
   /* right panel */

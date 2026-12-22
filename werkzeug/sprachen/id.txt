@@ -1055,3 +1055,15 @@
 1058	Bentangkan bilah sisi: tampilkan nama halaman
 1059	Ciutkan bilah sisi: tampilkan ikon saja
 1060	Lanjutan
+3001	Desain
+3002	Warna dan bentuk semua jendela. Setiap desain tersedia dalam versi gelap dan terang.
+3003	Jernih dan tenang
+3004	Aurora utara
+3005	Hijau dan ungu di langit malam
+3006	Kertas
+3007	Hangat, judul dengan huruf buku
+3008	Kuat dan bercahaya
+3009	Bunga sakura
+3010	Lembut dan membulat
+3011	Kontras
+3012	Sangat mudah dibaca

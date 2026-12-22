@@ -1057,3 +1057,15 @@
 1058	Déplier le volet : afficher les noms des pages
 1059	Replier le volet : afficher seulement les icônes
 1060	Avancé
+3001	Style
+3002	Couleurs et formes de toutes les fenêtres. Chaque style existe en sombre et en clair.
+3003	Clair et calme
+3004	Aurore boréale
+3005	Vert et violet dans le ciel nocturne
+3006	Papier
+3007	Chaleureux, titres en caractères de livre
+3008	Vif et lumineux
+3009	Fleur de cerisier
+3010	Doux et arrondi
+3011	Contraste
+3012	Particulièrement lisible

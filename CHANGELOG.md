@@ -4,6 +4,11 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ## Unreleased
 
+### New
+
+**Designs to choose from**
+- Under *General* there are five new designs next to the usual one: *Northern lights*, *Paper*, *Neon*, *Cherry blossom* and *Contrast*. They change colours, roundness and, for *Paper*, the lettering of the headings, in the settings, the reader and the graph. Each comes in dark and light and shows a small preview. Nothing changes until you pick one.
+
 ### Changed
 
 **The settings window shows less at once**

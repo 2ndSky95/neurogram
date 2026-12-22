@@ -1057,3 +1057,15 @@
 1058	Expandir a barra lateral: mostrar os nomes das páginas
 1059	Recolher a barra lateral: mostrar só os ícones
 1060	Avançado
+3001	Design
+3002	Cores e formas de todas as janelas. Cada design existe em escuro e claro.
+3003	Claro e tranquilo
+3004	Aurora boreal
+3005	Verde e violeta no céu noturno
+3006	Papel
+3007	Acolhedor, títulos com letra de livro
+3008	Intenso e luminoso
+3009	Flor de cerejeira
+3010	Suave e arredondado
+3011	Contraste
+3012	Especialmente fácil de ler

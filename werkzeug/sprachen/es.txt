@@ -1057,3 +1057,15 @@
 1058	Expandir la barra lateral: mostrar los nombres de las páginas
 1059	Contraer la barra lateral: mostrar solo los iconos
 1060	Avanzado
+3001	Diseño
+3002	Colores y formas de todas las ventanas. Cada diseño existe en oscuro y en claro.
+3003	Claro y tranquilo
+3004	Aurora boreal
+3005	Verde y violeta en el cielo nocturno
+3006	Papel
+3007	Cálido, títulos con letra de libro
+3008	Intenso y luminoso
+3009	Flor de cerezo
+3010	Suave y redondeado
+3011	Contraste
+3012	Especialmente fácil de leer

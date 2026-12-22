@@ -1055,3 +1055,15 @@
 1058	Fäll ut sidofältet: visa sidornas namn
 1059	Fäll in sidofältet: visa bara symboler
 1060	Avancerat
+3001	Design
+3002	Färger och former i alla fönster. Varje design finns i mörkt och ljust.
+3003	Klart och lugnt
+3004	Norrsken
+3005	Grönt och violett på natthimlen
+3006	Papper
+3007	Varmt, rubriker med bokstil
+3008	Kraftfullt och lysande
+3009	Körsbärsblom
+3010	Mjukt och runt
+3011	Kontrast
+3012	Särskilt lättläst

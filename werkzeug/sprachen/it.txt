@@ -1055,3 +1055,15 @@
 1058	Espandi la barra laterale: mostra i nomi delle pagine
 1059	Comprimi la barra laterale: mostra solo le icone
 1060	Avanzate
+3001	Stile
+3002	Colori e forme di tutte le finestre. Ogni stile è disponibile scuro e chiaro.
+3003	Chiaro e tranquillo
+3004	Aurora boreale
+3005	Verde e viola nel cielo notturno
+3006	Carta
+3007	Caldo, titoli in caratteri da libro
+3008	Intenso e luminoso
+3009	Fiore di ciliegio
+3010	Morbido e arrotondato
+3011	Contrasto
+3012	Particolarmente leggibile
