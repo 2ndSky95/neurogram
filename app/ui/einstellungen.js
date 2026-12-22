@@ -77,7 +77,7 @@ function wissenQuellen() {
       zahlNotiz.replaceChildren(el("b", { text: zahl(z.zahl) }), " " + T("Notizen"), el("br"), el("span", { text: groesse(z.mb) }));
     });
   };
-  notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: inDatenbank() ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
+  notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: E.notizen && inDatenbank() ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
 
   const chat = el("label.wahl" + (E.verlaeufe ? ".an" : ""));
   const h2 = el("input", { type: "checkbox", checked: !!E.verlaeufe });
@@ -1136,9 +1136,10 @@ hoeren("fortschritt", p => {
   }
 });
 hoeren("fehler", t => {
+  // the tutorial shows it on its page, where a message at the edge would cover the button
+  if (imAssistent && lage === "laeuft") return einrichtungFehler(t);
   melde(t, true);
   if (laedt) { laedt = null; nachLaden = null; if (aktiv === "modelle") zeigeBereich("modelle"); }
-  if (imAssistent) einrichtungFehler(t);
 });
 
 (async () => {

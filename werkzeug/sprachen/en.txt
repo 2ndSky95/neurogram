@@ -1107,3 +1107,4 @@
 2102	Please wait …
 2103	Try again
 2104	Open Neurogram
+2105	The search model could not be downloaded. Usually the internet connection is the reason. Try again, or go back and choose “{0}”.

@@ -1107,3 +1107,4 @@
 2102	Așteaptă …
 2103	Încearcă din nou
 2104	Deschide Neurogram
+2105	Modelul de căutare nu a putut fi descărcat. De obicei, cauza este internetul. Încearcă din nou sau mergi înapoi și alege „{0}”.

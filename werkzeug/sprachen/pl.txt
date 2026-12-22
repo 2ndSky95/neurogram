@@ -1107,3 +1107,4 @@
 2102	Poczekaj …
 2103	Spróbuj ponownie
 2104	Otwórz Neurogram
+2105	Nie udało się pobrać modelu wyszukiwania. Zwykle to wina internetu. Spróbuj ponownie albo wróć i wybierz „{0}”.

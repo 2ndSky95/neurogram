@@ -1107,3 +1107,4 @@
 2102	Vui lòng chờ …
 2103	Thử lại
 2104	Mở Neurogram
+2105	Không tải được mô hình tìm kiếm. Thường là do internet. Hãy thử lại, hoặc quay lại và chọn “{0}”.

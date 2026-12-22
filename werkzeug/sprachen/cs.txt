@@ -1107,3 +1107,4 @@
 2102	Počkej chvilku …
 2103	Zkusit znovu
 2104	Otevřít Neurogram
+2105	Vyhledávací model se nepodařilo stáhnout. Většinou je to internetem. Zkus to znovu, nebo se vrať a vyber „{0}“.

@@ -1107,3 +1107,4 @@
 2102	Lütfen bekle …
 2103	Yeniden dene
 2104	Neurogram’ı aç
+2105	Arama modeli indirilemedi. Sebep çoğunlukla internettir. Yeniden dene ya da geri dönüp “{0}” seçeneğini seç.

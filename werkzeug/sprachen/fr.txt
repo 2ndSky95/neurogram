@@ -1107,3 +1107,4 @@
 2102	Patiente un instant …
 2103	Réessayer
 2104	Ouvrir Neurogram
+2105	Le modèle de recherche n’a pas pu être téléchargé. Le plus souvent, cela vient d’Internet. Réessaie, ou reviens en arrière et choisis « {0} ».

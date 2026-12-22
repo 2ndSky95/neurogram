@@ -1107,5 +1107,6 @@
 "2101":"Neurogram ist eingerichtet. Drei Dinge, die du wissen solltest:",
 "2102":"Bitte warten …",
 "2103":"Noch einmal versuchen",
-"2104":"Neurogram öffnen"
+"2104":"Neurogram öffnen",
+"2105":"Das Suchmodell ließ sich nicht laden. Meist liegt das am Internet. Versuche es noch einmal oder geh zurück und wähle „{0}“."
 }

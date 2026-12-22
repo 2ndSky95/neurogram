@@ -1107,3 +1107,4 @@
 2102	Aguarde …
 2103	Tentar de novo
 2104	Abrir o Neurogram
+2105	Não foi possível baixar o modelo de busca. Quase sempre o motivo é a internet. Tente de novo ou volte e escolha “{0}”.

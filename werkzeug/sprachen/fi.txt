@@ -1107,3 +1107,4 @@
 2102	Odota …
 2103	Yritä uudelleen
 2104	Avaa Neurogram
+2105	Hakumallia ei voitu ladata. Syy on yleensä internetyhteydessä. Yritä uudelleen tai palaa takaisin ja valitse ”{0}”.

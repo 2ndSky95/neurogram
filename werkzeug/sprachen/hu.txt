@@ -1107,3 +1107,4 @@
 2102	Várj egy kicsit …
 2103	Újrapróbálás
 2104	A Neurogram megnyitása
+2105	A keresőmodellt nem sikerült letölteni. Ennek többnyire az internet az oka. Próbáld újra, vagy menj vissza, és válaszd ezt: „{0}”.

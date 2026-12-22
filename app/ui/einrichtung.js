@@ -96,7 +96,8 @@ function verbrauch() {
       !speicher ? T("fast nichts") : ganz ? T("etwa {0} von {1}", groesse(speicher), zahl(Math.round(ganz / 1024)) + " GB") : T("etwa {0}", groesse(speicher)),
       speicher ? T("Nur solange das Suchmodell geladen ist.") : T("Du hast kein Suchmodell gewählt."), speicher && ganz ? speicher / ganz : null),
     kachel("down", T("Einmal herunterladen"), laden ? groesse(laden) : T("nichts"), laden ? T("Danach geht die Suche auch ohne Internet.") : T("Alles Nötige ist schon da.")),
-    kachel("clock", T("Beim ersten Einlesen"), T("viel Arbeit"), T("Dein Rechner kann dabei lauter und langsamer werden. Danach schaut Neurogram nur noch nach Neuem.")));
+    // only the model makes reading heavy work
+    E.suchmodell ? kachel("clock", T("Beim ersten Einlesen"), T("viel Arbeit"), T("Dein Rechner kann dabei lauter und langsamer werden. Danach schaut Neurogram nur noch nach Neuem.")) : null);
 }
 /** "Always ready" or "only when needed": two settings of the program behind one plain question. */
 function bereitWahl() {
@@ -127,7 +128,7 @@ function ueberblick() {
   }
   zeile("db", T("Wissensdatei anlegen"), L.daten, "");
   if (E.notizen) zeile("folder", T("{0} einlesen", T("{0} Notizen", zahl(L.notizen_zahl))), T("nur lesen"), "");
-  if (E.verlaeufe) zeile("chat", T("{0} einlesen", T("{0} Chats", zahl(L.verlaeufe_zahl))), T("nur lesen"), "");
+  if (E.verlaeufe && L.verlaeufe_zahl) zeile("chat", T("{0} einlesen", T("{0} Chats", zahl(L.verlaeufe_zahl))), T("nur lesen"), "");
   if (uebernehmen) zeile("db", T("Altes Gedächtnis übernehmen"), T("alte Datei bleibt"), "");
   if (E.claude) zeile("plug", T("Mit Claude Code verbinden"), T("Benutzer-Einstellungen von Claude Code"), "");
   zeile("play", AUF_WINDOWS() ? T("Mit Windows starten") : T("Beim Anmelden starten"), T("nur für dein Konto"), E.autostart ? T("an") : T("aus"));
@@ -199,9 +200,10 @@ async function einlesenVerfolgen() {
   leseZeile();
 }
 function einrichtungFehler(t) {
-  if (lage !== "laeuft") return;
   lage = "fehler";
   const l = $(".ablauf li.laeuft");
+  // the reason alone ("io: …") helps nobody: say what to do first
+  if (l?.dataset.s === "modelle") $(".seite.an").append(el("div.fehlerzeile", { text: T("Das Suchmodell ließ sich nicht laden. Meist liegt das am Internet. Versuche es noch einmal oder geh zurück und wähle „{0}“.", T("Nur gleiche Wörter")) }));
   if (l) { l.className = ""; $(".st", l).replaceChildren(); $(".balken", l).hidden = true; $("em", l).textContent = T("Fehler"); }
   $(".seite.an").append(el("div.fehlerzeile", { text: TF(String(t)) }));
   knoepfeSetzen();

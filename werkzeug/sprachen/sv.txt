@@ -1107,3 +1107,4 @@
 2102	Vänta …
 2103	Försök igen
 2104	Öppna Neurogram
+2105	Sökmodellen kunde inte laddas ner. Oftast beror det på internet. Försök igen, eller gå tillbaka och välj ”{0}”.

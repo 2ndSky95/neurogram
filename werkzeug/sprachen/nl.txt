@@ -1107,3 +1107,4 @@
 2102	Even wachten …
 2103	Opnieuw proberen
 2104	Neurogram openen
+2105	Het zoekmodel kon niet worden gedownload. Meestal ligt dat aan het internet. Probeer het opnieuw, of ga terug en kies ‘{0}’.

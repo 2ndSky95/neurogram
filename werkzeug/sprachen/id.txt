@@ -1107,3 +1107,4 @@
 2102	Tunggu sebentar …
 2103	Coba lagi
 2104	Buka Neurogram
+2105	Model pencarian tidak bisa diunduh. Biasanya penyebabnya internet. Coba lagi, atau kembali dan pilih “{0}”.

@@ -1107,3 +1107,4 @@
 2102	Attendi …
 2103	Riprova
 2104	Apri Neurogram
+2105	Non è stato possibile scaricare il modello di ricerca. Di solito dipende da internet. Riprova, oppure torna indietro e scegli «{0}».

@@ -25,7 +25,7 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 **The setup asks less**
 - The setup suggests three choices for the search instead of the whole catalogue, which is one click away. A computer too weak for BGE-M3 starts with a smaller model. The finer settings for the AI and for learning are only in the settings now, with the same defaults.
-- If the setup fails (for example without internet), it can be tried again or changed on the spot. Before, the window had to be reopened.
+- If the setup fails (for example without internet), it says what to do and can be tried again or changed on the spot. Before, the window had to be reopened.
 
 ### Fixed
 

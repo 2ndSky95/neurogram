@@ -1107,3 +1107,4 @@
 2102	Vent …
 2103	Prøv igen
 2104	Åbn Neurogram
+2105	Søgemodellen kunne ikke hentes. Det skyldes som regel internettet. Prøv igen, eller gå tilbage og vælg “{0}”.

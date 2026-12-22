@@ -1107,3 +1107,4 @@
 2102	Vent litt …
 2103	Prøv igjen
 2104	Åpne Neurogram
+2105	Søkemodellen kunne ikke lastes ned. Som regel skyldes det internett. Prøv igjen, eller gå tilbake og velg «{0}».
