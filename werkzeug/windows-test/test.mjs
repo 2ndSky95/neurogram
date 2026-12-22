@@ -157,7 +157,7 @@ await teil("2. Update bei laufendem Programm", async () => {
   soll(/3:00/.test(text(neu)), "Gemerktes von vor dem Update gefunden (recall)");
   soll(/Oktober/.test(text(alt)), "Alter Werkzeugname geht noch (erinnern)");
   // a message to the AI while the service is off: the hook starts it and has to let the AI go on
-  spawnSync(NGR, ["beenden"], { timeout: 20000 }); await warte(4000);
+  spawnSync(NGR, ["beenden", "--update"], { timeout: 20000 }); await warte(4000); // after a real quit no hook would start it
   const t0 = Date.now(), haken = spawnSync(NGR, ["einblenden"], { input: JSON.stringify({ session_id: "t", hook_event_name: "UserPromptSubmit", prompt: "Wann läuft das Backup in der Nacht?" }), encoding: "utf8", timeout: 30000 });
   soll(!haken.error && Date.now() - t0 < 10000, "Nachricht bei ausgeschaltetem Dienst hält die KI nicht auf", `${((Date.now() - t0) / 1000).toFixed(1)} s`);
   await bis("Dienst wieder da", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 60);
