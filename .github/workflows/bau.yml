@@ -154,6 +154,16 @@ jobs:
           name: bilder-deinstallieren
           path: bilder
           if-no-files-found: ignore
+      - name: Bilder ins Protokoll
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($d in Get-ChildItem bilder/*.png -ErrorAction SilentlyContinue) {
+            $b = [Drawing.Image]::FromFile($d.FullName); $m = New-Object IO.MemoryStream
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "BILD $($d.BaseName) " + [Convert]::ToBase64String($m.ToArray()); $b.Dispose()
+          }
 
   docker:
     name: Docker-Abbild

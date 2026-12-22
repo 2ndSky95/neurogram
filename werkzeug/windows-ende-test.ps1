@@ -36,9 +36,11 @@ function Bild([string]$n) {
 }
 function Fort([string]$t) {
     Bild 'fehler'
-    foreach ($d in [F]::Dialoge()) { "Fenster: $([F]::Text($d))"; [F]::Kinder($d) | ForEach-Object { '   ' + [F]::Text($_) } }
-    Laufend | ForEach-Object { "Läuft: $($_.ProcessId) $($_.CommandLine)" }
-    Get-Content "$daten\protokoll.log" -Tail 20 -ErrorAction SilentlyContinue
+    $(
+        foreach ($d in [F]::Dialoge()) { "Fenster: $([F]::Text($d))"; [F]::Kinder($d) | ForEach-Object { '   ' + [F]::Text($_) } }
+        Laufend | ForEach-Object { "Läuft: $($_.ProcessId) $($_.CommandLine)" }
+        Get-Content "$daten\protokoll.log" -Tail 20 -ErrorAction SilentlyContinue
+    ) | Out-Host
     throw $t
 }
 function Gut([string]$t) { "OK  $t" }
@@ -79,7 +81,7 @@ function Urzustand([string]$wann) {
     if ((Lies $cursor) -replace '\s' -ne '{"mcpServers":{"anderer":{"command":"npx"}}}') { Fort "$wann`: mcp.json ist $(Lies $cursor)" }
     if ((Get-ItemProperty $run -ErrorAction SilentlyContinue).Neurogram) { Fort "$wann`: der Autostart ist noch da" }
     foreach ($k in 'HKCU:\Software\Classes\.ng', 'HKCU:\Software\Classes\Neurogram.Wissen', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Neurogram', 'HKLM:\Software\Neurogram') { if (Test-Path $k) { Fort "$wann`: noch da: $k" } }
-    foreach ($o in $prog, "$env:ProgramData\Neurogram", "$env:LOCALAPPDATA\app.neurogram.desktop") { if (Test-Path $o) { Get-ChildItem $o -Recurse | ForEach-Object FullName; Fort "$wann`: noch da: $o" } }
+    foreach ($o in $prog, "$env:ProgramData\Neurogram", "$env:LOCALAPPDATA\app.neurogram.desktop") { if (Test-Path $o) { Get-ChildItem $o -Recurse | ForEach-Object FullName | Out-Host; Fort "$wann`: noch da: $o" } }
     if (Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu", "$env:APPDATA\Microsoft\Windows\Start Menu" -Recurse -Filter '*Neurogram*') { Fort "$wann`: noch im Startmenü" }
     if (Laufend) { Fort "$wann`: es läuft noch etwas" }
     if ((Lies $notiz) -ne '# Haus') { Fort "$wann`: die Notiz ist verändert" }
@@ -93,6 +95,8 @@ Schreib $claude '{"model": "x"}'; Schreib $cursor '{"mcpServers": {"anderer": {"
 Still $Alt; Einrichten
 Start-Process $app '--hintergrund'; Warten { Antwortet } 'Die bisherige Version startet nicht' | Out-Null
 $vorher = (Lies $claude), (Lies $cursor), (Get-ItemProperty $run).Neurogram -join '|'
+# between two releases both have the same number: then the installer would not take it for an update
+Set-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Neurogram' DisplayVersion '0.0.1'
 $p = Start-Process $Neu -PassThru
 Druck 1 'aktualisieren-willkommen'
 $wahl = Feld '*alles behalten*'
@@ -147,6 +151,6 @@ Start-Process "$prog\uninstall.exe"
 Druck 1 'ganz-frage'; Druck 6 'ganz-wirklich'; Druck 1 'ganz-fertig'
 Warten { -not (Test-Path $prog) } 'Der Programmordner bleibt' 30 | Out-Null
 Urzustand 'Ohne Wissen'
-if (Test-Path $daten) { Get-ChildItem $daten -Recurse | ForEach-Object FullName; Fort 'Vom Wissen ist noch etwas da' }
+if (Test-Path $daten) { Get-ChildItem $daten -Recurse | ForEach-Object FullName | Out-Host; Fort 'Vom Wissen ist noch etwas da' }
 Gut 'Deinstallieren samt Wissen: nichts bleibt übrig'
 'Alles in Ordnung.'
