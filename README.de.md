@@ -24,7 +24,7 @@
 
 <p align="center">
   <a href="#herunterladen"><b>Herunterladen</b></a> ·
-  <a href="#schnellstart-mit-claude">Schnellstart</a> ·
+  <a href="#schnellstart">Schnellstart</a> ·
   <a href="#funktionen">Funktionen</a> ·
   <a href="#suchmodelle">Suchmodelle</a> ·
   <a href="#ki-werkzeuge">KI-Werkzeuge</a> ·
@@ -92,24 +92,24 @@ Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum
 
 Voraussetzungen, Speicherorte und Deinstallation stehen unter [Installation](#installation). Was sich geändert hat, steht bei den [Versionen](https://github.com/2ndSky95/neurogram/releases) und in der [Änderungsliste](CHANGELOG.md) (englisch).
 
-## Schnellstart mit Claude
+## Schnellstart
 
-Am einfachsten richtet Claude Code alles selbst ein. Den passenden Text aufklappen, kopieren und in Claude Code einfügen.
+Am einfachsten richtet deine KI alles selbst ein. Den passenden Text aufklappen, kopieren und in Claude Code, Codex, Gemini CLI oder ein anderes KI-Werkzeug einfügen, das auf deinem Rechner Befehle ausführen darf.
 
 <details>
 <summary><b>Programm auf einem Windows-PC installieren</b></summary>
 
 ```text
-Installiere Neurogram, ein Langzeitgedächtnis für Claude Code, auf diesem Windows-PC.
+Installiere Neurogram, ein Langzeitgedächtnis für KI-Werkzeuge, auf diesem Windows-PC.
 
 1. Lade von https://github.com/2ndSky95/neurogram/releases/latest die Datei
    Neurogram-Installer-<Version>.exe in meinen Download-Ordner.
 2. Starte den Installer und warte, bis ich die Windows-Abfrage bestätigt habe.
-3. Prüfe mit "C:\Program Files\Neurogram\ngr.exe" status, ob der Dienst läuft,
-   und mit "claude mcp list", ob neurogram eingetragen ist.
-4. Sag mir, was ich im Einrichtungs-Assistenten wählen muss (Notiz-Ordner, Suchmodell).
+3. Sag mir, was ich im Einrichtungs-Assistenten wählen muss (Notiz-Ordner, Suchmodell, KI-Programme).
    Empfiehl mir ein Suchmodell, das zu meiner Grafikkarte und meinem Arbeitsspeicher passt.
-5. Ändere nichts an meinen Notizen und an meiner CLAUDE.md.
+4. Prüfe mit "C:\Program Files\Neurogram\ngr.exe" status, ob der Dienst läuft,
+   und ob neurogram nach einem Neustart unter deinen eigenen MCP-Servern steht.
+5. Ändere nichts an meinen Notizen und an meinen Regeldateien (CLAUDE.md, AGENTS.md, GEMINI.md).
 ```
 
 </details>
@@ -149,11 +149,11 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 **Wissen**
 
 - **Eine Datei:** Das ganze Wissen liegt in einer `.ng`-Datei. Ein Doppelklick öffnet sie im Reader.
-- **Vorhandenes nutzen:** Markdown-Ordner mit `[[Wikilinks]]`, Claude-Code-Verläufe und claude.ai-Exporte werden eingelesen. Neue und geänderte Dateien sind innerhalb einer Minute da.
+- **Vorhandenes nutzen:** Markdown-Ordner mit `[[Wikilinks]]`, Gespräche aus Claude Code und Codex und claude.ai-Exporte werden eingelesen. Neue und geänderte Dateien sind innerhalb einer Minute da.
 - **Datenbank statt Markdown:** Auf Wunsch wird die Wissensdatei zum Original. Die KI schreibt dann direkt hinein. Siehe [unten](#wissen-in-der-datenbank-statt-in-markdown).
 - **Lernt von selbst, ohne KI:** Sagst du in einem Gespräch, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das kostet keine Token und braucht kein Konto.
 - **Kern, der sich selbst füllt:** Zu Beginn jeder Sitzung bekommt die KI das Wichtigste: deine festen Zeilen, deine Wünsche und Korrekturen, eine Landkarte des Gedächtnisses und was sich zuletzt geändert hat. Jeder Teil lässt sich abschalten, der Platz ist begrenzt.
-- **Lernen mit KI (optional):** Ein Schreiber (Claude oder ein Modell auf dem eigenen Rechner) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar. Ab Werk aus. Das Modell für den eigenen Rechner (Qwen 3.5 mit 4 oder 9 Milliarden Parametern, 2,7 oder 5,7 GB, Apache 2.0) lädt Neurogram selbst und startet es mit [llama.cpp](https://github.com/ggml-org/llama.cpp), nur solange es lernt; Token braucht es keine. Mit Claude verbraucht es Kontingent: Vor dem Einschalten steht da, wie viel ungefähr, danach jeder Lauf mit seinen Token.
+- **Lernen mit KI (optional):** Ein Schreiber (Claude, Codex oder ein Modell auf dem eigenen Rechner) sammelt Fakten aus Gesprächen und verdichtet Bereiche zu Übersichtskarten. Strenge, Menge, Sprache, Arbeitszeit und eigene Hinweise sind einstellbar. Ab Werk aus. Das Modell für den eigenen Rechner (Qwen 3.5 mit 4 oder 9 Milliarden Parametern, 2,7 oder 5,7 GB, Apache 2.0) lädt Neurogram selbst und startet es mit [llama.cpp](https://github.com/ggml-org/llama.cpp), nur solange es lernt; Token braucht es keine. Mit Claude oder Codex verbraucht es dort dein Kontingent: Vor dem Einschalten steht da, wie viel ungefähr, danach jeder Lauf mit seinen Token.
 - **Verlauf:** Die Übersicht zeigt pro Tag oder pro Monat, wie oft gesucht wurde, wie viele Token geliefert und gegenüber ganzen Notizen gespart wurden und was neu ins Gedächtnis kam.
 - **Schutz sensibler Daten:** Passwörter, Schlüssel und Token werden beim Einlesen entfernt.
 - **Alles rücknehmbar:** Was die KI oder Neurogram eingetragen, geändert oder gelöscht hat, steht unter „Gelernt" und lässt sich zurücknehmen.
@@ -253,7 +253,7 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 | Arbeitsspeicher | 4 GB (kleines Modell) | 16 GB |
 | Grafikkarte | nicht nötig | Windows: DirectML-fähig (NVIDIA, AMD, Intel) mit 4 GB |
 | Speicherplatz | 0,5–3 GB je nach Suchmodell, plus Wissensdatei | SSD |
-| Software | ein KI-Werkzeug, zum Beispiel Claude Code | – |
+| Software | ein KI-Werkzeug, zum Beispiel Claude Code oder Codex | – |
 
 **Windows**
 
@@ -403,7 +403,7 @@ Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Ein
 | | Notiz-Ordner (Standard) | Datenbank |
 |---|---|---|
 | Original | die Markdown-Dateien | die Wissensdatei `.ng` |
-| Claude schreibt | nur eigene Notizen | jede Notiz, direkt und gezielt (`change`) |
+| Die KI schreibt | nur eigene Notizen | jede Notiz, direkt und gezielt (`change`) |
 | Token beim Schreiben | ganze Datei lesen und schreiben | nur die geänderte Stelle |
 | Markdown-Dateien | werden laufend eingelesen | bleiben unberührt liegen, werden nicht mehr gelesen |
 
@@ -500,7 +500,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 - **Online-Suchmodell** (nur wenn gewählt): Texte und Fragen gehen an den gewählten Anbieter.
 - **Server** (nur wenn verbunden): Fragen gehen an den eigenen Server. Als *Team* wird das eigene Wissen nie hochgeladen, und geschrieben wird dort nur auf ausdrücklichen Wunsch. Als *Meine Geräte* landet Gemerktes dort; Notizen nur, wenn man sie hochlädt.
 - **KI-Werkzeuge:** Neurogram trägt in deren Einstellungen nur den eigenen Eintrag ein und lässt eine Datei unberührt, die es nicht sicher lesen kann.
-- **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude-Konto des Benutzers, ein Modell, das Neurogram auf diesem Rechner startet, oder eine selbst gewählte Adresse.
+- **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude- oder Codex-Konto des Benutzers, ein Modell, das Neurogram auf diesem Rechner startet, oder eine selbst gewählte Adresse.
 - Zugangsschlüssel werden unter Windows mit dem Windows-Konto verschlüsselt gespeichert, auf Linux und macOS in der eigenen Einstellungsdatei.
 - **Updates** (abschaltbar unter *Allgemein*): Einmal am Tag fragt Neurogram bei `api.github.com` nach der neuesten Version. Übertragen werden nur Name und Version des Programms; GitHub sieht dabei wie bei jedem Download deine IP-Adresse. Installiert wird nichts ohne Klick.
 - Der Desktop-Hintergrund zeigt keine Notiznamen oder Inhalte.

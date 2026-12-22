@@ -6,7 +6,7 @@
 let PROBLEME = [];
 // The service is away for some seconds whenever it restarts with new settings: only longer counts.
 const DIENST_GEDULD_MS = 30000;
-let dienstAusSeit = null, anmeldungLaeuft = false, serverGeprueft = 0;
+let dienstAusSeit = null, serverGeprueft = 0;
 
 /** A message of the program as a sentence, so that more text can follow it. */
 const satz = t => TF(t).replace(/[^.!?。।]$/, "$&.");
@@ -45,17 +45,20 @@ function problemeNeu() {
   zeile.onkeydown = erstes ? e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zumProblem(PROBLEME[0]); } } : null;
   for (const [k, v] of [["role", "button"], ["tabindex", "0"]]) erstes ? zeile.setAttribute(k, v) : zeile.removeAttribute(k);
 }
-function lernProblem({ text, art }) {
-  const nochmal = [T("Erneut versuchen"), lernenNochmal, T("Versucht es …")];
+function lernProblem({ text, art, wer, wartend }) {
+  const nochmal = [T("Erneut versuchen"), lernenNochmal, T("Versucht es …")], a = ki(wer) || L.kis[0];
   switch (art) {
-    case "anmelden": return { titel: T("Claude Code ist nicht angemeldet"),
-      text: T("Zum Lernen nutzt Neurogram Claude Code auf diesem PC, und das ist nicht angemeldet. Die Anmeldung in der Claude-App zählt dafür nicht. „Jetzt anmelden“ öffnet deinen Browser, dort bestätigst du einmal."),
-      knoepfe: [[T("Jetzt anmelden"), claudeAnmelden, T("Wartet auf den Browser …")], nochmal] };
-    case "kontingent": return { warten: true, titel: T("Claude-Kontingent aufgebraucht"),
-      text: T("Du musst nichts tun. Neurogram versucht es von selbst wieder."),
+    case "anmelden": return { titel: T("{0} ist nicht angemeldet", a.programm),
+      text: T("Zum Lernen nutzt Neurogram {0} auf diesem PC, und das ist nicht angemeldet. „Jetzt anmelden“ führt dich in drei kurzen Schritten hindurch.", a.programm),
+      knoepfe: [[T("Jetzt anmelden"), async () => { if (await kiAnmelden(a.id)) await lernenNochmal(); }, T("Wartet auf den Browser …")], nochmal] };
+    case "kontingent": return { warten: true, titel: T("{0}-Kontingent aufgebraucht", a.name),
+      text: [T("Du musst nichts tun. Neurogram versucht es von selbst wieder."),
+        E.lernen === wer ? T("Es merkt sich, welche Chats noch fehlen, und lernt sie nach. Nichts geht verloren, und dein PC rechnet nicht ersatzweise.") : "",
+        E.lernen === wer && wartend ? T("Noch zu lernen: {0}.", T("{0} Chats", zahl(wartend))) : "",
+        E.lernen === wer && E.merksaetze ? T("Deine Wünsche und Korrekturen merkt es sich weiter, das braucht keine KI.") : ""].filter(Boolean).join(" "),
       knoepfe: [nochmal] };
-    case "fehlt": return { titel: T("Claude Code wurde nicht gefunden"),
-      text: T("Zum Lernen braucht Neurogram Claude Code auf diesem PC. Installiere es, oder stell das Lernen unten auf „Aus“ oder „Auf diesem PC“."), knoepfe: [nochmal] };
+    case "fehlt": return { titel: T("{0} wurde nicht gefunden", a.programm),
+      text: T("Zum Lernen braucht Neurogram {0} auf diesem PC. Installiere es, oder wähle unten eine andere KI, „Auf diesem PC“ oder „Aus“.", a.programm), knoepfe: [nochmal] };
     case "lokal": return { titel: T("Dein Sprachmodell antwortet nicht"), betrifft: () => $$(".opt", schreiberBox).find(o => $("input", o)),
       text: satz(text) + " " + T("Prüfe, ob das Programm dafür läuft und ob Adresse und Modell unten stimmen."), knoepfe: [nochmal] };
     default: return { titel: T("Das Lernen klappt gerade nicht"), text: satz(text), knoepfe: [nochmal] };
@@ -113,12 +116,6 @@ async function lernenNochmal() {
   if (S.aus) return;
   const f = S.helfer_fehler;
   melde(f ? lernProblem(f).titel : T("Behoben"), !!f);
-}
-async function claudeAnmelden() {
-  if (anmeldungLaeuft) return melde(T("Die Anmeldung ist schon im Browser offen."));
-  anmeldungLaeuft = true;
-  try { await invoke("claude_anmelden"); } finally { anmeldungLaeuft = false; }
-  await lernenNochmal();
 }
 async function serverNochmal() {
   await frag("/server_pruefen", { server: E.server });

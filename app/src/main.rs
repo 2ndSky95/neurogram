@@ -422,8 +422,11 @@ fn installiert_fuer() -> &'static str {
 fn lage() -> Value {
     let e = Einstellungen::laden();
     let notizen = e.notizen.as_ref().filter(|n| n.is_dir()).map(|n| md_zahl(n));
-    let verlaeufe = dirs::home_dir().unwrap_or_default().join(".claude").join("projects");
-    let chats = std::fs::read_dir(&verlaeufe).map(|r| r.flatten().filter_map(|p| std::fs::read_dir(p.path()).ok()).flatten().flatten().filter(|d| d.path().extension().is_some_and(|x| x == "jsonl")).count()).unwrap_or(0);
+    let gespraeche = |codex: bool| {
+        let (ordner, zahl, bytes) = kern::ki::verlauf_zahl(codex);
+        json!({"ordner": ordner, "zahl": zahl, "mb": bytes / 1_000_000})
+    };
+    let (claude, codex) = (gespraeche(false), gespraeche(true));
     json!({
         "einstellungen": e,
         "benutzer": std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default(),
@@ -442,12 +445,11 @@ fn lage() -> Value {
         "arbeitsspeicher_mb": Some(rechner().ram_mb).filter(|m| *m > 0),
         "notizen_zahl": notizen.map(|n| n.0),
         "notizen_mb": notizen.map(|n| n.1 / 1_000_000),
-        "verlaeufe_ordner": verlaeufe,
-        "verlaeufe_zahl": chats,
-        "verlaeufe_mb": verlaeufe.is_dir().then(|| groesse(&verlaeufe) / 1_000_000),
+        "verlaeufe": {"claude": claude, "codex": codex},
+        "kis": kern::ki::liste(),
         "alte_db": alte_db(&e),
         "autostart": autostart_an(),
-        "claude_da": kern::claude::claude_cli().is_some(),
+        "claude_da": kern::claude::da(),
         "version": client::VERSION,
     })
 }
@@ -470,9 +472,9 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 26] = [
-    "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
-    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
+const DIENST_FELDER: [&str; 28] = [
+    "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "verlaeufe_codex", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
+    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "helfer_codex", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
 fn dienst_neu() {
@@ -739,6 +741,10 @@ fn ausgeben(ordner: String) -> Result<u64, String> {
 struct Auswahl {
     einstellungen: Value,
     uebernehmen: bool,
+    /// The assistants besides Claude Code to be connected (ids of kern::anbinden), all others are not.
+    /// None: the page could not list them, so they stay as they are.
+    #[serde(default)]
+    verbinden: Option<Vec<String>>,
 }
 
 fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
@@ -759,10 +765,24 @@ fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
             ngr(&["uebernehmen", &db.to_string_lossy()])?;
         }
     }
-    melden(app, "claude", "Claude Code anbinden", 0, 1);
+    melden(app, "verbinden", "", 0, 1);
     ngr(&["claude", if e.claude { "ein" } else { "aus" }])?;
+    if let Some(gewollt) = &a.verbinden {
+        let orte = kern::anbinden::Orte::echt();
+        for w in kern::anbinden::stand(&orte).as_array().into_iter().flatten() {
+            let id = w["id"].as_str().unwrap_or("");
+            let an = gewollt.iter().any(|g| g == id);
+            if an == (w["verbunden"] == true) {
+                continue;
+            }
+            // one unreadable settings file must not stop the setup; the last page names what is missing
+            if let Err(x) = kern::anbinden::setzen(&orte, id, an, an, false) {
+                pfade::melden(&format!("{id}: {x:#}"));
+            }
+        }
+    }
     autostart_setzen(e.autostart)?;
-    melden(app, "claude", "Fertig", 1, 1);
+    melden(app, "verbinden", "Fertig", 1, 1);
     e.eingerichtet = true;
     e.speichern()?;
     // The service reads the knowledge and computes the vectors; the window follows its progress.
@@ -803,10 +823,42 @@ async fn dienst(pfad: String, daten: Value) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || client::anfrage(&pfad, &daten, Duration::from_secs(600)).map_err(f)).await.map_err(f)?
 }
 
-/// Signs in to Claude Code in the browser; answers when that is done or given up.
+/// Whether the user is signed in to this assistant; null = could not be found out.
 #[tauri::command(async)]
-async fn claude_anmelden() -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(|| kern::claude::anmelden().map_err(f)).await.map_err(f)?
+async fn ki_angemeldet(id: String) -> Result<Option<bool>, String> {
+    tauri::async_runtime::spawn_blocking(move || kern::ki::angemeldet(&id)).await.map_err(f)
+}
+
+/// The sign-in to an assistant, one step at a time: "start", "stand", "browser", "code", "abbrechen".
+#[tauri::command(async)]
+async fn ki_anmelden(schritt: String, wert: Option<String>) -> Result<Value, String> {
+    use kern::ki;
+    let wert = wert.unwrap_or_default();
+    tauri::async_runtime::spawn_blocking(move || {
+        match schritt.as_str() {
+            "start" => ki::anmelden_starten(&wert).map_err(f)?,
+            "browser" => seite_oeffnen(&ki::anmelden_adresse().ok_or("Die Anmeldung wurde nicht abgeschlossen.")?),
+            "code" => ki::anmelden_code(&wert).map_err(f)?,
+            "abbrechen" => ki::anmelden_abbrechen(),
+            _ => {}
+        }
+        Ok(ki::anmelden_stand())
+    })
+    .await
+    .map_err(f)?
+}
+
+/// Opens a web page in the user's browser.
+fn seite_oeffnen(adresse: &str) {
+    let mut c = if cfg!(windows) {
+        // not through cmd: the address holds "&"
+        let mut c = std::process::Command::new("rundll32");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    } else {
+        std::process::Command::new(if cfg!(target_os = "macos") { "open" } else { "xdg-open" })
+    };
+    let _ = c.arg(adresse).spawn();
 }
 
 #[tauri::command(async)]
@@ -1322,7 +1374,7 @@ fn main() {
         .plugin(tauri::plugin::Builder::<tauri::Wry>::new("ngsprache").js_init_script(sprache::start_skript()).build())
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
-            dienst_starten, claude_anmelden, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
+            dienst_starten, ki_angemeldet, ki_anmelden, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
             bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
         ])
         .setup(move |app| {

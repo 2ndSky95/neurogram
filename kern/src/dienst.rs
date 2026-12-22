@@ -340,7 +340,12 @@ impl Dienst {
             "letzter_import": letzter,
             "fortschritt": *self.fortschritt.lock().unwrap(),
             "helfer": *self.helfer_text.lock().unwrap(),
-            "helfer_fehler": helfer::fehler(),
+            "helfer_fehler": helfer::fehler().map(|mut f| {
+                if f["art"] == "kontingent" {
+                    f["wartend"] = json!(helfer::wartende_chats(&con).unwrap_or(0));
+                }
+                f
+            }),
             "einblenden_ab": self.e.einblenden_ab,
         }))
     }

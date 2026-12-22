@@ -23,7 +23,11 @@ if (!window.__TAURI__) {
     { name: "qwen3.5-4b", titel: "Qwen 3.5 4B", hersteller: "Alibaba", lizenz: "Apache 2.0", text: "Der gute Mittelweg für die meisten Rechner.", laden_mb: 2740, speicher_mb: 4000, da: VOLL },
     { name: "qwen3.5-9b", titel: "Qwen 3.5 9B", hersteller: "Alibaba", lizenz: "Apache 2.0", text: "Am gründlichsten. Für Rechner mit einer großen Grafikkarte.", laden_mb: 5680, speicher_mb: 7300, da: false }];
   let frei = SPIEL === "frei";
-  const einst = { updates: true, notizen: "C:\\Users\\Anna\\Dokumente\\Notizen", verlaeufe: true, claude: true, autostart: location.hash !== "#neu", symbol_klick: "haupt", grafikkarte: true, suchmodell: "bge-m3", nachsortieren: true, modell_laden: location.hash === "#neu" ? "start" : "werkzeug", halten_werkzeug: true, frei_vollbild: true, spiel_hinweis: true, frei_programme: "", sortierer: "bge-reranker-v2-m3", such_anbieter: null, server: location.search.includes("team") ? { name: "Werkstatt", adresse: "https://wissen.werkstatt.example", schluessel: "dpapi:00", suchen: true, schreiben: false } : null, suche: { bedeutung: 1, breite: 60, kandidaten: 24, je_notiz: 2, chats: 0.8, neues: 0, stark: 0.6, karten: 5, nachbarn: 3, stichwort: 0, doppelt: 0.92, titel_mehr: 3, fakten: true, karten_bonus: 1, vermutet: "erster" }, einblenden_min_woerter: 3, werkzeug_anzahl: 5, werkzeug_zeichen: 600, kern_gelernt: true, kern_karte: true, kern_neu: true, merksaetze: true, lokal_schluessel: "", einblenden_ab: 0.3, wissen_ort: location.search.includes("indb") ? "datenbank" : "notizen", schreiber: { fakten: 5, strenge: "normal", arten: ["entscheidung", "einstellung", "pfad", "vorliebe", "korrektur"], lesen_zeichen: 40000, min_zeichen: 0, je_tag: 0, sprache: "", hinweis: "", stempel: false, karte_woerter: 180, karte_punkte: 8, karte_ab: 3, karte_hinweis: "", von_uhr: 0, bis_uhr: 0, temperatur: 0.2, rueckblick_tage: 30 }, modell_halten_min: 0, einblenden_anzahl: 3, einblenden_zeichen: 600, einblenden_sparsam: true, kern_an: true, kern_token: 1500, rang_nutzung: true, lernen: "aus", verdichten: "aus", helfer_claude: "haiku", lern_modell: "qwen3.5-4b", lokal_adresse: "http://127.0.0.1:11434/v1", lokal_modell: "", ruhe_min: 10, eingerichtet: location.hash !== "#neu" };
+  // ?ki=codex or ?ki=claude: only this assistant is on the machine
+  const NUR = new URLSearchParams(location.search).get("ki");
+  const KIS = [{ id: "claude", programm: "Claude Code", name: "Claude", firma: "Anthropic", da: NUR !== "codex" }, { id: "codex", programm: "Codex", name: "Codex", firma: "OpenAI", da: NUR !== "claude" }];
+  const WER = NUR === "codex" ? "codex" : "claude", ANMELDEN = { stand: 0 };
+  const einst = { updates: true, notizen: "C:\\Users\\Anna\\Dokumente\\Notizen", verlaeufe: true, verlaeufe_codex: NUR === "codex" || location.search.includes("gelernt"), claude: NUR !== "codex", autostart: location.hash !== "#neu", symbol_klick: "haupt", grafikkarte: true, suchmodell: "bge-m3", nachsortieren: true, modell_laden: location.hash === "#neu" ? "start" : "werkzeug", halten_werkzeug: true, frei_vollbild: true, spiel_hinweis: true, frei_programme: "", sortierer: "bge-reranker-v2-m3", such_anbieter: null, server: location.search.includes("team") ? { name: "Werkstatt", adresse: "https://wissen.werkstatt.example", schluessel: "dpapi:00", suchen: true, schreiben: false } : null, suche: { bedeutung: 1, breite: 60, kandidaten: 24, je_notiz: 2, chats: 0.8, neues: 0, stark: 0.6, karten: 5, nachbarn: 3, stichwort: 0, doppelt: 0.92, titel_mehr: 3, fakten: true, karten_bonus: 1, vermutet: "erster" }, einblenden_min_woerter: 3, werkzeug_anzahl: 5, werkzeug_zeichen: 600, kern_gelernt: true, kern_karte: true, kern_neu: true, merksaetze: true, lokal_schluessel: "", einblenden_ab: 0.3, wissen_ort: location.search.includes("indb") ? "datenbank" : "notizen", schreiber: { fakten: 5, strenge: "normal", arten: ["entscheidung", "einstellung", "pfad", "vorliebe", "korrektur"], lesen_zeichen: 40000, min_zeichen: 0, je_tag: 0, sprache: "", hinweis: "", stempel: false, karte_woerter: 180, karte_punkte: 8, karte_ab: 3, karte_hinweis: "", von_uhr: 0, bis_uhr: 0, temperatur: 0.2, rueckblick_tage: 30 }, modell_halten_min: 0, einblenden_anzahl: 3, einblenden_zeichen: 600, einblenden_sparsam: true, kern_an: true, kern_token: 1500, rang_nutzung: true, lernen: "aus", verdichten: "aus", helfer_claude: "haiku", helfer_codex: "sparsam", lern_modell: "qwen3.5-4b", lokal_adresse: "http://127.0.0.1:11434/v1", lokal_modell: "", ruhe_min: 10, eingerichtet: location.hash !== "#neu" };
   if (VOLL || location.search.includes("lernen")) einst.lernen = "eigen";
   if (VOLL) einst.sicherung_ordner = "D:\\Sicherungen\\Neurogram";
   const probeWz = [
@@ -34,6 +38,8 @@ if (!window.__TAURI__) {
     { id: "grok", name: "Grok Build", da: false, verbunden: false, datei: "C:\\Users\\Anna\\.grok\\config.toml", hooks: false, hooks_an: false, regeln: null, regeln_an: false },
     { id: "copilot", name: "GitHub Copilot", da: false, verbunden: false, datei: "C:\\Users\\Anna\\.copilot\\mcp-config.json", hooks: false, hooks_an: false, regeln: null, regeln_an: false },
   ];
+  if (NUR) for (const w of probeWz) w.da = w.id === NUR;
+  if (location.hash === "#neu") for (const w of probeWz) Object.assign(w, { verbunden: false, hooks_an: false, hooks_warten: false });
   const gel = [
     { id: 6, zeit: "2026-12-19T22:10:00", art: "neu", pfad: "neurogram/Vorlieben/Antworten immer kurz.md", titel: "Antworten immer kurz", nachher: "# Antworten immer kurz\n\n> Ab jetzt bitte immer kurz antworten, ohne lange Einleitung.\n\nWörtlich übernommen.", herkunft: "Chat: Backup umstellen", zurueck: 0, sorte: "vorliebe", gewicht: 3, wie: "woertlich", kern: 0 },
     { id: 5, zeit: "2026-12-18T19:02:00", art: "neu", pfad: "neurogram/Korrekturen/Nicht Port 8080.md", titel: "Nicht Port 8080", nachher: "# Nicht Port 8080\n\n> Nein, das ist falsch: der Dienst läuft auf 8443, nicht auf 8080.", herkunft: "Chat: Netzwerk", zurueck: 0, sorte: "korrektur", gewicht: 3, wie: "woertlich", kern: 1 },
@@ -98,16 +104,16 @@ if (!window.__TAURI__) {
   }
   // ?stoerung=anmelden|kontingent|fehlt|lokal|sonst|modell|server|dienst: how a problem looks
   let STOERUNG = new URLSearchParams(location.search).get("stoerung");
-  if (["anmelden", "kontingent", "fehlt", "sonst"].includes(STOERUNG)) einst.lernen = "claude";
+  if (["anmelden", "kontingent", "fehlt", "sonst"].includes(STOERUNG)) einst.lernen = WER;
   if (STOERUNG === "lokal") einst.lernen = "lokal";
   const stoerung = () => {
-    const lernen = (art, text) => ({ helfer: "Fehler: " + text, helfer_fehler: { art, text } });
+    const lernen = (art, text) => ({ helfer: "Fehler: " + text, helfer_fehler: { art, text, wer: WER, wartend: 3 } });
     switch (STOERUNG) {
-      case "anmelden": return lernen("anmelden", "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.");
-      case "kontingent": return lernen("kontingent", "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.");
-      case "fehlt": return lernen("fehlt", "Claude Code nicht gefunden");
+      case "anmelden": return lernen("anmelden", WER === "codex" ? "Codex ist nicht angemeldet. Im Terminal „codex login“ eingeben." : "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.");
+      case "kontingent": return lernen("kontingent", (WER === "codex" ? "Das Codex" : "Das Claude") + "-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.");
+      case "fehlt": return lernen("fehlt", (WER === "codex" ? "Codex" : "Claude Code") + " nicht gefunden");
       case "lokal": return lernen("lokal", "Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: io: Connection refused");
-      case "sonst": return lernen("sonst", "Claude Code hat ohne Meldung abgebrochen.");
+      case "sonst": return lernen("sonst", (WER === "codex" ? "Codex" : "Claude Code") + " hat ohne Meldung abgebrochen.");
       case "modell": return { geladen: false, geraet: null, modell_fehler: "Suchmodell BGE-M3 nicht geladen: model.onnx" };
       case "server": return { geteilt: { name: "Werkstatt", suchen: true, schreiben: false, fehler: "Der Server ist nicht erreichbar (timeout: connect)." } };
       default: return {};
@@ -129,14 +135,22 @@ if (!window.__TAURI__) {
           {"name": "", "titel": "Ohne Modell", "hersteller": "Neurogram", "bauweise": "Stichwortsuche", "text": "Findet nur Stellen mit den gleichen Wörtern. Nichts zu laden.", "sprache": "jede Sprache", "lizenz": "", "firmen": true, "parameter_mio": 0, "zahlen": 0, "findet": 1, "antwort": "sofort", "laden_mb": 0, "laden_cpu_mb": 0, "speicher_mb": 0, "klasse": "klein", "empfohlen": false, "rolle": "suche", "da": true, "art": null, "mb": null, "bekannt": true},
           {"name": "bge-reranker-v2-m3", "titel": "BGE Reranker v2 M3", "hersteller": "BAAI", "bauweise": "Neuronales Netz", "text": "Der gründliche Nachsortierer: liest Frage und Fundstelle zusammen.", "sprache": "über 100 Sprachen", "lizenz": "Apache 2.0", "firmen": true, "parameter_mio": 568, "zahlen": 0, "findet": 5, "antwort": "+0,5 s", "laden_mb": 1100, "laden_cpu_mb": 570, "speicher_mb": 1100, "klasse": "mittel", "empfohlen": true, "rolle": "sortierer", "da": true, "art": "netz", "mb": 1152, "bekannt": true},
           {"name": "gte-reranker-base", "titel": "GTE Reranker Base", "hersteller": "Alibaba", "bauweise": "Neuronales Netz", "text": "Halb so groß und etwa doppelt so schnell, etwas weniger gründlich.", "sprache": "über 70 Sprachen", "lizenz": "Apache 2.0", "firmen": true, "parameter_mio": 306, "zahlen": 0, "findet": 4, "antwort": "+0,25 s", "laden_mb": 650, "laden_cpu_mb": 360, "speicher_mb": 700, "klasse": "mittel", "empfohlen": false, "rolle": "sortierer", "da": false, "art": null, "mb": null, "bekannt": true},
-          {"name": "mein-modell", "titel": "mein-modell", "rolle": "suche", "da": true, "art": "netz", "mb": 420, "bekannt": false}], lernmodelle: lernmodelle, lern_vorschlag: location.search.includes("schwach") ? "qwen3.5-4b" : "qwen3.5-9b", grafikkarten: location.search.includes("schwach") ? [] : ["NVIDIA GeForce RTX 3060"], grafikspeicher_mb: location.search.includes("schwach") ? null : 12288, arbeitsspeicher_mb: location.search.includes("schwach") ? 4096 : 32768, notizen_zahl: 156, notizen_mb: 4, verlaeufe_ordner: "C:\\Users\\Anna\\.claude\\projects", verlaeufe_zahl: 214, verlaeufe_mb: 380, alte_db: null, autostart: true, claude_da: true, version: "0.2.0" };
+          {"name": "mein-modell", "titel": "mein-modell", "rolle": "suche", "da": true, "art": "netz", "mb": 420, "bekannt": false}], lernmodelle: lernmodelle, lern_vorschlag: location.search.includes("schwach") ? "qwen3.5-4b" : "qwen3.5-9b", grafikkarten: location.search.includes("schwach") ? [] : ["NVIDIA GeForce RTX 3060"], grafikspeicher_mb: location.search.includes("schwach") ? null : 12288, arbeitsspeicher_mb: location.search.includes("schwach") ? 4096 : 32768, notizen_zahl: 156, notizen_mb: 4, verlaeufe: { claude: { ordner: "C:\\Users\\Anna\\.claude\\projects", zahl: NUR === "codex" ? 0 : 214, mb: NUR === "codex" ? 0 : 380 }, codex: { ordner: "C:\\Users\\Anna\\.codex\\sessions", zahl: NUR === "claude" ? 0 : 96, mb: NUR === "claude" ? 0 : 140 } }, kis: KIS, alte_db: null, autostart: true, claude_da: NUR !== "codex", version: "0.2.0" };
       case "speicher_frei": frei = true; return true;
       case "spiel_stand": return { spiel: "Cyberpunk 2077", werkzeuge: ["Claude"], geladen: SPIEL === "belegt", speicher: { gesamt_mb: 12115, eigen_mb: SPIEL === "belegt" ? 2210 : 96 } };
       case "status": if (STOERUNG === "dienst") return { aus: true };
         return { version: "0.5.0", laeuft_seit_s: 11400, nachsortierer: frei ? null : "Grafikkarte", umfeld: { werkzeuge: ["claude", "codex"], spiel: SPIEL ? { name: "Cyberpunk 2077", allein: false } : null, im_weg: SPIEL ? "„Cyberpunk 2077“ läuft" : null },
         speicher: location.search.includes("schwach") ? null : { karte: "NVIDIA GeForce RTX 3060", gesamt_mb: 12115, eigen_mb: frei ? 96 : 2210 }, ki_vor_s: location.search.includes("kiaktiv") ? 20 : 4000, ruht: frei ? (SPIEL ? "„Cyberpunk 2077“ läuft" : "von Hand freigegeben") : null,
         suchmodell: "bge-m3", geraet: frei ? null : "Grafikkarte", geladen: !frei, quellen: { wissen: 156, chat: 1834 }, eigene: 12, abschnitte: 95455, abschnitte_im_speicher: 95455, dinge: 405, verbindungen: 1947, kern: kern.length, geteilt: location.search.includes("team") ? { name: "Werkstatt", suchen: true, schreiben: false, fehler: null } : null, gelernt_neu: 3, letzter_abgleich: "2026-12-17 10:20:00", fortschritt: { text: "", fertig: 0, gesamt: 0, laeuft: false }, helfer: "Wartet, bis die KI ruht", ...stoerung() };
-      case "claude_anmelden": await new Promise(r => setTimeout(r, 1500)); STOERUNG = null; return null;
+      // ?abgemeldet: switching on leads to the sign-in; ?scheitert: it is given up in the browser
+      case "ki_angemeldet": await new Promise(r => setTimeout(r, 300)); return !location.search.includes("abgemeldet");
+      case "ki_anmelden": {
+        if (a.schritt === "start") Object.assign(ANMELDEN, { stand: 0, wer: a.wert });
+        if (a.schritt === "stand") ANMELDEN.stand++;
+        const ende = ANMELDEN.stand > 14 && !location.search.includes("warten"), gut = ende && !location.search.includes("scheitert");
+        if (gut) STOERUNG = null;
+        return { ki: ANMELDEN.wer, laeuft: !ende, fertig: gut, browser: ANMELDEN.stand > 3, code: ANMELDEN.wer === "claude" && ANMELDEN.stand > 3 };
+      }
       case "ordner_zahl": return { zahl: 156, mb: 4 };
       case "dokumente": return doks.map(({ inhalt, ...d }) => d);
       case "dokument": {
@@ -194,17 +208,18 @@ if (!window.__TAURI__) {
         if (a.pfad === "/helfer") return { ok: true };
         if (a.pfad === "/lernkosten") {
           // ?gelernt: learning has been running for a while
-          const an = location.search.includes("gelernt") || VOLL, s = (laeufe, ein, aus, eintraege, fehler = 0) => an ? [{ wer: "claude", laeufe, ein, cache: 0, aus, eintraege, fehler, gemessen: true }] : [];
-          const lauf = (zeit, art, titel, ein, aus, eintraege, mehr) => ({ zeit, art, titel, wer: "claude", modell: "claude-haiku-4-5", ein, cache: 0, aus, gemessen: true, eintraege, fehler: null, ...mehr });
+          const an = location.search.includes("gelernt") || VOLL, beide = an && !NUR, s = (laeufe, ein, aus, eintraege, fehler = 0) => an ? [...(beide ? [{ wer: "codex", laeufe: 1 + (laeufe >> 1), ein: ein >> 1, cache: 0, aus: aus >> 1, eintraege: 1 + (eintraege >> 1), fehler: 0, gemessen: true }] : []), { wer: WER, laeufe, ein, cache: 0, aus, eintraege, fehler, gemessen: true }] : [];
+          const lauf = (zeit, art, titel, ein, aus, eintraege, mehr) => ({ zeit, art, titel, wer: WER, modell: WER === "codex" ? "gpt-6-luna" : "claude-haiku-4-5", ein, cache: 0, aus, gemessen: true, eintraege, fehler: null, ...mehr });
           return { heute: s(2, 14873, 612, 3), monat: s(41, 268410, 11930, 57, 1), gesamt: s(63, 401226, 18044, 88, 1).concat(an ? [{ wer: "lokal", laeufe: 1, ein: 5100, cache: 0, aus: 240, eintraege: 1, fehler: 0, gemessen: false }] : []),
-            laeufe: an ? [lauf("2026-12-22T14:20:00", "lernen", "2026-12-22 Backup auf das neue NAS umstellen", 9641, 388, 3), lauf("2026-12-22T11:05:00", "lernen", "2026-12-22 Tippfehler in der Webseite", 5232, 224, 0),
-              lauf("2026-12-21T19:42:00", "karte", "Infrastruktur", 3120, 410, 1, { cache: 1200 }), lauf("2026-12-21T18:10:00", "lernen", "2026-12-21 Router einrichten", 0, 0, 0, { fehler: "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder." }),
+            laeufe: an ? [lauf("2026-12-22T14:20:00", "lernen", "2026-12-22 Backup auf das neue NAS umstellen", 9641, 388, 3), lauf("2026-12-22T11:05:00", "lernen", "2026-12-22 Tippfehler in der Webseite", 8232, 224, 0, beide ? { wer: "codex", modell: "gpt-6-luna" } : {}),
+              lauf("2026-12-21T19:42:00", "karte", "Infrastruktur", 3120, 410, 1, { cache: 1200 }), lauf("2026-12-21T18:10:00", "lernen", "2026-12-21 Router einrichten", 0, 0, 0, { fehler: (WER === "codex" ? "Das Codex" : "Das Claude") + "-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder." }),
               lauf("2026-12-20T21:00:00", "lernen", "2026-12-20 Sternkarte drehen", 5100, 240, 1, { wer: "lokal", modell: "qwen2.5:7b", gemessen: false }), lauf("2026-12-20T17:30:00", "lernen", "2026-12-20 Primzahlen", 7011, 301, 2)] : [],
-            vorschau: { chats: 42, je_chat: 6480, token: 272160, hoechstens: 10700, karten: 3, karten_token: 14200 } };
+            vorschau: Object.fromEntries([["claude", 0], ["codex", 3000]].map(([w, z]) => [w, { chats: 42, je_chat: 6480 + z, token: 42 * (6480 + z), hoechstens: 10700 + z, karten: 3, karten_token: 14200 + 3 * z, karte_hoechstens: 9000 + z, zuschlag: z }])) };
         }
         if (a.pfad === "/karten") return { wartet: [{ bereich: "Projekte", dokumente: 2 }], fertig: [{ bereich: "Infrastruktur", stand: "2026-12-16T18:40:00" }, { bereich: "Mathematik", stand: "2026-12-15T11:00:00" }], helfer: "Wartet, bis die KI ruht" };
         return { ok: true };
       case "werkzeuge_stand": return { liste: probeWz, schnipsel: JSON.stringify({ mcpServers: { neurogram: { command: "C:/Program Files/Neurogram/ngr.exe", args: ["werkzeuge"] } } }, null, 2) };
+      case "einrichten": for (const w of probeWz) if (a.auswahl.verbinden?.includes(w.id)) w.verbunden = true; return null;
       case "werkzeug_setzen": { const w = probeWz.find(x => x.id === a.id); w.verbunden = a.an; w.hooks_an = a.an && a.hooks && w.hooks; w.regeln_an = a.an && a.hinweis && !!w.regeln; return probeWz; }
       case "schluessel_schuetzen": return "dpapi:" + Math.random().toString(16).slice(2); // differs on every call, like the real protection
       case "sicherung_stand": return { ordner: einst.sicherung_ordner, da: true, anzahl: 2, letzte: window.probeGesichert || VOLL ? { name: "neurogram-2026-12-20.ng", tag: "2026-12-20", mb: 746.5 } : null };

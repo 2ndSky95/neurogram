@@ -57,16 +57,18 @@ document.querySelector("main").addEventListener("pointerdown", engZu);
 addEventListener("keydown", e => { if (e.key === "Escape" && engZu()) e.stopPropagation(); }, true);
 
 // --- file tree ----------------------------------------------------------------------------------
-const CC = "Claude-Code-Verlauf/";
-/** Folders of a document as shown in the tree; saved Claude Code sessions are filed by month. */
+/** Saved conversations, by the folder the service files them under (kern/src/einlesen.rs). */
+const VERLAEUFE = { "Claude-Code-Verlauf/": ["Claude Code", T("Claude-Code-Gespräche")], "Codex-Verlauf/": ["Codex", T("{0}-Gespräche", "Codex")] };
+const verlauf = pfad => VERLAEUFE[pfad.slice(0, pfad.indexOf("/") + 1)];
+/** Folders of a document as shown in the tree; saved conversations are filed by month. */
 function wegVon(d) {
-  if (d.pfad.startsWith(CC)) return [T("Claude-Code-Gespräche"), (d.geaendert || "").slice(0, 7) || T("ohne Datum")];
+  if (verlauf(d.pfad)) return [verlauf(d.pfad)[1], (d.geaendert || "").slice(0, 7) || T("ohne Datum")];
   const t = d.pfad.split("/").slice(0, -1);
   if (t[0] === "neurogram") t[0] = "Neurogram";
   return t;
 }
 function nameVon(d) {
-  if (d.pfad.startsWith(CC)) return d.titel.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") || d.titel;
+  if (verlauf(d.pfad)) return d.titel.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") || d.titel;
   return d.pfad.split("/").pop().replace(/\.md$/i, "") || d.titel;
 }
 function baumDaten() {
@@ -99,11 +101,11 @@ function sortiert(dateien) {
   return d;
 }
 /** An area's colour as the style of an element (chats stay grey). */
-const farbStil = pfad => pfad.startsWith(CC) ? "" : "--f:" + farbe(bereichVon(pfad));
+const farbStil = pfad => verlauf(pfad) ? "" : "--f:" + farbe(bereichVon(pfad));
 function dateiEl(d, flach) {
   const chat = d.art !== "wissen";
   const zusatz = sortierung === "neu" || sortierung === "alt" || flach ? datum(d.geaendert) : sortierung === "oft" && d.genutzt ? d.genutzt + "×" : "";
-  const a = el("div.kn.datei.farbig" + (chat ? ".chat" : "") + (aktiverTab() && aktiverTab().id === d.id ? ".an" : ""), { title: d.pfad.startsWith(CC) ? d.titel : d.pfad, "data-id": d.id, style: chat ? "" : farbStil(d.pfad) },
+  const a = el("div.kn.datei.farbig" + (chat ? ".chat" : "") + (aktiverTab() && aktiverTab().id === d.id ? ".an" : ""), { title: verlauf(d.pfad) ? d.titel : d.pfad, "data-id": d.id, style: chat ? "" : farbStil(d.pfad) },
     chat ? ico("chat", "art") : el("i.fp"), el("span", { text: nameVon(d) }), zusatz ? el("em", { text: zusatz }) : null);
   a.onclick = e => oeffnen({ id: d.id }, { neuerTab: e.ctrlKey || e.metaKey });
   a.onauxclick = e => { if (e.button === 1) { e.preventDefault(); oeffnen({ id: d.id }, { neuerTab: true, imHintergrund: true }); } };
@@ -256,7 +258,7 @@ function zeigeTab(ziel) {
   }
   const d = t.dok;
   const teile = d.pfad.replace(/\.md$/i, "").replace(/^neurogram\//, "Neurogram/").split("/");
-  $("#pfad").replaceChildren(...teile.flatMap((x, i) => i === teile.length - 1 ? [el("b", { text: d.pfad.startsWith(CC) ? d.titel : x })] : [i ? x : el("span.farbig", { text: x, style: d.geteilt ? "" : farbStil(d.pfad) }), "  ›  "]));
+  $("#pfad").replaceChildren(...teile.flatMap((x, i) => i === teile.length - 1 ? [el("b", { text: verlauf(d.pfad) ? d.titel : x })] : [i ? x : el("span.farbig", { text: x, style: d.geteilt ? "" : farbStil(d.pfad) }), "  ›  "]));
   dok.replaceChildren(mdRender(d.inhalt || "", (titel, e) => oeffnen({ titel }, { neuerTab: e && (e.ctrlKey || e.metaKey) })));
   // a link carries the colour of the area it leads to; one without a target is marked as such
   const nachTitel = new Map(liste.filter(x => x.art === "wissen").map(x => [nameVon(x).toLowerCase(), x]));
@@ -296,7 +298,7 @@ async function oeffnen(was, opt = {}) {
   let t = aktiverTab();
   if (opt.neuerTab || !t) { if (t) t.oben = $("#v-lesen").scrollTop; t = tabNeu(); }
   else if (t.dok && opt.merken !== false && t.dok.id !== d.id) { t.zurueck.push({ id: t.dok.id, oben: $("#v-lesen").scrollTop }); t.vor = []; }
-  t.id = d.id || null; t.dok = d; t.titel = d.pfad.startsWith(CC) ? d.titel.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") : d.titel; t.oben = opt.oben || 0;
+  t.id = d.id || null; t.dok = d; t.titel = verlauf(d.pfad) ? d.titel.replace(/^\d{4}-\d{2}-\d{2}\s+/, "") : d.titel; t.oben = opt.oben || 0;
   if (opt.imHintergrund) { aktiv = vorher; tabsZeichnen(); tabsMerken(); return d; }
   zeigeTab(opt.ziel || (opt.oben ? null : { }));
   return d;
@@ -408,7 +410,7 @@ function fuss(d) {
   $("#f-links").style.color = "";
   if (!d) { $("#f-links").textContent = DATEI ? T("Fremde Wissensdatei, nur lesen") : ""; $("#f-woerter").textContent = $("#f-token").textContent = $("#f-claude").textContent = ""; return; }
   const text = d.inhalt || "";
-  $("#f-links").textContent = d.geteilt ? T("Vom Server „{0}“", d.geteilt) : d.pfad.startsWith(CC) ? T("Claude-Code-Gespräch") : d.pfad;
+  $("#f-links").textContent = d.geteilt ? T("Vom Server „{0}“", d.geteilt) : verlauf(d.pfad) ? T("Gespräch mit {0}", verlauf(d.pfad)[0]) : d.pfad;
   $("#f-woerter").textContent = T("{0} Wörter · {1} Zeichen", zahl((text.match(/\S+/g) || []).length), zahl(text.length));
   $("#f-token").textContent = T("≈ {0} Token", zahl(Math.round(text.length / 4 / 10) * 10));
   $("#f-claude").textContent = d.geteilt ? "" : T("{0} Rückverweise", d.rueck.length);
