@@ -5,7 +5,7 @@
 //! the folder with the daily copies. The knowledge file is only deleted when the user said so,
 //! because what was learned cannot be learned a second time. An update never comes here.
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow};
 
@@ -115,8 +115,17 @@ fn befehl_weg(lokal: &Path) {
     }
 }
 
+/// Deletes a file or a whole folder. Programs that were just ended can hold on to their files for
+/// a moment (the browser part of the windows on Windows): then it tries again, for a while in all.
 fn weg(p: &Path) {
-    let _ = if p.is_dir() && !p.is_symlink() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+    static BIS: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    loop {
+        let _ = if p.is_dir() && !p.is_symlink() { std::fs::remove_dir_all(p) } else { std::fs::remove_file(p) };
+        if p.symlink_metadata().is_err() || Instant::now() > *BIS.get_or_init(|| Instant::now() + Duration::from_secs(15)) {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
 }
 
 /// Every running program of this installation: the window, the helpers the AI tools started, a
