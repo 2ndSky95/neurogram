@@ -78,6 +78,97 @@ pub fn abgewiesen() -> bool {
     anfrage("/status", &json!({}), Duration::from_secs(2)).is_err_and(|f| ist_abgewiesen(&f))
 }
 
+// --- quit by the user ------------------------------------------------------------------------
+
+/// Lies in the data folder from the moment the user quits Neurogram until they open it again.
+/// While it is there nothing starts the service, and one that still runs (or is only just
+/// loading and answers nobody yet) ends by itself.
+fn merker() -> PathBuf {
+    pfade::daten().join(".beendet")
+}
+
+/// Did the user quit Neurogram?
+pub fn ausgeschaltet() -> bool {
+    let Ok(text) = std::fs::read_to_string(merker()) else { return false };
+    // below another app's package this can be a private copy that hides that the real one is gone
+    if paket::kopie_loesen(&merker()) {
+        return ausgeschaltet();
+    }
+    match text.trim().strip_prefix("start:") {
+        // left behind by a way out that the shutdown of the computer takes too
+        Some(start) => rechner_start().is_some_and(|jetzt| start.parse::<i64>().is_ok_and(|s| (s - jetzt).abs() < 120)),
+        None => true,
+    }
+}
+
+/// The user opened Neurogram (or started the service by hand): it may run again.
+pub fn einschalten() {
+    let _ = std::fs::remove_file(merker());
+}
+
+fn ausschalten(text: &str) {
+    let _ = std::fs::create_dir_all(pfade::daten());
+    let _ = std::fs::write(merker(), text);
+}
+
+/// When this computer was started, in seconds since 1970. Only a Mac needs it.
+fn rechner_start() -> Option<i64> {
+    let o = std::process::Command::new("/usr/sbin/sysctl").args(["-n", "kern.boottime"]).output().ok()?;
+    // { sec = 1766400000, usec = 123456 } Mon Dec 22 ...
+    String::from_utf8_lossy(&o.stdout).split("sec = ").nth(1)?.split(',').next()?.trim().parse().ok()
+}
+
+/// For the ways out of the program that a Mac takes both when the user quits and when the
+/// computer shuts down: off until Neurogram is opened, or until the computer was restarted.
+pub fn beenden_bis_neustart() {
+    if let Some(s) = rechner_start() {
+        ausschalten(&format!("start:{s}"));
+    }
+    let _ = anfrage("/beenden", &json!({}), Duration::from_secs(2));
+}
+
+/// Does a service of this user run, even one that does not answer yet? It holds a lock on this
+/// file from its first moment to its last.
+pub fn dienst_da() -> bool {
+    std::fs::OpenOptions::new().write(true).open(pfade::daten().join(".dienst")).is_ok_and(|f| matches!(f.try_lock(), Err(std::fs::TryLockError::WouldBlock)))
+}
+
+/// Ends the service and everything it started, and waits until it is gone. `bleibt`: and it
+/// stays off until the user opens Neurogram again; otherwise (an update) the next question may
+/// start it. Returns whether it is gone.
+pub fn beenden(bleibt: bool, warten: Duration) -> bool {
+    ausschalten("");
+    let pid = std::fs::read_to_string(adresse_datei()).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["pid"].as_u64());
+    let _ = anfrage("/beenden", &json!({}), Duration::from_secs(3));
+    let weg = |bis: Duration| {
+        let t = Instant::now();
+        while dienst_da() {
+            if t.elapsed() > bis {
+                return false;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        }
+        true
+    };
+    let mut fort = weg(warten);
+    if !fort {
+        // it hangs: ended from outside, but only if that number still is a service of ours
+        if let Some(p) = pid.and_then(|pid| crate::prozesse::alle().into_iter().find(|p| p.pid as u64 == pid && p.ist_ngr())) {
+            crate::prozesse::beenden(p.pid);
+            fort = weg(Duration::from_secs(3));
+        }
+    }
+    if fort {
+        let _ = std::fs::remove_file(adresse_datei());
+    }
+    if !bleibt {
+        einschalten();
+    }
+    fort
+}
+
+// --- starting --------------------------------------------------------------------------------
+
 /// Marks a start under way, so that not every prompt starts the service once more while it loads.
 fn startsperre() -> PathBuf {
     pfade::daten().join(".start")
@@ -89,8 +180,14 @@ pub fn start_fertig() {
     let _ = std::fs::remove_file(startsperre());
 }
 
-/// Starts the service in the background (no window) without waiting.
+/// The word after `ngr dienst` for a start nobody asked for by hand: it respects that the user quit.
+pub const ANSTOSS: &str = "anstoss";
+
+/// Starts the service in the background (no window) without waiting. Not after the user quit.
 pub fn anstossen() {
+    if ausgeschaltet() {
+        return;
+    }
     let sperre = startsperre();
     if std::fs::metadata(&sperre)
         .and_then(|m| m.modified())
@@ -104,7 +201,7 @@ pub fn anstossen() {
     let _ = std::fs::write(&sperre, "");
     let exe = pfade::programm().join(if cfg!(windows) { "ngr.exe" } else { "ngr" });
     let mut c = std::process::Command::new(exe);
-    c.arg("dienst").stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+    c.args(["dienst", ANSTOSS]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
@@ -121,6 +218,9 @@ pub fn sicher_starten(warten: Duration) -> bool {
     }
     let t = Instant::now();
     while t.elapsed() < warten {
+        if ausgeschaltet() {
+            return false;
+        }
         // again each time: it does nothing while a start is under way
         anstossen();
         std::thread::sleep(Duration::from_millis(500));

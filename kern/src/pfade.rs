@@ -606,6 +606,16 @@ impl Einstellungen {
     }
 }
 
+/// Linux: an entry in ~/.config/autostart. macOS: a launch agent of this user.
+#[cfg(not(windows))]
+pub fn autostart_datei() -> PathBuf {
+    if cfg!(target_os = "macos") {
+        dirs::home_dir().unwrap_or_default().join("Library/LaunchAgents/app.neurogram.desktop.plist")
+    } else {
+        dirs::config_dir().unwrap_or_default().join("autostart/neurogram.desktop")
+    }
+}
+
 /// Folder next to the running executable (where ngr.exe and neurogram.exe live).
 pub fn programm() -> PathBuf {
     std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)).unwrap_or_default()

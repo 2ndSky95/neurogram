@@ -30,6 +30,8 @@ const SCHALTER: &[(&str, &str)] = &[
     ("--address", "--adresse"),
     ("--data", "--daten"),
     ("--note", "--hinweis"),
+    ("--knowledge", "--wissen"),
+    ("--all-accounts", "--alle-konten"),
 ];
 
 const EINSTELLUNGEN: &[(&str, &str)] = &[

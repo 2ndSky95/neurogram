@@ -424,6 +424,34 @@ pub fn zurueck(o: &Orte, id: &str) -> Result<()> {
     Ok(())
 }
 
+/// Before uninstalling: the user's own instructions are back where they were, and nothing of
+/// ours is left. What the user wrote into the file since then stays, below the earlier text.
+pub fn entfernen(o: &Orte, id: &str) -> Result<()> {
+    let Some(d) = dateien(o).into_iter().find(|d| d.id == id) else { bail!("Diese Datei kennt Neurogram nicht: {id}") };
+    let Some(text) = lesen(&d.pfad) else { return Ok(()) };
+    // only a file that Neurogram had taken over starts with our text
+    let dazu = if id == "claude" && text.trim_start().starts_with(crate::claude::MARKE) {
+        crate::claude::anweisung_ohne(&text)
+    } else if id != "claude" && text.trim_start().starts_with(anbinden::R_ANFANG) {
+        anbinden::regeln_ohne(&text)
+    } else if id != "claude" {
+        return anbinden::regeln_setzen(&d.pfad, false);
+    } else {
+        return Ok(());
+    };
+    let (a, dazu) = (alt(&d.pfad), dazu.trim());
+    let link = d.pfad.is_symlink();
+    if dazu.is_empty() && !link {
+        if a.is_file() { std::fs::rename(&a, &d.pfad)? } else { std::fs::remove_file(&d.pfad)? }
+        return Ok(());
+    }
+    let frueher = lesen(&a).unwrap_or_default();
+    let neu = [frueher.trim_end(), dazu].iter().filter(|t| !t.is_empty()).copied().collect::<Vec<_>>().join("\n\n");
+    anbinden::schreiben(&d.pfad, &if neu.is_empty() { neu } else { neu + "\n" })?;
+    let _ = std::fs::remove_file(&a);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

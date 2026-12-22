@@ -342,24 +342,14 @@ fn autostart_setzen(an: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Linux: an entry in ~/.config/autostart. macOS: a launch agent of this user.
-#[cfg(not(windows))]
-fn autostart_datei() -> PathBuf {
-    if cfg!(target_os = "macos") {
-        dirs::home_dir().unwrap_or_default().join("Library/LaunchAgents/app.neurogram.desktop.plist")
-    } else {
-        dirs::config_dir().unwrap_or_default().join("autostart/neurogram.desktop")
-    }
-}
-
 #[cfg(not(windows))]
 fn autostart_an() -> bool {
-    autostart_datei().is_file()
+    pfade::autostart_datei().is_file()
 }
 
 #[cfg(not(windows))]
 fn autostart_setzen(an: bool) -> anyhow::Result<()> {
-    let datei = autostart_datei();
+    let datei = pfade::autostart_datei();
     if !an {
         let _ = std::fs::remove_file(&datei);
         return Ok(());

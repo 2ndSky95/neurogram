@@ -130,6 +130,37 @@ fn ergaenzen(v: &mut Value, neu: &dyn Fn(&str) -> Option<String>) {
     }
 }
 
+/// Is this a permission rule for one of our tools, or for all of them?
+fn unsere_regel(s: &str) -> bool {
+    s == "mcp__neurogram"
+        || FORMEN.iter().any(|(vorn, hinten)| s.strip_prefix(vorn).and_then(|r| r.strip_suffix(hinten)).is_some_and(|w| w == "*" || NAMEN.iter().any(|n| n.neu == w || n.alt == w)))
+}
+
+/// Before uninstalling: takes the permission rules for our tools out, wherever they stand, and
+/// the lists that are empty without them. Everything else keeps its place. True = it is empty now.
+pub fn rechte_entfernen(v: &mut Value) -> bool {
+    match v {
+        Value::Array(l) => {
+            let vorher = l.len();
+            l.retain_mut(|x| {
+                let unser = match &*x {
+                    Value::String(s) => unsere_regel(s),
+                    Value::Object(m) => m.get("action").and_then(Value::as_str).is_some_and(unsere_regel),
+                    _ => false,
+                };
+                !unser && !rechte_entfernen(x)
+            });
+            vorher > 0 && l.is_empty()
+        }
+        Value::Object(m) => {
+            let vorher = m.len();
+            m.retain(|k, x| !unsere_regel(k) && !rechte_entfernen(x));
+            vorher > 0 && m.is_empty()
+        }
+        _ => false,
+    }
+}
+
 /// Codex and Grok Build: the lists and per-tool tables inside [mcp_servers.neurogram].
 /// `unser` says whether a line is the head of one of our tables.
 pub fn toml_ergaenzen(text: &str, unser: impl Fn(&str) -> bool) -> String {

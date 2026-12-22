@@ -9,6 +9,7 @@ pub mod lernmodell;
 pub mod namen;
 pub mod paket;
 pub mod pfade;
+pub mod prozesse;
 pub mod regeln;
 pub mod sichern;
 pub mod sprache;
@@ -18,6 +19,8 @@ pub mod umgebung;
 pub mod dienst;
 #[cfg(feature = "rechnen")]
 pub mod einlesen;
+#[cfg(feature = "rechnen")]
+pub mod entfernen;
 #[cfg(feature = "rechnen")]
 pub mod fern;
 #[cfg(feature = "rechnen")]

@@ -274,6 +274,19 @@ fn lesen_zeichen(f: &Feinlernen) -> usize {
     f.lesen_zeichen.clamp(4_000, 400_000) as usize
 }
 
+/// The runs of Claude Code that write for the helper right now.
+static LAEUFE: std::sync::Mutex<Vec<std::process::Child>> = std::sync::Mutex::new(Vec::new());
+
+/// The service ends: a run under way ends too, and none can start any more.
+pub fn abbrechen() {
+    let mut g = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
+    for mut k in g.drain(..) {
+        let _ = k.kill();
+        let _ = k.wait();
+    }
+    std::mem::forget(g);
+}
+
 /// One question to the chosen writer. Err = it never got to work; a run that failed on the way
 /// comes back as `Lauf` with `fehler`, because it may have used tokens.
 pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
@@ -297,7 +310,11 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
                 use std::os::windows::process::CommandExt;
                 c.creation_flags(0x0800_0000);
             }
+            let mut platz = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
             let mut k = crate::umgebung::ohne_sitzung(&mut c).spawn()?;
+            // Windows ends it, and what it started itself, together with the service
+            #[cfg(windows)]
+            let _gruppe = lernmodell::windows::Gruppe::mit(&k);
             // question in and both outputs out on their own threads: a full pipe must not block,
             // and a program that hangs is ended after a quarter of an hour
             let mut ein = k.stdin.take().unwrap();
@@ -313,12 +330,19 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
                 })
             }
             let (aus, fehler) = (alles(k.stdout.take().unwrap()), alles(k.stderr.take().unwrap()));
+            let nr = k.id();
+            platz.push(k);
+            drop(platz);
             let bis = std::time::Instant::now() + Duration::from_secs(900);
             let ende = loop {
-                if let Some(s) = k.try_wait()? {
+                let mut platz = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
+                let i = platz.iter().position(|k| k.id() == nr).ok_or_else(|| anyhow!("Neurogram wurde beendet."))?;
+                if let Some(s) = platz[i].try_wait()? {
+                    platz.remove(i);
                     break s;
                 }
                 if std::time::Instant::now() > bis {
+                    let mut k = platz.remove(i);
                     let _ = k.kill();
                     let _ = k.wait();
                     let spaet = anyhow!("Claude Code hat nach 15 Minuten nicht geantwortet.");
@@ -329,6 +353,7 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
                         ..Default::default()
                     });
                 }
+                drop(platz);
                 std::thread::sleep(Duration::from_millis(200));
             };
             let (aus, fehler) = (aus.join().unwrap_or_default(), fehler.join().unwrap_or_default());

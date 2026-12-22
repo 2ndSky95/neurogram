@@ -3,7 +3,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, bail};
-use kern::{anbinden, claude, client, db, dienst, einlesen, pfade::Einstellungen, suche};
+use kern::{anbinden, claude, client, db, dienst, einlesen, entfernen, pfade::Einstellungen, suche};
 use serde_json::json;
 
 const HILFE: &str = "ngr service | index [--full] | search <question> | status | stop
@@ -18,7 +18,7 @@ ngr claude on|off                   (hook and tools in Claude Code)
 ngr connect                         (shows which AI tools Neurogram knows and which are connected)
 ngr connect <tool> [--hooks] [--note]   (Codex, Gemini CLI, Cursor, Antigravity, Grok Build …)
 ngr disconnect <tool>               (takes the entry out again)
-ngr cleanup                         (before uninstalling)
+ngr cleanup [--knowledge]           (before uninstalling: undoes everything; --knowledge deletes the knowledge file too)
 ngr inject | core | mcp | health    (called by the AI tools and by Docker)
 The earlier German commands still work.";
 
@@ -43,7 +43,10 @@ fn main() -> Result<()> {
     }
     let befehl = a.first().map(String::as_str).unwrap_or("");
     match befehl {
-        "dienst" => dienst::starten(a.get(1).map(String::as_str) == Some(kern::paket::DRAUSSEN)),
+        "dienst" => {
+            let hat = |w: &str| a[1..].iter().any(|x| x == w);
+            dienst::starten(hat(kern::paket::DRAUSSEN), hat(client::ANSTOSS))
+        }
         "server" => {
             let wert = |n: &str| a.iter().position(|x| x == n).and_then(|i| a.get(i + 1)).cloned();
             kern::server::starten(kern::server::Offen {
@@ -184,7 +187,20 @@ fn main() -> Result<()> {
             Ok(())
         }
         "beenden" => {
-            let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(5));
+            // --update: the installer needs the files, the user did not quit
+            let update = a.iter().any(|x| x == "--update");
+            if kern::paket::umgeleitet() && a.last().map(String::as_str) != Some(kern::paket::DRAUSSEN) {
+                // below another app's package the sign that it was quit would be a private copy
+                kern::paket::draussen_rufen(if update { "beenden --update" } else { "beenden" })?;
+                let t = Instant::now();
+                while client::laeuft() && t.elapsed() < Duration::from_secs(15) {
+                    std::thread::sleep(Duration::from_millis(300));
+                }
+                return Ok(());
+            }
+            if !client::beenden(!update, Duration::from_secs(10)) {
+                bail!("The service does not end.");
+            }
             Ok(())
         }
         "einstellen" => {
@@ -214,17 +230,29 @@ fn main() -> Result<()> {
             Ok(())
         }
         "aufraeumen" => {
-            // Used by the uninstaller: stop the service, undo Claude Code wiring and autostart.
-            let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(5));
-            let _ = claude::hook_austragen();
-            claude::werkzeuge_austragen();
-            anbinden::alle_trennen(&anbinden::Orte::echt());
-            let _ = std::process::Command::new("reg")
-                .args(["delete", r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "/v", "Neurogram", "/f"])
-                .output();
-            // the .ng file type (opens knowledge files in the reader)
-            for k in [r"HKCU\Software\Classes\.ng", r"HKCU\Software\Classes\Neurogram.Wissen"] {
-                let _ = std::process::Command::new("reg").args(["delete", k, "/f"]).output();
+            // Used by the uninstaller and by the window. Never by an update.
+            let hat = |w: &str| a[1..].iter().any(|x| x == w);
+            if hat("--check") {
+                // is there knowledge the uninstaller has to ask about?
+                std::process::exit(if entfernen::wissen().is_some() { 0 } else { 3 });
+            }
+            if kern::paket::umgeleitet() {
+                bail!("Please run this in a terminal of your own, not inside another app: Windows would keep the changes in a private copy.");
+            }
+            let b = entfernen::alles(hat("--wissen"), hat("--alle-konten"));
+            if hat("--json") {
+                println!("{}", json!({"fehler": b.fehler, "notizen": b.notizen, "wissen": b.wissen}));
+                return Ok(());
+            }
+            println!("Everything Neurogram had set up is undone. Restart AI tools that are open.");
+            if let Some(p) = &b.notizen {
+                println!("Notes that existed only in the knowledge file are now in: {}", p.display());
+            }
+            if let Some(p) = &b.wissen {
+                println!("The knowledge is kept: {}\nTo delete it too: ngr cleanup --knowledge", p.display());
+            }
+            for f in &b.fehler {
+                eprintln!("Not undone: {f}");
             }
             Ok(())
         }

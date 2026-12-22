@@ -50,6 +50,9 @@ fn einblenden_text(ereignis: &Value) -> Option<String> {
     if von_der_app(frage) {
         return None; // a background task finished: not a question of the user's
     }
+    if dienst::ausgeschaltet() {
+        return None; // the user quit Neurogram: nothing is looked up, and nothing starts
+    }
     let e = Einstellungen::laden();
     if e.einblenden_anzahl == 0 || frage.split_whitespace().count() < e.einblenden_min_woerter.max(1) as usize {
         return None; // "Ja, gern", "mach weiter": nothing to look up
@@ -95,7 +98,7 @@ pub fn kern(form: &str) {
 }
 
 fn kern_text(ereignis: &Value) -> Option<String> {
-    if !Einstellungen::laden().kern_an {
+    if dienst::ausgeschaltet() || !Einstellungen::laden().kern_an {
         return None;
     }
     // new, cleared or compacted session: earlier snippets are gone from its context
@@ -183,12 +186,18 @@ fn werkzeug_liste() -> Value {
     ])
 }
 
+/// What an assistant is told while Neurogram is off because the user quit it. No error: it
+/// should simply go on, and the user should learn why it remembers nothing.
+const AUSGESCHALTET: &str = "Neurogram is switched off: the user quit it, so there is no long-term memory right now and nothing was looked up or saved. This is not a fault. Go on without the memory. If the user misses it or asked to remember something, tell them that opening Neurogram switches it on again.";
+
 fn werkzeug_rufen(name: &str, a: &Value, wer: &str) -> Result<String> {
     // inside, the tools keep their earlier German names; calls under those still work too
     let Some((name, a)) = crate::namen::nach_innen(name, a) else { anyhow::bail!("unknown tool {name}") };
     let a = &a;
     if !dienst::sicher_starten(Duration::from_secs(120)) {
-        return Ok(if dienst::abgewiesen() {
+        return Ok(if dienst::ausgeschaltet() {
+            AUSGESCHALTET
+        } else if dienst::abgewiesen() {
             "The Neurogram service is running but refuses this connection: its address file (dienst.json) is out of date. The user can fix it by quitting Neurogram (icon next to the clock) and opening it again."
         } else {
             "The Neurogram service does not start. The user can open Neurogram once; the reason is in protokoll.log in its data folder."
@@ -325,6 +334,9 @@ fn kern_per_hook(client: &str) -> bool {
 /// What an assistant is told when it connects. One without a session hook (Cursor, Copilot,
 /// a local model's chat program …) would never see the user's standing rules, so they ride along here.
 fn anleitung(client: &str) -> String {
+    if dienst::ausgeschaltet() {
+        return format!("{ANLEITUNG}\n\nAt the start of this session: {AUSGESCHALTET}");
+    }
     if std::env::var_os("NEUROGRAM_AUS").is_some() || !Einstellungen::laden().kern_an || kern_per_hook(client) {
         return ANLEITUNG.into();
     }
@@ -393,6 +405,17 @@ pub fn anweisung_text(datenbank: bool) -> String {
     )
 }
 
+/// What the user added to a CLAUDE.md of ours: every line that is not from us.
+pub(crate) fn anweisung_ohne(text: &str) -> String {
+    let unsere = format!(
+        "{}{}- The user's earlier instructions are kept next to this file as CLAUDE.md.old. Read it only when the user asks.",
+        anweisung_text(true),
+        anweisung_text(false)
+    );
+    let unsere: std::collections::HashSet<&str> = unsere.lines().filter(|z| !z.trim().is_empty()).collect();
+    crate::namen::im_text(text).lines().filter(|z| !unsere.contains(z.trim_end())).collect::<Vec<_>>().join("\n").trim().to_string()
+}
+
 pub fn anweisung_datei() -> PathBuf {
     claude_ordner().join("CLAUDE.md")
 }
@@ -420,20 +443,27 @@ pub fn anweisung_anpassen(datenbank: bool) -> Result<()> {
 /// The tools got English names: what the user allowed or forbade under the earlier ones, and a
 /// CLAUDE.md of ours, are carried over. Returns what failed.
 pub fn namen_nachziehen() -> Vec<String> {
-    let ordner = claude_ordner();
-    // Claude Code notes there which folders it has worked in
-    let projekte = if std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() { ordner.join(".claude.json") } else { dirs::home_dir().unwrap_or_default().join(".claude.json") };
-    namen_nachziehen_in(&ordner, &projekte)
+    namen_nachziehen_in(&claude_ordner(), &projekte_datei())
 }
 
-fn namen_nachziehen_in(ordner: &std::path::Path, projekte: &std::path::Path) -> Vec<String> {
+/// Claude Code notes there which folders it has worked in, and its MCP servers.
+fn projekte_datei() -> PathBuf {
+    if std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_some() { claude_ordner().join(".claude.json") } else { dirs::home_dir().unwrap_or_default().join(".claude.json") }
+}
+
+/// The files in which this user allows or forbids tools.
+fn rechte_dateien(ordner: &std::path::Path, projekte: &std::path::Path) -> std::collections::BTreeSet<PathBuf> {
     let mut dateien: std::collections::BTreeSet<PathBuf> = ["settings.json", "settings.local.json"].iter().map(|d| ordner.join(d)).collect();
     // "Yes, and don't ask again" is kept per repository, in the user's private file there
     // (settings.local.json); the shared settings.json belongs to the project and is left alone
     for p in crate::anbinden::json_lesen(projekte).unwrap_or_default()["projects"].as_object().into_iter().flatten().map(|(p, _)| PathBuf::from(p)) {
         dateien.extend(p.ancestors().filter(|p| p.is_absolute()).map(|p| p.join(".claude").join("settings.local.json")).filter(|d| d.is_file()));
     }
-    let mut fehler: Vec<String> = dateien.iter().filter_map(|d| crate::anbinden::json_namen(d, &[]).err()).map(|f| f.to_string()).collect();
+    dateien
+}
+
+fn namen_nachziehen_in(ordner: &std::path::Path, projekte: &std::path::Path) -> Vec<String> {
+    let mut fehler: Vec<String> = rechte_dateien(ordner, projekte).iter().filter_map(|d| crate::anbinden::json_namen(d, &[]).err()).map(|f| f.to_string()).collect();
     let md = ordner.join("CLAUDE.md");
     if let Some(alt) = std::fs::read_to_string(&md).ok().filter(|t| t.trim_start_matches('\u{feff}').starts_with(MARKE)) {
         let neu = crate::namen::im_text(&alt);
@@ -560,6 +590,37 @@ pub fn verbindung_pruefen() -> Result<Vec<&'static str>> {
         neu.push("Werkzeuge");
     }
     Ok(neu)
+}
+
+/// Before uninstalling: hooks, tools and permissions out of Claude Code's files. (CLAUDE.md is
+/// up to `regeln::entfernen`.) Returns what failed.
+pub fn entfernen() -> Vec<String> {
+    // Claude Code's own command first: it knows its file best
+    if std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").is_none() && werkzeuge_da() {
+        werkzeuge_austragen();
+    }
+    entfernen_in(&claude_ordner(), &projekte_datei())
+}
+
+/// The same for any account's folder.
+pub(crate) fn entfernen_in(ordner: &std::path::Path, projekte: &std::path::Path) -> Vec<String> {
+    use crate::anbinden::{eintrag_weg, hooks_aus, json_lesen, rechte_weg, zurueckschreiben};
+    let mut fehler: Vec<String> = rechte_dateien(ordner, projekte).iter().filter_map(|d| rechte_weg(d).err()).map(|f| f.to_string()).collect();
+    let mut tun = |p: &std::path::Path, wort: &str, weg: &dyn Fn(&mut Value)| {
+        // a file that never mentions us is not even parsed
+        if !std::fs::read_to_string(p).is_ok_and(|t| t.contains(wort)) {
+            return;
+        }
+        let r = json_lesen(p).and_then(|alt| {
+            let mut v = alt.clone();
+            weg(&mut v);
+            zurueckschreiben(p, &alt, &v)
+        });
+        fehler.extend(r.err().map(|f| f.to_string()));
+    };
+    tun(&ordner.join("settings.json"), "ngr", &|v| hooks_aus(v, &HOOKS));
+    tun(projekte, "neurogram", &|v| eintrag_weg(v, &["mcpServers"]));
+    fehler
 }
 
 pub fn werkzeuge_austragen() {
