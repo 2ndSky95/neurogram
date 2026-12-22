@@ -25,7 +25,7 @@ function problemeNeu() {
     // the title already says that it does not load: only the reason follows
     const fehlt = L.modelle.some(m => m.name === S.suchmodell && !m.da);
     p.push({ id: "modell", wohin: "modelle", titel: T("Das Suchmodell lädt nicht"),
-      text: satz(S.modell_fehler.replace(/^Suchmodell .+? nicht geladen: /, "")) + " " + T("Bis dahin sucht Neurogram nur nach gleichen Wörtern."),
+      text: satz(fehlt ? T("Nicht geladen") : S.modell_fehler.replace(/^Suchmodell .+? nicht geladen: /, "")) + " " + T("Bis dahin sucht Neurogram nur nach gleichen Wörtern."),
       knoepfe: [fehlt ? [T("Herunterladen"), () => laden(S.suchmodell, modellNochmal), T("Lädt …")] : [T("Erneut versuchen"), modellNochmal, T("Versucht es …")]] });
   }
   const f = S.helfer_fehler;

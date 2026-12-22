@@ -9,7 +9,7 @@
   setInterval(() => { if (!drauf && --rest <= 0) zu(); }, 1000);
 
   const text = el("p", { text: T("{0} läuft noch im Hintergrund.", s.werkzeuge.join(", ")) + " "
-    + (s.geladen && s.speicher ? T("Neurogram hält dafür {0} Grafikspeicher bereit.", grafikGroesse(s.speicher.eigen_mb))
+    + (s.geladen && s.speicher && s.speicher.eigen_mb >= 1 ? T("Neurogram hält dafür {0} Grafikspeicher bereit.", grafikGroesse(s.speicher.eigen_mb))
       : T("Fragt die KI etwas, holt sich Neurogram kurz Grafikspeicher zurück.")) });
   const x = el("button.icoknopf", { title: T("Schließen") }, ico("x"));
   x.onclick = zu;

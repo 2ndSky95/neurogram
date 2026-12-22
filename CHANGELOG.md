@@ -2,7 +2,11 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
-## Unreleased
+## [0.7.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.0) – 2026-12-22
+
+A calmer window, a quieter computer, a tutorial for the first start, learning with every AI, and a server that is set up with a double click.
+
+**Not tried yet:** signing in and learning with a real Claude or Codex account, and the graphics memory with a real card and a real game. Both were only tried on test machines without them. If something is wrong there, please [open an issue](https://github.com/2ndSky95/neurogram/issues).
 
 ### New
 
@@ -117,7 +121,7 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - On a Mac, Claude Code installed with Homebrew is found.
 - Opening the settings window directly on *Search model* showed an empty page.
 - Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
-- Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and both `ngr connect codex --hooks` and the page *AI tools* say that the approval is needed. The page *AI tools* says so too.
+- Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and both `ngr connect codex --hooks` and the page *AI tools* say that the approval is needed.
 - Codex: `CODEX_HOME` is respected, and an existing entry `[mcp_servers."neurogram"]` is replaced instead of making the file unreadable.
 - Gemini CLI called with `-p` gets memories again.
 - `merken`, `aendern` and `loeschen` no longer report an error when the change was saved but the search model is missing.

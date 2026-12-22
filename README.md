@@ -459,7 +459,7 @@ ngr cleanup [--knowledge]                        before removing: undo everythin
 
 ## Performance
 
-**The next version: work per message.** Measured on 2026-12-22 under Linux on a processor with 4 cores, without a graphics card, with BGE-M3. Same made-up data as below (96,032 sections), 50 questions with an exact answer. *Before* is the development state right before this change; *Full* still works that way.
+**Version 0.7.0: work per message.** Measured on 2026-12-22 under Linux on a processor with 4 cores, without a graphics card, with BGE-M3. Same made-up data as below (96,032 sections), 50 questions with an exact answer. *Before* is the development state right before this change; *Full* still works that way.
 
 | Figure | Before | Quiet (new default) |
 |---|---|---|

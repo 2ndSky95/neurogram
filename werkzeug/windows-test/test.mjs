@@ -265,6 +265,14 @@ await teil("6. Anzeige von Problemen", async () => {
   soll(true, "Knopf „Herunterladen“ behebt es");
   const [sinn] = await bis("Suche nach Bedeutung", () => { const r = mcp(["tools/call", { name: "recall", arguments: { query: "Wann läuft die Datensicherung?", limit: 1 } }]); return /3:00/.test(text(r[0])) && r; }, 180);
   soll(sinn, "Suche nach Bedeutung findet die Notiz");
+  // processor time of the service for five messages to an AI, once everything is loaded
+  const rechenzeit = () => Number(spawnSync("powershell", ["-NoProfile", "-Command", "((Get-Process ngr | Sort-Object CPU -Descending)[0].CPU).ToString([Globalization.CultureInfo]::InvariantCulture)"], { encoding: "utf8", timeout: 60000 }).stdout);
+  await warte(5000);
+  const vorher = rechenzeit();
+  for (const [i, prompt] of ["Wann läuft die Datensicherung in der Nacht?", "Was muss ich an der Therme im Herbst machen?", "Wo stelle ich im Haus das Wasser ab?", "Wann wird die Hecke im Garten geschnitten?", "Wie spät startet das Backup genau?"].entries())
+    spawnSync(NGR, ["einblenden"], { input: JSON.stringify({ session_id: `last-${i}`, hook_event_name: "UserPromptSubmit", prompt }), timeout: 30000 });
+  const je = (rechenzeit() - vorher) / 5;
+  soll(je >= 0 && je < 1, "Eine Nachricht an die KI beschäftigt den Rechner nur kurz", `${je.toFixed(2)} s Rechenzeit je Nachricht`);
 });
 await teil("7. Lernen ohne Anmeldung bei Claude Code", async () => {
   const s = await haupt();
