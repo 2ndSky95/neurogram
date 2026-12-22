@@ -36,6 +36,8 @@ jobs:
         run: bash werkzeug/server-test.sh target/release/ngr
       - name: Packen
         run: tar czf ngr-${{ matrix.name }}.tar.gz -C target/release ngr
+      - name: Server einrichten, aktualisieren, entfernen
+        run: bash werkzeug/server-installieren-test.sh ngr-${{ matrix.name }}.tar.gz
       - uses: actions/upload-artifact@v4
         with:
           name: ngr-${{ matrix.name }}
@@ -112,27 +114,20 @@ jobs:
           docker restart ng && sleep 5
           curl -sS --retry 10 --retry-connrefused -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel
 
-  # The one-line installation on real machines, with the ngr built above. ubuntu-22.04 stands for
-  # older systems: there the script puts the server into Docker by itself.
-  server-installieren:
-    name: Server einrichten ${{ matrix.lauf }}
+  # Older systems: the ready-made file does not run there, the script puts the server into Docker.
+  server-alt:
+    name: Server einrichten auf älterem Linux
     needs: linux
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { lauf: ubuntu-24.04, name: linux-x86_64 }
-          - { lauf: ubuntu-22.04, name: linux-x86_64 }
-          - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
-          - { lauf: macos-latest, name: macos-arm64 }
-    runs-on: ${{ matrix.lauf }}
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: ngr-${{ matrix.name }}
+          name: ngr-linux-x86_64
       - name: Einrichten, aktualisieren, entfernen
-        run: bash werkzeug/server-installieren-test.sh ngr-${{ matrix.name }}.tar.gz
+        run: |
+          bash werkzeug/server-installieren-test.sh ngr-linux-x86_64.tar.gz
+          docker ps --format '{{.Names}}' | grep -qx neurogram-server
 
   # The server for Windows computes on the processor: no DirectML. A fresh Windows Server lacks the
   # Visual C++ runtime, so its files lie next to ngr.exe.
@@ -212,7 +207,7 @@ jobs:
   freigabe:
     name: Dateien an die Version hängen
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux, docker, programm, server-installieren, server-setup, server-setup-test]
+    needs: [linux, docker, programm, server-alt, server-setup, server-setup-test]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
