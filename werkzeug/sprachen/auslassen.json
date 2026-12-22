@@ -1,4 +1,8 @@
 [
+ "auch der zweite Start läuft im Paket einer anderen App",
+ "Der Dienst konnte aus der App heraus nicht starten: {0}. Neurogram einmal über das Startmenü öffnen hilft.",
+ "Zeit abgelaufen",
+ "unknown assistant: {0}",
  "unknown language: {0}",
  "Abgleich: {0}",
  "Geschrieben, aber noch ohne Vektoren: {0}",

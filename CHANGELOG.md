@@ -6,10 +6,18 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### New
 
+**For every AI, not only for Claude**
+- *Learning* and the overview cards can use Codex as well as Claude. Neurogram offers the ones it finds on the computer, so whoever only has Codex sees Codex. A model on your computer or an address of your own work as before.
+- Before one of them is switched on, a window says what happens, who gets the text and about how many tokens it takes, worked out from your own conversations. Afterwards every run is listed with the tokens that AI reports. Learning with AI stays off until you switch it on.
+- When the quota of the AI is used up, nothing is lost: Neurogram remembers which chats are still to be learned from, says how many, and catches up once there is quota again. It never switches to a model on your computer by itself.
+- Signing in is a window of its own that leads through three short steps, in the look of the AI it belongs to. The program of that AI does the sign-in in your browser; Neurogram never sees the password.
+- Conversations with Codex are read like those with Claude Code. Existing installations switch it on under *Sources*, new ones find it in the tutorial.
+- The tutorial connects every AI program found on the computer, not only Claude Code. Texts speak of your AI wherever it is not really about Claude.
+
 **Graphics memory at a glance, and out of the way while you play** (Windows)
 - The side bar shows on every page how much memory the graphics card has and how much of it Neurogram holds, with a button to free it at once. If an AI asked something in the last five minutes, Neurogram asks first: free it anyway, or let Neurogram do it once the AI is quiet.
 - Games are found in a window and borderless too, by the folder they were installed to (Steam, Epic, GOG, Riot, Xbox, EA, Ubisoft, Rockstar) or by Windows' own list. Before, only a game in exclusive full screen counted; a borderless one waited ten minutes. The memory is freed once the AI has asked nothing for two minutes.
-- A small note when a game starts while Claude or another AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
+- A small note when a game starts while an AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
 
 **The server is set up in one step**
 - Windows and Windows Server: `Neurogram-Server-Setup.exe`, attached to every version from now on. Double-click it; the last page shows the address and the key to enter in the app. The server runs without anyone being signed in and starts with Windows.
@@ -21,23 +29,22 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
 - After the setup a last page says what to try first, opens Reader and Graph, and shows how far the reading is.
 
-**A learning model of your own, without Claude tokens**
+**A learning model of your own, without tokens**
 - *Learning* has a new choice, "On this computer": Neurogram fetches a language model once and runs it itself. No tokens, no account, no other program to set up, and the chats do not leave the computer. Two sizes of Qwen 3.5 (Apache 2.0) with 2.7 and 5.7 GB; the one that suits the computer is marked.
 - It is in memory only while it learns. When a game starts it stops at once and goes on later with the same chat, the button that frees the memory stops it too, and the graphics memory gauge counts it.
 - The model runs with llama.cpp, for graphics cards of every maker or on the processor. Both downloads are checked against fixed checksums, and a broken download continues where it stopped.
 - Learning with AI stays off until you switch it on. The former choice "Own model" (Ollama, LM Studio or a provider) is now called "Custom address".
 
 **Learning shows what it uses**
-- Every run of learning and of the overview cards is logged with the tokens Claude Code reports for it (read, written, from the cache), the model, the time and the number of new entries. Runs that failed are logged too. *Learning* shows them one by one, with sums for today, the last 30 days and in total. A number that had to be estimated has "≈" in front. Runs before this version are not included.
-- Before Claude is switched on for learning or for the cards, a window says what happens, that the text goes to Claude, and about how many tokens it takes, worked out from your own conversations of the last 30 days.
+- Every run of learning and of the overview cards is logged with the tokens the AI reports for it (read, written, from the cache), the model, the time and the number of new entries. Runs that failed are logged too. *Learning* shows them one by one, with sums for today, the last 30 days and in total. A number that had to be estimated has "≈" in front. Runs before this version are not included.
 - *Learning* and *Core* explain what each of them does and how they differ. *Core* shows how often it was handed over in the last 30 days and about how many tokens that was. "What you said" is now called "Remembered wishes and corrections".
 
 **Designs to choose from**
 - Under *General* there are five new designs next to the usual one: *Northern lights*, *Paper*, *Neon*, *Cherry blossom* and *Contrast*. They change colours, roundness and, for *Paper*, the lettering of the headings, in the settings, the reader and the graph. Each comes in dark and light and shows a small preview. Nothing changes until you pick one.
 
 **A problem at the bottom left leads to its solution**
-- When something is wrong (Claude Code not signed in, own language model, search model, server or background service not answering), the line at the bottom left says so. A click opens the right page, where a highlighted box explains it and offers the button that helps, such as *Sign in now*. The box goes away by itself once it works again.
-- A used-up Claude plan is shown in yellow, not red: it passes by itself.
+- When something is wrong (your AI not signed in, own language model, search model, server or background service not answering), the line at the bottom left says so. A click opens the right page, where a highlighted box explains it and offers the button that helps, such as *Sign in now*. The box goes away by itself once it works again.
+- A used-up quota is shown in yellow, not red: it passes by itself.
 
 ### Changed
 

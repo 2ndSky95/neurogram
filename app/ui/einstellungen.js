@@ -85,12 +85,17 @@ function wissenQuellen() {
   };
   notiz.append(haken, ico("folder", "gross"), el("div.wt", {}, el("b", { text: T("Notizen-Ordner") }), pfad, el("span", { text: E.notizen && inDatenbank() ? T("Wird nicht mehr abgeglichen: die Datenbank ist das Original.") : T("Markdown-Dateien, z. B. ein Obsidian-Tresor. Wird nur gelesen.") })), zahlNotiz, aendern);
 
-  const chat = el("label.wahl" + (E.verlaeufe ? ".an" : ""));
-  const h2 = el("input", { type: "checkbox", checked: !!E.verlaeufe });
-  h2.onchange = () => { speichern({ verlaeufe: h2.checked }); chat.classList.toggle("an", h2.checked); };
-  chat.append(h2, ico("chat", "gross"), el("div.wt", {}, el("b", { text: T("Claude-Code-Gespräche") }), el("span", { text: T("Nur deine Fragen und Claudes Antworten. Passwörter und Schlüssel werden vorher entfernt.") })),
-    el("div.wv", {}, el("b", { text: zahl(L.verlaeufe_zahl) }), " " + T("Chats"), el("br"), el("span", { text: groesse(L.verlaeufe_mb) })));
-  box.append(notiz, chat);
+  box.append(notiz);
+  // the conversations of every assistant that has some; without any, both are offered for later
+  const mit = L.kis.filter(k => L.verlaeufe[k.id].zahl);
+  for (const k of mit.length ? mit : L.kis) {
+    const feld = CHAT_FELD[k.id], v = L.verlaeufe[k.id];
+    const chat = el("label.wahl" + (E[feld] ? ".an" : "")), haken = el("input", { type: "checkbox", checked: !!E[feld] });
+    haken.onchange = () => { speichern({ [feld]: haken.checked }); chat.classList.toggle("an", haken.checked); };
+    chat.append(haken, ico("chat", "gross"), el("div.wt", {}, el("b", { text: T("{0}-Gespräche", k.programm.replace(" ", "-")) }), el("span", { text: T("Nur deine Fragen und die Antworten von {0}. Passwörter und Schlüssel werden vorher entfernt.", k.name) })),
+      el("div.wv", {}, el("b", { text: zahl(v.zahl) }), " " + T("Chats"), el("br"), el("span", { text: groesse(v.mb) })));
+    box.append(chat);
+  }
 
   if (imAssistent && L.alte_db) {
     const alt = el("label.wahl");
@@ -104,8 +109,8 @@ function wissenQuellen() {
 
 // --- where the knowledge lives: notes folder or the knowledge file ---------------------------
 /** A small window over the page: title, content, buttons. Returns a function that closes it. */
-function fensterchen(titel, inhalt, knoepfe) {
-  const zu = () => schleier.remove();
+function fensterchen(titel, inhalt, knoepfe, beimSchliessen) {
+  const zu = () => { schleier.remove(); beimSchliessen?.(); };
   const schleier = el("div.schleier", {}, el("div.dialog", { role: "dialog", "aria-label": titel },
     el("div.dkopf", {}, el("h2", { text: titel }), (() => { const x = el("button.icoknopf", { title: T("Schließen") }, ico("x")); x.onclick = zu; return x; })()),
     el("div.dinhalt", {}, ...inhalt), el("div.dfuss", {}, ...knoepfe)));
@@ -133,7 +138,7 @@ function ortKarte() {
     el("div.ortwahl", {},
       seite(!db, "folder", T("Notizen-Ordner"), T("Deine Markdown-Dateien sind das Original. Neurogram liest sie jede Minute und sucht darin.")),
       ico("arrow", "pfeil"),
-      seite(db, "db", T("Datenbank"), T("Die Wissensdatei ist das Original. Claude liest, schreibt und ändert direkt darin, ohne Dateien."))),
+      seite(db, "db", T("Datenbank"), T("Die Wissensdatei ist das Original. Deine KI liest, schreibt und ändert direkt darin, ohne Dateien."))),
     el("div.zeile", {}, el("span.leise.klein.wachs", { text: db ? T("Der Notizen-Ordner wird nicht mehr abgeglichen. Er liegt unverändert da.") : T("Umstellen kostet nichts und lässt sich zurücknehmen. Vorher wird erklärt, was passiert.") }), aus, knopf));
 }
 async function umstiegDialog() {
@@ -145,7 +150,7 @@ async function umstiegDialog() {
     el("p.dtext", { text: T("Bisher sind deine Markdown-Dateien das Original und die Wissensdatei nur ihr Suchregister. Nach dem Umstellen ist es umgekehrt.") }),
     schritt("refresh", T("1. Letzter Abgleich"), T("Der Notizen-Ordner wird noch einmal gelesen. Dann stehen alle {0} Notizen mit vollem Text in der Wissensdatei.", zahl(st.notizen))),
     schritt("db", T("2. Die Wissensdatei wird das Original"), T("Der Ordner wird ab dann nicht mehr gelesen. Er bleibt unverändert liegen; was du dort noch änderst, kommt nicht mehr an.")),
-    schritt("plug", T("3. Claude arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen remember, change und delete. Das spart Token: Claude muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
+    schritt("plug", T("3. Deine KI arbeitet direkt in der Datenbank"), T("Mit den Werkzeugen remember, change und delete. Das spart Token: Sie muss keine ganzen Dateien mehr lesen und zurückschreiben.")),
     schritt("undo", T("4. Alles bleibt rücknehmbar"), T("Jede Änderung steht unter „Gelernt“ und lässt sich einzeln zurücknehmen. „Als Markdown ausgeben“ macht jederzeit wieder Dateien daraus, und der Weg zurück zum Ordner bleibt offen.")),
     st.ohne_text ? hinweis("info", T("{0} ältere Notizen haben noch keinen Volltext. Der letzte Abgleich holt ihn nach.", zahl(st.ohne_text))) : null,
     E.sicherung_ordner ? null : hinweis("info", T("Neues Wissen liegt danach nur noch in der Wissensdatei. Richte vorher unter „Allgemein“ die Sicherung ein.")),
@@ -693,39 +698,50 @@ const proz = v => Math.round(v * 100) + " %";
 // --- learning and condensing -----------------------------------------------------------------
 function schreiberWahl(k) {
   const nehmen = v => { speichern({ [k]: v }); schreiberBox && schreiberFelder(); wegeNeu(); kostenZeigen(); };
-  const s = segment([["aus", T("Aus")], ["claude", "Claude", !L.claude_da], ["eigen", T("Auf diesem PC")], ["lokal", T("Eigene Adresse")]], E[k], v => {
-    if (v !== "claude" || E[k] === "claude") return nehmen(v);
+  const s = segment([["aus", T("Aus")], ...kiWahlen(E[k]).map(x => [x.id, x.name, !x.da]), ["eigen", T("Auf diesem PC")], ["lokal", T("Eigene Adresse")]], E[k], v => {
+    if (!ki(v) || E[k] === v) return nehmen(v);
     // nothing uses the user's quota before they were told what for and how much: until then the old choice stands
     $$("button", s).forEach(b => b.classList.toggle("an", b.dataset.w === E[k]));
-    claudeFrage(k, () => { $$("button", s).forEach(b => b.classList.toggle("an", b.dataset.w === "claude")); nehmen("claude"); });
+    kiFrage(k, v, () => { $$("button", s).forEach(b => b.classList.toggle("an", b.dataset.w === v)); nehmen(v); });
   });
   return s;
 }
 /** What the writer used so far and would use, from the service; null = no answer. */
-let kosten = null, kostenZeilen = {}, bilanzBox = null, laufBox = null, alleLaeufe = false;
+let kosten = null, kostenZeilen = {}, bilanzBox = null, bilanzTitel = null, laufBox = null, alleLaeufe = false;
 async function kostenHolen() {
   try { kosten = await invoke("dienst", { pfad: "/lernkosten", daten: {} }); } catch { kosten = null; }
 }
 const rund = n => zahl(n >= 10000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100);
-/** The expected use of learning ("lernen") or of the cards ("verdichten") through Claude, in words. */
-function kostenSatz(k) {
-  const v = kosten && kosten.vorschau;
+/** The expected use of learning ("lernen") or of the cards ("verdichten") through this assistant, in words. */
+function kostenSatz(k, wer) {
+  const v = kosten && kosten.vorschau[wer];
+  // Codex sends instructions of its own along each time: said openly, because it is a good part of the sum
+  const dazu = v && v.zuschlag ? " " + T("Davon sind je Lauf etwa {0} Token Anweisungen, die {1} immer selbst mitschickt.", rund(v.zuschlag), ki(wer).name) : "";
   if (!v) return T("Der Hintergrund-Dienst antwortet nicht.");
-  if (k === "verdichten") return v.karten ? T("Gerade warten {0} Bereiche: ungefähr {1} Token, später bei jeder Änderung wieder.", zahl(v.karten), rund(v.karten_token)) : T("Gerade wartet kein Bereich. Jede neue Übersicht braucht höchstens etwa {0} Token.", rund(9000));
+  if (k === "verdichten") return v.karten ? T("Gerade warten {0} Bereiche: ungefähr {1} Token, später bei jeder Änderung wieder.", zahl(v.karten), rund(v.karten_token)) + dazu : T("Gerade wartet kein Bereich. Jede neue Übersicht braucht höchstens etwa {0} Token.", rund(v.karte_hoechstens)) + dazu;
   return T("Ungefähr {0} Token je Chat, höchstens etwa {1}.", rund(v.chats ? v.je_chat : v.hoechstens), rund(v.hoechstens))
-    + (v.chats ? " " + T("In den letzten 30 Tagen hattest du {0} Chats, das wären ungefähr {1} Token gewesen.", zahl(v.chats), rund(v.token)) : "");
+    + (v.chats ? " " + T("In den letzten 30 Tagen hattest du {0} Chats, das wären ungefähr {1} Token gewesen.", zahl(v.chats), rund(v.token)) : "") + dazu;
 }
 function kostenZeigen() {
   for (const [k, z] of Object.entries(kostenZeilen)) z.textContent = E[k] === "aus" ? T("Ausgeschaltet: verbraucht nichts.")
-    : E[k] === "claude" ? T("Verbraucht dein Claude-Kontingent.") + " " + kostenSatz(k) : T("Verbraucht kein Claude-Kontingent.");
+    : ki(E[k]) ? T("Verbraucht dein {0}-Kontingent.", ki(E[k]).name) + " " + kostenSatz(k, E[k]) : T("Verbraucht kein Kontingent deiner KI.");
+  if (bilanzTitel) bilanzTitel.textContent = bilanzName();
   if (bilanzBox) bilanzBox.replaceChildren(...bilanzTeile());
   if (laufBox) laufBox.replaceChildren(...laufTeile());
 }
 const tokenZahl = (n, gemessen) => (gemessen ? "" : "≈ ") + zahl(n);
+/** The assistants that learned so far or are chosen to: each has a quota of its own. */
+const kiGenutzt = () => L.kis.filter(k => E.lernen === k.id || E.verdichten === k.id || (kosten && kosten.gesamt.some(x => x.wer === k.id)));
+function bilanzName() {
+  const g = kiGenutzt();
+  return g.length === 1 ? T("Vom {0}-Kontingent verbraucht", g[0].name) : T("Vom Kontingent deiner KI verbraucht");
+}
 function bilanzTeile() {
   return [[T("Heute"), "heute"], [T("Letzte 30 Tage"), "monat"], [T("Insgesamt"), "gesamt"]].map(([name, k]) => {
-    const s = kosten && (kosten[k].find(x => x.wer === "claude") || { laeufe: 0, ein: 0, aus: 0, eintraege: 0, gemessen: true });
-    return el("div", {}, el("span", { text: name }), el("b", { text: s ? T("{0} Token", tokenZahl(s.ein + s.aus, s.gemessen)) : "–" }), el("em", { text: s ? T("Läufe: {0} · Einträge: {1}", zahl(s.laeufe), zahl(s.eintraege)) : "" }));
+    const je = kosten && kosten[k].filter(x => ki(x.wer)), summe = f => je.reduce((n, x) => n + x[f], 0);
+    const wer = je && je.length > 1 ? je.map(x => ki(x.wer).name + ": " + tokenZahl(x.ein + x.aus, x.gemessen)).join(" · ") : null;
+    return el("div", {}, el("span", { text: name }), el("b", { text: je ? T("{0} Token", tokenZahl(summe("ein") + summe("aus"), je.every(x => x.gemessen))) : "–" }), wer ? el("em", { text: wer, title: wer }) : null,
+      el("em", { text: je ? T("Läufe: {0} · Einträge: {1}", zahl(summe("laeufe")), zahl(summe("eintraege"))) : "" }));
   });
 }
 /** Every run with what it read and wrote, newest first. */
@@ -737,7 +753,7 @@ function laufTeile() {
     const zeit = new Date(x.zeit), wann = zeit.toLocaleDateString(SPRACHE) + " " + zeit.toLocaleTimeString(SPRACHE, { hour: "2-digit", minute: "2-digit" });
     teile.push(el("div.lauf" + (x.fehler ? ".fehler" : ""), {},
       el("div.lt", {}, el("b.ellipse", { text: (x.art === "karte" ? T("Karte") : T("Chat")) + ": " + x.titel, title: x.titel }),
-        el("span", { text: [wann, x.wer === "claude" ? "Claude" : T("Eigenes Modell"), x.modell].filter(Boolean).join(" · ") }),
+        el("span", { text: [wann, ki(x.wer) ? ki(x.wer).name : T("Eigenes Modell"), x.modell].filter(Boolean).join(" · ") }),
         x.fehler ? el("span.rot", { text: TF(x.fehler) }) : el("span", { text: x.eintraege ? T("Neue Einträge: {0}", zahl(x.eintraege)) : T("Nichts Neues gefunden") })),
       el("div.lz", {}, el("b", { text: T("{0} Token", tokenZahl(x.ein + x.aus, x.gemessen)) }),
         el("span", { text: T("gelesen {0} · geschrieben {1}", tokenZahl(x.ein, x.gemessen), tokenZahl(x.aus, x.gemessen)) }),
@@ -748,32 +764,18 @@ function laufTeile() {
     mehr.onclick = () => { alleLaeufe = true; kostenZeigen(); };
     teile.push(el("div.zeile", {}, mehr));
   }
-  const eigen = kosten.gesamt.filter(x => x.wer !== "claude");
-  if (eigen.length) teile.push(el("span.leise.klein", { text: T("Eigenes Modell: insgesamt {0} Token, nicht von Claude.", tokenZahl(eigen.reduce((n, x) => n + x.ein + x.aus, 0), eigen.every(x => x.gemessen))) }));
-  teile.push(hinweis("info", T("Gezählt wird nach jedem Lauf von Claude Code oder dem eigenen Modell selbst. Steht „≈“ davor, fehlte die Zählung und die Zahl ist geschätzt. Läufe vor dieser Version sind nicht erfasst. Wie viel Prozent deines Kontingents das sind, hängt von deinem Abo ab.")));
+  const eigen = kosten.gesamt.filter(x => !ki(x.wer));
+  if (eigen.length) teile.push(el("span.leise.klein", { text: T("Eigenes Modell: insgesamt {0} Token, ohne Kontingent.", tokenZahl(eigen.reduce((n, x) => n + x.ein + x.aus, 0), eigen.every(x => x.gemessen))) }));
+  teile.push(hinweis("info", T("Gezählt wird nach jedem Lauf von der KI selbst. Steht „≈“ davor, fehlte die Zählung und die Zahl ist geschätzt. Läufe vor dieser Version sind nicht erfasst. Wie viel Prozent deines Kontingents das sind, hängt von deinem Abo ab.")));
   return teile;
-}
-/** Before Claude works in the background for the first time: what it does, what it uses, how to keep an eye on it. */
-async function claudeFrage(k, ja) {
-  await kostenHolen();
-  const an = el("button.btn.pri", { text: T("Einschalten") }), ab = el("button.btn", { text: T("Abbrechen") });
-  const zu = fensterchen(T("Claude im Hintergrund arbeiten lassen?"), [
-    schritt("info", T("Was passiert"), k === "lernen" ? T("Ist ein Chat in Claude Code zu Ende, liest Claude ihn noch einmal und schreibt höchstens {0} Fakten auf. Der Text geht dafür über dein Konto an Claude.", E.schreiber.fakten)
-      : T("Claude liest Titel, Überschriften und Anfänge der Notizen eines Bereichs und schreibt eine Übersicht. Der Text geht dafür über dein Konto an Claude.")),
-    schritt("chip", T("Was es verbraucht"), kostenSatz(k) + " " + T("Das zählt zu demselben Kontingent, mit dem du selbst arbeitest.")),
-    schritt("undo", T("Wie du es im Blick behältst"), T("Jeder Lauf steht danach mit seinen Token auf der Seite „Lernen“. Dort begrenzt du unter „Erweitert“ die Chats je Tag und schaltest es jederzeit wieder aus.")),
-  ], [ab, an]);
-  ab.onclick = zu;
-  an.onclick = () => { zu(); ja(); };
-  an.focus();
 }
 let schreiberBox = null, wegLernen = null, wegKarten = null;
 function wegeNeu() {
   if (!wegLernen) return;
   const r = T("KI {0} Min. ruhig", E.ruhe_min);
-  const s = E.lernen === "claude" ? T("Claude Haiku liest den Chat") : ["lokal", "eigen"].includes(E.lernen) ? T("Lokales Modell liest den Chat") : T("Schreiber liest den Chat");
-  wegLernen.replaceWith(wegLernen = weg([T("Chat in Claude Code"), r, s, T("bis zu {0} neue Fakten", E.schreiber.fakten), T("Ordner „Neurogram › Gemerkt“")], E.lernen === "aus"));
-  const s2 = E.verdichten === "claude" ? T("Claude Haiku fasst zusammen") : ["lokal", "eigen"].includes(E.verdichten) ? T("Lokales Modell fasst zusammen") : T("Schreiber fasst zusammen");
+  const s = ki(E.lernen) ? T("{0} liest den Chat", ki(E.lernen).name) : ["lokal", "eigen"].includes(E.lernen) ? T("Lokales Modell liest den Chat") : T("Schreiber liest den Chat");
+  wegLernen.replaceWith(wegLernen = weg([T("Chat mit deiner KI"), r, s, T("bis zu {0} neue Fakten", E.schreiber.fakten), T("Ordner „Neurogram › Gemerkt“")], E.lernen === "aus"));
+  const s2 = ki(E.verdichten) ? T("{0} fasst zusammen", ki(E.verdichten).name) : ["lokal", "eigen"].includes(E.verdichten) ? T("Lokales Modell fasst zusammen") : T("Schreiber fasst zusammen");
   wegKarten.replaceWith(wegKarten = weg([T("Bereich geändert"), r, s2, T("Karte mit max. {0} Wörtern", E.schreiber.karte_woerter), T("„Neurogram › Übersicht“")], E.verdichten === "aus"));
 }
 // --- the learning model Neurogram runs itself ---------------------------------------------------
@@ -784,7 +786,7 @@ function lernmodellWahl() {
   const karte = E.grafikkarte && (L.grafikkarten.length > 0 || L.system === "macos");
   return el("div.gruppe-opt", {},
     el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Lernmodell") }),
-      el("span", { text: T("Läuft auf diesem Rechner, ohne Claude-Token. Deine Chats verlassen ihn dabei nicht. Speicher belegt es nur, während es lernt.") + (karte ? "" : " " + T("Ohne Grafikkarte rechnet der Prozessor, ein langes Gespräch dauert dann viele Minuten.")) }))),
+      el("span", { text: T("Läuft auf diesem Rechner und kostet keine Token. Deine Chats verlassen ihn dabei nicht. Speicher belegt es nur, während es lernt.") + (karte ? "" : " " + T("Ohne Grafikkarte rechnet der Prozessor, ein langes Gespräch dauert dann viele Minuten.")) }))),
     lernBox);
 }
 function lernmodellZeilen() {
@@ -832,6 +834,8 @@ function schreiberFelder() {
     sel.onchange = () => speichern({ helfer_claude: sel.value });
     g.append(opt(T("Claude-Modell"), T("Läuft über dein Claude-Abo mit Claude Code, ohne Werkzeuge und ohne Zugriff auf Dateien. Sonnet belastet das Kontingent stärker als Haiku."), sel));
   }
+  if (braucht.includes("codex")) g.append(opt(T("Codex-Modell"), T("Läuft über deine Anmeldung bei Codex, ohne Befehle auszuführen. Neurogram nimmt immer das neueste Modell der gewählten Größe. Das größere belastet das Kontingent stärker."),
+    feldSegment("helfer_codex", [["sparsam", T("Sparsam (empfohlen)")], ["gruendlich", T("Gründlicher")]])));
   if (braucht.includes("eigen")) g.append(lernmodellWahl());
   if (braucht.includes("lokal")) {
     const adr = el("input.eingabe", { value: E.lokal_adresse, style: "width:230px", spellcheck: false });
@@ -914,10 +918,12 @@ function lernenOptionen() {
   const g = el("div.gruppe-opt");
   wegLernen = el("div"); wegKarten = el("div");
   g.append(opt(T("Wünsche und Korrekturen merken"), T("Sagst du in einem Chat, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das macht dein Rechner allein: ohne KI, 0 Token."), feldSchalter("merksaetze")));
-  g.append(opt(T("Mit KI aus Chats lernen"), mitKosten("lernen", T("Claude oder ein eigenes Modell liest jeden neuen Chat aus Claude Code einmal im Hintergrund und trägt dauerhaft gültige Fakten ein. Chats von vor dem Einschalten bleiben unberührt.")), schreiberWahl("lernen")));
+  g.append(opt(T("Mit KI aus Chats lernen"), mitKosten("lernen", T("Eine KI deiner Wahl liest jeden neuen Chat einmal im Hintergrund und trägt dauerhaft gültige Fakten ein. Chats von vor dem Einschalten bleiben unberührt.")), schreiberWahl("lernen")));
+  for (const k of L.kis) if (L.verlaeufe[k.id].zahl && !E[CHAT_FELD[k.id]])
+    g.append(seitenHinweis("chat", T("Chats aus {0} liest Neurogram noch nicht, daraus lernt es also auch nichts. Einschalten kannst du sie unter „{1}“.", k.programm, T("Quellen")), "quellen", T("Quellen")));
   const streng = opt(T("Wie streng"), T("Streng: nur, was du ausdrücklich entschieden oder korrigiert hast. Großzügig: auch nützliche Erkenntnisse und Zusammenhänge."),
     lernSegment("strenge", [["streng", T("Streng")], ["normal", T("Normal")], ["grosszuegig", T("Großzügig")]]));
-  g.append(opt(T("Übersichtskarten schreiben"), mitKosten("verdichten", T("Ändert sich in einem Bereich (z. B. „Projekte“) etwas, schreibt Claude oder ein eigenes Modell im Hintergrund eine kurze Übersicht dazu neu. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab)), schreiberWahl("verdichten")));
+  g.append(opt(T("Übersichtskarten schreiben"), mitKosten("verdichten", T("Ändert sich in einem Bereich (z. B. „Projekte“) etwas, schreibt eine KI deiner Wahl im Hintergrund eine kurze Übersicht dazu neu. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab)), schreiberWahl("verdichten")));
   schreiberBox = el("div.gruppe-opt");
   g.append(schreiberBox);
   schreiberFelder();
@@ -1035,11 +1041,11 @@ const BAU = {
     const text = /^Fehler/i.test(roh) ? "" : TF(roh);
     const st = el("span.leise.klein.ellipse", { text, style: "max-width:300px", title: text });
     jetzt.disabled = false;
-    bilanzBox = el("div.bilanz"); laufBox = el("div.laeufe");
+    bilanzTitel = zwischen(bilanzName()); bilanzBox = el("div.bilanz"); laufBox = el("div.laeufe");
     const optionen = lernenOptionen();
     kostenZeigen();
     return [kopf(T("Lernen"), T("Was sich Neurogram aus deinen Chats merkt, wer das erledigt und wie viel es verbraucht."), st, jetzt),
-      zwischen(T("Vom Claude-Kontingent verbraucht")), bilanzBox,
+      bilanzTitel, bilanzBox,
       zwischen(T("Was gelernt wird")), optionen,
       seitenHinweis("core", T("„Lernen“ sammelt neues Wissen. Der „Kern“ ist etwas anderes: Er gibt deiner KI zu Beginn jeder Sitzung das Wichtigste davon mit."), "kern", T("Kern")),
       zwischen(T("Jeder Lauf einzeln")), laufBox];

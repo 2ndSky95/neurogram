@@ -184,11 +184,8 @@
 184	esim. Vastaa suomeksi ja lyhyesti.
 185	Poista rivi
 186	Ydin tallennettu
-187	Tärkein sinusta. Tekoälysi saa sen jokaisen istunnon alussa hakematta.
 188	Ydin on pois päältä. Kytke se kohdasta ”Tekoälytyökalut”.
 189	Täyttyy itsestään
-190	Mitä olet sanonut
-191	Pysyvät toiveesi ja korjauksesi keskusteluista sanatarkasti. Yksittäisiä merkintöjä hallitset kohdassa ”Opittu”.
 192	Muistin kartta
 193	Mitä alueita on ja mitä niissä on. Näin tekoäly tietää, mitä se voi kysyä.
 194	Viimeksi muutettu
@@ -264,7 +261,6 @@
 264	Ei enää synkronoida: tietokanta on alkuperäinen.
 265	Markdown-tiedostot, esim. Obsidian-holvi. Vain luetaan.
 266	Claude Code -keskustelut
-267	Vain sinun kysymyksesi ja Clauden vastaukset. Salasanat ja avaimet poistetaan ensin.
 268	Ota vanha muisti käyttöön
 269	Säästää uudelleenlaskennan. Vanha tiedosto säilyy muuttumattomana.
 270	löytyi
@@ -279,19 +275,10 @@
 279	Alkuperäinen
 280	Markdown-tiedostosi ovat alkuperäinen. Neurogram lukee ne joka minuutti ja hakee niistä.
 281	Tietokanta
-282	Tietotiedosto on alkuperäinen. Claude lukee, kirjoittaa ja muuttaa suoraan siinä, ilman tiedostoja.
 283	Muistiinpanokansiota ei enää synkronoida. Se pysyy paikallaan muuttumattomana.
 284	Siirtyminen ei maksa mitään ja sen voi perua. Ensin kerrotaan, mitä tapahtuu.
 285	Palvelu ei vastaa:
-286	{0} valittu · {1} jokaisen istunnon alussa
 287	ei mitään valittu
-288	Korvaa CLAUDE.md
-289	Sinulla ei ole CLAUDE.md-tiedostoa. Mitään ei luoda.
-290	On jo Neurogramin lyhyt ohje.
-291	CLAUDE.md.old on jo olemassa. Siivoa se ensin pois, niin tämä vaihe onnistuu.
-292	Nykyinen ohjeesi nimetään uudelleen: CLAUDE.md.old. Sen tilalle tulee lyhyt englanninkielinen ohje, joka kertoo Claudelle enää vain, miten Neurogramia käytetään.
-293	Mitä Clauden pitää edelleen aina tietää?
-294	Tämä oli tähän asti CLAUDE.md-tiedostossasi. Valitut rivit menevät ytimeen ja ovat edelleen voimassa joka istunnossa. Muistiinpanokansiota koskevia sääntöjä et enää tarvitse.
 295	Siirry nyt
 296	Peruuta
 297	Tähän asti Markdown-tiedostosi ovat alkuperäinen ja tietotiedosto vain niiden hakemisto. Siirtymisen jälkeen tilanne on päinvastainen.
@@ -299,8 +286,6 @@
 299	Muistiinpanokansio luetaan vielä kerran. Sen jälkeen kaikki {0} muistiinpanoa ovat koko tekstinään tietotiedostossa.
 300	2. Tietotiedostosta tulee alkuperäinen
 301	Kansiota ei siitä lähtien enää lueta. Se jää paikalleen muuttumattomana; mitä siellä vielä muutat, ei enää tule perille.
-302	3. Claude työskentelee suoraan tietokannassa
-303	Työkaluilla remember, change ja delete. Se säästää tokeneita: Clauden ei enää tarvitse lukea ja kirjoittaa takaisin kokonaisia tiedostoja.
 304	4. Kaiken voi perua
 305	Jokainen muutos on kohdassa ”Opittu”, ja sen voi perua yksitellen. ”Vie Markdownina” tekee siitä milloin tahansa taas tiedostoja, ja tie takaisin kansioon pysyy auki.
 306	{0} vanhemmalla muistiinpanolla ei vielä ole koko tekstiä. Viimeinen synkronointi hakee sen.
@@ -468,27 +453,12 @@
 468	”{0}” otettu käyttöön
 469	Kansio, jossa on tokenizer.json ja ONNX-verkko, myös sellaisenaan Hugging Facesta.
 470	Mallikansio
-471	Näyttää kaikilla sivuilla lisäarvoja hienosäätöön. Oletusarvot sopivat useimmille.
-472	Claude Codea ei löytynyt tältä tietokoneelta. Asetukset tulevat voimaan, kun se on asennettu.
-473	Yhdistä Claude Codeen
-474	Kirjaa Neurogramin Claude Coden käyttäjäasetuksiin. Pois kytkeminen poistaa merkinnän.
-475	Ennen kuin tekoäly lukee viestisi, Neurogram hakee sopivat kohdat ja liittää ne mukaan.
-476	Vain varmat osumat tulevat tekstinä, heikommat otsikkorivinä. Yhdessä istunnossa mikään ei tule kahdesti. Tekoäly hakee tarvittaessa lisää.
-477	Tärkeimmät pysyvät faktat sinusta (sivu ”Ydin”). Tekoäly saa ne kerran, kun istunto alkaa.
-478	Työkalut tekoälylle
-479	Tekoäly voi hakea itse
-480	, hakea lisää tekstiä
-481	ja muistaa jotakin
-482	aina mukana
 483	Pois
 484	Tekoäly levännyt {0} min
-485	Claude Haiku lukee keskustelun
 486	Paikallinen malli lukee keskustelun
 487	Kirjuri lukee keskustelun
-488	Keskustelu Claude Codessa
 489	enintään {0} uutta faktaa
 490	Kansio ”Neurogram › Gemerkt”
-491	Claude Haiku tiivistää
 492	Paikallinen malli tiivistää
 493	Kirjuri tiivistää
 494	Alue muuttunut
@@ -497,7 +467,6 @@
 497	Haiku (säästeliäs, suositeltu)
 498	Sonnet (perusteellisempi)
 499	Claude-malli
-500	Toimii Claude-tilauksesi kautta Claude Codella, ilman työkaluja ja ilman pääsyä tiedostoihin. Kuluttaa hieman käyttökiintiötäsi.
 501	esim. qwen2.5:7b
 502	Avain tallennettu
 503	Avain, jos tarvitaan
@@ -558,49 +527,23 @@
 558	Oma ohje kortteihin
 559	esim. Mainitse vastuuhenkilö ensin
 560	Muista toiveet ja korjaukset
-561	Kun sanot keskustelussa, miten jonkin pitää tästä lähtien olla, tai korjaat tekoälyä, Neurogram ottaa lauseesi talteen sanatarkasti. Ilman tekoälyä, ilman tiliä, ilman kuluja.
 562	Opi keskusteluista tekoälyn avulla
-563	Kirjuri lukee jokaisen keskustelun kerran ja kirjaa uudet, pysyvästi pätevät faktat: päätökset, asetukset, toimintatavat. Alkaa vasta päälle kytkemisestä; vanhempiin keskusteluihin ei kosketa.
 564	Kuinka tiukasti
 565	Tiukka: vain se, minkä olet nimenomaisesti päättänyt tai korjannut. Avokätinen: myös hyödylliset oivallukset ja yhteydet.
 566	Tiukka
 567	Normaali
 568	Avokätinen
 569	Kirjoita yleiskortit
-570	Kun jollakin alueella (esim. ”Projektit”) on muuttunut jotakin, siitä kirjoitetaan lyhyt yleiskatsaus uudelleen. Alueet, joilla on alle {0} asiakirjaa, eivät saa sellaista.
 571	Kaikki opittu on sivulla ”Opittu”, ja sen voi perua siellä yksitellen. Omia muistiinpanojasi ei koskaan muuteta.
 572	Kieli
 573	Kuten järjestelmä ({0})
 574	Tervetuloa
-575	Muisti tekoälytyökaluillesi
-576	Neurogram muistaa tietosi ja antaa tekoälyllesi jokaisen kysymyksen yhteydessä sopivat kohdat.
 577	Sinun tietosi
 578	Muistiinpanot, vanhat keskustelut
-579	järjestää, yhdistää, löytää
-580	Claude Code, Codex, Gemini …
-581	saavat vain sopivan
-582	Paikallinen
-583	Kaikki pysyy tällä tietokoneella
-584	Lue tietoa kuten Obsidianissa
-585	Katso, miten se kasvaa
-586	Tieto
-587	Mistä tieto tulee?
-588	Neurogram vain lukee. Tiedostosi säilyvät muuttumattomina.
-589	Ei mitään valittu? Silloin Neurogram alkaa tyhjänä ja täyttyy tekoälysi kautta.
 590	Hakumalli
-591	Millä haetaan?
-592	Hakumalli muuntaa jokaisen jakson kerran luvuiksi. Sen voi vaihtaa myöhemmin milloin tahansa, myös omaan.
-593	Mitä tekoäly saa?
-594	Useammat muistot antavat paremman yleiskuvan mutta maksavat tokeneita.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build ja muut yhdistät sen jälkeen kohdassa ”Tekoälytyökalut”. Kaikki jakavat saman muistin.
 596	Oppiminen
-597	Pitäisikö Neurogramin oppia itse lisää?
-598	Siihen tarvitaan kirjuri, joka ymmärtää tekstiä. Ilman kirjuria kaikki pysyy sellaisena kuin se luettiin.
 599	Yleiskuva
 600	Tämä tapahtuu nyt
-601	”Ota käyttöön” aloittaa. Ikkunan voi sen jälkeen sulkea, työ jatkuu taustalla.
-602	Otetaan käyttöön
-603	Voit sulkea ikkunan. Neurogram jatkaa työtä ilmaisinalueella oikeassa alakulmassa.
 604	Hakumalli {0} {1}
 605	tarkista
 606	lataa
@@ -610,23 +553,15 @@
 610	{0} keskustelua
 611	lue {0}
 612	vanha tiedosto säilyy
-613	Claude Coden käyttäjäasetukset
 614	Käynnistä kirjautuessa
 615	Käynnistä Windowsin mukana
 616	vain tilillesi
 617	Windowsin ”Sovellukset”-kohdasta kaiken voi poistaa. Muistiinpanoihisi ei kosketa.
 618	Valmistele hakumalli
 619	Jotta Neurogram voi hakea merkityksen eikä vain sanojen perusteella.
-620	Yhdistä Claude Code
-621	Claude saa tästä lähtien sopivat muistot.
-622	Käynnistä taustapalvelu
-623	Lataa hakumallin ja pitää sen valmiina.
-624	Lue ja ymmärrä tieto
-625	Muistiinpanot ja keskustelut jaetaan jaksoihin ja muunnetaan kerran. Ensimmäisellä kerralla tämä kestää pisimpään.
 626	Versio
 627	Aloitetaan
 628	Seuraava
-629	Jatka taustalla
 630	ilman mallia
 631	Odotetaan taustapalvelua …
 632	Käynnissä …
@@ -637,12 +572,10 @@
 637	Yleiskatsaus
 638	Lähteet
 639	Haku
-640	Ohjelma
 641	Elävä tausta
 642	Yleiset
 643	Muuntaa jokaisen jakson kerran luvuiksi, jotta haku ymmärtää merkityksen. Ladataan vain se, minkä valitset; vaihdettaessa kaikki lasketaan kerran uudelleen.
 644	Suorita nyt
-645	Neurogram täydentää tietoaan itse. Vain kun tietokone on päällä ja tekoäly lepää.
 646	Lue nyt
 647	Lukeminen aloitettu
 648	Avaa Lukijassa
@@ -719,7 +652,6 @@
 719	Historia
 720	Vieras tietotiedosto, vain luku
 721	Palvelimelta ”{0}”
-722	Claude Code -keskustelu
 723	{0} sanaa · {1} merkkiä
 724	{0} paluuviitettä
 725	Kaikki alueet
@@ -777,7 +709,6 @@
 779	Avaa Graafi
 780	Yhdistetään …
 781	Tiedostot (sivupalkki päälle ja pois)
-782	Haku niin kuin Claude sen tekee (Ctrl+K)
 783	Graafi (Ctrl+G)
 784	Pika-avaus (Ctrl+O)
 785	Avaa Neurogramin asetukset
@@ -790,7 +721,6 @@
 792	Lukuleveys
 793	Vaihda fonttikokoa
 794	Oikea palkki päälle ja pois
-795	Esitä kysymys niin kuin Claude esittäisi sen
 796	Hae
 797	Haku löytää merkityksen eikä vain sanojen perusteella.
 798	Lisää osumia
@@ -868,7 +798,6 @@
 871	Palvelimen pääsyavain puuttuu. Anna se uudelleen asetuksissa.
 872	Palvelimeen ei saada yhteyttä ({0}).
 873	Palvelin vastaa virheellä {0}. Onko osoite oikein?
-874	CLAUDE.md.old on jo olemassa. Katso se ensin ja siivoa pois: {0}
 875	luettu
 876	Tekoälytyökalut
 877	Suoritin
@@ -900,8 +829,6 @@
 903	Vapauta nyt
 904	Muisti on vapaa. Seuraava kysymys lataa mallin uudelleen.
 905	Muisti
-906	Laajenna sivupalkki
-907	Tiivistä sivupalkki
 908	Ulkoasu
 909	Tumma, vaalea tai järjestelmän mukainen. Koskee kaikkia ikkunoita.
 910	Tumma
@@ -1060,7 +987,6 @@
 1203	Neurogram käyttää {0}.
 1204	Tilaa vapautettu: {0}.
 1205	Ilmoitus pelatessa
-1206	Näkyy kerran lyhyesti, kun käynnistät pelin ja Claude tai muu tekoälytyökalu on vielä auki.
 1207	Yhä käynnissä taustalla: {0}.
 1208	Neurogram pitää sitä varten valmiina {0} näytönohjaimen muistia.
 1209	Jos tekoäly kysyy jotain, Neurogram ottaa hetkeksi näytönohjaimen muistia takaisin.
@@ -1106,7 +1032,6 @@
 2032	Kuinka paljon tietoa tekoälyn pitäisi saada jokaisen viestin mukana?
 2033	Token on yksikkö, jolla tekoälypalvelut mittaavat kulutusta. Enemmän tietoa tarkoittaa enemmän kulutusta.
 2034	Jos sanot tekoälylle ”vastaa tästä lähtien lyhyesti”, Neurogram muistaa lauseen ja muistuttaa siitä ensi kerralla.
-2035	Käytätkö Codexia, Gemini CLI:tä, Cursoria tai muuta ohjelmaa? Yhdistät sen käyttöönoton jälkeen kohdassa ”{0}”.
 2036	Näytönohjaimen muisti
 2037	Keskusmuisti
 2038	ei juuri mitään
@@ -1135,7 +1060,6 @@
 2061	Muista: juon kahvini ilman sokeria.
 2062	Mitä tiedät jo projekteistani?
 2063	Kysy tekoälyltäsi
-2064	Käynnistä Claude Code uudelleen ja kirjoita esimerkiksi:
 2065	Yhdistä tekoälysi
 2066	Avaa Neurogram ja kytke ohjelmasi päälle kohdassa ”{0}”. Sitä ennen mikään tekoäly ei saa mitään.
 2067	Tutki tietojasi
@@ -1200,8 +1124,6 @@
 4008	Noin {0} tokenia keskustelua kohti, enintään noin {1}.
 4009	Viimeisten 30 päivän aikana sinulla oli {0} keskustelua, se olisi ollut noin {1} tokenia.
 4010	Pois päältä: ei kuluta mitään.
-4011	Kuluttaa Claude-kiintiötäsi.
-4012	Ei kuluta Claude-kiintiötäsi.
 4013	Tänään
 4014	Viimeiset 30 päivää
 4015	Yhteensä
@@ -1213,29 +1135,20 @@
 4021	luettu {0} · kirjoitettu {1}
 4022	luetusta {0} välimuistista
 4023	Näytä viimeiset {0} ajoa
-4024	Oma malli: yhteensä {0} tokenia, ei Claudelta.
-4025	Claude Code tai oma malli laskee itse jokaisen ajon jälkeen. Jos edessä on ”≈”, laskenta puuttui ja luku on arvio. Tätä versiota edeltäviä ajoja ei ole mukana. Kuinka monta prosenttia kiintiöstäsi tämä on, riippuu tilauksestasi.
 4026	Ota käyttöön
-4027	Annetaanko Clauden työskennellä taustalla?
 4028	Mitä tapahtuu
-4029	Kun keskustelu Claude Codessa on päättynyt, Claude lukee sen vielä kerran ja kirjaa enintään {0} faktaa. Teksti lähetetään sitä varten Claudelle tilisi kautta.
-4030	Claude lukee alueen muistiinpanojen nimet, otsikot ja alut ja kirjoittaa yleiskatsauksen. Teksti lähetetään sitä varten Claudelle tilisi kautta.
 4031	Mitä se kuluttaa
 4032	Se lasketaan samaan kiintiöön, jolla itse työskentelet.
 4033	Näin pysyt ajan tasalla
 4034	Jokainen ajo näkyy sen jälkeen tokeneineen sivulla ”Oppiminen”. Siellä rajoitat keskusteluja päivässä kohdassa ”Lisäasetukset” ja otat toiminnon pois käytöstä milloin tahansa.
 4035	Toimii Claude-tilauksellasi Claude Coden kautta, ilman työkaluja ja ilman pääsyä tiedostoihin. Sonnet kuormittaa kiintiötä enemmän kuin Haiku.
 4036	Jos sanot keskustelussa, miten jonkin pitää olla tästä lähtien, tai korjaat tekoälyä, Neurogram ottaa lauseesi talteen sanasta sanaan. Sen tekee tietokoneesi yksin: ilman tekoälyä, 0 tokenia.
-4037	Claude tai oma malli lukee jokaisen uuden Claude Code -keskustelun kerran taustalla ja kirjaa pysyvästi päteviä faktoja. Käyttöönottoa edeltäviin keskusteluihin ei kosketa.
-4038	Kun jokin muuttuu alueella (esim. ”Projektit”), Claude tai oma malli kirjoittaa siitä taustalla uuden lyhyen yleiskatsauksen. Alueet, joilla on alle {0} asiakirjaa, eivät saa sellaista.
 4039	Mitä Neurogram muistaa keskusteluistasi, kuka sen tekee ja kuinka paljon se kuluttaa.
-4040	Kulutettu Claude-kiintiöstä
 4041	Mitä opitaan
 4042	”Oppiminen” kerää uutta tietoa. ”Ydin” on eri asia: se antaa tekoälyllesi siitä tärkeimmän jokaisen istunnon alussa.
 4043	Jokainen ajo erikseen
 5001	Tällä tietokoneella
 5002	Oppimismalli
-5003	Toimii tällä tietokoneella ilman Claude-tokeneita. Keskustelusi eivät poistu siltä. Se varaa muistia vain oppiessaan.
 5004	Ilman näytönohjainta laskennan tekee suoritin, ja pitkä keskustelu kestää silloin monta minuuttia.
 5005	Oppimismallia ei ole vielä ladattu.
 5007	Hyvä keskitie useimmille tietokoneille.
@@ -1261,19 +1174,13 @@
 6009	{0} ei ole tavoitettavissa
 6010	Haku tällä tietokoneella toimii normaalisti. Tarkista, että palvelin on käynnissä ja että alla olevat osoite ja avain ovat oikein.
 6011	Yhdistä uudelleen
-6012	Claude Codeen ei ole kirjauduttu
-6013	Oppimiseen Neurogram käyttää tämän tietokoneen Claude Codea, eikä siihen ole kirjauduttu. Kirjautuminen Claude-sovelluksessa ei riitä tähän. ”Kirjaudu nyt” avaa selaimen, jossa vahvistat kerran.
 6014	Kirjaudu nyt
 6015	Odotetaan selainta …
-6016	Claude-kiintiö on käytetty
 6017	Sinun ei tarvitse tehdä mitään. Neurogram yrittää itse uudelleen.
-6018	Claude Codea ei löytynyt
-6019	Oppimiseen Neurogram tarvitsee Claude Coden tälle tietokoneelle. Asenna se tai aseta oppiminen alla arvoon ”Pois” tai ”Tällä tietokoneella”.
 6020	Kielimallisi ei vastaa
 6021	Tarkista, että sen ohjelma on käynnissä ja että alla olevat osoite ja malli ovat oikein.
 6022	Oppiminen ei juuri nyt onnistu
 6023	Korjattu
-6024	Kirjautuminen on jo auki selaimessa.
 6025	Jatkuu itsestään
 6026	Korjaa tästä
 6027	Kirjautumista ei viety loppuun.
@@ -1281,3 +1188,76 @@
 6029	Claude Code ilmoittaa
 6030	Claude Code ei voinut juuri nyt tarkistaa kirjautumista. Neurogram yrittää myöhemmin uudelleen.
 7001	hallita kaikkea
+9001	Saako {0} työskennellä taustalla?
+9002	Kun keskustelu on päättynyt, {0} lukee sen vielä kerran ja kirjaa enintään {1} faktaa. Teksti lähetetään sitä varten tilisi kautta. Vastaanottaja: {2}.
+9003	Keskustelusi luetaan täältä: {0}.
+9004	{0} lukee alueen muistiinpanojen nimet, otsikot ja alut ja kirjoittaa yleiskatsauksen. Teksti lähetetään sitä varten tilisi kautta. Vastaanottaja: {1}.
+9005	Jos {0} on sinulla käytössä API-avaimella eikä tilauksella, jokainen ajo maksaa rahaa.
+9006	Selaimesi avautuu
+9007	Siellä näkyy kirjautumissivu: {0}.
+9008	Kirjaudu ja hyväksy selaimessa
+9009	Käytä samaa tiliä, jolla {0} on sinulla muutenkin käytössä. Annat salasanasi vain siellä, Neurogram ei saa sitä.
+9010	Tämä ikkuna huomaa sen itse.
+9011	Liitä koodi
+9012	Näyttääkö selain koodin? Liitä se tähän.
+9013	Avaa selain uudelleen
+9014	Kirjaudu: {0}
+9015	Kirjaudu kerran, niin {0} voi oppia puolestasi.
+9016	Tämä koskee tämän tietokoneen ohjelmaa {0}.
+9017	Kirjautuminen Claude-sovelluksessa ei riitä tähän.
+9018	Kirjautuminen käynnistyy …
+9019	Kirjautuminen onnistui. Kaikki on valmista.
+9020	Koodia tarkistetaan …
+9021	{0}: ei kirjautumista
+9022	Oppimiseen Neurogram käyttää tämän tietokoneen ohjelmaa {0}, eikä siihen ole kirjauduttu. ”Kirjaudu nyt” opastaa sinut läpi kolmessa lyhyessä vaiheessa.
+9023	{0}-kiintiö on käytetty
+9024	{0} ei löytynyt
+9025	Oppimiseen Neurogram tarvitsee tälle tietokoneelle ohjelman {0}. Asenna se tai valitse alta toinen tekoäly, ”Tällä tietokoneella” tai ”Pois”.
+9026	{0}-keskustelut
+9027	Vain sinun kysymyksesi ja vastaukset, jotka {0} antoi. Salasanat ja avaimet poistetaan ensin.
+9028	Jokaisesta ajosta noin {0} tokenia on ohjeita, jotka {1} lähettää aina itse mukana.
+9029	Kuluttaa {0}-kiintiötäsi.
+9030	Ei kuluta tekoälysi kiintiötä.
+9031	Kulutettu {0}-kiintiöstä
+9032	Kulutettu tekoälysi kiintiöstä
+9033	Oma malli: yhteensä {0} tokenia, ilman kiintiötä.
+9034	Tekoäly laskee itse jokaisen ajon jälkeen. Jos edessä on ”≈”, laskenta puuttui ja luku on arvio. Tätä versiota edeltäviä ajoja ei ole mukana. Kuinka monta prosenttia kiintiöstäsi tämä on, riippuu tilauksestasi.
+9035	{0} lukee keskustelun
+9036	Keskustelu tekoälysi kanssa
+9037	{0} tiivistää
+9038	Toimii tällä tietokoneella eikä maksa tokeneita. Keskustelusi eivät poistu siltä. Se varaa muistia vain oppiessaan.
+9039	Codex-malli
+9040	Toimii Codex-kirjautumisellasi suorittamatta komentoja. Neurogram käyttää aina valitun koon uusinta mallia. Suurempi kuormittaa kiintiötä enemmän.
+9041	Säästeliäs (suositeltu)
+9042	Perusteellisempi
+9043	Valitsemasi tekoäly lukee jokaisen uuden keskustelun kerran taustalla ja kirjaa pysyvästi päteviä faktoja. Käyttöönottoa edeltäviin keskusteluihin ei kosketa.
+9044	Neurogram ei vielä lue näitä keskusteluja: {0}. Siksi se ei myöskään opi niistä. Voit ottaa ne käyttöön kohdassa ”{1}”.
+9045	Kun jokin muuttuu alueella (esim. ”Projektit”), valitsemasi tekoäly kirjoittaa siitä taustalla uuden lyhyen yleiskatsauksen. Alueet, joilla on alle {0} asiakirjaa, eivät saa sellaista.
+9046	{0} ei löytynyt
+9047	Claude-kiintiö on juuri nyt käytetty. Neurogram yrittää myöhemmin uudelleen.
+9048	Codex-kiintiö on juuri nyt käytetty. Neurogram yrittää myöhemmin uudelleen.
+9049	Codexia ei löytynyt
+9050	Codex ei voinut juuri nyt tarkistaa kirjautumista. Neurogram yrittää myöhemmin uudelleen.
+9051	Codex keskeytyi ilman ilmoitusta.
+9052	Codex ilmoittaa
+9053	Codex ei vastannut 15 minuutissa.
+9054	Claude Codeen ei ole kirjauduttu. Käynnistä päätteessä ”claude” ja kirjoita siellä /login.
+9055	Codexiin ei ole kirjauduttu. Kirjoita päätteessä ”codex login”.
+9056	Näkyy kerran lyhyesti, kun käynnistät pelin ja jokin tekoälyohjelma on vielä auki.
+9057	Tältä tietokoneelta ei löytynyt tekoälyohjelmaa. Heti kun sellainen on, yhdistät sen Neurogramissa kohdassa ”{0}”.
+9058	Mikä tekoäly saa tietosi käyttöönsä?
+9059	Nämä ohjelmat ovat tietokoneellasi.
+9060	Puuttuuko ohjelmasi tästä? Muut yhdistät käyttöönoton jälkeen kohdassa ”{0}”.
+9061	Yhdistä tekoälyohjelmat
+9062	Tekoälysi saa tästä lähtien sopivat muistot.
+9063	{0}: yhdistäminen ei onnistunut. Yritä uudelleen kohdassa ”{1}”.
+9064	Käynnistä tekoälyohjelmasi uudelleen ja kirjoita esimerkiksi:
+9065	Tietotiedosto on alkuperäinen. Tekoälysi lukee, kirjoittaa ja muuttaa suoraan siinä, ilman tiedostoja.
+9066	3. Tekoälysi työskentelee suoraan tietokannassa
+9067	Työkaluilla remember, change ja delete. Se säästää tokeneita: sen ei enää tarvitse lukea ja kirjoittaa takaisin kokonaisia tiedostoja.
+9068	Keskustelu: {0}
+9069	Haku niin kuin tekoälysi sen tekee (Ctrl+K)
+9070	Esitä kysymys niin kuin tekoälysi esittäisi sen
+9071	Se muistaa, mitkä keskustelut vielä puuttuvat, ja oppii niistä myöhemmin. Mitään ei katoa, eikä tietokoneesi laske sen sijasta.
+9072	Vielä opittavana: {0}.
+9073	Toiveesi ja korjauksesi se muistaa edelleen, siihen ei tarvita tekoälyä.

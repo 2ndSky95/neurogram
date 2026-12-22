@@ -105,7 +105,7 @@
 /* ---------- what a design changes beyond colours ---------- */
 :root[data-design] body { background:var(--grund), var(--bg); }
 :root[data-design] :is(h1, h2, .marke, .dok h3, .dok h4) { font-family:var(--titel); }
-:root[data-design] :is(.opt, .karte, .kachel, .kz, .tr, .modell, .mz, .wahl, .stufe, .wz, .kteil, .ort, .ortseite, .knoten, .aufgabe, .dialog, .fernform, .dblock,
+:root[data-design] :is(.opt, .karte, .kachel, .kz, .tr, .modell, .mz, .wahl, .stufe, .programm, .wz, .kteil, .ort, .ortseite, .knoten, .aufgabe, .dialog, .fernform, .dblock,
   .fakten div, .ablauf li, .mehr > summary, .grosse-oeffner button, .bilanz > div) { border-radius:var(--r2); }
 
 /* neon: what is chosen glows */
