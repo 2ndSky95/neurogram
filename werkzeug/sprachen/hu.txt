@@ -1054,3 +1054,4 @@
 1057	a tudásfájlban
 1058	Oldalsáv kibontása: az oldalak nevének mutatása
 1059	Oldalsáv összecsukása: csak az ikonok mutatása
+1060	Speciális

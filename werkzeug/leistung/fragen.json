@@ -1,0 +1,49 @@
+{
+  "genaue_antwort": [
+    ["Welche Adresse hat das Dokumentenarchiv?", ["10.20.0.17"]],
+    ["Um wie viel Uhr läuft nachts das Backup?", ["02:40"]],
+    ["Wohin geht die zweite Kopie der Sicherung außer Haus?", ["Tante Ilse"]],
+    ["Welchen Toner braucht der Laserdrucker?", ["TN-2420"]],
+    ["Bis wann kann ich mein Notebook noch kostenlos reparieren lassen?", ["11.05.2027"]],
+    ["Wie lange werden die Aufnahmen der Kamera aufgehoben?", ["72 Stunden"]],
+    ["Was bedeutet F22 an der Therme?", ["1,2"]],
+    ["Bei Westwind tropft es am Schornstein, wer hat das zuletzt abgedichtet?", ["Hollmann"]],
+    ["Welche Wandfarbe ist im Wohnzimmer?", ["Leinen 04"]],
+    ["Was zahlen wir für eine Kilowattstunde?", ["29,4"]],
+    ["Wie viel Geld gab es nach dem Wasserschaden zurück?", ["2.140"]],
+    ["Wann schneide ich die Kirsche?", ["nach der Ernte"]],
+    ["Welche Ölfreigabe braucht das Auto?", ["507 00"]],
+    ["Wo sind die Winterräder eingelagert?", ["C-112"]],
+    ["Was hat das Knacken am Fahrrad verursacht?", ["Sattelstütze"]],
+    ["Welches Fleisch darf der Hund nicht fressen?", ["Huhn"]],
+    ["Wann ist die Sprechstunde von Maras Lehrerin?", ["13:15"]],
+    ["Warum haben wir Redis aus der Lager-App entfernt?", ["veraltete Bestände"]],
+    ["Bei welcher Temperatur ist das Brot innen fertig?", ["96 Grad"]],
+    ["Bis zu welchem Tag muss die Steuererklärung für 2026 fertig sein?", ["31. Juli 2027"]]
+  ],
+  "passend": [
+    "Ich will heute den Heimserver aktualisieren, worauf muss ich achten?",
+    "Im Arbeitszimmer brechen die Videoanrufe wieder ab, schau dir das mal an.",
+    "Beim Drucken unter Windows kommen Umlaute als Kästchen heraus.",
+    "Schreib mir eine Regel, die abends die Rollläden herunterfährt.",
+    "Die Spülmaschine zeigt E24, was soll ich tun?",
+    "Welcher Kühlschrank passt in unsere Küche?",
+    "Hilf mir, den Anbauplan für das Gemüsebeet im nächsten Jahr zu machen.",
+    "Mach mir eine Übersicht, was am Auto als Nächstes fällig ist.",
+    "Wir planen wieder eine Reise nach Norwegen, was war letztes Mal wichtig?",
+    "Was könnte ich Opa Heinz zum Geburtstag schenken?",
+    "Berechne, wie viel Geld für das Gartenhaus noch übrig ist.",
+    "Die Vereinsseite soll auf WordPress umziehen, was spricht dagegen?",
+    "Erstelle den Monatsbericht für Frau Oster.",
+    "Ich koche am Samstag für zehn Leute, was nehme ich?",
+    "Passe meinen Trainingsplan für den Halbmarathon an."
+  ],
+  "unpassend": [
+    "Danke, das sieht richtig gut aus, wir machen morgen weiter.",
+    "Erzähl mir einen kurzen Witz über Pinguine.",
+    "Übersetze bitte den Satz 'The early bird catches the worm' ins Deutsche.",
+    "Wie heißt die Hauptstadt von Australien?",
+    "Schreib eine Funktion, die prüft, ob eine Zahl eine Primzahl ist.",
+    "Erkläre mir den Unterschied zwischen einem Kometen und einem Asteroiden."
+  ]
+}

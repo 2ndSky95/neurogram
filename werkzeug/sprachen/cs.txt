@@ -1054,3 +1054,4 @@
 1057	v souboru znalostí
 1058	Rozbalit postranní panel: zobrazit názvy stránek
 1059	Sbalit postranní panel: zobrazit jen ikony
+1060	Pokročilé

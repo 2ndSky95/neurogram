@@ -1054,3 +1054,4 @@
 1057	i vidensfilen
 1058	Fold sidebjælken ud: vis sidernes navne
 1059	Fold sidebjælken sammen: vis kun symboler
+1060	Avanceret

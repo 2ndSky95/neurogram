@@ -1054,3 +1054,4 @@
 1057	nel file della conoscenza
 1058	Espandi la barra laterale: mostra i nomi delle pagine
 1059	Comprimi la barra laterale: mostra solo le icone
+1060	Avanzate

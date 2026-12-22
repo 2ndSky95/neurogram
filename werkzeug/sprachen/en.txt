@@ -1056,3 +1056,4 @@
 1057	in the knowledge file
 1058	Expand sidebar: show page names
 1059	Collapse sidebar: show icons only
+1060	Advanced
