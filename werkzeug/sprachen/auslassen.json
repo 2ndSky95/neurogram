@@ -42,4 +42,5 @@
  "Geteiltes Wissen nicht erreichbar, eine Minute Pause: {0}",
  "Server nicht erreichbar, hier gemerkt: {0}",
  "Dateien prüfen: 0 von {0}",
- "title: none | text: ", "Geschrieben, aber der Suchindex ist noch alt: {0}"]
+ "title: none | text: ", "Geschrieben, aber der Suchindex ist noch alt: {0}",
+ "Lernmodell beendet, um Platz zu machen", "Lernmodell {0} gestartet ({1})", "Wartet: {0}", "Wartet: von Hand freigegeben", "Fehler: {0}"]

@@ -391,6 +391,13 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     // whatever ends this step early also ends the model: it holds memory only while it works
     let mut halten = Halten(false);
     if eigen {
+        // after an update the program may be a newer one: fetch it, the model stays
+        if lernmodell::programm_fehlt(&d.e.modelle(), &d.e.lern_modell)
+            && let Err(f) = lernmodell::holen(&d.e.modelle(), &d.e.lern_modell, &|_, _| {})
+        {
+            status(d, &format!("Fehler: {f}"));
+            return;
+        }
         if !lernmodell::da(&d.e.modelle(), &d.e.lern_modell) {
             status(d, "Das Lernmodell ist noch nicht geladen.");
             return;

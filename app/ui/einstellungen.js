@@ -707,16 +707,64 @@ function claudeOptionen() {
 
 // --- learning and condensing -----------------------------------------------------------------
 function schreiberWahl(k) {
-  return feldSegment(k, [["aus", T("Aus")], ["claude", "Claude", !L.claude_da], ["lokal", T("Eigenes Modell")]], () => { schreiberBox && schreiberFelder(); wegeNeu(); });
+  return feldSegment(k, [["aus", T("Aus")], ["claude", "Claude", !L.claude_da],
+    // the old first setup has no place for a download
+    ...(imAssistent ? [] : [["eigen", T("Auf diesem PC")]]), ["lokal", T("Eigene Adresse")]], () => { schreiberBox && schreiberFelder(); wegeNeu(); });
 }
 let schreiberBox = null, wegLernen = null, wegKarten = null;
 function wegeNeu() {
   if (!wegLernen) return;
   const r = T("KI {0} Min. ruhig", E.ruhe_min);
-  const s = E.lernen === "claude" ? T("Claude Haiku liest den Chat") : E.lernen === "lokal" ? T("Lokales Modell liest den Chat") : T("Schreiber liest den Chat");
+  const s = E.lernen === "claude" ? T("Claude Haiku liest den Chat") : ["lokal", "eigen"].includes(E.lernen) ? T("Lokales Modell liest den Chat") : T("Schreiber liest den Chat");
   wegLernen.replaceWith(wegLernen = weg([T("Chat in Claude Code"), r, s, T("bis zu {0} neue Fakten", E.schreiber.fakten), T("Ordner „Neurogram › Gemerkt“")], E.lernen === "aus"));
-  const s2 = E.verdichten === "claude" ? T("Claude Haiku fasst zusammen") : E.verdichten === "lokal" ? T("Lokales Modell fasst zusammen") : T("Schreiber fasst zusammen");
+  const s2 = E.verdichten === "claude" ? T("Claude Haiku fasst zusammen") : ["lokal", "eigen"].includes(E.verdichten) ? T("Lokales Modell fasst zusammen") : T("Schreiber fasst zusammen");
   wegKarten.replaceWith(wegKarten = weg([T("Bereich geändert"), r, s2, T("Karte mit max. {0} Wörtern", E.schreiber.karte_woerter), T("„Neurogram › Übersicht“")], E.verdichten === "aus"));
+}
+// --- the learning model Neurogram runs itself ---------------------------------------------------
+let lernLaedt = null, lernBox = null;
+function lernmodellWahl() {
+  lernBox = el("div.mliste");
+  lernmodellZeilen();
+  const karte = E.grafikkarte && (L.grafikkarten.length > 0 || L.system === "macos");
+  return el("div.gruppe-opt", {},
+    el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Lernmodell") }),
+      el("span", { text: T("Läuft auf diesem Rechner, ohne Claude-Token. Deine Chats verlassen ihn dabei nicht. Speicher belegt es nur, während es lernt.") + (karte ? "" : " " + T("Ohne Grafikkarte rechnet der Prozessor, ein langes Gespräch dauert dann viele Minuten.")) }))),
+    lernBox);
+}
+function lernmodellZeilen() {
+  if (!lernBox) return;
+  const wert = (a, w) => el("div", {}, el("span", { text: a }), el("b", { text: w }));
+  lernBox.replaceChildren(...L.lernmodelle.map(m => {
+    const an = m.da && E.lern_modell === m.name, unten = el("div.ms");
+    const radio = el("input", { type: "radio", name: "lernmodell", checked: an, disabled: !!lernLaedt });
+    // not on disk yet: download first, switch afterwards
+    radio.onchange = () => m.da ? lernmodellNehmen(m.name) : lernmodellLaden(m.name);
+    if (lernLaedt === m.name) unten.append(el("span.zustand", { text: T("Lädt …") }), el("div.leistebalken.wachs", {}, el("i", { style: "width:0%" })));
+    else if (!m.da) {
+      const b = el("button.btn.klein", { disabled: !!lernLaedt }, ico("down"), T("Laden"));
+      b.onclick = e => { e.preventDefault(); lernmodellLaden(m.name); };
+      unten.append(b);
+    } else if (!an) {
+      const weg = el("button.btn.klein.leer", { text: T("Entfernen") });
+      weg.onclick = async e => {
+        e.preventDefault();
+        if (!weg.dataset.sicher) { weg.dataset.sicher = 1; weg.textContent = T("Wirklich?"); return; }
+        try { await invoke("lernmodell_loeschen", { name: m.name }); L = await invoke("lage"); lernmodellZeilen(); } catch (x) { melde(TF(String(x)), true); }
+      };
+      unten.append(weg);
+    }
+    return el("label.mz" + (an ? ".an" : ""), { "data-n": m.name, "data-g": "lernmodell" }, radio,
+      el("div.mt", {}, el("div.mk", {}, el("b", { text: m.titel }), el("span.marke-klein.aktiv", { text: T("Aktiv") }), L.lern_vorschlag === m.name ? el("span.marke-klein", { text: T("Empfohlen") }) : null)),
+      el("div.mw.zwei", {}, wert(T("Download"), groesse(m.laden_mb)), wert(T("Im Betrieb"), "≈ " + groesse(m.speicher_mb))), unten,
+      el("div.mu", {}, el("span.mb", { text: TF(m.text) }), el("div.tags", {}, tag(m.hersteller, "wer", T("Hersteller")), tag(m.lizenz, "", T("Lizenz: auch in Firmen frei nutzbar")))));
+  }));
+}
+function lernmodellNehmen(n) { speichern({ lern_modell: n }); lernmodellZeilen(); }
+function lernmodellLaden(n) {
+  if (lernLaedt) return;
+  lernLaedt = n;
+  invoke("lernmodell_laden", { name: n });
+  lernmodellZeilen();
 }
 function schreiberFelder() {
   const g = schreiberBox;
@@ -728,6 +776,7 @@ function schreiberFelder() {
     sel.onchange = () => speichern({ helfer_claude: sel.value });
     g.append(opt(T("Claude-Modell"), T("Läuft über dein Claude-Abo mit Claude Code, ohne Werkzeuge und ohne Zugriff auf Dateien. Verbraucht etwas von deinem Nutzungs-Kontingent."), sel));
   }
+  if (braucht.includes("eigen")) g.append(lernmodellWahl());
   if (braucht.includes("lokal")) {
     const adr = el("input.eingabe", { value: E.lokal_adresse, style: "width:230px", spellcheck: false });
     adr.onchange = () => speichern({ lokal_adresse: adr.value.trim() });
@@ -787,7 +836,7 @@ function lernenProfi() {
       lernSegment("karte_woerter", [[100, "100"], [180, "180"], [300, "300"], [450, "450"]]), el("span.leise.klein", { text: T("Wörter") })),
     opt(T("Karten: Stichpunkte"), T("So viele Punkte hat eine Übersichtskarte höchstens."), lernSegment("karte_punkte", [[5, "5"], [8, "8"], [12, "12"]])),
     opt(T("Karten: ab wie vielen Notizen"), T("Kleinere Bereiche bekommen keine eigene Karte."), lernSegment("karte_ab", [[2, "2"], [3, "3"], [5, "5"], [10, "10"]])));
-  if (E.lernen === "lokal" || E.verdichten === "lokal") {
+  if ([E.lernen, E.verdichten].some(w => w === "lokal" || w === "eigen")) {
     a.append(opt(T("Freiheit des lokalen Modells"), T("Niedrig: nüchtern und jedes Mal gleich. Hoch: freier formuliert, aber weniger verlässlich."),
       regler(E.schreiber.temperatur, 0, 1, 0.1, v => v <= 0.2 ? T("nüchtern ({0})", v) : v <= 0.6 ? T("mittel ({0})", v) : T("frei ({0})", v), v => feinLernen({ temperatur: v }))));
   }
@@ -1277,6 +1326,14 @@ hoeren("fortschritt", p => {
     const i = $(`.mz[data-n="${laedt}"] .leistebalken i`) || $(".leistebalken.wachs i");
     if (i && p.gesamt) i.style.width = Math.round(p.fertig / p.gesamt * 100) + "%";
   }
+  if (p.schritt === "lernmodell" && lernBox && p.gesamt) {
+    const i = $(".leistebalken i", lernBox);
+    if (i) i.style.width = Math.round(p.fertig / p.gesamt * 100) + "%";
+  }
+  if (p.schritt === "lernmodell_fertig") {
+    lernLaedt = null;
+    invoke("lage").then(l => { L = l; lernmodellNehmen(p.text); });
+  }
   if (p.schritt === "modell_fertig") {
     laedt = null;
     const f = nachLaden; nachLaden = null;
@@ -1284,7 +1341,8 @@ hoeren("fortschritt", p => {
   }
 });
 hoeren("fehler", t => {
-  melde(t, true);
+  melde(TF(t), true);
+  if (lernLaedt) { lernLaedt = null; lernmodellZeilen(); }
   if (laedt) { laedt = null; nachLaden = null; if (aktiv === "modelle") zeigeBereich("modelle"); }
   if (imAssistent) { const l = $(".ablauf li.laeuft"); if (l) { l.className = ""; $("em", l).textContent = T("Fehler"); } $(".seite.an").append(el("div.fehlerzeile", { text: t })); einrichtenLaeuft = false; }
 });

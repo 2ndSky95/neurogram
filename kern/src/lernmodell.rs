@@ -13,7 +13,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result, anyhow, bail};
+use anyhow::{Result, anyhow, bail};
 use serde::Serialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -30,6 +30,7 @@ pub struct Eintrag {
     pub titel: &'static str,
     pub hersteller: &'static str,
     pub lizenz: &'static str,
+    pub text: &'static str,
     /// Download, and memory while it learns, in MB.
     pub laden_mb: u32,
     pub speicher_mb: u32,
@@ -46,6 +47,7 @@ pub const KATALOG: [Eintrag; 3] = [
     Eintrag {
         name: "qwen3.5-2b",
         titel: "Qwen 3.5 2B",
+        text: "Für kleine und ältere Rechner. Übersieht eher einmal etwas.",
         hersteller: "Alibaba",
         lizenz: "Apache 2.0",
         laden_mb: 1280,
@@ -57,6 +59,7 @@ pub const KATALOG: [Eintrag; 3] = [
     Eintrag {
         name: "qwen3.5-4b",
         titel: "Qwen 3.5 4B",
+        text: "Der gute Mittelweg für die meisten Rechner.",
         hersteller: "Alibaba",
         lizenz: "Apache 2.0",
         laden_mb: 2740,
@@ -68,6 +71,7 @@ pub const KATALOG: [Eintrag; 3] = [
     Eintrag {
         name: "qwen3.5-9b",
         titel: "Qwen 3.5 9B",
+        text: "Am gründlichsten. Für Rechner mit einer großen Grafikkarte.",
         hersteller: "Alibaba",
         lizenz: "Apache 2.0",
         laden_mb: 5680,
@@ -127,6 +131,11 @@ fn programm(modelle: &Path) -> Option<PathBuf> {
     std::fs::read_dir(ordner).ok()?.flatten().map(|d| d.path().join(name)).find(|p| p.is_file())
 }
 
+/// The model is there but not the program: an update of Neurogram brought a newer one.
+pub fn programm_fehlt(modelle: &Path, name: &str) -> bool {
+    eintrag(name).is_some_and(|e| modelle.join(name).join(e.datei).is_file()) && programm(modelle).is_none()
+}
+
 /// Is everything there to run this model?
 pub fn da(modelle: &Path, name: &str) -> bool {
     eintrag(name).is_some_and(|e| modelle.join(name).join(e.datei).is_file()) && programm(modelle).is_some()
@@ -164,7 +173,7 @@ fn datei_holen(url: &str, ziel: &Path, soll: &str, melden: &dyn Fn(u64, u64)) ->
     if ziel.is_file() {
         return Ok(());
     }
-    std::fs::create_dir_all(ziel.parent().context("Ordner fehlt")?)?;
+    std::fs::create_dir_all(ziel.parent().unwrap_or(Path::new(".")))?;
     let teil = ziel.with_file_name(format!("{}.teil", ziel.file_name().unwrap_or_default().to_string_lossy()));
     let agent: ureq::Agent = ureq::Agent::config_builder().timeout_connect(Some(Duration::from_secs(30))).http_status_as_error(false).build().into();
     let da = std::fs::metadata(&teil).map(|m| m.len()).unwrap_or(0);
@@ -177,7 +186,7 @@ fn datei_holen(url: &str, ziel: &Path, soll: &str, melden: &dyn Fn(u64, u64)) ->
     // 416: the part is already the whole file; the checksum decides
     if code != 416 {
         if code != 200 && code != 206 {
-            bail!("Der Download ging nicht: Antwort {code}");
+            bail!("Der Download ging nicht: {code}");
         }
         let mut stand = if code == 206 { da } else { 0 };
         let laenge = antwort.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
@@ -188,7 +197,7 @@ fn datei_holen(url: &str, ziel: &Path, soll: &str, melden: &dyn Fn(u64, u64)) ->
         let mut ein = antwort.into_body().into_reader();
         let (mut puffer, mut gemeldet) = (vec![0u8; 1 << 20], 0u64);
         loop {
-            let n = ein.read(&mut puffer).map_err(|f| anyhow!("Der Download ist abgebrochen: {f}. Beim nächsten Versuch geht es dort weiter."))?;
+            let n = ein.read(&mut puffer).map_err(|_| anyhow!("Der Download ist abgebrochen. Beim nächsten Versuch geht es dort weiter."))?;
             if n == 0 {
                 break;
             }
@@ -248,7 +257,7 @@ pub fn holen(modelle: &Path, name: &str, melden: &dyn Fn(u64, u64)) -> Result<()
         auspacken(&datei, &ordner)?;
         let _ = std::fs::remove_file(&datei);
         if programm(modelle).is_none() {
-            bail!("Im Paket fehlt das Programm für das Lernmodell.");
+            bail!("Auspacken ging nicht: {}", "llama-server");
         }
         // versions of earlier releases are of no use any more
         for d in std::fs::read_dir(modelle)?.flatten() {
@@ -351,7 +360,7 @@ pub fn grafik_mb() -> u64 {
 }
 
 /// Most characters of one conversation the model reads; more would need much more memory.
-pub const LESEN_HOECHSTENS: u32 = 80_000;
+pub const LESEN_HOECHSTENS: u32 = 160_000;
 /// Room for the answer and the instruction, in tokens.
 const ANTWORT: usize = 3_000;
 
@@ -377,7 +386,7 @@ fn letzte_zeilen(datei: &Path) -> String {
 /// and the lock is only held briefly, so it can be stopped while it still loads.
 fn starten(e: &Einstellungen) -> Result<()> {
     let modelle = e.modelle();
-    let m = eintrag(&e.lern_modell).ok_or_else(|| anyhow!("Es ist kein Lernmodell gewählt."))?;
+    let m = eintrag(&e.lern_modell).ok_or_else(|| anyhow!("Das Lernmodell ist noch nicht geladen."))?;
     let datei = modelle.join(m.name).join(m.datei);
     let programm = programm(&modelle).filter(|_| datei.is_file()).ok_or_else(|| anyhow!("Das Lernmodell ist noch nicht geladen."))?;
     let kontext = kontext(e.schreiber.lesen_zeichen);
@@ -433,7 +442,7 @@ fn starten(e: &Einstellungen) -> Result<()> {
             break;
         }
         if Instant::now() > bis {
-            bail!("Das Lernmodell ist nach 5 Minuten noch nicht bereit.");
+            bail!("Das Lernmodell startet nicht: {}", letzte_zeilen(&protokoll));
         }
         std::thread::sleep(Duration::from_millis(300));
     }
@@ -483,7 +492,7 @@ fn fragen(z: &Zugang, pfad: &str, anfrage: &Value) -> Result<Value> {
     let text = r.body_mut().with_config().limit(64 << 20).read_to_string().map_err(|f| if laeuft() { anyhow!("{f}") } else { anyhow!(UNTERBROCHEN) })?;
     let v: Value = serde_json::from_str(&text).unwrap_or_default();
     if code != 200 {
-        bail!("Das Lernmodell meldet: {}", v["error"]["message"].as_str().unwrap_or(&text).chars().take(300).collect::<String>());
+        bail!("Das Lernmodell antwortet nicht: {}", v["error"]["message"].as_str().unwrap_or(&text).chars().take(300).collect::<String>());
     }
     Ok(v)
 }
@@ -539,7 +548,7 @@ pub fn schreiben(e: &Einstellungen, anweisung: &str, text: &str, form: Option<&V
     let wahl = &v["choices"][0];
     let t = wahl["message"]["content"].as_str().unwrap_or("").trim();
     if t.is_empty() {
-        bail!("Das Lernmodell hat nichts geantwortet.");
+        bail!("Das Lernmodell antwortet nicht: {}", wahl["finish_reason"]);
     }
     Ok(Antwort { text: t.to_string(), ein: v["usage"]["prompt_tokens"].as_u64().unwrap_or(0), aus: v["usage"]["completion_tokens"].as_u64().unwrap_or(0) })
 }

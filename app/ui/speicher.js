@@ -7,7 +7,7 @@ function speicherZeigen() {
   const platz = $("#speicher-platz"), m = S && !S.aus && S.speicher;
   if (!platz) return;
   // no card, or the search does not run on it: nothing to say
-  if (!m || !E.grafikkarte || !E.suchmodell) { platz.replaceChildren(); gspeicher = null; return; }
+  if (!m || !E.grafikkarte || (!E.suchmodell && !S.lernmodell)) { platz.replaceChildren(); gspeicher = null; return; }
   if (!gspeicher) {
     const kopf = el("button.gs-kopf", { type: "button" }, ico("chip"), el("span", { text: T("Grafikspeicher") }), el("em"));
     kopf.onclick = () => zeigeBereich("allgemein");
@@ -22,7 +22,7 @@ function speicherZeigen() {
     gspeicher = { kopf, knopf, balken: el("i"), text: el("span.gs-text") };
     platz.replaceChildren(el("div.gspeicher", {}, kopf, el("div.leistebalken", {}, gspeicher.balken), gspeicher.text, knopf));
   }
-  const { kopf, knopf, balken, text } = gspeicher, geladen = S.geladen || !!S.nachsortierer, spiel = S.umfeld?.spiel;
+  const { kopf, knopf, balken, text } = gspeicher, geladen = S.geladen || !!S.nachsortierer || !!S.lernmodell, spiel = S.umfeld?.spiel;
   $("em", kopf).textContent = grafikGroesse(m.gesamt_mb);
   balken.style.width = Math.min(100, m.eigen_mb / m.gesamt_mb * 100) + "%";
   text.textContent = (m.eigen_mb < 10 ? T("Neurogram belegt gerade nichts.") : T("Neurogram belegt {0}.", grafikGroesse(m.eigen_mb)))

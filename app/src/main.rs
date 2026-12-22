@@ -218,6 +218,29 @@ fn modell_laden(app: AppHandle, name: String) {
     });
 }
 
+/// Fetches a learning model and the program that runs it.
+#[tauri::command(async)]
+fn lernmodell_laden(app: AppHandle, name: String) {
+    std::thread::spawn(move || {
+        let zeigen = |fertig: u64, gesamt: u64| melden(&app, "lernmodell", &name, fertig, gesamt);
+        match kern::lernmodell::holen(&Einstellungen::laden().modelle(), &name, &zeigen) {
+            Ok(()) => melden(&app, "lernmodell_fertig", &name, 1, 1),
+            Err(x) => {
+                let _ = app.emit("fehler", x.to_string());
+            }
+        }
+    });
+}
+
+#[tauri::command(async)]
+fn lernmodell_loeschen(name: String) -> Result<(), String> {
+    let e = Einstellungen::laden();
+    if e.lern_modell == name && [&e.lernen, &e.verdichten].iter().any(|w| *w == kern::lernmodell::EIGEN) {
+        return Err("Dieses Modell ist gerade in Benutzung.".into());
+    }
+    kern::lernmodell::loeschen(&e.modelle(), &name).map_err(f)
+}
+
 /// Takes over an own model folder (tokenizer.json + model.onnx or model.safetensors).
 #[tauri::command(async)]
 fn modell_eigen(pfad: String) -> Result<String, String> {
@@ -412,6 +435,8 @@ fn lage() -> Value {
         "datenbank_mb": std::fs::metadata(e.datenbank()).map(|m| m.len() / 1_000_000).ok(),
         "modelle_ordner": e.modelle(),
         "modelle": modelle_liste(&e),
+        "lernmodelle": kern::lernmodell::liste(&e.modelle()),
+        "lern_vorschlag": kern::lernmodell::vorschlag(rechner().karten.first().map_or(0, |k| k.1).min(if e.grafikkarte { u64::MAX } else { 0 }), rechner().ram_mb),
         "grafikkarten": grafikkarten(),
         "grafikspeicher_mb": rechner().karten.first().map(|k| k.1).filter(|m| *m > 0),
         "arbeitsspeicher_mb": Some(rechner().ram_mb).filter(|m| *m > 0),
@@ -445,9 +470,9 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 25] = [
+const DIENST_FELDER: [&str; 26] = [
     "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
-    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lokal_adresse", "lokal_modell", "ruhe_min",
+    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
 fn dienst_neu() {
@@ -1279,7 +1304,7 @@ fn main() {
         // every page learns the chosen and the system's language before its own scripts run
         .plugin(tauri::plugin::Builder::<tauri::Wry>::new("ngsprache").js_init_script(sprache::start_skript()).build())
         .invoke_handler(tauri::generate_handler![
-            lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, modell_eigen, modell_loeschen, status, dienst,
+            lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
             bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
         ])
