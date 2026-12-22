@@ -1175,6 +1175,8 @@
 2103	Yeniden dene
 2104	Neurogram’ı aç
 2105	Arama modeli indirilemedi. Sebep çoğunlukla internettir. Yeniden dene ya da geri dönüp “{0}” seçeneğini seç.
+2201	Saatin yanındaki simgeye tıklama
+2202	Küçük simge, Neurogram’ın çalıştığını gösterir. Tıklayınca neyin açılacağını seç: Ayarlar, bilgini okumak için Okuyucu ya da tüm bağlantıları gösteren Grafik.
 3001	Tasarım
 3002	Tüm pencerelerin renkleri ve biçimleri. Her tasarımın koyu ve açık hali vardır.
 3003	Sade ve sakin

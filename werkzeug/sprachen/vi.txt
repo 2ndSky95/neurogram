@@ -1175,6 +1175,8 @@
 2103	Thử lại
 2104	Mở Neurogram
 2105	Không tải được mô hình tìm kiếm. Thường là do internet. Hãy thử lại, hoặc quay lại và chọn “{0}”.
+2201	Nhấp vào biểu tượng cạnh đồng hồ
+2202	Biểu tượng nhỏ cho biết Neurogram đang chạy. Hãy chọn thứ sẽ mở khi nhấp: Cài đặt, Trình đọc để đọc kiến thức của bạn, hay Đồ thị với mọi liên kết.
 3001	Thiết kế
 3002	Màu sắc và hình dạng của mọi cửa sổ. Mỗi thiết kế đều có bản tối và bản sáng.
 3003	Rõ ràng và êm dịu

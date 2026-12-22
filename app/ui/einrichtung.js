@@ -112,6 +112,7 @@ function rechnerSeite() {
     // full-screen programs are only recognised on Windows (kern/src/system.rs)
     AUF_WINDOWS() && E.suchmodell ? opt(T("Platz machen für Spiele"), T("Läuft ein Spiel im Vollbild und die KI fragt nichts, gibt Neurogram den Speicher nach ein paar Minuten frei."), feldSchalter("frei_vollbild")) : null,
     opt(AUF_WINDOWS() ? T("Mit Windows starten") : T("Beim Anmelden starten"), T("Ausgeschaltet startet Neurogram erst, wenn du es öffnest oder deine verbundene KI etwas fragst. Ihre erste Antwort kann dann noch ohne Erinnerungen sein."), feldSchalter("autostart")),
+    symbolWahl(),
   ].filter(Boolean);
 }
 

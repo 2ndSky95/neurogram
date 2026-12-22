@@ -1175,6 +1175,8 @@
 2103	Încearcă din nou
 2104	Deschide Neurogram
 2105	Modelul de căutare nu a putut fi descărcat. De obicei, cauza este internetul. Încearcă din nou sau mergi înapoi și alege „{0}”.
+2201	Clic pe pictograma de lângă ceas
+2202	Pictograma mică arată că Neurogram rulează. Alege ce se deschide la clic: setările, Cititorul pentru a-ți citi cunoștințele sau Graful cu toate legăturile.
 3001	Stil
 3002	Culorile și formele tuturor ferestrelor. Fiecare stil există în variantă întunecată și luminoasă.
 3003	Clar și liniștit

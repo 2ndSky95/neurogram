@@ -1175,6 +1175,8 @@
 2103	Spróbuj ponownie
 2104	Otwórz Neurogram
 2105	Nie udało się pobrać modelu wyszukiwania. Zwykle to wina internetu. Spróbuj ponownie albo wróć i wybierz „{0}”.
+2201	Kliknięcie ikony obok zegara
+2202	Mała ikona pokazuje, że Neurogram działa. Wybierz, co otwiera kliknięcie: Ustawienia, Czytnik do czytania twojej wiedzy czy Graf ze wszystkimi powiązaniami.
 3001	Motyw
 3002	Kolory i kształty wszystkich okien. Każdy motyw jest dostępny w wersji ciemnej i jasnej.
 3003	Przejrzysty i spokojny

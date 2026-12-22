@@ -1175,6 +1175,8 @@
 2103	Coba lagi
 2104	Buka Neurogram
 2105	Model pencarian tidak bisa diunduh. Biasanya penyebabnya internet. Coba lagi, atau kembali dan pilih “{0}”.
+2201	Klik ikon di samping jam
+2202	Ikon kecil itu menunjukkan bahwa Neurogram sedang berjalan. Pilih apa yang terbuka saat diklik: Pengaturan, Pembaca untuk membaca pengetahuanmu, atau Graf dengan semua hubungan.
 3001	Desain
 3002	Warna dan bentuk semua jendela. Setiap desain tersedia dalam versi gelap dan terang.
 3003	Jernih dan tenang

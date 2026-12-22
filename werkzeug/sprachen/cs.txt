@@ -1175,6 +1175,8 @@
 2103	Zkusit znovu
 2104	Otevřít Neurogram
 2105	Vyhledávací model se nepodařilo stáhnout. Většinou je to internetem. Zkus to znovu, nebo se vrať a vyber „{0}“.
+2201	Kliknutí na ikonu vedle hodin
+2202	Malá ikona ukazuje, že Neurogram běží. Vyber, co se po kliknutí otevře: Nastavení, Čtečka pro čtení tvých znalostí, nebo Graf se všemi souvislostmi.
 3001	Vzhled oken
 3002	Barvy a tvary všech oken. Každý vzhled je k dispozici tmavý i světlý.
 3003	Přehledný a klidný

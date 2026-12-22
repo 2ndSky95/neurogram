@@ -1175,6 +1175,8 @@
 2103	Újrapróbálás
 2104	A Neurogram megnyitása
 2105	A keresőmodellt nem sikerült letölteni. Ennek többnyire az internet az oka. Próbáld újra, vagy menj vissza, és válaszd ezt: „{0}”.
+2201	Kattintás az óra melletti ikonra
+2202	A kis ikon mutatja, hogy a Neurogram fut. Válaszd ki, mi nyíljon meg kattintásra: a Beállítások, az Olvasó a tudásod olvasásához vagy a Gráf az összes kapcsolattal.
 3001	Stílus
 3002	Az összes ablak színei és formái. Minden stílus elérhető sötétben és világosban.
 3003	Letisztult és nyugodt
