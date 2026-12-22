@@ -855,7 +855,16 @@ fn seite_oeffnen(adresse: &str) {
 #[tauri::command(async)]
 fn dienst_starten() {
     client::einschalten();
-    std::thread::spawn(|| client::sicher_starten(Duration::from_secs(180)));
+    std::thread::spawn(dienst_hoch);
+}
+
+fn dienst_hoch() {
+    // a mark left by a start before (a version before the update never took it away) must not
+    // hold up someone who opened the program or pressed the button; a second service ends at once
+    if !client::laeuft() {
+        client::start_fertig();
+    }
+    client::sicher_starten(Duration::from_secs(180));
 }
 
 #[tauri::command(async)]
@@ -1442,7 +1451,7 @@ fn main() {
                     if status()["version"].as_str().is_some_and(|v| v != client::VERSION) {
                         dienst_neu();
                     } else {
-                        client::sicher_starten(Duration::from_secs(180));
+                        dienst_hoch();
                     }
                 });
                 wand::wiederherstellen(app.handle());

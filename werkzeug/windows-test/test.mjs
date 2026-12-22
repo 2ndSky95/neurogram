@@ -118,6 +118,7 @@ await teil("1. Bisherige Version mit Wissen und Einstellungen", async () => {
   fs.mkdirSync(path.join(NOTIZEN, "Haus"), { recursive: true });
   fs.writeFileSync(path.join(NOTIZEN, "Haus", "Heizung.md"), "# Heizung\n\nTherme: Wartung jedes Jahr im Oktober. Siehe [[Keller]].\n");
   fs.writeFileSync(path.join(NOTIZEN, "Haus", "Keller.md"), "# Keller\n\nDer Wasserhahn zum Abstellen ist hinter der Tür.\n");
+  fs.writeFileSync(path.join(NOTIZEN, "Haus", "Garten.md"), "# Garten\n\nDie Hecke wird im März geschnitten.\n");
   fs.mkdirSync(CLAUDE, { recursive: true });
   fs.writeFileSync(path.join(CLAUDE, "settings.json"), JSON.stringify({ permissions: { allow: ["Bash(ls)", "mcp__neurogram__erinnern"], deny: ["mcp__neurogram__loeschen"] } }, null, 2));
   await installieren(ALT, "Bisherige Version installiert");
@@ -141,7 +142,7 @@ await teil("2. Update bei laufendem Programm", async () => {
   // an assistant has the tools open all the while: that keeps ngr.exe in use
   const ki = spawn(NGR, ["werkzeuge"], { stdio: ["pipe", "ignore", "ignore"] }); await warte(1500);
   await installieren(NEU, "Neue Version darüber installiert");
-  prog?.kill(); await warte(2000);
+  prog?.kill(); await warte(2000); meldungen = [];
   const s = await starten();
   soll(await s.evaluate(() => !document.querySelector("#haupt").hidden), "Start ohne neue Einrichtung");
   soll(ki.exitCode === null, "Offenes Werkzeug einer KI läuft durch"); ki.kill();
@@ -155,6 +156,12 @@ await teil("2. Update bei laufendem Programm", async () => {
   soll(["recall", "read", "remember", "change", "delete"].every(n => namen.includes(n)) && !namen.includes("erinnern"), "Werkzeuge heißen englisch", namen.join(", "));
   soll(/3:00/.test(text(neu)), "Gemerktes von vor dem Update gefunden (recall)");
   soll(/Oktober/.test(text(alt)), "Alter Werkzeugname geht noch (erinnern)");
+  // a message to the AI while the service is off: the hook starts it and has to let the AI go on
+  spawnSync(NGR, ["beenden"], { timeout: 20000 }); await warte(4000);
+  const t0 = Date.now(), haken = spawnSync(NGR, ["einblenden"], { input: JSON.stringify({ session_id: "t", hook_event_name: "UserPromptSubmit", prompt: "Wann läuft das Backup in der Nacht?" }), encoding: "utf8", timeout: 30000 });
+  soll(!haken.error && Date.now() - t0 < 10000, "Nachricht bei ausgeschaltetem Dienst hält die KI nicht auf", `${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  await bis("Dienst wieder da", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 60);
+  soll(true, "Der Dienst ist danach da");
   const p = await bis("Erlaubnisse übernommen", () => { const p = lies(path.join(CLAUDE, "settings.json")).permissions; return p.allow.includes("mcp__neurogram__recall") && p; }, 30);
   soll(p.deny.includes("mcp__neurogram__delete") && p.allow.includes("Bash(ls)"), "Erlaubt und verboten gilt auch für die neuen Namen", JSON.stringify(p));
   schirm("neu-auf-dem-bildschirm");
@@ -265,21 +272,21 @@ await teil("7. Lernen ohne Anmeldung bei Claude Code", async () => {
   await s.locator('#b-lernen button[data-w="claude"]').first().click(); await warte(1500);
   await foto(s, "lernen-frage-vor-claude");
   await s.keyboard.press("Escape"); await warte(500);
-  await s.evaluate(() => speichern({ lernen: "claude", ruhe_min: 0 })); await warte(3000);
-  const ordner = path.join(CLAUDE, "projects", "test"); fs.mkdirSync(ordner, { recursive: true });
-  const z = (type, content) => JSON.stringify({ type, timestamp: new Date().toISOString(), message: { role: type, content } });
-  fs.writeFileSync(path.join(ordner, "a1.jsonl"), Array.from({ length: 8 }, (_, i) => z("user", `Wir haben entschieden: Server ${i} bekommt die Adresse 10.0.0.${i}, das soll so bleiben.`) + "\n" + z("assistant", `Gut, Server ${i} ist jetzt unter 10.0.0.${i} eingetragen und läuft.`)).join("\n") + "\n");
-  await s.evaluate(() => invoke("dienst", { pfad: "/import", daten: {} })); await warte(2000);
-  notiere(null, "Antwort beim Lernen", String(await s.evaluate(() => invoke("dienst", { pfad: "/helfer", daten: {} }).then(r => JSON.stringify(r), String))).slice(0, 200));
-  await bis("Problem beim Lernen", () => s.evaluate(() => PROBLEME.some(p => p.id === "lernen")), 60);
+  // the overview of an area with three notes is due at once, a chat only after it has been quiet for a while
+  await s.evaluate(() => speichern({ verdichten: "claude" })); await warte(5000);
+  await bis("Dienst wieder da", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 60);
+  await s.evaluate(() => invoke("dienst", { pfad: "/helfer", daten: {} }));
+  await bis("Problem beim Lernen", () => s.evaluate(() => PROBLEME.some(p => p.id === "lernen")), 90)
+    .finally(async () => console.log(JSON.stringify(await s.evaluate(() => ({ helfer: S.helfer, fehler: S.helfer_fehler, laeuft: S.helfer_laeuft })))));
   const titel = await s.evaluate(() => PROBLEME.find(p => p.id === "lernen").titel);
   await s.click("#status .lage"); await warte(1500); await foto(s, "problem-lernen");
   soll(/nicht angemeldet/.test(titel), "Fehlende Anmeldung wird erkannt", titel);
   await s.getByRole("button", { name: "Jetzt anmelden" }).first().click(); await warte(15000);
+  await foto(s, "jetzt-anmelden-fenster");
   schirm("jetzt-anmelden");
   notiere(null, "„Jetzt anmelden“ gedrückt: siehe Bild, ohne Konto endet der Test hier");
   spawnSync("taskkill", ["/F", "/IM", "claude.exe"]);
-  await s.evaluate(() => speichern({ lernen: "aus" }));
+  await s.evaluate(() => speichern({ verdichten: "aus" }));
 });
 
 // --- 8. a game ------------------------------------------------------------------------------------------

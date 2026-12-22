@@ -92,6 +92,7 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 ### Fixed
 
 - Windows: installing a new version over a running Neurogram left the old service in place, without saying so, whenever it or an assistant's tool was in use. The files are now replaced while they run.
+- Windows: when a message to the AI had to start the background service first, the AI could wait until its time limit for an answer that was long there.
 - Some small spacings in the windows were ignored in the installed program.
 - An update is only offered once the version has a file for your system. The files for the Mac can come a little later than the others.
 - **"Service does not start" in the Claude desktop app on Windows, although it was running.** Windows keeps new files of everything the Claude app starts in a private copy. A service started from there left its address file in that copy, and after a restart the old copy hid the real one. The service now always starts outside the app, and an outdated copy is removed by itself. If the service runs but refuses the connection, the message says so.
