@@ -10,7 +10,7 @@ const HILFE: &str = "ngr dienst | einblenden | kern | werkzeuge | einlesen [--ne
 ngr einstellen notizen=<ordner|aus> modelle=<ordner> verlaeufe=ja|nein grafikkarte=ja|nein
 ngr uebernehmen <alte datenbank>   (Vektoren übernehmen)
 ngr modell <name> [--prozessor] [--holen]   (ein Modell laden und prüfen; --holen lädt es vorher aus dem Katalog)
-ngr server [--port 47800] [--adresse 0.0.0.0] [--name Zuhause]   (ein Gedächtnis fürs Netzwerk: für die eigenen Geräte oder ein Team)
+ngr server [--port 47800] [--adresse 0.0.0.0] [--name Zuhause] [--daten <ordner>]   (ein Gedächtnis fürs Netzwerk: für die eigenen Geräte oder ein Team)
 ngr zugang neu <name> lesen|schreiben|verwalten | liste | weg <name>   (Zugänge zum Server)
 ngr claude ein|aus                 (Hook und Werkzeuge in Claude Code)
 ngr verbinden                      (zeigt, welche KI-Werkzeuge Neurogram kennt und welche verbunden sind)
@@ -30,6 +30,11 @@ fn wunsch_claude(an: bool) -> Result<()> {
 
 fn main() -> Result<()> {
     let a: Vec<String> = std::env::args().skip(1).collect();
+    // --daten: the data folder as an argument, for starters that cannot set NEUROGRAM_DATEN (Windows tasks)
+    if let Some(p) = a.iter().position(|x| x == "--daten").and_then(|i| a.get(i + 1)) {
+        // SAFETY: set before any other thread exists.
+        unsafe { std::env::set_var("NEUROGRAM_DATEN", p) };
+    }
     let befehl = a.first().map(String::as_str).unwrap_or("");
     match befehl {
         "dienst" => dienst::starten(),
