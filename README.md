@@ -280,7 +280,9 @@ The installer itself is currently German only; the app that it installs follows 
 | Claude Code connection (hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
 | Autostart (off by default) | Windows sign-in, icon in the notification area |
 
-**Uninstalling:** through *Windows Settings → Apps*. Hooks, the MCP entries of all connected tools and the autostart are removed; the knowledge file stays.
+**Closing or quitting:** when you close the window, Neurogram asks. *Keep running* leaves the icon next to the clock and your AI can keep remembering. *Quit completely* ends everything in the background too, and it stays off, also after a restart of the computer, until you open Neurogram again. Your AI works on as usual meanwhile, without a memory. (With autostart on, signing in opens it.)
+
+**Uninstalling:** through *Windows Settings → Apps*. The computer is then as it was before: running programs, hooks, notes in instruction files, the MCP entries and permissions of all connected tools, autostart and downloaded models are removed; what others wrote into the same files stays. Your notes and backups are never touched. The learned knowledge stays unless you tick its deletion in the uninstaller. Restart AI tools that were open. Other accounts on the computer are cleaned up too and keep their knowledge.
 
 **Linux and macOS**
 
@@ -441,7 +443,8 @@ ngr disconnect <tool>                            remove the entry again
 ngr claude on|off                                register or unregister the Claude Code connection
 ngr server [--port 47800] [--name Home] [--data <folder>]     start the server
 ngr access add <name> <role> | list | remove <name> access keys: new, list, remove
-ngr stop                                         stop the service and the windows
+ngr stop                                         quit: service and windows, until Neurogram is opened again
+ngr cleanup [--knowledge]                        before removing: undo everything (--knowledge: delete the knowledge file too)
 ```
 
 ## Performance

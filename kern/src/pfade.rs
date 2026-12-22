@@ -310,6 +310,10 @@ pub struct Einstellungen {
     /// What a click on the icon next to the clock opens: "haupt" (settings), "reader" or "grafik".
     #[serde(default = "haupt")]
     pub symbol_klick: String,
+    /// What closing the settings window means: "fragen" (ask), "weiter" (keeps running next to
+    /// the clock) or "beenden" (quit, nothing stays in the background).
+    #[serde(default = "fragen")]
+    pub beim_schliessen: String,
     /// Folder for the daily copy of the knowledge file. None = no backup.
     #[serde(default)]
     pub sicherung_ordner: Option<PathBuf>,
@@ -504,6 +508,9 @@ fn dunkel() -> String {
 fn haupt() -> String {
     "haupt".into()
 }
+fn fragen() -> String {
+    "fragen".into()
+}
 fn haiku() -> String {
     "haiku".into()
 }
@@ -632,6 +639,16 @@ impl Einstellungen {
 
     pub fn port(&self) -> u16 {
         self.port.unwrap_or(STANDARD_PORT)
+    }
+}
+
+/// Linux: an entry in ~/.config/autostart. macOS: a launch agent of this user.
+#[cfg(not(windows))]
+pub fn autostart_datei() -> PathBuf {
+    if cfg!(target_os = "macos") {
+        dirs::home_dir().unwrap_or_default().join("Library/LaunchAgents/app.neurogram.desktop.plist")
+    } else {
+        dirs::config_dir().unwrap_or_default().join("autostart/neurogram.desktop")
     }
 }
 

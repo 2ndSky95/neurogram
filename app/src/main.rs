@@ -8,6 +8,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod aktuell;
+mod ende;
 mod spiel;
 mod sprache;
 #[cfg(windows)]
@@ -342,24 +343,14 @@ fn autostart_setzen(an: bool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Linux: an entry in ~/.config/autostart. macOS: a launch agent of this user.
-#[cfg(not(windows))]
-fn autostart_datei() -> PathBuf {
-    if cfg!(target_os = "macos") {
-        dirs::home_dir().unwrap_or_default().join("Library/LaunchAgents/app.neurogram.desktop.plist")
-    } else {
-        dirs::config_dir().unwrap_or_default().join("autostart/neurogram.desktop")
-    }
-}
-
 #[cfg(not(windows))]
 fn autostart_an() -> bool {
-    autostart_datei().is_file()
+    pfade::autostart_datei().is_file()
 }
 
 #[cfg(not(windows))]
 fn autostart_setzen(an: bool) -> anyhow::Result<()> {
-    let datei = autostart_datei();
+    let datei = pfade::autostart_datei();
     if !an {
         let _ = std::fs::remove_file(&datei);
         return Ok(());
@@ -479,8 +470,7 @@ const DIENST_FELDER: [&str; 29] = [
 
 fn dienst_neu() {
     if client::laeuft() {
-        let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(5));
-        std::thread::sleep(Duration::from_secs(2));
+        client::beenden(false, Duration::from_secs(10));
     }
     client::sicher_starten(Duration::from_secs(180));
 }
@@ -720,7 +710,7 @@ fn update_installieren(app: AppHandle) -> Result<(), String> {
     // make room for the installer: the script stops the service, the windows close here
     std::thread::spawn(move || {
         std::thread::sleep(Duration::from_millis(1500));
-        app.exit(0);
+        ende::verlassen(&app);
     });
     Ok(())
 }
@@ -787,9 +777,9 @@ fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
     e.speichern()?;
     // The service reads the knowledge and computes the vectors; the window follows its progress.
     melden(app, "dienst", "Dienst starten", 0, 1);
+    client::einschalten();
     if client::laeuft() {
-        let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(5));
-        std::thread::sleep(Duration::from_secs(2));
+        client::beenden(false, Duration::from_secs(10));
     }
     if !client::sicher_starten(Duration::from_secs(180)) {
         anyhow::bail!("Der Dienst startet nicht. Details in {}", pfade::protokoll().display());
@@ -801,6 +791,7 @@ fn einrichten_ablauf(app: &AppHandle, a: Auswahl) -> anyhow::Result<()> {
 #[tauri::command(async)]
 fn einrichten(app: AppHandle, auswahl: Auswahl) {
     std::thread::spawn(move || {
+        let _arbeit = ende::Arbeit::neu();
         if let Err(e) = einrichten_ablauf(&app, auswahl) {
             let _ = app.emit("fehler", e.to_string());
         }
@@ -863,14 +854,17 @@ fn seite_oeffnen(adresse: &str) {
 
 #[tauri::command(async)]
 fn dienst_starten() {
-    std::thread::spawn(|| {
-        // a mark left by a start before (a version before the update never took it away) must not
-        // hold up someone who opened the program or pressed the button; a second service ends at once
-        if !client::laeuft() {
-            client::start_fertig();
-        }
-        client::sicher_starten(Duration::from_secs(180));
-    });
+    client::einschalten();
+    std::thread::spawn(dienst_hoch);
+}
+
+fn dienst_hoch() {
+    // a mark left by a start before (a version before the update never took it away) must not
+    // hold up someone who opened the program or pressed the button; a second service ends at once
+    if !client::laeuft() {
+        client::start_fertig();
+    }
+    client::sicher_starten(Duration::from_secs(180));
 }
 
 #[tauri::command(async)]
@@ -1382,9 +1376,13 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ki_angemeldet, ki_anmelden, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen,
+            ende::schliessen_da, ende::schliessen, ende::ganz_beenden, ende::entfernen, ende::wissen_da
         ])
         .setup(move |app| {
+            // opened by the user or by their autostart: from here on it runs again
+            client::einschalten();
+            ende::beobachten(app.handle());
             sprache::laden(app.handle());
             for w in app.webview_windows().values() {
                 rahmen_thema(w, &Einstellungen::laden().thema);
@@ -1395,11 +1393,11 @@ fn main() {
             let grafik = MenuItem::with_id(app, "grafik", t("Grafik"), true, None::<&str>)?;
             let lesen = MenuItem::with_id(app, "einlesen", t("Jetzt einlesen"), true, None::<&str>)?;
             let frei = MenuItem::with_id(app, "frei", t("Speicher freigeben"), true, None::<&str>)?;
-            let ende = MenuItem::with_id(app, "beenden", t("Beenden"), true, None::<&str>)?;
+            let ende = MenuItem::with_id(app, "beenden", t(ende::MENUE), true, None::<&str>)?;
             let wand_an = CheckMenuItem::with_id(app, "wand", t("Live-Hintergrund"), true, wand::gespeichert().is_some(), None::<&str>)?;
             app.manage(sprache::Menue::default());
             *app.state::<sprache::Menue>().punkte.lock().unwrap() =
-                vec![("Einstellungen", einst.clone()), ("Reader", reader.clone()), ("Grafik", grafik.clone()), ("Jetzt einlesen", lesen.clone()), ("Speicher freigeben", frei.clone()), ("Beenden", ende.clone())];
+                vec![("Einstellungen", einst.clone()), ("Reader", reader.clone()), ("Grafik", grafik.clone()), ("Jetzt einlesen", lesen.clone()), ("Speicher freigeben", frei.clone()), (ende::MENUE, ende.clone())];
             *app.state::<sprache::Menue>().haken.lock().unwrap() = vec![("Live-Hintergrund", wand_an.clone())];
             sprache::anwenden(app.handle());
             // once shortly after the start and then daily, as long as the user leaves it on
@@ -1434,10 +1432,7 @@ fn main() {
                     "frei" => {
                         std::thread::spawn(|| client::anfrage("/freigeben", &json!({}), Duration::from_secs(10)));
                     }
-                    "beenden" => {
-                        let _ = client::anfrage("/beenden", &json!({}), Duration::from_secs(3));
-                        app.exit(0);
-                    }
+                    "beenden" => ende::beenden(app),
                     _ => {}
                 })
                 .on_tray_icon_event(|t, ev| {
@@ -1456,7 +1451,7 @@ fn main() {
                     if status()["version"].as_str().is_some_and(|v| v != client::VERSION) {
                         dienst_neu();
                     } else {
-                        dienst_starten();
+                        dienst_hoch();
                     }
                 });
                 wand::wiederherstellen(app.handle());
@@ -1468,14 +1463,19 @@ fn main() {
             Ok(())
         })
         .on_window_event(|w, ev| {
-            // Closing the settings keeps Neurogram in the tray; reader and graph really close.
+            // Closing the settings: keep running or quit, as the user wants it; reader and graph just close.
             if let WindowEvent::CloseRequested { api, .. } = ev {
                 if w.label() == "haupt" {
                     api.prevent_close();
-                    let _ = w.hide();
+                    ende::fenster_zu(w.app_handle());
                 }
             }
         })
-        .run(tauri::generate_context!())
-        .expect("Neurogram konnte nicht starten");
+        .build(tauri::generate_context!())
+        .expect("Neurogram konnte nicht starten")
+        .run(|_, ev| {
+            if let tauri::RunEvent::Exit = ev {
+                ende::weg();
+            }
+        });
 }

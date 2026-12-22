@@ -98,7 +98,7 @@ fn paket() -> Option<(&'static str, &'static str)> {
     }
 }
 
-fn programm_ordner(modelle: &Path) -> PathBuf {
+pub(crate) fn programm_ordner(modelle: &Path) -> PathBuf {
     modelle.join(format!("llama-{BAU}"))
 }
 
@@ -311,6 +311,13 @@ pub fn beenden() -> bool {
     sperre(&LAUFEND).take().is_some()
 }
 
+/// The service ends: the model with it, and none can start any more, because the lock stays held.
+pub fn fuer_immer_beenden() {
+    let mut g = sperre(&LAUFEND);
+    drop(g.take());
+    std::mem::forget(g);
+}
+
 /// The user wants the memory now: stop, and do not come back by itself for an hour.
 pub fn freigeben() -> bool {
     *sperre(&RUHE_BIS) = Some(Instant::now() + RUHE_NACH_HAND);
@@ -392,11 +399,13 @@ fn starten(e: &Einstellungen) -> Result<()> {
     c.env("LLAMA_API_KEY", &schluessel).current_dir(programm.parent().unwrap_or(&modelle));
     c.stdin(Stdio::null()).stdout(aus.try_clone()?).stderr(aus);
     ohne_fenster(&mut c);
+    // started under the lock: while the service ends, no model can slip through
+    let mut platz = sperre(&LAUFEND);
     let kind = c.spawn().map_err(|f| anyhow!("Das Lernmodell startet nicht: {f}"))?;
     #[cfg(windows)]
     let gruppe = windows::Gruppe::mit(&kind);
     let adresse = format!("http://127.0.0.1:{port}");
-    *sperre(&LAUFEND) = Some(Laufend {
+    *platz = Some(Laufend {
         kind,
         name: m.name.into(),
         adresse: adresse.clone(),
@@ -405,6 +414,7 @@ fn starten(e: &Einstellungen) -> Result<()> {
         #[cfg(windows)]
         _gruppe: gruppe,
     });
+    drop(platz);
     let bis = Instant::now() + Duration::from_secs(300);
     loop {
         let beendet = match sperre(&LAUFEND).as_mut() {
@@ -541,7 +551,7 @@ pub fn fakten_form(hoechstens: u32) -> Value {
 }
 
 #[cfg(windows)]
-mod windows {
+pub(crate) mod windows {
     use std::ffi::c_void;
     use std::os::windows::io::AsRawHandle;
 

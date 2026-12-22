@@ -186,6 +186,14 @@ pub fn setzen(app: &AppHandle, wahl: Option<Wahl>) {
     weg(app);
 }
 
+/// Takes the wallpaper off the desktop because the program ends. It stays switched on for the next start.
+pub fn abbauen(app: &AppHandle) {
+    if let Some(w) = fenster(app) {
+        let _ = w.destroy();
+        neu_malen();
+    }
+}
+
 /// Window to hang the wallpaper into and the sibling it goes below (the icon layer), if any.
 unsafe fn schreibtisch() -> Option<(HWND, HWND)> {
     unsafe {

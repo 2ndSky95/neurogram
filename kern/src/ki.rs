@@ -198,10 +198,26 @@ pub(crate) fn beenden(k: &mut Child) {
     let _ = k.wait();
 }
 
+/// The programs `laufen` waits for right now.
+static LAEUFE: Mutex<Vec<Child>> = Mutex::new(Vec::new());
+
+/// Neurogram ends: a run under way ends too, and none can start any more.
+pub fn abbrechen() {
+    let mut g = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
+    for mut k in g.drain(..) {
+        beenden(&mut k);
+    }
+    std::mem::forget(g);
+}
+
 /// Runs a program without a window. Question in and both outputs out go on their own threads: a
 /// full pipe must not block. None = it did not finish in time and was ended.
 pub(crate) fn laufen(c: &mut Command, frage: &str, hoechstens: Duration) -> Result<Option<(bool, Vec<u8>, Vec<u8>)>> {
+    let mut laeufe = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
     let mut k = ohne_sitzung(ohne_fenster(c)).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()?;
+    // Windows ends it, and what it started itself, together with this program, however that ends
+    #[cfg(all(windows, feature = "rechnen"))]
+    let _gruppe = crate::lernmodell::windows::Gruppe::mit(&k);
     let mut ein = k.stdin.take().unwrap();
     let frage = frage.to_string();
     std::thread::spawn(move || {
@@ -215,15 +231,25 @@ pub(crate) fn laufen(c: &mut Command, frage: &str, hoechstens: Duration) -> Resu
         })
     }
     let (aus, fehler) = (alles(k.stdout.take().unwrap()), alles(k.stderr.take().unwrap()));
+    let nr = k.id();
+    laeufe.push(k);
+    drop(laeufe);
     let bis = Instant::now() + hoechstens;
     loop {
-        if let Some(s) = k.try_wait()? {
+        let mut laeufe = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
+        let Some(i) = laeufe.iter().position(|k| k.id() == nr) else { bail!("Neurogram wurde beendet.") };
+        if let Some(s) = laeufe[i].try_wait()? {
+            laeufe.remove(i);
+            drop(laeufe);
             return Ok(Some((s.success(), aus.join().unwrap_or_default(), fehler.join().unwrap_or_default())));
         }
         if Instant::now() > bis {
+            let mut k = laeufe.remove(i);
+            drop(laeufe);
             beenden(&mut k);
             return Ok(None);
         }
+        drop(laeufe);
         std::thread::sleep(Duration::from_millis(100));
     }
 }

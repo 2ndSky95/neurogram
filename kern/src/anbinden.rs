@@ -93,6 +93,10 @@ pub struct Orte {
     pub codex: Option<PathBuf>,
 }
 
+pub(crate) fn claude_paket(lokal: &Path) -> PathBuf {
+    lokal.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming")
+}
+
 impl Orte {
     /// Everything below one folder (tests, and NEUROGRAM_HEIM for trying things out safely).
     pub fn unter(heim: &Path) -> Self {
@@ -102,7 +106,7 @@ impl Orte {
         if let Some(h) = std::env::var_os("NEUROGRAM_HEIM") {
             return Orte::unter(Path::new(&h));
         }
-        let paket = if cfg!(windows) { dirs::data_local_dir().map(|d| d.join("Packages").join("Claude_pzs8sxrjxfjjc").join("LocalCache").join("Roaming")) } else { None };
+        let paket = if cfg!(windows) { dirs::data_local_dir().map(|d| claude_paket(&d)) } else { None };
         Orte { heim: dirs::home_dir().unwrap_or_default(), konfig: dirs::config_dir().unwrap_or_default(), paket, codex: std::env::var_os("CODEX_HOME").filter(|p| !p.is_empty()).map(PathBuf::from) }
     }
     /// A file or folder below the home folder, given with forward slashes.
@@ -129,6 +133,16 @@ impl Orte {
     fn datei(&self, w: &Werkzeug) -> PathBuf {
         let alle: Vec<PathBuf> = w.dateien.iter().map(|d| self.ort(w, d)).collect();
         alle.iter().find(|p| p.is_file()).or_else(|| alle.iter().find(|p| p.parent().is_some_and(Path::is_dir))).unwrap_or(&alle[0]).clone()
+    }
+    /// Every file our entry may stand in, also from a time when another one was the right one.
+    fn alle_dateien(&self, w: &Werkzeug) -> Vec<PathBuf> {
+        let mut alle: Vec<PathBuf> = w.dateien.iter().map(|d| self.ort(w, d)).collect();
+        if w.wurzel == Wurzel::Konfig {
+            alle.extend(w.dateien.iter().map(|d| self.konfig.join(d)));
+        }
+        alle.sort();
+        alle.dedup();
+        alle
     }
     fn da(&self, w: &Werkzeug) -> bool {
         w.erkennen.iter().any(|d| self.ort(w, d).is_dir())
@@ -233,11 +247,15 @@ fn unser_kopf(zeile: &str) -> bool {
 
 /// The TOML text without our table (and its sub-tables); everything else stays as it is.
 fn toml_ohne(text: &str) -> String {
+    toml_ohne_tabellen(text, unser_kopf)
+}
+
+fn toml_ohne_tabellen(text: &str, weg: impl Fn(&str) -> bool) -> String {
     let ende = if text.contains("\r\n") { "\r\n" } else { "\n" };
     let (mut aus, mut drin) = (Vec::new(), false);
     for z in text.lines() {
         if z.trim().starts_with('[') {
-            drin = unser_kopf(z);
+            drin = weg(z);
         }
         if !drin {
             aus.push(z);
@@ -387,6 +405,16 @@ fn hooks_hat(o: &Orte, w: &Werkzeug) -> bool {
     w.hooks != Hooks::Keine && lesen(&o.hook_datei(w)).is_ok_and(|t| ist_unser(&t.replace("\\\"", "\""), "einblenden"))
 }
 
+/// Is this line the head of the table in which Codex notes the approval of that hook?
+fn freigabe_fuer(zeile: &str, hook: &str) -> bool {
+    let gleich = |s: &str| {
+        let s = s.replace("\\\\", "/").replace('\\', "/");
+        if cfg!(windows) { s.to_lowercase() } else { s }
+    };
+    let z = zeile.trim();
+    z.starts_with("[hooks.state.") && gleich(z).trim_end_matches(']').trim_end_matches(['"', '\'']).ends_with(&gleich(hook))
+}
+
 /// Codex runs a hook only once the user has approved it, and notes that in its config:
 /// [hooks.state."<path of hooks.json>:<event>:<group>:<hook>"] with a trusted_hash.
 fn codex_frei(o: &Orte, w: &Werkzeug, ereignis: &str, wort: &str, name: &str) -> bool {
@@ -396,15 +424,11 @@ fn codex_frei(o: &Orte, w: &Werkzeug, ereignis: &str, wort: &str, name: &str) ->
         x["hooks"].as_array()?.iter().position(|h| ist_unser(h["command"].as_str().unwrap_or(""), wort)).map(|i| (g, i))
     });
     let Some((g, i)) = stelle else { return false };
-    let gleich = |s: &str| {
-        let s = s.replace("\\\\", "/").replace('\\', "/");
-        if cfg!(windows) { s.to_lowercase() } else { s }
-    };
-    let gesucht = gleich(&format!("{}:{name}:{g}:{i}", p.display()));
+    let gesucht = format!("{}:{name}:{g}:{i}", p.display());
     let (mut drin, mut frei, mut aus) = (false, false, false);
     for z in lesen(&o.datei(w)).unwrap_or_default().lines().map(str::trim) {
         if z.starts_with('[') {
-            drin = z.starts_with("[hooks.state.") && gleich(z).trim_end_matches(']').trim_end_matches(['"', '\'']).ends_with(&gesucht);
+            drin = freigabe_fuer(z, &gesucht);
         } else if drin {
             frei |= z.starts_with("trusted_hash");
             aus |= z.replace(' ', "").starts_with("enabled=false");
@@ -443,7 +467,7 @@ fn hooks_setzen(o: &Orte, w: &Werkzeug, an: bool) -> Result<()> {
 
 // --- a note in the assistant's own instruction file -------------------------------------
 
-const R_ANFANG: &str = "<!-- neurogram:anfang -->";
+pub(crate) const R_ANFANG: &str = "<!-- neurogram:anfang -->";
 const R_ENDE: &str = "<!-- neurogram:ende -->";
 /// What an assistant without hooks needs to be told once.
 pub(crate) const REGELN: &str = "<!-- neurogram:anfang -->
@@ -471,7 +495,7 @@ pub(crate) fn regeln_ohne(text: &str) -> String {
     }
 }
 
-fn regeln_setzen(p: &Path, an: bool) -> Result<()> {
+pub(crate) fn regeln_setzen(p: &Path, an: bool) -> Result<()> {
     if !an && !p.is_file() {
         return Ok(());
     }
@@ -597,13 +621,121 @@ pub fn setzen(o: &Orte, id: &str, an: bool, hooks: bool, regeln: bool) -> Result
     Ok(())
 }
 
-/// Before uninstalling: nothing of ours stays in any assistant's files.
-pub fn alle_trennen(o: &Orte) {
+/// Before uninstalling: nothing of ours stays in any assistant's files, whichever of its
+/// possible files it stands in. What belongs to others stays as it is. Returns what failed.
+pub fn entfernen(o: &Orte) -> Vec<String> {
+    let mut fehler = Vec::new();
+    let mut tun = |r: Result<()>| {
+        if let Err(f) = r {
+            fehler.push(f.to_string());
+        }
+    };
     for w in LISTE {
-        if mcp_hat(o, w) || hooks_hat(o, w) {
-            let _ = setzen(o, w.id, false, false, false);
+        let hooks = o.hook_datei(w);
+        let freigaben = if w.hooks == Hooks::Codex { hook_stellen(&hooks) } else { Vec::new() };
+        if w.hooks != Hooks::Keine && lesen(&hooks).is_ok_and(|t| t.contains("ngr")) {
+            tun(hooks_setzen(o, w, false));
+        }
+        for p in o.alle_dateien(w) {
+            tun(datei_saeubern(&p, w.form, &freigaben));
+        }
+        if let Some(r) = w.regeln {
+            tun(regeln_setzen(&o.im_heim(r), false));
         }
     }
+    for d in [".cursor/cli-config.json", ".cursor/permissions.json"] {
+        tun(rechte_weg(&o.im_heim(d)));
+    }
+    fehler
+}
+
+/// Our hooks as Codex names them in its approvals: "<path>:<event>:<group>:<hook>".
+fn hook_stellen(p: &Path) -> Vec<String> {
+    let v = json_lesen(p).unwrap_or_default();
+    let mut aus = Vec::new();
+    for (ereignis, wort, name) in [("UserPromptSubmit", "einblenden", "user_prompt_submit"), ("SessionStart", "kern", "session_start")] {
+        for (g, x) in v["hooks"][ereignis].as_array().into_iter().flatten().enumerate() {
+            for (i, h) in x["hooks"].as_array().into_iter().flatten().enumerate() {
+                if ist_unser(h["command"].as_str().unwrap_or(""), wort) {
+                    aus.push(format!("{}:{name}:{g}:{i}", p.display()));
+                }
+            }
+        }
+    }
+    aus
+}
+
+fn datei_saeubern(p: &Path, form: Form, freigaben: &[String]) -> Result<()> {
+    let text = lesen(p)?;
+    if form == Form::Toml {
+        let neu = toml_ohne_tabellen(&text, |z| unser_kopf(z) || freigaben.iter().any(|f| freigabe_fuer(z, f)));
+        return if neu.trim_end() == text.trim_end() {
+            Ok(())
+        } else if neu.trim().is_empty() && !p.is_symlink() {
+            Ok(std::fs::remove_file(p)?) // the file only held what was ours
+        } else {
+            schreiben(p, &neu)
+        };
+    }
+    if !text.contains(NAME) {
+        return leer_weg(p, &text);
+    }
+    let alt = json_lesen(p)?;
+    let mut v = alt.clone();
+    for weg in orte_alle(form, &alt) {
+        eintrag_weg(&mut v, &weg);
+    }
+    crate::namen::rechte_entfernen(&mut v);
+    zurueckschreiben(p, &alt, &v)
+}
+
+/// Takes our server out, and the shells around it that are empty without it.
+pub(crate) fn eintrag_weg(v: &mut Value, weg: &[&str]) {
+    let Some(m) = v.as_object_mut() else { return };
+    match weg.split_first() {
+        None => {
+            if m.get(NAME).is_some_and(|e| e.get("command").is_some()) {
+                m.remove(NAME);
+            }
+        }
+        Some((k, rest)) => {
+            let Some(x) = m.get_mut(*k) else { return };
+            let vorher = x.as_object().is_some_and(|x| !x.is_empty());
+            eintrag_weg(x, rest);
+            if vorher && x.as_object().is_some_and(|x| x.is_empty()) {
+                m.remove(*k);
+            }
+        }
+    }
+}
+
+/// Permission rules for our tools in a file that holds nothing else of ours.
+pub(crate) fn rechte_weg(p: &Path) -> Result<()> {
+    if !lesen(p)?.contains(NAME) {
+        return Ok(());
+    }
+    let alt = json_lesen(p)?;
+    let mut v = alt.clone();
+    crate::namen::rechte_entfernen(&mut v);
+    zurueckschreiben(p, &alt, &v)
+}
+
+/// Writes a file that something was taken out of; one that is empty now goes.
+pub(crate) fn zurueckschreiben(p: &Path, alt: &Value, neu: &Value) -> Result<()> {
+    if neu == alt {
+        Ok(())
+    } else if neu.as_object().is_some_and(|m| m.is_empty()) && !p.is_symlink() {
+        Ok(std::fs::remove_file(p)?)
+    } else {
+        json_schreiben(p, neu)
+    }
+}
+
+/// An empty list of servers is what disconnecting by hand leaves behind.
+fn leer_weg(p: &Path, text: &str) -> Result<()> {
+    let glatt: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    let leer = ["{\"mcpServers\":{}}", "{\"servers\":{}}", "{\"mcp\":{\"servers\":{}}}", "{\"mcp\":{}}"].contains(&glatt.as_str());
+    if leer && !p.is_symlink() { Ok(std::fs::remove_file(p)?) } else { Ok(()) }
 }
 
 /// For an assistant that is not in the list: what to paste into its MCP settings.
@@ -782,7 +914,7 @@ mod tests {
         assert!(!o.heim.join(".codex/hooks.json").exists());
         assert_eq!(von(&stand(&o), "codex")["verbunden"], true);
 
-        alle_trennen(&o);
+        assert_eq!(entfernen(&o), Vec::<String>::new());
         assert_eq!(std::fs::read_to_string(o.heim.join(".codex/AGENTS.md")).unwrap(), "# Meine Regeln\n\n- kurz antworten\n");
         assert_eq!(von(&stand(&o), "codex")["verbunden"], false);
 
@@ -801,6 +933,74 @@ mod tests {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(&p).unwrap()).unwrap();
         assert_eq!(v["hooks"], json!({"SessionStart": [{"hooks": [{"type": "command", "command": "eigenes.sh"}]}]}));
         assert_eq!(v["theme"], "dunkel");
+    }
+
+    /// Every file below a folder with its content.
+    fn inhalt(o: &Path) -> std::collections::BTreeMap<PathBuf, String> {
+        let mut m = std::collections::BTreeMap::new();
+        for e in std::fs::read_dir(o).into_iter().flatten().flatten() {
+            if e.path().is_dir() { m.extend(inhalt(&e.path())) } else { m.insert(e.path(), std::fs::read_to_string(e.path()).unwrap()); }
+        }
+        m
+    }
+
+    #[test]
+    fn entfernen_stellt_den_zustand_von_vorher_her() {
+        // nothing was there: nothing is left
+        let o = orte("urzustand-leer");
+        for w in LISTE {
+            setzen(&o, w.id, true, w.hooks != Hooks::Keine, w.regeln.is_some()).unwrap();
+        }
+        assert!(inhalt(&o.heim).len() + inhalt(&o.konfig).len() >= LISTE.len());
+        assert_eq!(entfernen(&o), Vec::<String>::new());
+        let rest: Vec<_> = inhalt(&o.heim).into_iter().chain(inhalt(&o.konfig)).collect();
+        assert!(rest.is_empty(), "{rest:?}");
+
+        // the user's own things were there: they are as before, also what was approved for us is gone
+        let o = orte("urzustand-voll");
+        let mut vorher = Vec::new();
+        for w in LISTE {
+            let p = o.datei(w);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            let text = match w.form {
+                Form::Toml => "# mine\nmodel = \"x\"\n\n[mcp_servers.anderer]\ncommand = \"npx\"\n".to_string(),
+                _ => {
+                    let mut v = json!({"eigenes": [1, 2]});
+                    let weg = orte_alle(w.form, &v).remove(0);
+                    let mut x = &mut v;
+                    for k in &weg {
+                        x = &mut x[*k];
+                    }
+                    *x = json!({"anderer": {"command": "npx", "autoApprove": ["lesen"]}});
+                    v.to_string()
+                }
+            };
+            std::fs::write(&p, &text).unwrap();
+            vorher.push((p, text, w.form == Form::Toml));
+            if let Some(r) = w.regeln {
+                let p = o.im_heim(r);
+                std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+                std::fs::write(&p, "# Meine Regeln\n\n- kurz\n").unwrap();
+                vorher.push((p, "# Meine Regeln\n\n- kurz\n".into(), true));
+            }
+        }
+        for w in LISTE {
+            setzen(&o, w.id, true, w.hooks != Hooks::Keine, w.regeln.is_some()).unwrap();
+        }
+        assert_eq!(entfernen(&o), Vec::<String>::new());
+        for (p, text, genau) in &vorher {
+            let da = std::fs::read_to_string(p).unwrap();
+            if *genau {
+                assert_eq!(&da, text, "{}", p.display());
+            } else {
+                let lies = |t: &str| serde_json::from_str::<Value>(t).unwrap();
+                assert_eq!(lies(&da), lies(text), "{}", p.display());
+            }
+        }
+        let mehr: Vec<_> = inhalt(&o.heim).into_keys().chain(inhalt(&o.konfig).into_keys()).filter(|p| !vorher.iter().any(|v| v.0 == *p)).collect();
+        assert!(mehr.is_empty(), "{mehr:?}");
+        // a second time finds nothing to do
+        assert_eq!(entfernen(&o), Vec::<String>::new());
     }
 
     #[test]

@@ -35,10 +35,10 @@ jobs:
       - name: Beide Installer holen
         shell: bash
         run: |
-          # the newest installer of this branch, otherwise of main
+          # the newest installer of this branch, otherwise of main (GitHub does not list them by time)
           if [ -z "$LAUF" ]; then
             for zweig in "$GITHUB_REF_NAME" main; do
-              LAUF="$(gh api "repos/$GH_REPO/actions/artifacts?name=testversion-windows&per_page=100" --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$zweig\")][0].workflow_run.id // empty")"
+              LAUF="$(gh api "repos/$GH_REPO/actions/artifacts?name=testversion-windows&per_page=100" --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$zweig\")] | sort_by(.created_at) | last | .workflow_run.id // empty")"
               [ -n "$LAUF" ] && break
             done
           fi

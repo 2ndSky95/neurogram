@@ -234,7 +234,7 @@ function einrichtungFehler(t) {
 function symbolBild() {
   const uhr = new Date().toLocaleTimeString(SPRACHE, { hour: "2-digit", minute: "2-digit" });
   return el("div.symbolbild", { "aria-hidden": "true" },
-    el("div.symbolmenue", {}, el("span", { text: T("Speicher freigeben") }), el("span.an", { text: T("Beenden") })),
+    el("div.symbolmenue", {}, el("span", { text: T("Speicher freigeben") }), el("span.an", { text: T("Ganz beenden") })),
     el("div.symbolleiste", {}, el("i"), el("i"), ico("logo"), el("span", { text: uhr })));
 }
 function leseZeile() {
@@ -265,8 +265,8 @@ function loslegen() {
       : karte("plug", T("Verbinde deine KI"), T("Öffne Neurogram und schalte unter „{0}“ dein Programm ein. Vorher bekommt keine KI etwas.", T("KI-Werkzeuge"))),
     karte("book", T("Stöbere in deinem Wissen"), T("Der Reader zeigt alles, was Neurogram kennt. Die Grafik zeigt, wie es zusammenhängt."), el("div.zeile", {}, auf("reader", T("Reader öffnen")), auf("grafik", T("Grafik öffnen")))),
     el("div.naechstes.breit", {}, ico("info", "gross"), el("div", {}, el("b", { text: T("So machst du Neurogram aus") }),
-      el("span", { text: T("Schließt du das Fenster, läuft Neurogram weiter. Ganz aus: Rechtsklick auf das Symbol neben der Uhr, dann „{0}“.", T("Beenden")) }), // on every system: see show_menu_on_left_click in main.rs
-      verbunden ? el("span", { text: T("Fragst du danach deine verbundene KI etwas, startet der Helfer von selbst wieder.") }) : null), L.system === "macos" ? null : symbolBild()))];
+      el("span", { text: T("Beim Schließen des Fensters fragt Neurogram, ob es weiterlaufen soll. Ganz aus: Rechtsklick auf das Symbol neben der Uhr, dann „{0}“.", T("Ganz beenden")) }), // on every system: see show_menu_on_left_click in main.rs
+      verbunden ? el("span", { text: T("Nach dem Beenden hat deine KI kein Gedächtnis, bis du Neurogram wieder öffnest.") }) : null), L.system === "macos" ? null : symbolBild()))];
 }
 
 // --- the pages ---------------------------------------------------------------------------------------

@@ -86,7 +86,7 @@ if ($a -notmatch '"version"') { throw "Nicht geheilt: $a" }
 if (-not (Test-Path "$daten\dienst.json")) { throw 'Die echte Datei wurde gelöscht.' }
 
 '== Werkzeug aus dem Paket startet den beendeten Dienst'
-& $Ngr stop
+& $Ngr stop --update
 Warten { -not (Test-Path "$daten\dienst.json") } 'Der Dienst hört nicht auf.'
 Alte $port
 '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"recall","arguments":{"query":"Haus"}}}' | Set-Content "$t\frage.txt" -Encoding ascii
@@ -94,6 +94,14 @@ $a = Drinnen "`"$Ngr`" mcp < `"$t\frage.txt`""
 if ($a -notmatch 'Nothing found') { throw "Das Werkzeug meldet: $a" }
 if (-not (Test-Path "$daten\dienst.json")) { throw 'Der Dienst läuft nicht draußen.' }
 
-& $Ngr stop
+'== Beenden aus dem Paket gilt überall'
+Drinnen "`"$Ngr`" stop" | Out-Null
+Warten { -not (Test-Path "$daten\dienst.json") } 'Aus dem Paket lässt sich der Dienst nicht beenden.'
+if (-not (Test-Path "$daten\.beendet")) { throw 'Draußen weiß niemand, dass Neurogram beendet ist.' }
+$a = Drinnen "`"$Ngr`" mcp < `"$t\frage.txt`""
+if ($a -match '"isError":true' -or $a -notmatch 'Neurogram') { throw "Das Werkzeug meldet: $a" }
+Start-Sleep 3
+if (Test-Path "$daten\dienst.json") { throw 'Das Werkzeug hat den beendeten Dienst gestartet.' }
+
 Get-AppxPackage Neurogram.Pakettest | Remove-AppxPackage
 'Alles in Ordnung.'

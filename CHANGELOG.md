@@ -48,6 +48,17 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Changed
 
+**Quit means quit**
+- Closing the window asks: keep running, or quit completely? The answer can be kept (*General → When you close the window*). *Quit completely* is also under *General* and in the menu of the icon next to the clock.
+- After quitting nothing runs in the background any more: service, search model, learning model and helpers end, also while they are loading or learning. Before, an open AI tool started the service again with the next question. Now it stays off until Neurogram is opened again, also after a restart of the computer. The AI works on without a memory and gets no errors.
+- `ngr stop` does the same and closes the windows too.
+
+**Uninstalling puts the computer back**
+- All entries of Neurogram in the AI tools go (hooks, MCP servers, permissions, notes in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`), autostart, the downloaded models, caches and running programs. Other people's entries in the same files stay. On Windows for every account of the computer.
+- Your notes and backups are never touched. The learned knowledge stays unless you choose to delete it; notes that exist only in the knowledge file are written to *Documents/Neurogram-Notizen* first.
+- Linux: removing the package does the same for every user. Linux and Mac: *General → Advanced → Remove Neurogram* does it from the window; on a Mac use it before you drag the app to the Trash.
+- An update changes none of this. The installer now suggests installing over the old version; before, its suggestion was to uninstall first, which disconnected the AI tools.
+
 **A message to the AI no longer makes the computer loud**
 - Before, every message made a second, large model (the reranker) read up to 20 passages (graphics card: 24) with all cores. That is about fifty times the work of the search itself. It now runs only when you ask for it. Measured on a processor with 4 cores: 3.1 s of processor time per message before, 0.24 s now (96,032 sections; with 156 notes alone 3.35 s and 0.05 s). The tool `recall` finds the exact answer as often as before (48 of 50 questions). Recalling by itself finds slightly less (40 instead of 42 of 50) and shows something for 2 of 20 unrelated messages instead of none.
 - One new choice, *How hard may Neurogram work your computer?*, under *General* and in the setup: *Quiet* (default), *Brief* (also gives the memory back right after the search) and *Full* (reranker and all cores, as before). **Existing installations start with *Quiet* too**; choose *Full* to get the earlier behaviour back. Servers always work with full power. In the terminal: `ngr set power=quiet|brief|full`.
