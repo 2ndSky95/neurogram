@@ -245,7 +245,7 @@
 245	Mely programok használják az emlékezetedet. Mind ugyanazon a tudáson osztozik.
 246	Másik eszköz
 247	Bármely MCP-s eszköz
-248	Másold ezt a bejegyzést az eszköz MCP-beállításaiba. Linuxon és macOS-en ugyanezt végzi el az „ngr verbinden”.
+248	Másold ezt a bejegyzést az eszköz MCP-beállításaiba. Linuxon és macOS-en ugyanezt végzi el az „ngr connect”.
 249	Mit kapnak az eszközök
 250	Mag a munkamenet elején
 251	A legfontosabb rólad, munkamenetenként egyszer. Tartalom és hely a „Mag” alatt.
@@ -445,7 +445,7 @@
 445	Programként
 446	Docker nélkül: indítsd el az ngr fájlt Linuxon, macOS-en vagy Windowson.
 447	Hozzáférés egy eszköznek vagy személynek
-448	Az új kulcsot pontosan egyszer mutatja meg. Szerepkörök: lesen (olvasás), schreiben (írás), verwalten (kezelés).
+448	Az új kulcsot pontosan egyszer mutatja meg. Szerepkörök: read (olvasás), write (írás), manage (kezelés).
 449	A teljes útmutató
 450	Sablonnal a Dockerhez, a https-hez és a biztonsági mentéshez.
 451	Megnyitás
@@ -1247,3 +1247,4 @@
 5016	A tanulómodellnek hiányzik a „Microsoft Visual C++ Redistributable” (x64). A Microsofttól ingyenesen letölthető.
 5017	A tanulómodell nem válaszol: {0}
 5018	A tanulás megszakadt, hogy memória szabaduljon fel.
+7001	minden kezelése

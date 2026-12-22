@@ -245,7 +245,7 @@
 245	Hvilke programmer som bruker minnet ditt. Alle deler den samme kunnskapen.
 246	Et annet verktøy
 247	Ethvert verktøy med MCP
-248	Kopier denne oppføringen til verktøyets MCP-innstillinger. På Linux og macOS gjøres det samme med «ngr verbinden».
+248	Kopier denne oppføringen til verktøyets MCP-innstillinger. På Linux og macOS gjøres det samme med «ngr connect».
 249	Hva verktøyene får
 250	Kjerne ved øktens start
 251	Det viktigste om deg, én gang per økt. Innhold og plass under «Kjerne».
@@ -445,7 +445,7 @@
 445	Som program
 446	Uten Docker: start filen ngr, på Linux, macOS eller Windows.
 447	Tilgang for en enhet eller en person
-448	Viser en ny nøkkel nøyaktig én gang. Roller: lesen (lese), schreiben (skrive), verwalten (administrere).
+448	Viser en ny nøkkel nøyaktig én gang. Roller: read (lese), write (skrive), manage (administrere).
 449	Hele veiledningen
 450	Med mal for Docker, https og sikkerhetskopi.
 451	Åpne
@@ -1247,3 +1247,4 @@
 5016	Læringsmodellen mangler «Microsoft Visual C++ Redistributable» (x64). Den er gratis hos Microsoft.
 5017	Læringsmodellen svarer ikke: {0}
 5018	Læringen ble avbrutt for å frigjøre minne.
+7001	administrere alt

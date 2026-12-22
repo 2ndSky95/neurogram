@@ -23,9 +23,9 @@ jobs:
           echo '{"modelle":"'"$NEUROGRAM_DATEN"'/modelle","grafikkarte":false}' > "$NEUROGRAM_DATEN/einstellungen.json"
           schlecht=0
           echo "| Modell | Ergebnis |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
-          for m in $(target/release/ngr katalog); do
+          for m in $(target/release/ngr catalog); do
             echo "::group::$m"
-            if aus="$(target/release/ngr modell "$m" --prozessor --holen 2>&1)"; then
+            if aus="$(target/release/ngr model "$m" --cpu --download 2>&1)"; then
               echo "$aus"; echo "| $m | $(echo "$aus" | tail -2 | tr '\n' ' ') |" >> "$GITHUB_STEP_SUMMARY"
             else
               echo "$aus"; schlecht=1; echo "| $m | FEHLER: $(echo "$aus" | tail -1) |" >> "$GITHUB_STEP_SUMMARY"

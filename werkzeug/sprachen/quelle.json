@@ -243,7 +243,7 @@
 "245":"Welche Programme dein Gedächtnis nutzen. Alle teilen sich dasselbe Wissen.",
 "246":"Ein anderes Werkzeug",
 "247":"Jedes Werkzeug mit MCP",
-"248":"Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr verbinden“.",
+"248":"Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr connect“.",
 "249":"Was die Werkzeuge bekommen",
 "250":"Kern zu Sitzungsbeginn",
 "251":"Das Wichtigste über dich, einmal je Sitzung. Inhalt und Platz unter „Kern“.",
@@ -435,7 +435,7 @@
 "445":"Als Programm",
 "446":"Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows.",
 "447":"Zugang für ein Gerät oder eine Person",
-"448":"Zeigt einen neuen Schlüssel genau einmal. Rollen: lesen, schreiben, verwalten.",
+"448":"Zeigt einen neuen Schlüssel genau einmal. Rollen: read (lesen), write (schreiben), manage (verwalten).",
 "449":"Ganze Anleitung",
 "450":"Mit Vorlage für Docker, https und Sicherung.",
 "451":"Öffnen",
@@ -1189,5 +1189,6 @@
 "5015":"Das Lernmodell startet nicht: {0}",
 "5016":"Dem Lernmodell fehlt „Microsoft Visual C++ Redistributable“ (x64). Es ist kostenlos bei Microsoft zu haben.",
 "5017":"Das Lernmodell antwortet nicht: {0}",
-"5018":"Das Lernen wurde unterbrochen, um Speicher frei zu machen."
+"5018":"Das Lernen wurde unterbrochen, um Speicher frei zu machen.",
+"7001":"alles verwalten"
 }

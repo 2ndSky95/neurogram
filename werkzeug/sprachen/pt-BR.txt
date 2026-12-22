@@ -245,7 +245,7 @@
 245	Quais programas usam sua memória. Todos compartilham o mesmo conhecimento.
 246	Outra ferramenta
 247	Qualquer ferramenta com MCP
-248	Copie esta entrada para as configurações de MCP da ferramenta. No Linux e no macOS, “ngr verbinden” faz o mesmo.
+248	Copie esta entrada para as configurações de MCP da ferramenta. No Linux e no macOS, “ngr connect” faz o mesmo.
 249	O que as ferramentas recebem
 250	Núcleo no início da sessão
 251	O mais importante sobre você, uma vez por sessão. Conteúdo e espaço em “Núcleo”.
@@ -445,7 +445,7 @@
 445	Como programa
 446	Sem Docker: inicie o arquivo ngr, no Linux, macOS ou Windows.
 447	Acesso para um dispositivo ou uma pessoa
-448	Mostra uma chave nova uma única vez. Papéis: lesen (ler), schreiben (gravar), verwalten (administrar).
+448	Mostra uma chave nova uma única vez. Papéis: read (ler), write (gravar), manage (administrar).
 449	Guia completo
 450	Com modelo para Docker, https e backup.
 451	Abrir
@@ -1249,3 +1249,4 @@
 5016	Falta ao modelo de aprendizado o “Microsoft Visual C++ Redistributable” (x64). Ele é gratuito no site da Microsoft.
 5017	O modelo de aprendizado não responde: {0}
 5018	O aprendizado foi interrompido para liberar memória.
+7001	administrar tudo

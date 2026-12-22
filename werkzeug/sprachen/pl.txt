@@ -245,7 +245,7 @@
 245	Które programy korzystają z twojej pamięci. Wszystkie dzielą tę samą wiedzę.
 246	Inne narzędzie
 247	Każde narzędzie z MCP
-248	Skopiuj ten wpis do ustawień MCP narzędzia. W systemach Linux i macOS to samo robi „ngr verbinden”.
+248	Skopiuj ten wpis do ustawień MCP narzędzia. W systemach Linux i macOS to samo robi „ngr connect”.
 249	Co dostają narzędzia
 250	Rdzeń na początku sesji
 251	Najważniejsze o tobie, raz na sesję. Treść i miejsce w „Rdzeń”.
@@ -445,7 +445,7 @@
 445	Jako program
 446	Bez Dockera: uruchom plik ngr, w systemie Linux, macOS lub Windows.
 447	Dostęp dla urządzenia lub osoby
-448	Pokazuje nowy klucz dokładnie raz. Role: lesen (czytanie), schreiben (pisanie), verwalten (zarządzanie).
+448	Pokazuje nowy klucz dokładnie raz. Role: read (czytanie), write (pisanie), manage (zarządzanie).
 449	Cała instrukcja
 450	Z szablonem dla Dockera, https i kopii zapasowej.
 451	Otwórz
@@ -1247,3 +1247,4 @@
 5016	Modelowi do nauki brakuje „Microsoft Visual C++ Redistributable” (x64). Jest dostępny bezpłatnie u Microsoftu.
 5017	Model do nauki nie odpowiada: {0}
 5018	Nauka została przerwana, aby zwolnić pamięć.
+7001	zarządzać wszystkim

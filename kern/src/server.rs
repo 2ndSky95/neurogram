@@ -13,11 +13,11 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+use crate::befehle::{ROLLEN, rolle_aussen, rolle_innen};
 use crate::dienst::Dienst;
 use crate::pfade::{self, Einstellungen, Geteilt};
 
 pub const PORT: u16 = 47800;
-const ROLLEN: [&str; 3] = ["lesen", "schreiben", "verwalten"];
 
 // --- access tokens ---------------------------------------------------------------------
 
@@ -49,18 +49,18 @@ fn fingerabdruck(token: &str) -> String {
 }
 
 fn stufe(rolle: &str) -> u8 {
-    ROLLEN.iter().position(|r| *r == rolle).map(|i| i as u8 + 1).unwrap_or(0)
+    ROLLEN.iter().position(|(_, r)| *r == rolle).map(|i| i as u8 + 1).unwrap_or(0)
 }
 
 /// Creates an access and returns its token. The token is shown once and not stored.
 pub fn neu(name: &str, rolle: &str) -> Result<String> {
-    let name = name.trim();
+    let (name, rolle) = (name.trim(), rolle_innen(rolle));
     if name.is_empty() || stufe(rolle) == 0 {
-        bail!("Bitte Name und Rolle angeben. Rollen: lesen, schreiben, verwalten.");
+        bail!("Please give a name and a role. Roles: read, write, manage.");
     }
     let mut l = liste();
     if l.iter().any(|z| z.name.eq_ignore_ascii_case(name)) {
-        bail!("Den Zugang „{name}“ gibt es schon.");
+        bail!("The access “{name}” already exists.");
     }
     let mut roh = [0u8; 32];
     getrandom::fill(&mut roh).map_err(|e| anyhow!("kein Zufall vom System: {e}"))?;
@@ -139,7 +139,7 @@ pub fn lauschen(d: Arc<Dienst>, o: &Offen) -> Result<()> {
                 let mut daten: Value = serde_json::from_str(&koerper).unwrap_or(json!({}));
                 let (code, antwort) = match braucht(&pfad, &daten) {
                     None => (404, json!({"fehler": "Das geht nur am Server selbst."})),
-                    Some(n) if stufe(&z.rolle) < n => (403, json!({"fehler": format!("Dafür reicht die Rolle „{}“ nicht.", z.rolle)})),
+                    Some(n) if stufe(&z.rolle) < n => (403, json!({"fehler": format!("Dafür reicht die Rolle „{}“ nicht.", rolle_aussen(&z.rolle))})),
                     Some(_) => {
                         // nothing a caller sends decides who wrote it, and no caller steers the server's own values
                         if let Some(m) = daten.as_object_mut() {
@@ -184,9 +184,9 @@ pub fn starten(o: Offen) -> Result<()> {
         pfade::melden("Neuer Server: Einstellungen angelegt (einstellungen.json im Datenordner).");
     }
     if liste().is_empty() {
-        let t = neu("verwaltung", "verwalten")?;
+        let t = neu("admin", "manage")?;
         // shown once, on the console only (not in the log file)
-        println!("\nErster Zugang „verwaltung“ (Rolle verwalten). Der Schlüssel wird nur jetzt gezeigt:\n\n    {t}\n\nWeitere Zugänge: ngr zugang neu <name> lesen|schreiben|verwalten\n");
+        println!("\nFirst access “admin” (role manage). The key is shown only now:\n\n    {t}\n\nMore of them: ngr access add <name> read|write|manage\n");
     }
     let e = Einstellungen::laden();
     if !e.suchmodell.is_empty() && e.suchmodell != pfade::FERN {

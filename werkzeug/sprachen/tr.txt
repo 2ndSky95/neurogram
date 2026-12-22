@@ -245,7 +245,7 @@
 245	Belleğini hangi programlar kullanıyor. Hepsi aynı bilgiyi paylaşır.
 246	Başka bir araç
 247	MCP destekli her araç
-248	Bu kaydı aracın MCP ayarlarına kopyala. Linux ve macOS’ta aynı işi “ngr verbinden” yapar.
+248	Bu kaydı aracın MCP ayarlarına kopyala. Linux ve macOS’ta aynı işi “ngr connect” yapar.
 249	Araçlar ne alır
 250	Oturum başında çekirdek
 251	Seninle ilgili en önemli şeyler, oturum başına bir kez. İçerik ve yer “Çekirdek” bölümünde.
@@ -445,7 +445,7 @@
 445	Program olarak
 446	Docker olmadan: ngr dosyasını Linux, macOS veya Windows’ta başlat.
 447	Bir cihaz veya kişi için erişim
-448	Yeni anahtarı tam olarak bir kez gösterir. Roller: lesen (okuma), schreiben (yazma), verwalten (yönetme).
+448	Yeni anahtarı tam olarak bir kez gösterir. Roller: read (okuma), write (yazma), manage (yönetme).
 449	Kılavuzun tamamı
 450	Docker, https ve yedekleme için şablonla birlikte.
 451	Aç
@@ -1247,3 +1247,4 @@
 5016	Öğrenme modeli için “Microsoft Visual C++ Redistributable” (x64) eksik. Microsoft’tan ücretsiz indirilebilir.
 5017	Öğrenme modeli yanıt vermiyor: {0}
 5018	Bellek boşaltmak için öğrenme yarıda kesildi.
+7001	her şeyi yönetme

@@ -245,7 +245,7 @@
 245	Mitkä ohjelmat käyttävät muistiasi. Kaikki jakavat saman tiedon.
 246	Jokin muu työkalu
 247	Mikä tahansa MCP-työkalu
-248	Kopioi tämä merkintä työkalun MCP-asetuksiin. Linuxissa ja macOS:ssä saman tekee ”ngr verbinden”.
+248	Kopioi tämä merkintä työkalun MCP-asetuksiin. Linuxissa ja macOS:ssä saman tekee ”ngr connect”.
 249	Mitä työkalut saavat
 250	Ydin istunnon alussa
 251	Tärkein sinusta, kerran istuntoa kohti. Sisältö ja tila kohdassa ”Ydin”.
@@ -445,7 +445,7 @@
 445	Ohjelmana
 446	Ilman Dockeria: käynnistä tiedosto ngr Linuxissa, macOS:ssä tai Windowsissa.
 447	Pääsy laitteelle tai henkilölle
-448	Näyttää uuden avaimen täsmälleen kerran. Roolit: lesen (lukeminen), schreiben (kirjoittaminen), verwalten (hallinta).
+448	Näyttää uuden avaimen täsmälleen kerran. Roolit: read (lukeminen), write (kirjoittaminen), manage (hallinta).
 449	Koko ohje
 450	Sisältää mallipohjan Dockerille, https:lle ja varmuuskopioinnille.
 451	Avaa
@@ -1247,3 +1247,4 @@
 5016	Oppimismallilta puuttuu ”Microsoft Visual C++ Redistributable” (x64). Sen saa ilmaiseksi Microsoftilta.
 5017	Oppimismalli ei vastaa: {0}
 5018	Oppiminen keskeytettiin muistin vapauttamiseksi.
+7001	hallita kaikkea

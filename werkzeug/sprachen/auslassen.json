@@ -61,5 +61,7 @@
  "The text from old_text occurs {0} times in “{1}”. Please include more of the surrounding text so that the passage is unique.",
  "unknown tool {0}",
  "Werkzeugnamen: {0}",
- "unknown design: {0}"
+ "unknown design: {0}",
+ "Please give a name and a role. Roles: read, write, manage.",
+ "The access “{0}” already exists."
 ]
