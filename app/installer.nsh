@@ -1,25 +1,28 @@
 ; Before copying: a running service, or a tool an assistant has open, keeps ngr.exe and DirectML.dll
-; busy. Windows would then leave the old files in place without a word. So the service is stopped,
-; and a file still in use is moved aside: the running program keeps it, the new one takes its name.
+; busy. Windows would then leave the old files in place without a word. So a file still in use is
+; moved aside: the running program keeps it, the new one takes its name. Only then is the service
+; stopped, because an open tool brings it back at once, and that has to be the new one.
 !macro NG_PLATZ DATEI
   Delete "$INSTDIR\alt-1-${DATEI}"
   Delete "$INSTDIR\alt-2-${DATEI}"
   Delete "$INSTDIR\${DATEI}"
   ${If} ${FileExists} "$INSTDIR\${DATEI}"
-    Rename "$INSTDIR\${DATEI}" "$INSTDIR\alt-1-${DATEI}"
-  ${EndIf}
-  ${If} ${FileExists} "$INSTDIR\${DATEI}"
-    Rename "$INSTDIR\${DATEI}" "$INSTDIR\alt-2-${DATEI}"
+    StrCpy $0 "$INSTDIR\alt-1-${DATEI}"
+    ${If} ${FileExists} $0
+      StrCpy $0 "$INSTDIR\alt-2-${DATEI}"
+    ${EndIf}
+    Rename "$INSTDIR\${DATEI}" $0
+  ${Else}
+    StrCpy $0 ""
   ${EndIf}
   ClearErrors
 !macroend
 !macro NSIS_HOOK_PREINSTALL
-  ${If} ${FileExists} "$INSTDIR\ngr.exe"
-    nsExec::Exec '"$INSTDIR\ngr.exe" beenden'
+  !insertmacro NG_PLATZ "DirectML.dll"
+  !insertmacro NG_PLATZ "ngr.exe"
+  ${If} $0 != ""
+    nsExec::Exec '"$0" beenden'
     Pop $0
-    Sleep 1500
-    !insertmacro NG_PLATZ "ngr.exe"
-    !insertmacro NG_PLATZ "DirectML.dll"
   ${EndIf}
 !macroend
 
