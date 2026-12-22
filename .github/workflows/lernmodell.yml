@@ -1,0 +1,34 @@
+# Runs the learning model for real: fetches the program and the models from the addresses in
+# kern/src/lernmodell.rs, checks their checksums and lets them learn from a sample conversation.
+# Only when something about it changed, because the downloads are large.
+name: Lernmodell
+on:
+  pull_request:
+    paths: ['kern/src/lernmodell.rs', 'werkzeug/lernmodell/**', '.github/workflows/lernmodell.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: ${{ matrix.modell }} auf ${{ matrix.lauf }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lauf: windows-latest, modell: qwen3.5-2b }
+          - { lauf: macos-latest, modell: qwen3.5-2b }
+          - { lauf: ubuntu-24.04-arm, modell: qwen3.5-2b }
+          - { lauf: ubuntu-24.04, modell: qwen3.5-4b }
+          - { lauf: ubuntu-24.04, modell: qwen3.5-9b }
+    runs-on: ${{ matrix.lauf }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked -p neurogram-kern --no-default-features --features rechnen
+      - name: Lernen
+        shell: bash
+        run: bash werkzeug/lernmodell/pruefen.sh target/release/ngr ${{ matrix.modell }}

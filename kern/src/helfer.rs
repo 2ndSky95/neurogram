@@ -7,7 +7,7 @@
 //! No fixed night time: a step runs only when Claude has not asked anything for the chosen
 //! quiet time and no import runs. What is left when the PC is switched off is done next time.
 //! The writer is Claude (claude -p, small model) or a local model behind an OpenAI-style API
-//! (Ollama, LM Studio). Every change is logged in `gelernt` and can be taken back.
+//! (Ollama, LM Studio) or the one Neurogram runs itself (`lernmodell`). Every change is logged in `gelernt` and can be taken back.
 use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
@@ -19,7 +19,11 @@ use serde_json::{Value, json};
 use crate::db::EIGEN;
 use crate::dienst::Dienst;
 use crate::einlesen::{self, VERLAUF_PRAEFIX};
+use crate::lernmodell;
 use crate::pfade::{self, Einstellungen, Feinlernen};
+
+/// Between the instruction and the text it is about.
+const TRENNER: &str = "\n\n---\n";
 
 const KARTEN_BEREICH: &str = "Übersicht";
 
@@ -181,6 +185,12 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<String> {
             let v: Value = serde_json::from_str(&r.body_mut().read_to_string()?)?;
             Ok(v["choices"][0]["message"]["content"].as_str().unwrap_or("").trim().to_string())
         }
+        lernmodell::EIGEN => {
+            let (anweisung, text) = frage.split_once(TRENNER).unwrap_or(("", frage));
+            // the facts come as a list; an overview card is plain text
+            let form = anweisung.contains("JSON array").then(|| lernmodell::fakten_form(e.schreiber.fakten.clamp(1, 15)));
+            Ok(lernmodell::schreiben(e, anweisung, text, form.as_ref())?.text)
+        }
         _ => bail!("Helfer aus"),
     }
 }
@@ -229,7 +239,7 @@ fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
         return Ok(true);
     }
     status(d, &format!("Lernt aus „{titel}“"));
-    let antwort = schreiben(e, &e.lernen, &format!("{}\n\n---\n{}", lernen_prompt(f), ende(&inhalt, f.lesen_zeichen.clamp(4_000, 400_000) as usize)))?;
+    let antwort = schreiben(e, &e.lernen, &format!("{}{TRENNER}{}", lernen_prompt(f), ende(&inhalt, f.lesen_zeichen.clamp(4_000, 400_000) as usize)))?;
     let start = antwort.find('[').unwrap_or(0);
     let ende_i = antwort.rfind(']').map(|i| i + 1).unwrap_or(antwort.len());
     let fakten: Vec<Value> = serde_json::from_str(&antwort[start..ende_i]).unwrap_or_default();
@@ -247,6 +257,12 @@ fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
         Ok(())
     })?;
     Ok(true)
+}
+
+/// What the learning model makes of a conversation, without keeping anything (`ngr lernmodell`).
+pub fn probe(e: &Einstellungen, gespraech: &str) -> Result<String> {
+    let f = &e.schreiber;
+    schreiben(e, lernmodell::EIGEN, &format!("{}{TRENNER}{}", lernen_prompt(f), ende(gespraech, f.lesen_zeichen as usize)))
 }
 
 /// The fact with the date it was learned, when the user wants that.
@@ -312,7 +328,7 @@ fn verdichten(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
         }
         text.push_str(&zeile);
     }
-    let karte = schreiben(e, &e.verdichten, &format!("{}\n\n---\n{text}", karte_prompt(&e.schreiber)))?;
+    let karte = schreiben(e, &e.verdichten, &format!("{}{TRENNER}{text}", karte_prompt(&e.schreiber)))?;
     if karte.trim().is_empty() {
         bail!("leere Karte");
     }
@@ -345,6 +361,16 @@ pub fn wartezeit_min(fehler: u32) -> u64 {
     }
 }
 
+/// Stops the learning model at the end of a step unless there is probably more to do.
+struct Halten(bool);
+impl Drop for Halten {
+    fn drop(&mut self) {
+        if !self.0 {
+            lernmodell::beenden();
+        }
+    }
+}
+
 /// One step of work if the moment is right (or `jetzt`: on request from the window).
 pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     static LAEUFT: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -360,6 +386,26 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     if d.e.lernen == "aus" && d.e.verdichten == "aus" {
         status(d, "");
         return;
+    }
+    let eigen = d.e.lernen == lernmodell::EIGEN || d.e.verdichten == lernmodell::EIGEN;
+    // whatever ends this step early also ends the model: it holds memory only while it works
+    let mut halten = Halten(false);
+    if eigen {
+        if !lernmodell::da(&d.e.modelle(), &d.e.lern_modell) {
+            status(d, "Das Lernmodell ist noch nicht geladen.");
+            return;
+        }
+        if sofort {
+            lernmodell::wecken();
+        }
+        if let Some(grund) = d.im_weg() {
+            status(d, &format!("Wartet: {grund}"));
+            return;
+        }
+        if lernmodell::ruht() {
+            status(d, "Wartet: von Hand freigegeben");
+            return;
+        }
     }
     if !sofort {
         let p = PAUSE.lock().unwrap();
@@ -397,8 +443,11 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     match erg {
         Ok(arbeit) => {
             *p = Pause { bis: None, fehler: 0, text: String::new() };
+            halten.0 = arbeit;
             status(d, if arbeit { "Arbeitet" } else { "Alles aktuell" });
         }
+        // stopped on purpose, nothing is lost: the same conversation comes again
+        Err(f) if f.to_string() == lernmodell::UNTERBROCHEN => status(d, lernmodell::UNTERBROCHEN),
         Err(f) => {
             let text = f.to_string();
             // the log gets the error once, not once a minute

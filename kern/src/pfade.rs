@@ -414,7 +414,8 @@ pub struct Einstellungen {
     /// Often-used documents rank a little higher.
     #[serde(default = "ja")]
     pub rang_nutzung: bool,
-    /// Who writes learned facts and overview cards: "aus", "claude" or "lokal".
+    /// Who writes learned facts and overview cards: "aus", "claude", "eigen" (a model
+    /// Neurogram runs itself, `lern_modell`) or "lokal" (an address).
     #[serde(default = "aus")]
     pub lernen: String,
     #[serde(default = "aus")]
@@ -422,6 +423,9 @@ pub struct Einstellungen {
     /// Claude model for the helper (claude -p --model ...).
     #[serde(default = "haiku")]
     pub helfer_claude: String,
+    /// The model for "eigen", a name from `lernmodell::KATALOG`.
+    #[serde(default = "lern_modell_standard")]
+    pub lern_modell: String,
     /// Local writer: OpenAI-compatible address (Ollama, LM Studio) and model name.
     #[serde(default = "lokal_adresse_standard")]
     pub lokal_adresse: String,
@@ -474,6 +478,9 @@ fn dunkel() -> String {
 }
 fn haiku() -> String {
     "haiku".into()
+}
+fn lern_modell_standard() -> String {
+    "qwen3.5-4b".into()
 }
 fn lokal_adresse_standard() -> String {
     "http://127.0.0.1:11434/v1".into()

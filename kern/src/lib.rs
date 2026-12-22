@@ -4,6 +4,7 @@ pub mod client;
 pub mod db;
 pub mod grafikspeicher;
 pub mod katalog;
+pub mod lernmodell;
 pub mod pfade;
 pub mod regeln;
 pub mod sichern;

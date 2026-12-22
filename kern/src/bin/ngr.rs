@@ -10,6 +10,7 @@ const HILFE: &str = "ngr dienst | einblenden | kern | werkzeuge | einlesen [--ne
 ngr einstellen notizen=<ordner|aus> modelle=<ordner> verlaeufe=ja|nein grafikkarte=ja|nein
 ngr uebernehmen <alte datenbank>   (Vektoren übernehmen)
 ngr modell <name> [--prozessor] [--holen]   (ein Modell laden und prüfen; --holen lädt es vorher aus dem Katalog)
+ngr lernmodell <name> [--holen] [datei]   (Lernmodell laden und mit einem Gespräch ausprobieren)
 ngr server [--port 47800] [--adresse 0.0.0.0] [--name Zuhause]   (ein Gedächtnis fürs Netzwerk: für die eigenen Geräte oder ein Team)
 ngr zugang neu <name> lesen|schreiben|verwalten | liste | weg <name>   (Zugänge zum Server)
 ngr claude ein|aus                 (Hook und Werkzeuge in Claude Code)
@@ -52,6 +53,27 @@ fn main() -> Result<()> {
             // names of all models that can be fetched, one per line
             for n in kern::katalog::namen() {
                 println!("{n}");
+            }
+            Ok(())
+        }
+        "lernmodell" => {
+            let mut e = Einstellungen::laden();
+            let Some(name) = a.get(1) else {
+                for m in kern::lernmodell::KATALOG {
+                    println!("{:<12} {} MB{}", m.name, m.laden_mb, if kern::lernmodell::da(&e.modelle(), m.name) { "  geladen" } else { "" });
+                }
+                return Ok(());
+            };
+            if a.iter().any(|x| x == "--holen") {
+                kern::lernmodell::holen(&e.modelle(), name, &|_, _| {})?;
+            }
+            if let Some(datei) = a[2..].iter().find(|x| !x.starts_with("--")) {
+                e.lern_modell = name.clone();
+                let t = Instant::now();
+                let r = kern::helfer::probe(&e, &std::fs::read_to_string(datei)?);
+                println!("{}\n({:?}, {} MB Grafikspeicher)", r.as_deref().unwrap_or(""), t.elapsed(), kern::lernmodell::grafik_mb());
+                kern::lernmodell::beenden();
+                r?;
             }
             Ok(())
         }

@@ -108,6 +108,13 @@ fn geraet_verloren(f: &anyhow::Error) -> bool {
     ["887A", "DmlExecutionProvider", "DXGI_ERROR", "device removed", "device hung"].iter().any(|m| t.contains(m))
 }
 
+/// The graphics card's memory, with what the learning model holds in its own process.
+fn speicher() -> Option<crate::grafikspeicher::Stand> {
+    let mut s = crate::grafikspeicher::lesen()?;
+    s.eigen_mb = (s.eigen_mb + crate::lernmodell::grafik_mb()).min(s.gesamt_mb);
+    Some(s)
+}
+
 /// Adds one request to today's usage. Never fails the request it counts.
 fn zaehlen(con: &Connection, art: &str, treffer: usize, zeichen: usize, ganz: usize) {
     let _ = con.execute(
@@ -273,6 +280,11 @@ impl Dienst {
         Ok(t)
     }
 
+    /// A game or a program the user named that needs the memory right now.
+    pub fn im_weg(&self) -> Option<String> {
+        self.umfeld.lock().unwrap().im_weg.clone()
+    }
+
     pub fn importiert_gerade(&self) -> bool {
         self.fortschritt.lock().unwrap().laeuft
     }
@@ -299,7 +311,8 @@ impl Dienst {
             "geladen": einb.is_some(),
             "ruht": self.ruht.lock().unwrap().as_ref().map(|r| r.text()),
             "umfeld": *self.umfeld.lock().unwrap(),
-            "speicher": crate::grafikspeicher::lesen(),
+            "speicher": speicher(),
+            "lernmodell": crate::lernmodell::laeuft(),
             "helfer_laeuft": self.helfer_laeuft.load(Ordering::Relaxed),
             "nachsortierer": self.sort.lock().unwrap().as_ref().map(|s| s.geraet),
             "datenbank": self.db,
@@ -348,7 +361,7 @@ impl Dienst {
             "/umfeld" => Ok(json!({
                 "umfeld": *self.umfeld.lock().unwrap(),
                 "geladen": self.geladen(),
-                "speicher": crate::grafikspeicher::lesen(),
+                "speicher": speicher(),
             })),
             "/suche" => {
                 let t = Instant::now();
@@ -777,7 +790,10 @@ impl Dienst {
                 pfade::melden(&format!("Sicherung geschrieben: {}", datei.display()));
                 Ok(crate::sichern::stand(Some(&ordner)))
             }
-            "/freigeben" => Ok(json!({"frei": self.entladen(Ruht::Hand)})),
+            "/freigeben" => {
+                let lernt = crate::lernmodell::freigeben();
+                Ok(json!({"frei": self.entladen(Ruht::Hand) || lernt}))
+            }
             "/beenden" => {
                 self.beenden.store(true, Ordering::SeqCst);
                 Ok(json!({"ok": true}))
@@ -892,6 +908,10 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
             let werkzeug = !u.werkzeuge.is_empty();
             let still = w.benutzt.lock().unwrap().elapsed();
             let geladen = w.geladen();
+            // learning can wait, whatever is in the way cannot
+            if u.im_weg.is_some() && crate::lernmodell::beenden() {
+                pfade::melden("Lernmodell beendet, um Platz zu machen");
+            }
             if geladen {
                 if w.importiert_gerade() {
                     // reading in needs the model: leave it
@@ -1004,6 +1024,7 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
                 let _ = anf.respond(tiny_http::Response::from_string(antwort.to_string()).with_header(h).with_status_code(code));
                 if d.beenden.load(Ordering::SeqCst) {
                     s.unblock();
+                    crate::lernmodell::beenden();
                     let _ = std::fs::remove_file(adresse_datei());
                     std::process::exit(0);
                 }
