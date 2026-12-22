@@ -1,0 +1,63 @@
+name: Windows-Test
+
+# The built Windows program tried like by a person, with pictures (werkzeug/windows-test/test.mjs):
+# update from the last version, every page, designs, icon next to the clock, problems, a game,
+# the first start, removing. Takes the installer that "Bau" made; builds nothing itself.
+on:
+  workflow_dispatch:
+    inputs:
+      lauf:
+        description: Number of the run of "Bau" whose installer is tried (empty = the newest on this branch)
+        default: ""
+  push:
+    branches: ["claude/**"]
+    paths: ["werkzeug/windows-test/**", ".github/workflows/windows-test.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: windows-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Windows wie von Hand
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      LAUF: ${{ inputs.lauf }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Beide Installer holen
+        shell: bash
+        run: |
+          # the newest installer of this branch, otherwise of main
+          if [ -z "$LAUF" ]; then
+            LAUF="$(gh api "repos/$GH_REPO/actions/artifacts?name=testversion-windows&per_page=100" --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$GITHUB_REF_NAME\" or .workflow_run.head_branch == \"main\")][0].workflow_run.id")"
+          fi
+          echo "Installer aus Lauf $LAUF" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run download "$LAUF" --name testversion-windows --dir neu
+          gh release download --pattern 'Neurogram-Installer-*.exe' --dir alt
+          ls -l neu alt
+      # Claude Code itself, not signed in: that is a state Neurogram has to explain
+      - name: Hilfsmittel
+        shell: bash
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          npm install --no-save --no-package-lock --prefix werkzeug/windows-test playwright@1
+      - name: Test
+        shell: bash
+        run: node werkzeug/windows-test/test.mjs alt/*.exe neu/*.exe bilder
+      - name: Bericht
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: cat bilder/bericht.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-test
+          path: bilder
