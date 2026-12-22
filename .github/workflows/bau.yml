@@ -115,18 +115,15 @@ jobs:
           curl -sS --retry 10 --retry-connrefused -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel
 
   # Older systems: the ready-made file does not run there, the script puts the server into Docker.
+  # Without a file of its own the script fetches the latest version from GitHub, as it does for everyone.
   server-alt:
     name: Server einrichten auf älterem Linux
-    needs: linux
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: ngr-linux-x86_64
       - name: Einrichten, aktualisieren, entfernen
         run: |
-          bash werkzeug/server-installieren-test.sh ngr-linux-x86_64.tar.gz
+          bash werkzeug/server-installieren-test.sh
           docker ps --format '{{.Names}}' | grep -qx neurogram-server
 
   # The server for Windows computes on the processor: no DirectML. A fresh Windows Server lacks the

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Installs the server with server/installieren.sh on this machine, uses it, updates and removes it.
 # Changes the machine: only for throwaway machines.
-# Usage: server-installieren-test.sh <ngr-….tar.gz>
+# Usage: server-installieren-test.sh [ngr-….tar.gz]      (without a file: the latest version from GitHub)
 set -euo pipefail
-export NEUROGRAM_PAKET="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+NEUROGRAM_PAKET="${1:+$(cd "$(dirname "$1")" && pwd)/$(basename "$1")}"
 SKRIPT="$(cd "$(dirname "$0")/.." && pwd)/server/installieren.sh"
 AUS="$(mktemp)"
 URL=http://127.0.0.1:47800
