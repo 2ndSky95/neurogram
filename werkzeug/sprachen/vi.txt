@@ -1,4 +1,3 @@
-# Tiếng Việt
 1	hôm nay
 2	hôm qua
 3	12 tháng gần đây
@@ -284,15 +283,7 @@
 283	Thư mục ghi chú không còn được đồng bộ. Nó vẫn nằm đó không đổi.
 284	Việc chuyển không tốn gì và có thể hoàn tác. Trước tiên sẽ giải thích điều gì diễn ra.
 285	Dịch vụ không phản hồi:
-286	đã chọn {0} · {1} ở đầu mỗi phiên
 287	chưa chọn gì
-288	Thay CLAUDE.md
-289	Bạn không có CLAUDE.md. Sẽ không tạo gì cả.
-290	Đã là chỉ dẫn ngắn của Neurogram rồi.
-291	Đã có sẵn CLAUDE.md.old. Hãy dời nó đi trước thì bước này mới chạy được.
-292	Chỉ dẫn trước đây của bạn được đổi tên thành CLAUDE.md.old. Thay vào đó là một chỉ dẫn ngắn bằng tiếng Anh, chỉ nói cho Claude cách dùng Neurogram.
-293	Claude vẫn cần luôn biết điều gì?
-294	Đây là nội dung CLAUDE.md của bạn trước giờ. Các dòng được đánh dấu sẽ vào lõi và tiếp tục có hiệu lực ở mỗi phiên. Các quy tắc về thư mục ghi chú thì không cần nữa.
 295	Chuyển ngay
 296	Hủy
 297	Trước giờ các tệp Markdown của bạn là bản gốc, còn tệp tri thức chỉ là chỉ mục tìm kiếm của chúng. Sau khi chuyển thì ngược lại.
@@ -469,18 +460,8 @@
 468	Đã tiếp nhận “{0}”
 469	Một thư mục có tokenizer.json và một mạng ONNX, kể cả đúng như khi lấy từ Hugging Face.
 470	Thư mục mô hình
-471	Hiện thêm các giá trị để tinh chỉnh trên mọi trang. Giá trị mặc định phù hợp với hầu hết mọi người.
 472	Không tìm thấy Claude Code trên máy này. Các cài đặt sẽ có hiệu lực ngay khi nó được cài.
 473	Kết nối với Claude Code
-474	Ghi Neurogram vào cài đặt người dùng của Claude Code. Tắt đi sẽ gỡ mục này.
-475	Trước khi AI đọc tin nhắn của bạn, Neurogram tìm các đoạn trích phù hợp và gửi kèm.
-476	Chỉ kết quả chắc chắn đến dưới dạng văn bản, kết quả yếu hơn là dòng tiêu đề. Trong một phiên không có gì đến hai lần. AI sẽ lấy thêm khi cần.
-477	Những sự thật cố định quan trọng nhất về bạn (trang “Lõi”). AI nhận một lần khi phiên bắt đầu.
-478	Công cụ cho AI
-479	AI có thể tự tra cứu
-480	, lấy thêm văn bản
-481	 và ghi nhớ điều gì đó
-482	luôn kèm theo
 483	Tắt
 484	AI đã yên {0} phút
 485	Claude Haiku đọc cuộc trò chuyện
@@ -573,35 +554,12 @@
 572	Ngôn ngữ
 573	Theo hệ thống ({0})
 574	Chào mừng
-575	Bộ nhớ cho các công cụ AI của bạn
-576	Neurogram ghi nhớ tri thức của bạn và đưa cho AI các đoạn trích phù hợp với mỗi câu hỏi.
 577	Tri thức của bạn
 578	Ghi chú, trò chuyện cũ
-579	sắp xếp, liên kết, tìm thấy
-580	Claude Code, Codex, Gemini …
-581	chỉ nhận những gì phù hợp
-582	Cục bộ
-583	Mọi thứ ở lại trên máy này
-584	Đọc tri thức như trong Obsidian
-585	Xem nó lớn lên
-586	Tri thức
-587	Tri thức đến từ đâu?
-588	Neurogram chỉ đọc. Tệp của bạn không bị thay đổi.
-589	Không chọn gì? Khi đó Neurogram bắt đầu trống và đầy dần nhờ AI của bạn.
 590	Mô hình tìm kiếm
-591	Tìm bằng gì?
-592	Mô hình tìm kiếm chuyển mỗi đoạn thành con số một lần. Sau này đổi lúc nào cũng được, kể cả sang mô hình riêng.
-593	AI nhận được gì?
-594	Nhiều ký ức hơn thì nắm tổng thể tốt hơn nhưng tốn token.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build và các công cụ khác bạn kết nối sau trong “Công cụ AI”. Tất cả dùng chung một bộ nhớ.
 596	Học
-597	Có để Neurogram tự học thêm không?
-598	Việc này cần một thư ký hiểu được văn bản. Không có thư ký thì mọi thứ giữ nguyên như lúc được nạp.
 599	Tổng quát
 600	Điều sẽ diễn ra bây giờ
-601	“Thiết lập” sẽ bắt đầu. Sau đó bạn có thể đóng cửa sổ; việc sẽ chạy tiếp ở nền.
-602	Đang thiết lập
-603	Bạn có thể đóng cửa sổ. Neurogram tiếp tục làm việc ở khu vực thông báo góc dưới bên phải.
 604	Mô hình tìm kiếm {0}: {1}
 605	kiểm tra
 606	tải về
@@ -620,14 +578,9 @@
 619	Để Neurogram tìm theo nghĩa chứ không chỉ theo từ.
 620	Kết nối Claude Code
 621	Từ giờ Claude sẽ nhận các ký ức phù hợp.
-622	Khởi động dịch vụ nền
-623	Nạp mô hình tìm kiếm và giữ nó sẵn sàng.
-624	Nạp và hiểu tri thức
-625	Ghi chú và trò chuyện được chia thành các đoạn và tính toán một lần. Lần đầu mất lâu nhất.
 626	Phiên bản
 627	Bắt đầu thôi
 628	Tiếp
-629	Tiếp tục ở nền
 630	không có mô hình
 631	Đang chờ dịch vụ nền …
 632	Đang chạy …
@@ -638,7 +591,6 @@
 637	Tổng quan
 638	Nguồn
 639	Tìm kiếm
-640	Chương trình
 641	Nền động
 642	Chung
 643	Chuyển mỗi đoạn thành con số một lần để tìm kiếm hiểu được nghĩa. Chỉ tải những gì bạn chọn; khi đổi sẽ tính lại một lần.
@@ -869,7 +821,6 @@
 871	Thiếu khóa truy cập cho máy chủ. Hãy nhập lại trong cài đặt.
 872	Không kết nối được máy chủ ({0}).
 873	Máy chủ trả lời bằng lỗi {0}. Địa chỉ có đúng không?
-874	Đã có sẵn CLAUDE.md.old. Hãy xem nó trước rồi dời đi: {0}
 875	đã nạp
 876	Công cụ AI
 877	Bộ xử lý
@@ -901,8 +852,6 @@
 903	Giải phóng ngay
 904	Bộ nhớ đã trống. Câu hỏi tiếp theo sẽ nạp lại mô hình.
 905	Bộ nhớ
-906	Mở rộng thanh bên
-907	Thu gọn thanh bên
 908	Giao diện
 909	Tối, sáng hoặc theo hệ thống. Áp dụng cho mọi cửa sổ.
 910	Tối
@@ -1055,6 +1004,203 @@
 1058	Mở rộng thanh bên: hiện tên các trang
 1059	Thu gọn thanh bên: chỉ hiện biểu tượng
 1060	Nâng cao
+2001	Bản sao lưu của tôi chạy khi nào?
+2002	Máy tính
+2003	Sao lưu: mỗi ngày lúc 3 giờ sáng vào ổ cứng ngoài.
+2004	Tôi không biết. Bạn đã đặt lúc nào?
+2005	Mỗi ngày lúc 3 giờ sáng, vào ổ cứng ngoài của bạn.
+2006	Tặng gì cho Mia vào ngày sinh nhật?
+2007	Ý tưởng quà tặng
+2008	Mia muốn có một chiếc kính thiên văn.
+2009	Mia thích gì?
+2010	Một chiếc kính thiên văn. Điều đó có trong ý tưởng quà tặng của bạn.
+2011	Chúng ta muốn màu nào cho trang web?
+2012	Trang web
+2013	Đã quyết: xanh đậm, không phải xanh lá.
+2014	Tôi không thể biết được. Đó là màu nào?
+2015	Xanh đậm. Các bạn không muốn xanh lá.
+2016	Không có Neurogram
+2017	Có Neurogram
+2018	Tìm thấy trong ghi chú “{0}” của bạn
+2019	Hợp với máy của bạn
+2020	Hiểu ý bạn: hỏi “xe hơi” thì cũng tìm thấy “ô tô”.
+2021	Nhỏ và tiết kiệm
+2022	Cũng hiểu ý bạn nhưng hay nhầm hơn. Cần ít bộ nhớ.
+2023	Chỉ từ giống hệt
+2024	Chỉ tìm những đoạn có đúng từ của bạn. Gần như không cần gì.
+2025	Lựa chọn riêng của bạn
+2026	Đã chọn trong danh sách bên dưới.
+2027	tải {0} một lần
+2028	chiếm {0} bộ nhớ
+2029	Không cần tải gì
+2030	Xem tất cả mô hình (cho người rành)
+2031	Neurogram tự thêm vào đó. Tắt đi thì mục này được gỡ bỏ.
+2032	AI nên nhận bao nhiêu kiến thức cho mỗi tin nhắn?
+2033	Token là đơn vị mà các dịch vụ AI dùng để tính mức sử dụng. Nhiều kiến thức hơn nghĩa là dùng nhiều hơn.
+2034	Nếu bạn nói với AI “từ giờ hãy trả lời ngắn gọn”, Neurogram ghi nhớ câu đó và nhắc AI vào lần sau.
+2035	Bạn dùng Codex, Gemini CLI, Cursor hay chương trình khác? Hãy kết nối sau khi thiết lập, trong mục “{0}”.
+2036	Bộ nhớ card đồ họa
+2037	Bộ nhớ RAM
+2038	gần như không
+2039	khoảng {0} trên {1}
+2040	khoảng {0}
+2041	Chỉ khi mô hình tìm kiếm đang được nạp.
+2042	Bạn chưa chọn mô hình tìm kiếm.
+2043	Tải về một lần
+2044	không có gì
+2045	Sau đó tìm kiếm chạy được cả khi không có internet.
+2046	Mọi thứ cần thiết đã có sẵn.
+2047	Khi đọc lần đầu
+2048	nhiều việc
+2049	Máy của bạn có thể ồn và chậm hơn trong lúc đó. Sau đó Neurogram chỉ xem những gì mới.
+2050	Giữ mô hình tìm kiếm sẵn sàng
+2051	Khi cần: mô hình chỉ được nạp khi chương trình AI của bạn đang mở hoặc hỏi gì đó, và được gỡ khỏi bộ nhớ sau 15 phút yên lặng. Khi đó câu trả lời đầu tiên lâu hơn vài giây.
+2052	Khi cần
+2053	Nếu một trò chơi chạy toàn màn hình và AI không hỏi gì, Neurogram giải phóng bộ nhớ sau vài phút.
+2054	Khi tắt, Neurogram chỉ khởi động lúc bạn mở nó hoặc hỏi AI đã kết nối. Câu trả lời đầu tiên của AI khi đó có thể chưa có ký ức.
+2055	Khởi động trợ lý chạy nền
+2056	Nó tìm kiếm cho AI của bạn, kể cả khi cửa sổ này đã đóng.
+2057	Đọc kiến thức của bạn
+2058	Lần đầu lâu nhất. Bạn không cần phải chờ.
+2059	đã đọc {0} %
+2060	Kiến thức của bạn vẫn đang được đọc ({0}). Đến lúc đó AI chưa tìm thấy tất cả.
+2061	Hãy nhớ: tôi uống cà phê không đường.
+2062	Bạn đã biết gì về các dự án của tôi?
+2063	Hỏi AI của bạn
+2064	Khởi động lại Claude Code và viết chẳng hạn:
+2065	Kết nối AI của bạn
+2066	Mở Neurogram và bật chương trình của bạn trong mục “{0}”. Trước đó không AI nào nhận được gì.
+2067	Khám phá kiến thức của bạn
+2068	Trình đọc hiển thị mọi thứ Neurogram biết. Biểu đồ cho thấy chúng liên kết thế nào.
+2069	Cách tắt Neurogram
+2071	Khi bạn đóng cửa sổ, Neurogram vẫn chạy. Tắt hẳn: nhấp chuột phải vào biểu tượng cạnh đồng hồ, rồi chọn “{0}”.
+2072	Nếu sau đó bạn hỏi AI đã kết nối, trợ lý sẽ tự chạy lại.
+2073	AI của bạn hay quên. Neurogram nhắc nó nhớ.
+2074	Neurogram là trí nhớ cho các chương trình AI như Claude Code, Codex hay Gemini. Với mỗi câu hỏi, nó tìm những đoạn phù hợp trong ghi chú và các cuộc trò chuyện cũ của bạn rồi đưa cho AI.
+2075	tìm những đoạn phù hợp
+2076	AI của bạn
+2077	trả lời bằng kiến thức của bạn
+2078	Ở lại với bạn
+2079	Kiến thức của bạn nằm trên máy này. AI của bạn chỉ nhận những đoạn phù hợp.
+2080	Không thay đổi gì
+2081	Ghi chú và cuộc trò chuyện của bạn chỉ được đọc.
+2082	Không rủi ro
+2083	Mọi thứ bạn chọn ở đây đều có thể đổi sau.
+2084	Nó giúp bạn thế nào
+2085	Điều gì thay đổi với bạn?
+2086	Chạm vào một câu hỏi và so sánh các câu trả lời. Đây chỉ là ví dụ.
+2087	Neurogram được đọc những gì?
+2088	Chọn nguồn kiến thức. Neurogram chỉ đọc và không thay đổi tệp nào.
+2089	Không có ghi chú? Không sao. Cứ để trống, từ giờ Neurogram sẽ nhớ những gì bạn bảo AI ghi nhớ.
+2090	Neurogram nên tìm kiếm tốt đến mức nào?
+2091	Để tìm kiếm, Neurogram dùng một mô hình AI nhỏ chạy trên máy của bạn. Không chắc? Hãy chọn mục được đề xuất.
+2092	AI của bạn nhận được gì?
+2093	Bạn viết như mọi khi. Neurogram lặng lẽ thêm những đoạn phù hợp.
+2094	Những gì chạy trên máy của bạn?
+2095	Một trợ lý nhỏ làm việc ở chế độ nền để AI của bạn có thể tra cứu bất cứ lúc nào. Nó cần những thứ này:
+2096	Đến giờ chưa có gì thay đổi. Mọi thứ chỉ bắt đầu khi bạn chọn “{0}”.
+2097	Neurogram đang được thiết lập
+2098	Bạn có thể đóng cửa sổ, việc này tiếp tục ở chế độ nền.
+2099	Bắt đầu
+2100	Xong! Tiếp theo là gì
+2101	Neurogram đã được thiết lập. Ba điều nên biết:
+2102	Vui lòng chờ …
+2103	Thử lại
+2104	Mở Neurogram
+2105	Không tải được mô hình tìm kiếm. Thường là do internet. Hãy thử lại, hoặc quay lại và chọn “{0}”.
+4001	Những điều quan trọng nhất về bạn. AI của bạn nhận chúng khi bắt đầu mỗi phiên và đọc chúng, vì vậy mỗi lần đều tốn token.
+4002	Đã gửi kèm {0} lần trong 30 ngày qua, tổng cộng khoảng {1} token.
+4003	Máy tính của bạn tự ghép lõi, không cần AI. Nội dung mới cho lõi do “Học” thu thập.
+4004	Mong muốn và chỉnh sửa đã ghi nhớ
+4005	Đưa cho AI của bạn những gì “Học” đã thu thập. Khi tắt, mọi thứ vẫn được lưu và tìm được, nhưng không còn tự gửi kèm. Bạn quản lý từng mục trong “Đã học”.
+4006	Hiện có {0} lĩnh vực đang chờ: khoảng {1} token, sau đó lại tốn mỗi khi có thay đổi.
+4007	Hiện không có lĩnh vực nào đang chờ. Mỗi bản tổng quan mới cần nhiều nhất khoảng {0} token.
+4008	Khoảng {0} token mỗi cuộc trò chuyện, nhiều nhất khoảng {1}.
+4009	Trong 30 ngày qua bạn có {0} cuộc trò chuyện, tương đương khoảng {1} token.
+4010	Đã tắt: không tốn gì.
+4011	Dùng hạn mức Claude của bạn.
+4012	Không dùng hạn mức Claude của bạn.
+4013	Hôm nay
+4014	30 ngày qua
+4015	Tổng cộng
+4016	{0} token
+4017	Lượt chạy: {0} · Mục: {1}
+4018	Chưa có lượt chạy nào. Mỗi lượt sẽ hiện ở đây với thời gian, mô hình và token.
+4019	Mục mới: {0}
+4020	Không tìm thấy gì mới
+4021	đã đọc {0} · đã viết {1}
+4022	trong phần đã đọc, {0} từ bộ nhớ đệm
+4023	Hiện {0} lượt chạy gần nhất
+4024	Mô hình riêng: tổng cộng {0} token, không phải của Claude.
+4025	Sau mỗi lượt, chính Claude Code hoặc mô hình riêng tự đếm. Nếu phía trước có “≈” thì không có số đếm và con số là ước tính. Các lượt chạy trước phiên bản này không được tính. Con số này chiếm bao nhiêu phần trăm hạn mức còn tùy gói đăng ký của bạn.
+4026	Bật
+4027	Cho Claude làm việc trong nền?
+4028	Điều gì xảy ra
+4029	Khi một cuộc trò chuyện trong Claude Code kết thúc, Claude đọc lại một lần nữa và ghi nhiều nhất {0} thông tin. Để làm vậy, văn bản được gửi đến Claude qua tài khoản của bạn.
+4030	Claude đọc tên, tiêu đề và phần đầu của các ghi chú trong một lĩnh vực rồi viết bản tổng quan. Để làm vậy, văn bản được gửi đến Claude qua tài khoản của bạn.
+4031	Tốn bao nhiêu
+4032	Phần này tính vào cùng hạn mức mà bạn đang dùng để làm việc.
+4033	Cách theo dõi
+4034	Sau đó, mỗi lượt chạy đều hiện cùng số token trên trang “Học”. Tại đó, trong “Nâng cao”, bạn giới hạn số cuộc trò chuyện mỗi ngày và có thể tắt bất cứ lúc nào.
+4035	Chạy bằng gói Claude của bạn qua Claude Code, không dùng công cụ và không truy cập tệp. Sonnet tốn hạn mức nhiều hơn Haiku.
+4036	Nếu bạn nói trong cuộc trò chuyện rằng từ nay điều gì đó phải thế nào, hoặc sửa lỗi cho AI, Neurogram sẽ giữ nguyên văn câu của bạn. Máy tính của bạn tự làm việc này: không AI, 0 token.
+4037	Claude hoặc mô hình riêng đọc một lần trong nền mỗi cuộc trò chuyện mới từ Claude Code và ghi lại những thông tin có giá trị lâu dài. Các cuộc trò chuyện trước khi bật không bị động đến.
+4038	Khi có thay đổi trong một lĩnh vực (ví dụ “Dự án”), Claude hoặc mô hình riêng viết lại bản tổng quan ngắn trong nền. Lĩnh vực có ít hơn {0} tài liệu sẽ không có bản này.
+4039	Neurogram ghi nhớ gì từ các cuộc trò chuyện của bạn, ai thực hiện và tốn bao nhiêu.
+4040	Đã dùng từ hạn mức Claude
+4041	Những gì được học
+4042	“Học” thu thập kiến thức mới. “Lõi” là thứ khác: nó đưa cho AI của bạn phần quan trọng nhất khi bắt đầu mỗi phiên.
+4043	Từng lượt chạy
+286	đã chọn {0} · {1} ở đầu mỗi phiên
+288	Thay CLAUDE.md
+289	Bạn không có CLAUDE.md. Sẽ không tạo gì cả.
+290	Đã là chỉ dẫn ngắn của Neurogram rồi.
+291	Đã có sẵn CLAUDE.md.old. Hãy dời nó đi trước thì bước này mới chạy được.
+292	Chỉ dẫn trước đây của bạn được đổi tên thành CLAUDE.md.old. Thay vào đó là một chỉ dẫn ngắn bằng tiếng Anh, chỉ nói cho Claude cách dùng Neurogram.
+293	Claude vẫn cần luôn biết điều gì?
+294	Đây là nội dung CLAUDE.md của bạn trước giờ. Các dòng được đánh dấu sẽ vào lõi và tiếp tục có hiệu lực ở mỗi phiên. Các quy tắc về thư mục ghi chú thì không cần nữa.
+471	Hiện thêm các giá trị để tinh chỉnh trên mọi trang. Giá trị mặc định phù hợp với hầu hết mọi người.
+474	Ghi Neurogram vào cài đặt người dùng của Claude Code. Tắt đi sẽ gỡ mục này.
+475	Trước khi AI đọc tin nhắn của bạn, Neurogram tìm các đoạn trích phù hợp và gửi kèm.
+476	Chỉ kết quả chắc chắn đến dưới dạng văn bản, kết quả yếu hơn là dòng tiêu đề. Trong một phiên không có gì đến hai lần. AI sẽ lấy thêm khi cần.
+477	Những sự thật cố định quan trọng nhất về bạn (trang “Lõi”). AI nhận một lần khi phiên bắt đầu.
+478	Công cụ cho AI
+479	AI có thể tự tra cứu
+480	, lấy thêm văn bản
+481	và ghi nhớ điều gì đó
+482	luôn kèm theo
+575	Bộ nhớ cho các công cụ AI của bạn
+576	Neurogram ghi nhớ tri thức của bạn và đưa cho AI các đoạn trích phù hợp với mỗi câu hỏi.
+579	sắp xếp, liên kết, tìm thấy
+580	Claude Code, Codex, Gemini …
+581	chỉ nhận những gì phù hợp
+582	Cục bộ
+583	Mọi thứ ở lại trên máy này
+584	Đọc tri thức như trong Obsidian
+585	Xem nó lớn lên
+586	Tri thức
+587	Tri thức đến từ đâu?
+588	Neurogram chỉ đọc. Tệp của bạn không bị thay đổi.
+589	Không chọn gì? Khi đó Neurogram bắt đầu trống và đầy dần nhờ AI của bạn.
+591	Tìm bằng gì?
+592	Mô hình tìm kiếm chuyển mỗi đoạn thành con số một lần. Sau này đổi lúc nào cũng được, kể cả sang mô hình riêng.
+593	AI nhận được gì?
+594	Nhiều ký ức hơn thì nắm tổng thể tốt hơn nhưng tốn token.
+595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build và các công cụ khác bạn kết nối sau trong “Công cụ AI”. Tất cả dùng chung một bộ nhớ.
+597	Có để Neurogram tự học thêm không?
+598	Việc này cần một thư ký hiểu được văn bản. Không có thư ký thì mọi thứ giữ nguyên như lúc được nạp.
+601	“Thiết lập” sẽ bắt đầu. Sau đó bạn có thể đóng cửa sổ; việc sẽ chạy tiếp ở nền.
+602	Đang thiết lập
+603	Bạn có thể đóng cửa sổ. Neurogram tiếp tục làm việc ở khu vực thông báo góc dưới bên phải.
+622	Khởi động dịch vụ nền
+623	Nạp mô hình tìm kiếm và giữ nó sẵn sàng.
+624	Nạp và hiểu tri thức
+625	Ghi chú và trò chuyện được chia thành các đoạn và tính toán một lần. Lần đầu mất lâu nhất.
+629	Tiếp tục ở nền
+640	Chương trình
+874	Đã có sẵn CLAUDE.md.old. Hãy xem nó trước rồi dời đi: {0}
+906	Mở rộng thanh bên
+907	Thu gọn thanh bên
 1201	Bộ nhớ đồ họa
 1202	Neurogram hiện không dùng chút nào.
 1203	Neurogram đang dùng {0}.
@@ -1066,3 +1212,21 @@
 1209	Nếu AI hỏi gì đó, Neurogram sẽ tạm lấy lại một ít bộ nhớ đồ họa.
 1210	Không hiện nữa
 1211	Bạn đang chơi {0}
+5001	Trên máy tính này
+5002	Mô hình học
+5003	Chạy trên máy tính này, không tốn token Claude. Các cuộc trò chuyện của bạn không rời khỏi máy. Chỉ chiếm bộ nhớ trong lúc học.
+5004	Không có card đồ họa thì bộ xử lý phải tính, một cuộc trò chuyện dài khi đó mất nhiều phút.
+5005	Mô hình học chưa được tải xuống.
+5006	Dành cho máy tính nhỏ và cũ. Dễ bỏ sót hơn.
+5007	Lựa chọn trung dung tốt cho hầu hết máy tính.
+5008	Kỹ lưỡng nhất. Dành cho máy tính có card đồ họa lớn.
+5009	Tải xuống thất bại: {0}
+5010	Quá trình tải bị gián đoạn. Lần thử sau sẽ tiếp tục từ đó.
+5011	Mã kiểm tra không khớp. Tệp đã bị xóa.
+5012	Giải nén thất bại: {0}
+5013	Đang tải một mô hình học rồi.
+5014	Không có mô hình học cho hệ thống này.
+5015	Mô hình học không khởi động được: {0}
+5016	Mô hình học thiếu “Microsoft Visual C++ Redistributable” (x64). Có thể tải miễn phí từ Microsoft.
+5017	Mô hình học không trả lời: {0}
+5018	Việc học đã tạm ngừng để giải phóng bộ nhớ.

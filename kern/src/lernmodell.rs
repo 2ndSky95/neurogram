@@ -532,9 +532,11 @@ pub fn schreiben(e: &Einstellungen, anweisung: &str, text: &str, form: Option<&V
         }
         text = kuerzen(text, ist, frei * 97 / 100);
     }
+    // small models tend to stop after the first find
+    let liste = if form.is_some() { " Go through the whole text from beginning to end. Every decision, correction, address or preference is an entry of its own: do not stop after the first one and do not mix two topics in one entry." } else { "" };
     let mut anfrage = json!({
         "messages": [
-            {"role": "system", "content": "You are a careful note-taking assistant. Follow the instructions exactly. Never invent anything: write down only what the text says."},
+            {"role": "system", "content": format!("You are a careful note-taking assistant. Follow the instructions exactly. Never invent anything: write down only what the text says.{liste}")},
             {"role": "user", "content": format!("{anweisung}\n\n---\n{text}")},
         ],
         "temperature": e.schreiber.temperatur.clamp(0.0, 1.5),

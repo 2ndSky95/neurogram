@@ -2,6 +2,7 @@
  "unknown language: {0}",
  "Abgleich: {0}",
  "Geschrieben, aber noch ohne Vektoren: {0}",
+ "Geschrieben, aber der Suchindex ist noch alt: {0}",
  "interner Fehler: {0}",
  "nr fehlt",
  "text fehlt",

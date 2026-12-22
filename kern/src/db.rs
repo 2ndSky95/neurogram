@@ -82,6 +82,14 @@ CREATE TABLE IF NOT EXISTS kern (id INTEGER PRIMARY KEY, text TEXT NOT NULL, nr 
 CREATE TABLE IF NOT EXISTS karten (bereich TEXT PRIMARY KEY, fingerabdruck TEXT, stand TEXT);
 -- Conversations already handed to the learning helper.
 CREATE TABLE IF NOT EXISTS ausgewertet (pfad TEXT PRIMARY KEY, zeit TEXT);
+-- Every run of the writer (learning from a conversation, overview card) with what it used, also
+-- the ones that failed. ein = all input tokens, cache = the part of them read from the cache.
+-- gemessen: 1 = reported by the writer, 0 = estimated from the length of the text.
+CREATE TABLE IF NOT EXISTS schreiber_laeufe (
+  id INTEGER PRIMARY KEY, zeit TEXT NOT NULL, art TEXT NOT NULL, titel TEXT NOT NULL, wer TEXT NOT NULL, modell TEXT NOT NULL,
+  ein INTEGER NOT NULL, cache INTEGER NOT NULL DEFAULT 0, aus INTEGER NOT NULL, gemessen INTEGER NOT NULL,
+  eintraege INTEGER NOT NULL DEFAULT 0, fehler TEXT
+);
 -- What went to the assistant, per day and way (einblenden, werkzeug, lesen, kern): requests,
 -- hits, characters handed over, and the characters of the whole notes those hits come from.
 CREATE TABLE IF NOT EXISTS verbrauch (

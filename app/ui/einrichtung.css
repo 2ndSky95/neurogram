@@ -1,0 +1,81 @@
+/* First start: the tutorial (einrichtung.js) */
+#assistent .seite > * { width:100%; max-width:920px; margin-inline:auto; flex:none; }
+#assistent .seite > .sprachecke { width:auto; max-width:none; margin:0; }
+#assistent h1 { font-size:24px; }
+#assistent .unter { line-height:1.5; }
+.schritte li.klickbar { cursor:pointer; }
+@media (hover:hover) { .schritte li.klickbar:hover { color:var(--tx); background:var(--card); } }
+.btn:disabled { opacity:.55; cursor:default; }
+/* slim window: the steps show only their numbers, the names would take the page's room */
+@media (max-width:820px) {
+  .schritte { width:52px; }
+  .schritte .marke { font-size:0; gap:0; justify-content:center; padding-inline:0; }
+  .schritte li { font-size:0; gap:0; justify-content:center; }
+  .schritte .fuss { display:none; }
+  .seite { padding:16px 18px; }
+}
+/* the example: the same question without and with Neurogram */
+.beispiel { display:flex; flex-direction:column; gap:14px; }
+.bsp-fragen { display:flex; flex-wrap:wrap; gap:8px; }
+.bsp-frage { background:var(--card); border:1px solid var(--bd2); border-radius:16px; color:var(--dim); font:inherit; padding:7px 14px; text-align:start; cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+.bsp-frage.an { color:var(--tx); border-color:var(--acc-50); background:var(--acc-10); }
+@media (hover:hover) { .bsp-frage:hover { border-color:var(--acc-50); } }
+.bsp-buehne { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr); gap:12px; }
+@media (max-width:720px) { .bsp-buehne { grid-template-columns:minmax(0, 1fr); } }
+.bsp-seite { display:flex; flex-direction:column; gap:10px; padding:16px; min-height:236px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
+.bsp-seite.mit { border-color:var(--acc-50); background:var(--acc-10); }
+.bsp-seite.mit h3 { color:var(--acc); }
+.blase { margin:0; max-width:88%; padding:9px 13px; border-radius:12px; font-size:14px; animation:auftauchen .3s both; }
+.blase.ich { align-self:flex-end; background:var(--card2); border-end-end-radius:3px; }
+.blase.ki { align-self:flex-start; background:var(--sunk); border:1px solid var(--bd); border-end-start-radius:3px; animation-delay:.35s; }
+.mit .blase.ki { background:var(--acc); color:var(--acc-ink); border-color:var(--acc); animation-delay:.9s; }
+.fund { display:flex; gap:10px; padding:9px 12px; border:1px dashed var(--acc-50); border-radius:var(--r); animation:auftauchen .3s .4s both; }
+.fund .ico { color:var(--acc); width:18px; height:18px; margin-top:1px; }
+.fund div { display:flex; flex-direction:column; min-width:0; }
+.fund b { font-size:12px; font-weight:500; color:var(--dim); }
+@keyframes auftauchen { from { opacity:0; transform:translateY(6px); } }
+@media (prefers-reduced-motion:reduce) { .blase, .fund { animation:none; } }
+/* choices */
+#assistent .stufe { padding:13px 14px; gap:5px; }
+#assistent .stufe b { flex-wrap:wrap; font-size:14px; }
+#assistent .stufe em { margin-top:auto; padding-top:5px; color:var(--dim); }
+.falte > summary { display:flex; gap:8px; align-items:center; padding:6px 2px; color:var(--dim); cursor:pointer; list-style:none; }
+.falte > summary .ico { transition:transform .15s; }
+[dir=rtl] .falte > summary .ico { transform:scaleX(-1); }
+.falte[open] > summary .ico, [dir=rtl] .falte[open] > summary .ico { transform:rotate(90deg); }
+.falteninhalt { display:flex; flex-direction:column; gap:10px; padding-top:8px; }
+.abschnitt { display:flex; flex-direction:column; gap:2px; margin-top:4px; }
+.abschnitt span { font-size:12px; color:var(--dim); }
+/* what it takes from the machine */
+.bedarfe { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; }
+.bedarf { display:grid; grid-template-columns:auto minmax(0, 1fr); gap:3px 9px; align-content:start; align-items:center; padding:13px 14px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
+.bedarf .ico { color:var(--acc); width:17px; height:17px; }
+.bedarf > span { font-size:12px; color:var(--dim); }
+.bedarf > b, .bedarf > .balken, .bedarf > em { grid-column:1 / -1; }
+.bedarf > b { font-size:18px; }
+.bedarf > .balken { margin:2px 0 4px; }
+.bedarf > em { font-style:normal; font-size:12px; color:var(--dim); }
+/* what to do next */
+.naechste { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:10px; }
+.naechstes { display:flex; gap:14px; align-items:flex-start; padding:16px; background:var(--card); border:1px solid var(--bd); border-radius:8px; }
+.naechstes > div:not(.symbolbild) { flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+.naechstes b { font-size:14px; }
+.naechstes span { color:var(--dim); }
+.naechstes .zeile { flex-wrap:wrap; margin-top:5px; }
+.naechstes.breit { grid-column:1 / -1; align-items:center; }
+.satz { display:flex; flex-wrap:wrap; gap:8px 10px; align-items:center; margin-top:5px; padding:8px 10px; background:var(--sunk); border-radius:var(--r); }
+.satz q { flex:1 1 150px; user-select:text; }
+.symbolbild { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:5px; font-size:11px; }
+.symbolmenue { display:flex; flex-direction:column; padding:4px; background:var(--schwebe); border:1px solid var(--bd2); border-radius:6px; }
+.symbolmenue span { padding:3px 12px; border-radius:4px; white-space:nowrap; }
+.symbolmenue span.an { background:var(--acc-20); color:var(--tx); }
+.symbolleiste { display:flex; gap:9px; align-items:center; padding:6px 10px; background:var(--band); border:1px solid var(--bd); border-radius:5px; }
+.symbolleiste i { width:11px; height:11px; border-radius:3px; background:var(--bd2); }
+.symbolleiste .ico { color:var(--acc); width:18px; height:18px; padding:2px; border-radius:4px; box-shadow:0 0 0 1px var(--acc); }
+@media (max-width:720px) { .naechste { grid-template-columns:minmax(0, 1fr); } .naechstes.breit { flex-wrap:wrap; } }
+.fehlerzeile { overflow-wrap:anywhere; user-select:text; }
+#assistent .fakten { grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+/* narrow: the controls of a row stand below its text */
+@media (max-width:720px) { #assistent .opt .ot { flex-basis:100%; } }
+/* right to left the arrows between the stations point the other way (stacked, they point down) */
+@media (min-width:761px) { [dir=rtl] .fluss > .pfeil { transform:scaleX(-1); } }

@@ -241,7 +241,7 @@ mod tests {
         assert_eq!(braucht("/ablegen", &json!({})), Some(2));
         assert_eq!(braucht("/hochladen", &json!({})), None);
         // never over the network
-        for p in ["/beenden", "/sichern", "/ausgeben", "/anbieter_pruefen", "/fein", "/helfer", "/umstieg", "/server_pruefen", "/sitzung"] {
+        for p in ["/beenden", "/sichern", "/ausgeben", "/anbieter_pruefen", "/fein", "/helfer", "/lernkosten", "/umstieg", "/server_pruefen", "/sitzung"] {
             assert_eq!(braucht(p, &json!({})), None, "{p}");
         }
         assert!(stufe("lesen") < stufe("schreiben") && stufe("schreiben") < stufe("verwalten"));

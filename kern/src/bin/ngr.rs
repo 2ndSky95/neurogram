@@ -71,7 +71,9 @@ fn main() -> Result<()> {
                 e.lern_modell = name.clone();
                 let t = Instant::now();
                 let r = kern::helfer::probe(&e, &std::fs::read_to_string(datei)?);
-                println!("{}\n({:?}, {} MB Grafikspeicher)", r.as_deref().unwrap_or(""), t.elapsed(), kern::lernmodell::grafik_mb());
+                if let Ok(l) = &r {
+                    println!("{}\n({:?}, gelesen {} und geschrieben {} Token, {} MB Grafikspeicher)", l.text, t.elapsed(), l.ein, l.aus, kern::lernmodell::grafik_mb());
+                }
                 kern::lernmodell::beenden();
                 r?;
             }

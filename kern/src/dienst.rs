@@ -767,6 +767,10 @@ impl Dienst {
                 std::thread::spawn(move || helfer::ein_schritt(&w, true));
                 Ok(json!({"ok": true}))
             }
+            "/lernkosten" => {
+                // a connection of its own: going through a month of conversations must not hold up the search
+                helfer::kosten(&crate::db::oeffnen(&self.db)?, &Einstellungen::laden().schreiber)
+            }
             "/karten" => {
                 let con = self.lesen.lock().unwrap();
                 let wartet: Vec<Value> =

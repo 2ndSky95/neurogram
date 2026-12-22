@@ -11,6 +11,16 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - Games are found in a window and borderless too, by the folder they were installed to (Steam, Epic, GOG, Riot, Xbox, EA, Ubisoft, Rockstar) or by Windows' own list. Before, only a game in exclusive full screen counted; a borderless one waited ten minutes. The memory is freed once the AI has asked nothing for two minutes.
 - A small note when a game starts while Claude or another AI tool is still open. Once per game, it leaves by itself and never takes the keyboard. While a game owns the screen it waits until you switch out. *General → Note while gaming* turns it off.
 
+**The first start is a tutorial**
+- Nine short steps in plain words, in all 27 languages: what Neurogram does, shown with an example to click through (the same question without and with Neurogram); what it may read; which search model suits this computer; what the AI gets; what runs in the background and what it takes; how to switch Neurogram off.
+- *Your computer* shows how much memory the choice takes of what the computer has, and lets you choose whether the search model is always ready or only loaded when needed.
+- After the setup a last page says what to try first, opens Reader and Graph, and shows how far the reading is.
+
+**Learning shows what it uses**
+- Every run of learning and of the overview cards is logged with the tokens Claude Code reports for it (read, written, from the cache), the model, the time and the number of new entries. Runs that failed are logged too. *Learning* shows them one by one, with sums for today, the last 30 days and in total. A number that had to be estimated has "≈" in front. Runs before this version are not included.
+- Before Claude is switched on for learning or for the cards, a window says what happens, that the text goes to Claude, and about how many tokens it takes, worked out from your own conversations of the last 30 days.
+- *Learning* and *Core* explain what each of them does and how they differ. *Core* shows how often it was handed over in the last 30 days and about how many tokens that was. "What you said" is now called "Remembered wishes and corrections".
+
 ### Changed
 
 **New installations free the memory while no AI tool is in use**
@@ -25,10 +35,17 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - The switch "Expert values" is gone: these values are in the folds of *Retrieval* and *Learning*. Whoever had it switched on finds the folds open.
 
 **Autostart is off for new installations**
-- New installations no longer start with the computer by themselves. The switch is on the last page of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+- New installations no longer start with the computer by themselves. The switch is on the page *Your computer* of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+
+**The setup asks less**
+- The setup suggests three choices for the search instead of the whole catalogue, which is one click away. A computer too weak for BGE-M3 starts with a smaller model. The finer settings for the AI and for learning are only in the settings now, with the same defaults.
+- If the setup fails (for example without internet), it says what to do and can be tried again or changed on the spot. Before, the window had to be reopened.
 
 ### Fixed
 
+- Learning with AI switched off and on again also read the conversations from the time in between, and reading everything in afresh made old conversations count as new. Both used tokens nobody expected. Now only conversations that went on after switching it on are read.
+- The setup no longer starts over when its last button is pressed while the search model is still downloading.
+- A notes folder chosen during the setup shows its number of notes in the overview.
 - Opening the settings window directly on *Search model* showed an empty page.
 - Devin is a tool of its own under *AI tools*; before, its entry often went to an old Windsurf folder.
 - Codex runs new hooks only after you approve them. Until then it gets the core with the tools, and `ngr verbinden codex --hooks` says that the approval is needed.

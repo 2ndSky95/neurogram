@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const UI = path.join(WURZEL, "app", "ui");
 const ORT = path.join(WURZEL, "werkzeug", "sprachen");
-const SEITEN = ["gemeinsam.js", "seiten.js", "speicher.js", "spielhinweis.js", "einstellungen.js", "reader.js", "grafik.js", "netz.js", "md.js"];
+const SEITEN = ["gemeinsam.js", "seiten.js", "speicher.js", "spielhinweis.js", "einrichtung.js", "einstellungen.js", "reader.js", "grafik.js", "netz.js", "md.js"];
 const HTML = ["index.html", "reader.html", "grafik.html", "spielhinweis.html"];
 
 // ---------- a small tokenizer: enough JavaScript to find texts safely ----------
