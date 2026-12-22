@@ -1,0 +1,81 @@
+name: Windows-Test
+
+# The built Windows program tried like by a person, with pictures (werkzeug/windows-test/test.mjs):
+# update from the last version, every page, designs, icon next to the clock, problems, a game,
+# the first start, removing. Takes the installer that "Bau" made; builds nothing itself.
+on:
+  workflow_dispatch:
+    inputs:
+      lauf:
+        description: Number of the run of "Bau" whose installer is tried (empty = the newest on this branch)
+        default: ""
+  push:
+    branches: ["claude/**"]
+    paths: ["werkzeug/windows-test/**", ".github/workflows/windows-test.yml"]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: windows-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Windows wie von Hand
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      LAUF: ${{ inputs.lauf }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Beide Installer holen
+        shell: bash
+        run: |
+          # the newest installer of this branch, otherwise of main
+          if [ -z "$LAUF" ]; then
+            for zweig in "$GITHUB_REF_NAME" main; do
+              LAUF="$(gh api "repos/$GH_REPO/actions/artifacts?name=testversion-windows&per_page=100" --jq "[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == \"$zweig\")][0].workflow_run.id // empty")"
+              [ -n "$LAUF" ] && break
+            done
+          fi
+          echo "Installer aus Lauf $LAUF" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run download "$LAUF" --name testversion-windows --dir neu
+          gh release download --pattern 'Neurogram-Installer-*.exe' --dir alt
+          ls -l neu alt
+      # Claude Code itself, not signed in: that is a state Neurogram has to explain
+      - name: Hilfsmittel
+        shell: bash
+        run: |
+          npm install --global @anthropic-ai/claude-code
+          npm install --no-save --no-package-lock --prefix werkzeug/windows-test playwright@1
+      - name: Bildschirm so groß wie üblich
+        shell: powershell
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: Test
+        shell: bash
+        run: |
+          # a limit of its own, so that report and pictures still follow
+          timeout -k 10 1500 node werkzeug/windows-test/test.mjs alt/*.exe neu/*.exe bilder
+      - name: Bericht
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: cat bilder/bericht.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Bilder ins Protokoll
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          foreach ($d in Get-ChildItem bilder/*.png) {
+            $b = [Drawing.Image]::FromFile($d.FullName); $m = New-Object IO.MemoryStream
+            $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
+            "BILD $($d.BaseName) " + [Convert]::ToBase64String($m.ToArray()); $b.Dispose()
+          }
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: windows-test
+          path: bilder

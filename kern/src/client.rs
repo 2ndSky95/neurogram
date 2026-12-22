@@ -109,9 +109,27 @@ pub fn anstossen() {
     {
         use std::os::windows::process::CommandExt;
         c.creation_flags(0x0800_0000 | 0x0000_0200); // CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
+        ausgabe_behalten();
     }
     // it outlives the session that starts it
     let _ = crate::umgebung::ohne_sitzung(&mut c).spawn();
+}
+
+/// On Windows a new process gets every handle that may be inherited, also the pipes this one writes
+/// its answer to. Held by the service, they would never end, and an assistant that waits for the end
+/// of a hook's answer would wait as long as the service runs.
+#[cfg(windows)]
+fn ausgabe_behalten() {
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetStdHandle(welcher: u32) -> isize;
+        fn SetHandleInformation(h: isize, maske: u32, wert: u32) -> i32;
+    }
+    const VERERBEN: u32 = 1; // HANDLE_FLAG_INHERIT
+    // input, output, errors (STD_INPUT_HANDLE = -10 and the two after it)
+    for welcher in [-10i32, -11, -12] {
+        unsafe { SetHandleInformation(GetStdHandle(welcher as u32), VERERBEN, 0) };
+    }
 }
 
 /// Starts the service if needed and waits until it answers.
