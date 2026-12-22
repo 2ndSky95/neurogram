@@ -14,7 +14,7 @@ ruf() { curl -sS --fail-with-body -X POST "$URL$1" -H "Authorization: Bearer $2"
 lauf() { sudo env LANG="${SPRACHE:-de_DE.UTF-8}" NEUROGRAM_PAKET="$NEUROGRAM_PAKET" NEUROGRAM_NAME='Büro & "Team"' "$@" > "$AUS" 2>&1; }
 
 echo "== Einrichten"
-lauf bash "$SKRIPT" || fehler "Das Einrichten ist fehlgeschlagen."
+lauf /bin/bash "$SKRIPT" || fehler "Das Einrichten ist fehlgeschlagen."
 sed "s/$SCHLUESSEL/ng_…/" "$AUS"
 TOKEN="$(grep -o "$SCHLUESSEL" "$AUS" | head -1)"
 [ -n "$TOKEN" ] || fehler "Kein Schlüssel gezeigt."
@@ -40,7 +40,7 @@ for _ in $(seq 1 60); do sleep 1; curl -fs "$URL/gesund" > /dev/null && break; d
 curl -fsS "$URL/gesund" > /dev/null || fehler "Nach einem Absturz startet der Server nicht wieder."
 
 echo "== Aktualisieren"
-lauf bash "$SKRIPT" || fehler "Das Aktualisieren ist fehlgeschlagen."
+lauf /bin/bash "$SKRIPT" || fehler "Das Aktualisieren ist fehlgeschlagen."
 if grep -q "$SCHLUESSEL" "$AUS"; then fehler "Beim Aktualisieren entstand ein neuer Schlüssel."; fi
 ruf /suche "$TOKEN" '{"frage":"Backup","n":1}' | grep -q Sicherung || fehler "Nach dem Aktualisieren fehlt das Wissen."
 
@@ -51,6 +51,6 @@ if curl -fs "$URL/gesund" > /dev/null; then fehler "Der Server läuft nach dem E
 sudo test -s /var/lib/neurogram/neurogram.ng || sudo test -s /usr/local/var/neurogram/neurogram.ng || fehler "Das Wissen wurde gelöscht."
 
 echo "== Noch einmal einrichten: das alte Wissen gilt weiter"
-lauf bash "$SKRIPT" || fehler "Das zweite Einrichten ist fehlgeschlagen."
+lauf /bin/bash "$SKRIPT" || fehler "Das zweite Einrichten ist fehlgeschlagen."
 ruf /suche "$TOKEN" '{"frage":"Backup","n":1}' | grep -q Sicherung || fehler "Das alte Wissen ist nicht mehr da."
 echo "Bestanden."

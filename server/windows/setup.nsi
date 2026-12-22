@@ -15,6 +15,7 @@ RequestExecutionLevel admin
 SetCompressor /SOLID lzma
 ; straight on to the page with the key once everything runs (after an error the list stays open)
 AutoCloseWindow true
+BrandingText "Neurogram ${VERSION}"
 VIProductVersion "${VERSION}.0"
 VIAddVersionKey ProductName "Neurogram-Server"
 VIAddVersionKey FileDescription "Neurogram-Server Setup"
@@ -28,6 +29,7 @@ Var Fehler
 
 !define MUI_ICON "..\..\app\icons\icon.ico"
 !define MUI_UNICON "..\..\app\icons\icon.ico"
+!define MUI_WELCOMEFINISHPAGE_BITMAP seite.bmp
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TEXT "$(WillkommenText)"
 !insertmacro MUI_PAGE_WELCOME

@@ -195,17 +195,6 @@ jobs:
         with:
           name: bilder-${{ matrix.lauf }}
           path: bilder
-      - name: Bilder ins Protokoll (vorübergehend)
-        if: ${{ !cancelled() && matrix.lauf == 'windows-2025' }}
-        shell: powershell
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          foreach ($d in Get-ChildItem bilder/*.png) {
-            $b = [Drawing.Image]::FromFile($d.FullName)
-            $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Jpeg)
-            $s = [Convert]::ToBase64String($m.ToArray())
-            for ($i = 0; $i -lt $s.Length; $i += 4000) { "BILD $($d.BaseName) $($s.Substring($i, [Math]::Min(4000, $s.Length - $i)))" }
-          }
       - name: Wieder entfernen
         shell: powershell
         run: |

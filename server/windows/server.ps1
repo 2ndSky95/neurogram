@@ -61,6 +61,9 @@ function Install-Server {
     New-Item -ItemType Directory -Force $Daten | Out-Null
     # The knowledge is for administrators and the service only: everybody else on this machine
     # needs a key like any other member. (S-1-5-19 LocalService, -18 System, -32-544 Administrators)
+    # Any user may create folders here, so take over one that was already there.
+    & icacls $Daten /setowner '*S-1-5-32-544' | Out-Null
+    & icacls $Daten /reset | Out-Null
     & icacls $Daten /inheritance:r /grant '*S-1-5-19:(OI)(CI)M' '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' | Out-Null
     if ($LASTEXITCODE) { throw "icacls: $LASTEXITCODE" }
 
