@@ -2,6 +2,15 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### New
+
+**The server is set up in one step**
+- Windows and Windows Server: `Neurogram-Server-Setup.exe`, attached to every version from now on. Double-click it; the last page shows the address and the key to enter in the app. The server runs without anyone being signed in and starts with Windows.
+- Linux and Mac (Apple chip): one line in the terminal does the same. Older Linux systems get the server in Docker by themselves.
+- A small menu (`sudo neurogram-server`, on Windows in the start menu) adds colleagues and devices, shows who has access, and updates the server. Knowledge and access keys stay when updating and removing.
+
 ## [0.6.6](https://github.com/2ndSky95/neurogram/releases/tag/v0.6.6) – 2026-12-21
 
 ### New
