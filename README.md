@@ -239,7 +239,7 @@ Under *Settings → AI tools* Neurogram shows which tools it finds on the machin
 | Grok Build (terminal) | yes | – | `~/.grok/config.toml` |
 | GitHub Copilot (command line and agents in VS Code) | yes | – | `~/.copilot/mcp-config.json` |
 | OpenCode | yes | – | `~/.config/opencode/opencode.json` (new and older format) |
-| VS Code (own file), Windsurf / Devin, Kiro, Qwen Code, Claude Desktop | yes | – | the respective MCP file |
+| VS Code (own file), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | yes | – | the respective MCP file |
 | Any other tool with MCP | yes | – | entry to copy in the app, or with `ngr verbinden` |
 
 Without automatic recall the AI looks things up itself (`erinnern`). For Codex and Gemini CLI, Neurogram can add a short, marked hint to `AGENTS.md` or `GEMINI.md`.

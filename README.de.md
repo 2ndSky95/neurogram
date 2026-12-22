@@ -238,7 +238,7 @@ Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf 
 | Grok Build (Terminal) | ja | – | `~/.grok/config.toml` |
 | GitHub Copilot (Befehlszeile und Agenten in VS Code) | ja | – | `~/.copilot/mcp-config.json` |
 | OpenCode | ja | – | `~/.config/opencode/opencode.json` (neues und älteres Format) |
-| VS Code (eigene Datei), Windsurf / Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
+| VS Code (eigene Datei), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
 | Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr verbinden` |
 
 Ohne automatisches Einblenden schlägt die KI selbst nach (`erinnern`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
