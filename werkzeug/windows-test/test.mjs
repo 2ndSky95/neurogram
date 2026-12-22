@@ -29,20 +29,24 @@ const soll = (ok, was, mehr) => notiere(!!ok, was, mehr);
 /** One part of the test; if it breaks, the others still run. */
 async function teil(name, tun) {
   console.log(`\n=== ${name}`); bericht.push("", name);
-  try { await tun(); } catch (e) {
+  let uhr;
+  try {
+    await Promise.race([tun(), new Promise((_, x) => { uhr = setTimeout(() => x(new Error("Hängt seit acht Minuten")), 480000); })]);
+  } catch (e) {
     notiere(false, name, String(e.message || e).split("\n")[0]); schirm("fehler");
     if (/Fenster des Programms/.test(e.message)) process.exit(1); // nothing can be steered: the rest would only wait
-  }
+  } finally { clearTimeout(uhr); }
 }
 const bildname = n => path.join(AUS, `${String(++nr).padStart(2, "0")}-${n}.png`);
 function ps(was, wert = "", pid = 0) {
-  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(HIER, "fenster.ps1"), "-Was", was, "-Wert", wert || "x", "-Pid_", String(pid)], { encoding: "utf8" });
+  const r = spawnSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", path.join(HIER, "fenster.ps1"), "-Was", was, "-Wert", wert || "x", "-Pid_", String(pid)], { encoding: "utf8", timeout: 60000 });
   if (r.status) throw new Error(`${was}: ${(r.stderr || r.stdout).trim().slice(0, 300)}`);
   return r.stdout.trim();
 }
 const schirm = n => { try { ps("bild", bildname(n)); } catch (e) { console.log("Kein Bild:", e.message); } };
 const lies = d => JSON.parse(fs.readFileSync(d, "utf8").replace(/^\uFEFF/, ""));
 async function bis(was, tun, sek = 60) {
+  schritt(was);
   const ende = Date.now() + sek * 1000;
   let grund = "";
   for (;;) {
@@ -55,13 +59,16 @@ async function bis(was, tun, sek = 60) {
 const autostart = () => { const r = spawnSync("reg", ["query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run", "/v", "Neurogram"], { encoding: "utf8" }); return r.status ? "" : r.stdout.trim().split("\n").pop().trim(); };
 async function installieren(datei, was) {
   const t = Date.now(), p = spawn(datei, ["/S"], { stdio: "ignore" });
-  const code = await new Promise((r, x) => { p.on("exit", r); p.on("error", x); });
+  const code = await new Promise((r, x) => { p.on("exit", r); p.on("error", x); setTimeout(() => x(new Error("Der Installer hängt")), 180000).unref(); });
   soll(code === 0 && fs.existsSync(APP) && fs.existsSync(NGR), was, `Ende ${code}, ${Math.round((Date.now() - t) / 1000)} s`);
 }
 
 // The windows are steered through their debug port. WebView2 takes that from the environment or,
 // where it leaves the environment aside, from this policy.
 spawnSync("reg", ["add", "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments", "/v", "neurogram.exe", "/d", "--remote-debugging-port=9222", "/f"]);
+
+// what is happening, also when the test is stopped from outside
+function schritt(t) { console.log(`  … ${new Date().toISOString().slice(11, 19)} ${t}`); }
 
 // --- the running program -------------------------------------------------------------------------
 let prog = null, browser = null, meldungen = [];
@@ -81,7 +88,7 @@ async function starten(env = {}, args = []) {
 const seiten = () => browser.contexts().flatMap(c => c.pages());
 const seite = (teilname, sek = 30) => bis("Fenster " + teilname, () => seiten().find(p => p.url().includes(teilname) || (teilname === "index.html" && /localhost\/?([?#].*)?$/.test(p.url()))), sek);
 async function beenden(env = {}) {
-  spawnSync(NGR, ["beenden"], { env: { ...process.env, ...env } });
+  spawnSync(NGR, ["beenden"], { env: { ...process.env, ...env }, timeout: 20000 });
   await browser?.close().catch(() => {});
   prog?.kill(); browser = prog = null;
   await warte(3000);
@@ -118,7 +125,7 @@ await teil("1. Bisherige Version mit Wissen und Einstellungen", async () => {
   await foto(s, "alt-erster-start");
   await s.evaluate(ordner => { Object.assign(E, { notizen: ordner, suchmodell: "", nachsortieren: false, sprache: "de", autostart: true, updates: false, einblenden_anzahl: 4 }); return invoke("einrichten", { auswahl: { einstellungen: E, uebernehmen: false } }); }, NOTIZEN);
   await bis("Einrichtung fertig", () => lies(EINST).eingerichtet, 120);
-  await bis("Dienst läuft", () => spawnSync(NGR, ["status"]).status === 0, 60);
+  await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 60);
   const [gemerkt] = mcp(["tools/call", { name: "merken", arguments: { titel: "Backup-Zeit", text: "Das Backup läuft seit Dezember um 3:00 Uhr nachts.", bereich: "Technik" } }]);
   soll(!gemerkt.isError, "Notiz mit dem alten Werkzeug gemerkt", text(gemerkt).slice(0, 80));
   await bis("Notizen eingelesen", () => /Oktober/.test(text(mcp(["tools/call", { name: "erinnern", arguments: { frage: "Therme Wartung" } }])[0])), 120);
@@ -138,7 +145,7 @@ await teil("2. Update bei laufendem Programm", async () => {
   const s = await starten();
   soll(await s.evaluate(() => !document.querySelector("#haupt").hidden), "Start ohne neue Einrichtung");
   soll(ki.exitCode === null, "Offenes Werkzeug einer KI läuft durch"); ki.kill();
-  await bis("Dienst läuft", () => spawnSync(NGR, ["status"]).status === 0, 90);
+  await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
   const nachher = lies(EINST);
   const anders = Object.keys(vorher.einst).filter(k => JSON.stringify(vorher.einst[k]) !== JSON.stringify(nachher[k]) && nachher[k] !== undefined && typeof vorher.einst[k] !== "object");
   soll(!anders.length, "Einstellungen unverändert", anders.join(", "));
@@ -225,7 +232,7 @@ await teil("6. Anzeige von Problemen", async () => {
     await foto(s, "problem-" + name);
     return s.evaluate(i => PROBLEME.find(p => p.id === i).titel, id);
   };
-  spawnSync(NGR, ["beenden"]);
+  spawnSync(NGR, ["beenden"], { timeout: 20000 });
   soll(true, "Dienst aus wird gezeigt", await zeigen("dienst", "dienst"));
   await s.getByRole("button", { name: "Dienst starten" }).first().click();
   await bis("Dienst wieder da", async () => !(await lage()).includes("dienst"), 90);
@@ -328,13 +335,13 @@ await teil("9. Tutorial beim ersten Start", async () => {
 await teil("10. Zurück zur bisherigen Version und Entfernen", async () => {
   await installieren(ALT, "Bisherige Version wieder darüber installiert");
   await starten();
-  await bis("Dienst läuft", () => spawnSync(NGR, ["status"]).status === 0, 90);
+  await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
   const r = text(mcp(["tools/call", { name: "erinnern", arguments: { frage: "Backup Uhr" } }])[0]);
   soll(/3:00/.test(r), "Wissen ist auch in der bisherigen Version noch da");
   await beenden();
   await installieren(NEU, "Neue Version erneut installiert");
   const weg = fs.readdirSync(PROG).find(d => /^uninstall.*\.exe$/i.test(d));
-  execFileSync(path.join(PROG, weg), ["/S"]);
+  execFileSync(path.join(PROG, weg), ["/S"], { timeout: 120000 });
   await bis("Programm entfernt", () => !fs.existsSync(APP), 60); await warte(4000);
   soll(fs.existsSync(path.join(DATEN, "neurogram.ng")), "Entfernt, das Wissen bleibt liegen");
   soll(!/ngr\.exe/.test(fs.readFileSync(path.join(CLAUDE, "settings.json"), "utf8")), "Einträge in Claude Code sind weg");
