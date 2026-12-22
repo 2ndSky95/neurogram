@@ -269,7 +269,9 @@ Getestet ist die Anbindung mit Claude Code. Die anderen Werkzeuge sind nach ihre
 | Claude-Code-Anbindung (Hook, MCP) | `~/.claude/settings.json`, `claude mcp` |
 | Autostart (standardmäßig aus) | Windows-Anmeldung, Symbol im Infobereich |
 
-**Deinstallation:** über *Windows-Einstellungen → Apps*. Hooks, MCP-Einträge aller verbundenen Werkzeuge und Autostart werden entfernt, die Wissensdatei bleibt erhalten.
+**Schließen oder beenden:** Beim Schließen des Fensters fragt Neurogram nach. *Weiterlaufen lassen* behält das Symbol neben der Uhr, und deine KI kann sich weiter erinnern. *Ganz beenden* beendet auch im Hintergrund alles. Es bleibt aus, auch nach einem Neustart des Computers, bis du Neurogram wieder öffnest. Deine KI arbeitet so lange normal weiter, nur ohne Gedächtnis. (Ist der Autostart an, öffnet es sich beim Anmelden.)
+
+**Deinstallation:** über *Windows-Einstellungen → Apps*. Danach ist der Computer wie vorher: Laufende Programme, Hooks, Hinweise in Anweisungsdateien, MCP-Einträge und Erlaubnisse aller verbundenen Werkzeuge, Autostart und geladene Modelle werden entfernt. Was andere in dieselben Dateien geschrieben haben, bleibt. Deine Notizen und Sicherungen werden nie angefasst. Das gelernte Wissen bleibt, außer du wählst im Deinstallationsprogramm das Löschen. Offene KI-Werkzeuge danach einmal neu starten. Andere Konten auf dem Computer werden mit aufgeräumt und behalten ihr Wissen.
 
 **Linux und macOS**
 
@@ -429,7 +431,8 @@ ngr disconnect <werkzeug>                        Eintrag wieder herausnehmen
 ngr claude on|off                                Claude-Code-Anbindung an- oder abmelden
 ngr server [--port 47800] [--name Zuhause] [--data <ordner>]   Server starten
 ngr access add <name> <rolle> | list | remove <name>
-ngr stop                                         Dienst und Fenster beenden
+ngr stop                                         beenden: Dienst und Fenster, bis Neurogram wieder geöffnet wird
+ngr cleanup [--knowledge]                        vor dem Entfernen: alles zurücksetzen (--knowledge: auch die Wissensdatei löschen)
 ```
 
 ## Leistung

@@ -48,6 +48,17 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Changed
 
+**Quit means quit**
+- Closing the window asks: keep running, or quit completely? The answer can be kept (*General → When you close the window*). *Quit completely* is also under *General* and in the menu of the icon next to the clock.
+- After quitting nothing runs in the background any more: service, search model, learning model and helpers end, also while they are loading or learning. Before, an open AI tool started the service again with the next question. Now it stays off until Neurogram is opened again, also after a restart of the computer. The AI works on without a memory and gets no errors.
+- `ngr stop` does the same and closes the windows too.
+
+**Uninstalling puts the computer back**
+- All entries of Neurogram in the AI tools go (hooks, MCP servers, permissions, notes in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`), autostart, the downloaded models, caches and running programs. Other people's entries in the same files stay. On Windows for every account of the computer.
+- Your notes and backups are never touched. The learned knowledge stays unless you choose to delete it; notes that exist only in the knowledge file are written to *Documents/Neurogram-Notizen* first.
+- Linux: removing the package does the same for every user. Linux and Mac: *General → Advanced → Remove Neurogram* does it from the window; on a Mac use it before you drag the app to the Trash.
+- An update changes none of this. The installer now suggests installing over the old version; before, its suggestion was to uninstall first, which disconnected the AI tools.
+
 **New installations free the memory while no AI tool is in use**
 - The search model is loaded once a coding tool is open and leaves the memory 15 minutes after the last question when none is. Before, it stayed loaded all the time. Existing installations and servers keep their setting.
 - *Make room for games* moved from *Search model* to *General*.
