@@ -131,10 +131,13 @@ await teil("1. Bisherige Version mit Wissen und Einstellungen", async () => {
 // --- 2. the update, over the running program -------------------------------------------------------
 await teil("2. Update bei laufendem Programm", async () => {
   await browser?.close().catch(() => {}); browser = null;
+  // an assistant has the tools open all the while: that keeps ngr.exe in use
+  const ki = spawn(NGR, ["werkzeuge"], { stdio: ["pipe", "ignore", "ignore"] }); await warte(1500);
   await installieren(NEU, "Neue Version darüber installiert");
   prog?.kill(); await warte(2000);
   const s = await starten();
   soll(await s.evaluate(() => !document.querySelector("#haupt").hidden), "Start ohne neue Einrichtung");
+  soll(ki.exitCode === null, "Offenes Werkzeug einer KI läuft durch"); ki.kill();
   await bis("Dienst läuft", () => spawnSync(NGR, ["status"]).status === 0, 90);
   const nachher = lies(EINST);
   const anders = Object.keys(vorher.einst).filter(k => JSON.stringify(vorher.einst[k]) !== JSON.stringify(nachher[k]) && nachher[k] !== undefined && typeof vorher.einst[k] !== "object");
@@ -295,6 +298,8 @@ await teil("9. Tutorial beim ersten Start", async () => {
   meldungen = [];
   const s = await starten(env);
   soll(await s.evaluate(() => !document.querySelector("#assistent").hidden), "Tutorial öffnet sich von selbst");
+  await foto(s, "tutorial-englisch");
+  await s.selectOption(".sprachecke select", "de"); await warte(2500);
   const n = await s.$$eval("#schrittliste li", l => l.map(x => x.textContent));
   soll(n.length === 9, "Neun Schritte", n.join(", "));
   for (let i = 0; i < 7; i++) {

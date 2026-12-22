@@ -71,5 +71,5 @@ using System.Drawing; using System.Windows.Forms;
 static class S { static void Main() { var f = new Form { Text = "Testspiel", Width = 700, Height = 450, StartPosition = FormStartPosition.Manual, Left = 40, Top = 40, BackColor = Color.DarkSlateBlue }; f.Controls.Add(new Label { Text = "Testspiel", ForeColor = Color.White, Font = new Font("Segoe UI", 28), AutoSize = true, Left = 40, Top = 40 }); Application.Run(f); } }
 '@
   }
-  'nach-vorn' { [W]::Klick(500, 400) }
+  'nach-vorn' { [W]::Klick(300, 56) }
 }

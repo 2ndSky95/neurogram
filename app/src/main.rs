@@ -1392,7 +1392,14 @@ fn main() {
                 let _ = endung_eintragen();
             }
             if e.eingerichtet {
-                dienst_starten();
+                std::thread::spawn(|| {
+                    // after an update the service of the version before may still be running
+                    if status()["version"].as_str().is_some_and(|v| v != client::VERSION) {
+                        dienst_neu();
+                    } else {
+                        client::sicher_starten(Duration::from_secs(180));
+                    }
+                });
                 wand::wiederherstellen(app.handle());
             }
             let anderes = e.eingerichtet && aus_argumenten(app.handle(), &args);

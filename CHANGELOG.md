@@ -73,6 +73,8 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### Fixed
 
+- Windows: installing a new version over a running Neurogram left the old service in place, without saying so, whenever it or an assistant's tool was in use. The files are now replaced while they run.
+- Some small spacings in the windows were ignored in the installed program.
 - An update is only offered once the version has a file for your system. The files for the Mac can come a little later than the others.
 - Learning with AI switched off and on again also read the conversations from the time in between, and reading everything in afresh made old conversations count as new. Both used tokens nobody expected. Now only conversations that went on after switching it on are read.
 - The setup no longer starts over when its last button is pressed while the search model is still downloading.
