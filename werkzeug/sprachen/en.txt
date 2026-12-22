@@ -131,9 +131,9 @@
 131	from {0} words
 132	When the AI looks things up itself
 133	Hits per search
-134	The “erinnern” tool returns this many passages when the AI names no number.
+134	The “recall” tool returns this many passages when the AI names no number.
 135	Length per hit
-136	The AI can fetch any passage in full with “lesen”. Short excerpts are usually enough.
+136	The AI can fetch any passage in full with “read”. Short excerpts are usually enough.
 137	How the search works
 138	Meaning or wording
 139	Wording hits exact terms such as names and numbers. Meaning also finds other phrasings.
@@ -292,7 +292,7 @@
 300	2. The knowledge file becomes the original
 301	From then on the folder is no longer read. It stays there unchanged; what you still change there no longer arrives.
 302	3. Claude works directly in the database
-303	With the tools merken, aendern and loeschen. This saves tokens: Claude no longer has to read whole files and write them back.
+303	With the tools remember, change and delete. This saves tokens: Claude no longer has to read whole files and write them back.
 304	4. Everything can be undone
 305	Every change is listed under “Learned” and can be undone one by one. “Export as Markdown” turns it into files again at any time, and the way back to the folder stays open.
 306	{0} older notes have no full text yet. The final sync fetches it.

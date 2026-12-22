@@ -131,9 +131,9 @@
 131	fra {0} ord
 132	Når KI-en slår opp selv
 133	Treff per søk
-134	Så mange steder gir verktøyet «erinnern» når KI-en ikke oppgir et tall.
+134	Så mange steder gir verktøyet «recall» når KI-en ikke oppgir et tall.
 135	Lengde per treff
-136	KI-en kan hente hvert sted i sin helhet med «lesen». Korte utdrag holder som regel.
+136	KI-en kan hente hvert sted i sin helhet med «read». Korte utdrag holder som regel.
 137	Hvordan det søkes
 138	Betydning eller ordlyd
 139	Ordlyd treffer nøyaktige begreper som navn og numre. Betydning finner også andre formuleringer.
@@ -292,7 +292,7 @@
 300	2. Kunnskapsfilen blir originalen
 301	Mappen leses ikke lenger fra da av. Den blir liggende uendret; det du fortsatt endrer der, kommer ikke lenger frem.
 302	3. Claude arbeider direkte i databasen
-303	Med verktøyene merken, aendern og loeschen. Det sparer tokener: Claude trenger ikke lenger lese og skrive tilbake hele filer.
+303	Med verktøyene remember, change og delete. Det sparer tokener: Claude trenger ikke lenger lese og skrive tilbake hele filer.
 304	4. Alt kan angres
 305	Hver endring står under «Lært» og kan angres enkeltvis. «Eksporter som Markdown» lager når som helst filer av det igjen, og veien tilbake til mappen står åpen.
 306	{0} eldre notater har ennå ikke full tekst. Den siste synkroniseringen henter den.

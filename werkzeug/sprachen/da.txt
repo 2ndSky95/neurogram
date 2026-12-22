@@ -131,9 +131,9 @@
 131	fra {0} ord
 132	Når AI’en selv slår op
 133	Træffere pr. søgning
-134	Så mange steder leverer værktøjet „erinnern“, når AI’en ikke nævner et tal.
+134	Så mange steder leverer værktøjet „recall“, når AI’en ikke nævner et tal.
 135	Længde pr. træffer
-136	AI’en kan hente hvert sted helt med „lesen“. Korte uddrag er som regel nok.
+136	AI’en kan hente hvert sted helt med „read“. Korte uddrag er som regel nok.
 137	Hvordan der søges
 138	Betydning eller ordlyd
 139	Ordlyd rammer præcise begreber som navne og numre. Betydning finder også andre formuleringer.
@@ -292,7 +292,7 @@
 300	2. Vidensfilen bliver originalen
 301	Mappen læses ikke længere fra da af. Den bliver liggende uændret; det, du stadig ændrer der, kommer ikke længere med.
 302	3. Claude arbejder direkte i databasen
-303	Med værktøjerne merken, aendern og loeschen. Det sparer tokens: Claude skal ikke længere læse og skrive hele filer tilbage.
+303	Med værktøjerne remember, change og delete. Det sparer tokens: Claude skal ikke længere læse og skrive hele filer tilbage.
 304	4. Alt kan fortrydes
 305	Hver ændring står under „Lært“ og kan fortrydes enkeltvis. „Eksportér som Markdown“ laver når som helst filer af det igen, og vejen tilbage til mappen står åben.
 306	{0} ældre noter har endnu ingen fuld tekst. Den sidste synkronisering henter den.

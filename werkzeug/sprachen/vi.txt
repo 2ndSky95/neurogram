@@ -131,9 +131,9 @@
 131	từ {0} từ
 132	Khi AI tự tra cứu
 133	Kết quả mỗi lần tìm
-134	Công cụ “erinnern” trả về chừng này đoạn trích khi AI không nêu số lượng.
+134	Công cụ “recall” trả về chừng này đoạn trích khi AI không nêu số lượng.
 135	Độ dài mỗi kết quả
-136	AI có thể lấy toàn bộ mỗi đoạn trích bằng “lesen”. Phần trích ngắn thường là đủ.
+136	AI có thể lấy toàn bộ mỗi đoạn trích bằng “read”. Phần trích ngắn thường là đủ.
 137	Cách tìm kiếm
 138	Nghĩa hay câu chữ
 139	Câu chữ bắt được các từ chính xác như tên và số. Nghĩa còn tìm ra những cách diễn đạt khác.
@@ -292,7 +292,7 @@
 300	2. Tệp tri thức trở thành bản gốc
 301	Từ lúc đó thư mục không còn được đọc. Nó vẫn nằm đó không đổi; những gì bạn sửa ở đó sẽ không còn được cập nhật.
 302	3. Claude làm việc trực tiếp trong cơ sở dữ liệu
-303	Bằng các công cụ merken, aendern và loeschen. Cách này tiết kiệm token: Claude không phải đọc và ghi lại cả tệp nữa.
+303	Bằng các công cụ remember, change và delete. Cách này tiết kiệm token: Claude không phải đọc và ghi lại cả tệp nữa.
 304	4. Mọi thứ đều hoàn tác được
 305	Mỗi thay đổi nằm trong “Đã học” và có thể hoàn tác từng cái. “Xuất dạng Markdown” tạo lại tệp bất cứ lúc nào, và đường quay về thư mục vẫn mở.
 306	{0} ghi chú cũ chưa có văn bản đầy đủ. Lần đồng bộ cuối sẽ lấy về.

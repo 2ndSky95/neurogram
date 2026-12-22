@@ -131,9 +131,9 @@
 131	da {0} parole
 132	Quando l’IA consulta da sola
 133	Risultati per ricerca
-134	Tanti passaggi fornisce lo strumento «erinnern» quando l’IA non indica un numero.
+134	Tanti passaggi fornisce lo strumento «recall» quando l’IA non indica un numero.
 135	Lunghezza per risultato
-136	L’IA può recuperare ogni passaggio per intero con «lesen». Di solito bastano estratti brevi.
+136	L’IA può recuperare ogni passaggio per intero con «read». Di solito bastano estratti brevi.
 137	Come si cerca
 138	Significato o parole esatte
 139	Le parole esatte colgono termini precisi come nomi e numeri. Il significato trova anche altre formulazioni.
@@ -292,7 +292,7 @@
 300	2. Il file della conoscenza diventa l’originale
 301	Da quel momento la cartella non viene più letta. Resta lì invariata; ciò che modifichi ancora lì non arriva più.
 302	3. Claude lavora direttamente nel database
-303	Con gli strumenti merken, aendern e loeschen. Fa risparmiare token: Claude non deve più leggere e riscrivere file interi.
+303	Con gli strumenti remember, change e delete. Fa risparmiare token: Claude non deve più leggere e riscrivere file interi.
 304	4. Tutto resta annullabile
 305	Ogni modifica sta in «Appreso» e si può annullare singolarmente. «Esporta come Markdown» ne rifà dei file in qualsiasi momento, e la strada per tornare alla cartella resta aperta.
 306	{0} note più vecchie non hanno ancora il testo completo. L’ultima sincronizzazione lo recupera.

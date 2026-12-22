@@ -131,9 +131,9 @@
 131	från {0} ord
 132	När AI:n slår upp själv
 133	Träffar per sökning
-134	Så många ställen ger verktyget ”erinnern” när AI:n inte anger något antal.
+134	Så många ställen ger verktyget ”recall” när AI:n inte anger något antal.
 135	Längd per träff
-136	AI:n kan hämta varje ställe i sin helhet med ”lesen”. Korta utdrag räcker oftast.
+136	AI:n kan hämta varje ställe i sin helhet med ”read”. Korta utdrag räcker oftast.
 137	Hur det söks
 138	Innebörd eller ordalydelse
 139	Ordalydelse träffar exakta begrepp som namn och nummer. Innebörd hittar även andra formuleringar.
@@ -292,7 +292,7 @@
 300	2. Kunskapsfilen blir originalet
 301	Mappen läses inte längre från och med då. Den ligger kvar oförändrad; det du ändrar där kommer inte längre fram.
 302	3. Claude arbetar direkt i databasen
-303	Med verktygen merken, aendern och loeschen. Det sparar token: Claude behöver inte längre läsa och skriva tillbaka hela filer.
+303	Med verktygen remember, change och delete. Det sparar token: Claude behöver inte längre läsa och skriva tillbaka hela filer.
 304	4. Allt går att ångra
 305	Varje ändring står under ”Inlärt” och kan ångras var för sig. ”Exportera som Markdown” gör när som helst filer av det igen, och vägen tillbaka till mappen står öppen.
 306	{0} äldre anteckningar har ännu ingen fulltext. Den sista synkningen hämtar den.

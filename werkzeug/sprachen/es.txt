@@ -131,9 +131,9 @@
 131	desde {0} palabras
 132	Cuando la IA consulta por sí misma
 133	Resultados por búsqueda
-134	La herramienta «erinnern» devuelve esta cantidad de pasajes cuando la IA no indica un número.
+134	La herramienta «recall» devuelve esta cantidad de pasajes cuando la IA no indica un número.
 135	Longitud por resultado
-136	La IA puede traer cualquier pasaje completo con «lesen». Los extractos breves suelen bastar.
+136	La IA puede traer cualquier pasaje completo con «read». Los extractos breves suelen bastar.
 137	Cómo se busca
 138	Sentido o literalidad
 139	La literalidad acierta términos exactos como nombres y números. El sentido encuentra también otras formulaciones.
@@ -292,7 +292,7 @@
 300	2. El archivo de conocimiento pasa a ser el original
 301	A partir de entonces la carpeta ya no se lee. Queda ahí sin cambios; lo que modifiques allí ya no llega.
 302	3. Claude trabaja directamente en la base de datos
-303	Con las herramientas merken, aendern y loeschen. Esto ahorra tokens: Claude ya no tiene que leer archivos enteros ni volver a escribirlos.
+303	Con las herramientas remember, change y delete. Esto ahorra tokens: Claude ya no tiene que leer archivos enteros ni volver a escribirlos.
 304	4. Todo se puede deshacer
 305	Cada cambio aparece en «Aprendido» y se puede deshacer uno por uno. «Exportar como Markdown» vuelve a crear archivos en cualquier momento, y el camino de vuelta a la carpeta sigue abierto.
 306	{0} notas más antiguas aún no tienen texto completo. La última sincronización lo recupera.

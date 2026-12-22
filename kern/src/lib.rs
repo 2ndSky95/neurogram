@@ -3,6 +3,7 @@ pub mod claude;
 pub mod client;
 pub mod db;
 pub mod katalog;
+pub mod namen;
 pub mod pfade;
 pub mod regeln;
 pub mod sichern;

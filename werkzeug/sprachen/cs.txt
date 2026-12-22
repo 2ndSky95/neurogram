@@ -131,9 +131,9 @@
 131	od {0} slov
 132	Když AI hledá sama
 133	Shod na hledání
-134	Tolik míst dodá nástroj „erinnern“, když AI neuvede počet.
+134	Tolik míst dodá nástroj „recall“, když AI neuvede počet.
 135	Délka shody
-136	AI si může každé místo vyžádat celé pomocí „lesen“. Krátké výňatky většinou stačí.
+136	AI si může každé místo vyžádat celé pomocí „read“. Krátké výňatky většinou stačí.
 137	Jak se hledá
 138	Význam, nebo přesné znění
 139	Přesné znění trefí přesné pojmy, jako jsou jména a čísla. Význam najde i jiné formulace.
@@ -292,7 +292,7 @@
 300	2. Soubor znalostí se stane originálem
 301	Složka se od té chvíle už nečte. Zůstane ležet beze změny; co v ní ještě změníš, už nedorazí.
 302	3. Claude pracuje přímo v databázi
-303	Pomocí nástrojů merken, aendern a loeschen. Šetří to tokeny: Claude už nemusí číst a zapisovat zpět celé soubory.
+303	Pomocí nástrojů remember, change a delete. Šetří to tokeny: Claude už nemusí číst a zapisovat zpět celé soubory.
 304	4. Vše zůstává vratné
 305	Každá změna je v „Naučeno“ a dá se vrátit jednotlivě. „Exportovat jako Markdown“ z toho kdykoli znovu udělá soubory a cesta zpět ke složce zůstává otevřená.
 306	{0} starších poznámek ještě nemá plný text. Poslední synchronizace ho doplní.

@@ -131,9 +131,9 @@
 131	{0} sözcükten itibaren
 132	Yapay zeka kendi başvurduğunda
 133	Arama başına sonuç
-134	Yapay zeka sayı belirtmediğinde “erinnern” aracı bu kadar yer verir.
+134	Yapay zeka sayı belirtmediğinde “recall” aracı bu kadar yer verir.
 135	Sonuç başına uzunluk
-136	Yapay zeka her yeri “lesen” ile tümüyle getirebilir. Kısa alıntılar çoğunlukla yeter.
+136	Yapay zeka her yeri “read” ile tümüyle getirebilir. Kısa alıntılar çoğunlukla yeter.
 137	Nasıl aranır
 138	Anlam mı, ifade mi
 139	İfade, adlar ve numaralar gibi tam terimleri yakalar. Anlam, farklı söyleyişleri de bulur.
@@ -292,7 +292,7 @@
 300	2. Bilgi dosyası asıl kaynak olur
 301	Klasör o andan itibaren okunmaz. Değişmeden yerinde kalır; orada yapacağın değişiklikler artık ulaşmaz.
 302	3. Claude doğrudan veritabanında çalışır
-303	merken, aendern ve loeschen araçlarıyla. Bu token kazandırır: Claude artık bütün dosyaları okuyup geri yazmak zorunda kalmaz.
+303	remember, change ve delete araçlarıyla. Bu token kazandırır: Claude artık bütün dosyaları okuyup geri yazmak zorunda kalmaz.
 304	4. Her şey geri alınabilir
 305	Her değişiklik “Öğrenilen” bölümünde durur ve tek tek geri alınabilir. “Markdown olarak dışa aktar” istediğin zaman yeniden dosya üretir; klasöre dönüş yolu da açık kalır.
 306	{0} eski notun henüz tam metni yok. Son eşitleme onu getirir.

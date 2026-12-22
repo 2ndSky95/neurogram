@@ -131,9 +131,9 @@
 131	od {0} słów
 132	Gdy AI sama sprawdza
 133	Trafienia na wyszukiwanie
-134	Tyle fragmentów dostarcza narzędzie „erinnern”, gdy AI nie poda liczby.
+134	Tyle fragmentów dostarcza narzędzie „recall”, gdy AI nie poda liczby.
 135	Długość trafienia
-136	AI może pobrać każdy fragment w całości za pomocą „lesen”. Krótkie wyciągi zwykle wystarczają.
+136	AI może pobrać każdy fragment w całości za pomocą „read”. Krótkie wyciągi zwykle wystarczają.
 137	Jak się szuka
 138	Znaczenie czy dosłowne brzmienie
 139	Dosłowne brzmienie trafia w dokładne pojęcia, jak nazwy i numery. Znaczenie znajduje też inne sformułowania.
@@ -292,7 +292,7 @@
 300	2. Plik wiedzy staje się oryginałem
 301	Od tej chwili folder nie jest już czytany. Leży bez zmian; to, co tam jeszcze zmienisz, już nie dotrze.
 302	3. Claude pracuje bezpośrednio w bazie danych
-303	Za pomocą narzędzi merken, aendern i loeschen. To oszczędza tokeny: Claude nie musi już czytać i zapisywać całych plików.
+303	Za pomocą narzędzi remember, change i delete. To oszczędza tokeny: Claude nie musi już czytać i zapisywać całych plików.
 304	4. Wszystko da się cofnąć
 305	Każda zmiana jest w „Nauczone” i można ją cofnąć osobno. „Eksportuj jako Markdown” w każdej chwili robi z tego znów pliki, a droga powrotna do folderu pozostaje otwarta.
 306	{0} starszych notatek nie ma jeszcze pełnego tekstu. Ostatnia synchronizacja to nadrobi.

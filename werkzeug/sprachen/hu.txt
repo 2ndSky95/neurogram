@@ -131,9 +131,9 @@
 131	{0} szótól
 132	Amikor az MI maga keres
 133	Találat keresésenként
-134	Ennyi helyet ad az „erinnern” eszköz, ha az MI nem ad meg számot.
+134	Ennyi helyet ad az „recall” eszköz, ha az MI nem ad meg számot.
 135	Hossz találatonként
-136	Az MI a „lesen” eszközzel bármelyik helyet teljes egészében lekérheti. A rövid kivonatok általában elegendők.
+136	Az MI a „read” eszközzel bármelyik helyet teljes egészében lekérheti. A rövid kivonatok általában elegendők.
 137	Hogyan történik a keresés
 138	Jelentés vagy szó szerinti alak
 139	A szó szerinti alak pontos fogalmakat talál el, például neveket és számokat. A jelentés más megfogalmazásokat is megtalál.
@@ -292,7 +292,7 @@
 300	2. A tudásfájl lesz az eredeti
 301	A mappa onnantól nem kerül beolvasásra. Változatlanul megmarad; amit ott még módosítasz, már nem jut el ide.
 302	3. Claude közvetlenül az adatbázisban dolgozik
-303	A merken, aendern és loeschen eszközökkel. Ez tokent spórol: Claude-nak nem kell többé egész fájlokat olvasnia és visszaírnia.
+303	A remember, change és delete eszközökkel. Ez tokent spórol: Claude-nak nem kell többé egész fájlokat olvasnia és visszaírnia.
 304	4. Minden visszavonható
 305	Minden módosítás ott van a „Tanult” alatt, és egyenként visszavonható. Az „Exportálás Markdownként” bármikor újra fájlokat készít belőle, és a mappához visszavezető út nyitva marad.
 306	{0} régebbi jegyzetnek még nincs teljes szövege. Az utolsó szinkronizálás behozza.

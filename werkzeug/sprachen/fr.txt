@@ -131,9 +131,9 @@
 131	à partir de {0} mots
 132	Quand l’IA cherche elle-même
 133	Résultats par recherche
-134	L’outil « erinnern » renvoie autant de passages quand l’IA ne précise pas de nombre.
+134	L’outil « recall » renvoie autant de passages quand l’IA ne précise pas de nombre.
 135	Longueur par résultat
-136	L’IA peut récupérer chaque passage en entier avec « lesen ». De courts extraits suffisent le plus souvent.
+136	L’IA peut récupérer chaque passage en entier avec « read ». De courts extraits suffisent le plus souvent.
 137	Comment la recherche se fait
 138	Sens ou formulation
 139	La formulation trouve les termes exacts comme les noms et les numéros. Le sens trouve aussi d’autres tournures.
@@ -292,7 +292,7 @@
 300	2. Le fichier de connaissances devient l’original
 301	Dès lors, le dossier n’est plus lu. Il reste là, inchangé ; ce que tu y modifies encore n’arrive plus.
 302	3. Claude travaille directement dans la base de données
-303	Avec les outils merken, aendern et loeschen. Cela économise des jetons : Claude n’a plus à lire des fichiers entiers ni à les réécrire.
+303	Avec les outils remember, change et delete. Cela économise des jetons : Claude n’a plus à lire des fichiers entiers ni à les réécrire.
 304	4. Tout reste annulable
 305	Chaque modification figure sous « Appris » et peut être annulée une à une. « Exporter en Markdown » en refait des fichiers à tout moment, et le retour au dossier reste possible.
 306	{0} notes plus anciennes n’ont pas encore de texte intégral. La dernière synchronisation le récupère.

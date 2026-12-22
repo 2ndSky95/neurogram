@@ -131,9 +131,9 @@
 131	alkaen {0} sanasta
 132	Kun tekoäly hakee itse
 133	Osumia hakua kohti
-134	Näin monta kohtaa työkalu ”erinnern” antaa, kun tekoäly ei ilmoita määrää.
+134	Näin monta kohtaa työkalu ”recall” antaa, kun tekoäly ei ilmoita määrää.
 135	Osuman pituus
-136	Tekoäly voi hakea jokaisen kohdan kokonaan työkalulla ”lesen”. Lyhyet otteet riittävät yleensä.
+136	Tekoäly voi hakea jokaisen kohdan kokonaan työkalulla ”read”. Lyhyet otteet riittävät yleensä.
 137	Miten haetaan
 138	Merkitys vai sanamuoto
 139	Sanamuoto osuu tarkkoihin käsitteisiin, kuten nimiin ja numeroihin. Merkitys löytää myös muut muotoilut.
@@ -292,7 +292,7 @@
 300	2. Tietotiedostosta tulee alkuperäinen
 301	Kansiota ei siitä lähtien enää lueta. Se jää paikalleen muuttumattomana; mitä siellä vielä muutat, ei enää tule perille.
 302	3. Claude työskentelee suoraan tietokannassa
-303	Työkaluilla merken, aendern ja loeschen. Se säästää tokeneita: Clauden ei enää tarvitse lukea ja kirjoittaa takaisin kokonaisia tiedostoja.
+303	Työkaluilla remember, change ja delete. Se säästää tokeneita: Clauden ei enää tarvitse lukea ja kirjoittaa takaisin kokonaisia tiedostoja.
 304	4. Kaiken voi perua
 305	Jokainen muutos on kohdassa ”Opittu”, ja sen voi perua yksitellen. ”Vie Markdownina” tekee siitä milloin tahansa taas tiedostoja, ja tie takaisin kansioon pysyy auki.
 306	{0} vanhemmalla muistiinpanolla ei vielä ole koko tekstiä. Viimeinen synkronointi hakee sen.

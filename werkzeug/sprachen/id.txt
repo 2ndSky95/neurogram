@@ -131,9 +131,9 @@
 131	mulai {0} kata
 132	Saat AI mencari sendiri
 133	Hasil per pencarian
-134	Sebanyak ini kutipan yang diberikan alat “erinnern” bila AI tidak menyebut jumlah.
+134	Sebanyak ini kutipan yang diberikan alat “recall” bila AI tidak menyebut jumlah.
 135	Panjang per hasil
-136	AI dapat mengambil setiap kutipan secara utuh dengan “lesen”. Cuplikan pendek biasanya cukup.
+136	AI dapat mengambil setiap kutipan secara utuh dengan “read”. Cuplikan pendek biasanya cukup.
 137	Cara mencari
 138	Makna atau bunyi kata
 139	Bunyi kata mengenai istilah persis seperti nama dan nomor. Makna juga menemukan rumusan lain.
@@ -292,7 +292,7 @@
 300	2. Berkas pengetahuan menjadi aslinya
 301	Sejak saat itu folder tidak lagi dibaca. Folder itu tetap ada tanpa berubah; yang masih kamu ubah di sana tidak lagi sampai.
 302	3. Claude bekerja langsung di basis data
-303	Dengan alat merken, aendern, dan loeschen. Ini menghemat token: Claude tidak perlu lagi membaca dan menulis ulang berkas utuh.
+303	Dengan alat remember, change, dan delete. Ini menghemat token: Claude tidak perlu lagi membaca dan menulis ulang berkas utuh.
 304	4. Semuanya bisa dibatalkan
 305	Setiap perubahan ada di “Dipelajari” dan bisa dibatalkan satu per satu. “Ekspor sebagai Markdown” kapan saja membuatnya menjadi berkas lagi, dan jalan kembali ke folder tetap terbuka.
 306	{0} catatan lama belum punya teks penuh. Sinkronisasi terakhir akan mengambilnya.

@@ -131,9 +131,9 @@
 131	de la {0} cuvinte
 132	Când IA consultă singură
 133	Rezultate pe căutare
-134	Atâtea pasaje livrează instrumentul „erinnern” când IA nu indică un număr.
+134	Atâtea pasaje livrează instrumentul „recall” când IA nu indică un număr.
 135	Lungime pe rezultat
-136	IA poate aduce orice pasaj în întregime cu „lesen”. Extrasele scurte sunt de obicei suficiente.
+136	IA poate aduce orice pasaj în întregime cu „read”. Extrasele scurte sunt de obicei suficiente.
 137	Cum se caută
 138	Sens sau formulare
 139	Formularea nimerește termeni exacți, precum nume și numere. Sensul găsește și alte exprimări.
@@ -292,7 +292,7 @@
 300	2. Fișierul de cunoștințe devine originalul
 301	De atunci dosarul nu mai este citit. Rămâne neschimbat; ce mai modifici acolo nu mai ajunge aici.
 302	3. Claude lucrează direct în baza de date
-303	Cu instrumentele merken, aendern și loeschen. Asta economisește tokeni: Claude nu mai trebuie să citească și să rescrie fișiere întregi.
+303	Cu instrumentele remember, change și delete. Asta economisește tokeni: Claude nu mai trebuie să citească și să rescrie fișiere întregi.
 304	4. Totul se poate anula
 305	Fiecare modificare apare la „Învățate” și se poate anula separat. „Exportă ca Markdown” face oricând din nou fișiere, iar drumul înapoi la dosar rămâne deschis.
 306	{0} notițe mai vechi nu au încă text complet. Ultima sincronizare îl aduce.

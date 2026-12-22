@@ -131,9 +131,9 @@
 131	vanaf {0} woorden
 132	Als de AI zelf opzoekt
 133	Treffers per zoekopdracht
-134	Zo veel passages levert het hulpmiddel ‘erinnern’ als de AI geen aantal noemt.
+134	Zo veel passages levert het hulpmiddel ‘recall’ als de AI geen aantal noemt.
 135	Lengte per treffer
-136	De AI kan elke passage met ‘lesen’ helemaal ophalen. Korte fragmenten zijn meestal genoeg.
+136	De AI kan elke passage met ‘read’ helemaal ophalen. Korte fragmenten zijn meestal genoeg.
 137	Hoe er gezocht wordt
 138	Betekenis of woordelijk
 139	Woordelijk treft exacte begrippen zoals namen en nummers. Betekenis vindt ook andere formuleringen.
@@ -292,7 +292,7 @@
 300	2. Het kennisbestand wordt het origineel
 301	De map wordt vanaf dan niet meer gelezen. Hij blijft ongewijzigd staan; wat je daar nog wijzigt, komt niet meer aan.
 302	3. Claude werkt rechtstreeks in de database
-303	Met de hulpmiddelen merken, aendern en loeschen. Dat bespaart tokens: Claude hoeft geen hele bestanden meer te lezen en terug te schrijven.
+303	Met de hulpmiddelen remember, change en delete. Dat bespaart tokens: Claude hoeft geen hele bestanden meer te lezen en terug te schrijven.
 304	4. Alles blijft terug te draaien
 305	Elke wijziging staat onder ‘Geleerd’ en kan afzonderlijk worden teruggedraaid. ‘Als Markdown exporteren’ maakt er op elk moment weer bestanden van, en de weg terug naar de map blijft open.
 306	{0} oudere notities hebben nog geen volledige tekst. De laatste synchronisatie haalt die op.

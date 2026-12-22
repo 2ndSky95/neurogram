@@ -131,9 +131,9 @@
 131	a partir de {0} palavras
 132	Quando a IA consulta por conta própria
 133	Resultados por busca
-134	A ferramenta “erinnern” devolve essa quantidade de trechos quando a IA não indica um número.
+134	A ferramenta “recall” devolve essa quantidade de trechos quando a IA não indica um número.
 135	Tamanho por resultado
-136	A IA pode buscar qualquer trecho inteiro com “lesen”. Trechos curtos costumam bastar.
+136	A IA pode buscar qualquer trecho inteiro com “read”. Trechos curtos costumam bastar.
 137	Como a busca funciona
 138	Sentido ou termos exatos
 139	Os termos exatos acertam nomes e números. O sentido encontra também outras formulações.
@@ -292,7 +292,7 @@
 300	2. O arquivo de conhecimento vira o original
 301	A partir daí a pasta não é mais lida. Ela fica lá, inalterada; o que você ainda mudar nela não chega mais.
 302	3. O Claude trabalha direto no banco de dados
-303	Com as ferramentas merken, aendern e loeschen. Isso economiza tokens: o Claude não precisa mais ler arquivos inteiros e regravá-los.
+303	Com as ferramentas remember, change e delete. Isso economiza tokens: o Claude não precisa mais ler arquivos inteiros e regravá-los.
 304	4. Tudo pode ser desfeito
 305	Cada alteração aparece em “Aprendido” e pode ser desfeita uma a uma. “Exportar como Markdown” gera arquivos de novo a qualquer momento, e o caminho de volta à pasta continua aberto.
 306	{0} notas mais antigas ainda não têm texto completo. A última sincronização resolve isso.
