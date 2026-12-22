@@ -1258,3 +1258,6 @@
 9068	Conversație cu {0}
 9069	Caută așa cum o face IA ta (Ctrl+K)
 9070	Pune o întrebare așa cum ar pune-o IA ta
+9071	Reține ce conversații mai lipsesc și învață din ele mai târziu. Nu se pierde nimic, iar PC-ul tău nu calculează în locul lui.
+9072	Mai sunt de învățat: {0}.
+9073	Reține în continuare dorințele și corecturile tale, pentru asta nu e nevoie de AI.

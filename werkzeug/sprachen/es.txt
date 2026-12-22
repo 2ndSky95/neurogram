@@ -1258,3 +1258,6 @@
 9068	Conversación con {0}
 9069	Buscar como lo hace tu IA (Ctrl+K)
 9070	Haz una pregunta como la haría tu IA
+9071	Recuerda qué chats faltan todavía y aprende de ellos después. No se pierde nada y tu PC no hace el trabajo en su lugar.
+9072	Pendiente de aprender: {0}.
+9073	Sigue recordando tus deseos y correcciones, para eso no hace falta ninguna IA.

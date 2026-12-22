@@ -1258,3 +1258,6 @@
 9068	Samtale med {0}
 9069	Søk slik KI-en din gjør det (Ctrl+K)
 9070	Still et spørsmål slik KI-en din ville stilt det
+9071	Det husker hvilke chatter som mangler, og lærer av dem senere. Ingenting går tapt, og PC-en din regner ikke i stedet.
+9072	Gjenstår å lære av: {0}.
+9073	Ønskene og rettelsene dine husker det fortsatt, det krever ingen KI.

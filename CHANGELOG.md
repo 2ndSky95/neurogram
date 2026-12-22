@@ -9,6 +9,7 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 **For every AI, not only for Claude**
 - *Learning* and the overview cards can use Codex as well as Claude. Neurogram offers the ones it finds on the computer, so whoever only has Codex sees Codex. A model on your computer or an address of your own work as before.
 - Before one of them is switched on, a window says what happens, who gets the text and about how many tokens it takes, worked out from your own conversations. Afterwards every run is listed with the tokens that AI reports. Learning with AI stays off until you switch it on.
+- When the quota of the AI is used up, nothing is lost: Neurogram remembers which chats are still to be learned from, says how many, and catches up once there is quota again. It never switches to a model on your computer by itself.
 - Signing in is a window of its own that leads through three short steps, in the look of the AI it belongs to. The program of that AI does the sign-in in your browser; Neurogram never sees the password.
 - Conversations with Codex are read like those with Claude Code. Existing installations switch it on under *Sources*, new ones find it in the tutorial.
 - The tutorial connects every AI program found on the computer, not only Claude Code. Texts speak of your AI wherever it is not really about Claude.

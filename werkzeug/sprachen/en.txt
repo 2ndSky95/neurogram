@@ -1258,3 +1258,6 @@
 9068	Conversation with {0}
 9069	Search the way your AI does it (Ctrl+K)
 9070	Ask a question the way your AI would ask it
+9071	It remembers which chats are still missing and learns from them later. Nothing is lost, and your PC does not do the work instead.
+9072	Still to learn from: {0}.
+9073	It keeps remembering your wishes and corrections, no AI is needed for that.

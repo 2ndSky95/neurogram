@@ -107,7 +107,7 @@ if (!window.__TAURI__) {
   if (["anmelden", "kontingent", "fehlt", "sonst"].includes(STOERUNG)) einst.lernen = WER;
   if (STOERUNG === "lokal") einst.lernen = "lokal";
   const stoerung = () => {
-    const lernen = (art, text) => ({ helfer: "Fehler: " + text, helfer_fehler: { art, text, wer: WER } });
+    const lernen = (art, text) => ({ helfer: "Fehler: " + text, helfer_fehler: { art, text, wer: WER, wartend: 3 } });
     switch (STOERUNG) {
       case "anmelden": return lernen("anmelden", WER === "codex" ? "Codex ist nicht angemeldet. Im Terminal „codex login“ eingeben." : "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.");
       case "kontingent": return lernen("kontingent", (WER === "codex" ? "Das Codex" : "Das Claude") + "-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.");

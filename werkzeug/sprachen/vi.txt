@@ -1258,3 +1258,6 @@
 9068	Cuộc trò chuyện với {0}
 9069	Tìm như cách AI của bạn tìm (Ctrl+K)
 9070	Đặt câu hỏi như cách AI của bạn sẽ hỏi
+9071	Nó nhớ những cuộc trò chuyện nào còn thiếu và sẽ học sau. Không mất gì cả, và PC của bạn không phải tính toán thay.
+9072	Còn chờ học: {0}.
+9073	Nó vẫn ghi nhớ mong muốn và chỉnh sửa của bạn, việc đó không cần AI.

@@ -1258,3 +1258,6 @@
 9068	Konverzace s {0}
 9069	Hledat tak, jak to dělá tvá AI (Ctrl+K)
 9070	Polož otázku tak, jak by ji položila tvá AI
+9071	Pamatuje si, které chaty ještě chybí, a naučí se z nich později. Nic se neztratí a tvůj počítač místo toho nepočítá.
+9072	Ještě zbývá: {0}.
+9073	Tvá přání a opravy si pamatuje dál, k tomu AI nepotřebuje.

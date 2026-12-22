@@ -1258,5 +1258,8 @@
 "9067":"Mit den Werkzeugen remember, change und delete. Das spart Token: Sie muss keine ganzen Dateien mehr lesen und zurückschreiben.",
 "9068":"Gespräch mit {0}",
 "9069":"Suche wie deine KI sie macht (Strg+K)",
-"9070":"Frage stellen, so wie deine KI sie stellen würde"
+"9070":"Frage stellen, so wie deine KI sie stellen würde",
+"9071":"Es merkt sich, welche Chats noch fehlen, und lernt sie nach. Nichts geht verloren, und dein PC rechnet nicht ersatzweise.",
+"9072":"Noch zu lernen: {0}.",
+"9073":"Deine Wünsche und Korrekturen merkt es sich weiter, das braucht keine KI."
 }

@@ -1258,3 +1258,6 @@
 9068	Keskustelu: {0}
 9069	Haku niin kuin tekoälysi sen tekee (Ctrl+K)
 9070	Esitä kysymys niin kuin tekoälysi esittäisi sen
+9071	Se muistaa, mitkä keskustelut vielä puuttuvat, ja oppii niistä myöhemmin. Mitään ei katoa, eikä tietokoneesi laske sen sijasta.
+9072	Vielä opittavana: {0}.
+9073	Toiveesi ja korjauksesi se muistaa edelleen, siihen ei tarvita tekoälyä.

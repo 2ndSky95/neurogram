@@ -1258,3 +1258,6 @@
 9068	Percakapan dengan {0}
 9069	Cari seperti cara AI-mu (Ctrl+K)
 9070	Ajukan pertanyaan seperti AI-mu akan menanyakannya
+9071	Ia mengingat obrolan mana yang belum dipelajari dan mempelajarinya nanti. Tidak ada yang hilang, dan PC-mu tidak menghitung sebagai gantinya.
+9072	Masih harus dipelajari: {0}.
+9073	Keinginan dan koreksimu tetap diingat, untuk itu tidak perlu AI.

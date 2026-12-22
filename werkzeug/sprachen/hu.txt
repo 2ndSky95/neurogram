@@ -1258,3 +1258,6 @@
 9068	Beszélgetés: {0}
 9069	Keresés úgy, ahogy az MI-d csinálja (Ctrl+K)
 9070	Tegyél fel egy kérdést úgy, ahogy az MI-d tenné
+9071	Megjegyzi, mely csevegések hiányoznak még, és később tanul belőlük. Semmi sem vész el, és a géped nem számol helyette.
+9072	Még tanulásra vár: {0}.
+9073	A kéréseidet és javításaidat továbbra is megjegyzi, ahhoz nem kell MI.

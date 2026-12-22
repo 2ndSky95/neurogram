@@ -1258,3 +1258,6 @@
 9068	Gesprek met {0}
 9069	Zoeken zoals je AI het doet (Ctrl+K)
 9070	Stel een vraag zoals je AI die zou stellen
+9071	Het onthoudt welke chats nog ontbreken en leert er later van. Er gaat niets verloren, en je pc neemt het rekenwerk niet over.
+9072	Nog te leren: {0}.
+9073	Je wensen en correcties blijft het onthouden, daar is geen AI voor nodig.

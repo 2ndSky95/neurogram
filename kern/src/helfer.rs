@@ -139,7 +139,7 @@ pub fn cli_fehler(wer: &str, aus: &[u8], fehler: &[u8]) -> String {
     let klein = t.to_lowercase();
     let eins = |z: &[&str]| z.iter().any(|z| klein.contains(z));
     // the limits come first: such a message may also name /login as a way to another account
-    if eins(&["usage limit", "rate limit", "limit reached", "you've hit your", "quota"]) {
+    if eins(&["usage limit", "rate limit", "limit reached", "you've hit your", "quota", "usage_limit", "too many requests", "credit balance", "out of credits"]) {
         return kontingent(wer).into();
     }
     // passes by itself and says nothing about being signed in
@@ -536,6 +536,20 @@ fn lernen_ab_pflegen(con: &Connection, an: bool) -> Result<()> {
 /// was switched on: reading everything in afresh gives old ones a new import time, so the time of
 /// the conversation's own file counts as well.
 fn naechster_chat(con: &Connection) -> Result<Option<(String, String, String)>> {
+    let Some((wo, ab, ab_datei)) = wartet_noch(con)? else { return Ok(None) };
+    let sql = format!("SELECT pfad, titel, inhalt FROM quellen WHERE {wo} ORDER BY importiert LIMIT 1");
+    Ok(con.query_row(&sql, params![ab, ab_datei], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).optional()?)
+}
+
+/// How many conversations wait to be learned from. A conversation leaves this list only together
+/// with what was learned from it, in one step: a writer without quota loses none and repeats none.
+pub fn wartende_chats(con: &Connection) -> Result<i64> {
+    let Some((wo, ab, ab_datei)) = wartet_noch(con)? else { return Ok(0) };
+    Ok(con.query_row(&format!("SELECT count(*) FROM quellen WHERE {wo}"), params![ab, ab_datei], |r| r.get(0))?)
+}
+
+/// The condition for a conversation to be waiting, with its two values; None = learning is off.
+fn wartet_noch(con: &Connection) -> Result<Option<(String, String, i64)>> {
     let Some(ab) = con.query_row("SELECT wert FROM meta WHERE schluessel='lernen_ab'", [], |r| r.get::<_, String>(0)).optional()? else {
         return Ok(None);
     };
@@ -544,17 +558,21 @@ fn naechster_chat(con: &Connection) -> Result<Option<(String, String, String)>> 
         .and_then(|t| t.and_local_timezone(chrono::Local).earliest())
         .map(|t| t.timestamp())
         .unwrap_or(0);
-    Ok(con
-        .query_row(
-            &format!(
-                "SELECT pfad, titel, inhalt FROM quellen WHERE {} AND importiert >= ?1 AND inhalt IS NOT NULL
-                 AND coalesce(mtime, 0) >= ?2 AND pfad NOT IN (SELECT pfad FROM ausgewertet) ORDER BY importiert LIMIT 1",
-                einlesen::verlauf_sql("pfad")
-            ),
-            params![ab, ab_datei],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-        )
-        .optional()?)
+    let wo = format!(
+        "{} AND importiert >= ?1 AND inhalt IS NOT NULL AND coalesce(mtime, 0) >= ?2 AND pfad NOT IN (SELECT pfad FROM ausgewertet)",
+        einlesen::verlauf_sql("pfad")
+    );
+    Ok(Some((wo, ab, ab_datei)))
+}
+
+/// Some versions hand over "limit reached" as if it were the answer. Taken for an answer without
+/// facts, the conversation would count as done and never be learned from.
+fn abgewiesen(wer: &str, antwort: &str) -> Option<String> {
+    if ki::ki(wer).is_none() || antwort.contains('[') || antwort.chars().count() > 300 {
+        return None;
+    }
+    let t = cli_fehler(wer, antwort.as_bytes(), b"");
+    matches!(fehler_art(&t).0, "kontingent" | "anmelden").then_some(t)
 }
 
 fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
@@ -574,6 +592,9 @@ fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
     }
     status(d, &format!("Lernt aus „{titel}“"));
     let (lauf, antwort) = protokolliert(&con, e, &e.lernen, "lernen", &titel, &format!("{}{TRENNER}{}", lernen_prompt(f), ende(&inhalt, lesen_zeichen(f))))?;
+    if let Some(grund) = abgewiesen(&e.lernen, &antwort) {
+        bail!("{grund}");
+    }
     let start = antwort.find('[').unwrap_or(0);
     let ende_i = antwort.rfind(']').map(|i| i + 1).unwrap_or(antwort.len());
     let fakten: Vec<Value> = serde_json::from_str(&antwort[start..ende_i]).unwrap_or_default();
@@ -865,6 +886,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ohne_kontingent_geht_kein_chat_verloren() {
+        for t in ["Claude AI usage limit reached|1766430000", "You've hit your limit · resets 5pm", "Credit balance is too low"] {
+            assert_eq!(abgewiesen("claude", t).as_deref(), Some(kontingent("claude")), "{t}");
+        }
+        assert!(abgewiesen("codex", r#"{"type":"usage_limit_reached"}"#).is_some());
+        // real answers, also one about limits, and other writers
+        assert!(abgewiesen("claude", r#"[{"titel":"Rate limit","text":"100 je Minute"}]"#).is_none());
+        assert!(abgewiesen("claude", "[]").is_none() && abgewiesen("claude", "Nichts Dauerhaftes.").is_none());
+        assert!(abgewiesen("lokal", "rate limit").is_none());
+    }
+
+    #[test]
     fn fehler_auf_der_normalen_ausgabe_wird_gelesen() {
         // the Claude program writes this to its normal output and leaves the error channel empty
         let t = cli_fehler("claude", "Not logged in · Please run /login".as_bytes(), b"");
@@ -1031,6 +1064,10 @@ mod tests {
         lernen_ab_pflegen(&con, true).unwrap(); // stays while it is on
         chat(&con, "a", 100, 3600);
         assert!(naechster_chat(&con).unwrap().is_some());
+        assert_eq!(wartende_chats(&con).unwrap(), 1);
+        con.execute("INSERT INTO ausgewertet SELECT pfad, '' FROM quellen", []).unwrap();
+        assert_eq!(wartende_chats(&con).unwrap(), 0);
+        con.execute("DELETE FROM ausgewertet", []).unwrap();
         lernen_ab_pflegen(&con, false).unwrap();
         assert!(naechster_chat(&con).unwrap().is_none());
         lernen_ab_pflegen(&con, true).unwrap();

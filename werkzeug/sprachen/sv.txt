@@ -1258,3 +1258,6 @@
 9068	Samtal med {0}
 9069	Sök som din AI gör det (Ctrl+K)
 9070	Ställ en fråga så som din AI skulle ställa den
+9071	Det kommer ihåg vilka chattar som saknas och lär sig av dem senare. Inget går förlorat, och din dator räknar inte i stället.
+9072	Kvar att lära av: {0}.
+9073	Dina önskemål och rättelser kommer det ihåg som vanligt, det kräver ingen AI.

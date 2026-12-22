@@ -1258,3 +1258,6 @@
 9068	Conversation avec {0}
 9069	Chercher comme le fait ton IA (Ctrl+K)
 9070	Pose une question comme ton IA la poserait
+9071	Il retient quels chats manquent encore et les rattrape ensuite. Rien n’est perdu, et ton PC ne calcule pas à la place.
+9072	Reste à apprendre : {0}.
+9073	Il continue de retenir tes souhaits et corrections, aucune IA n’est nécessaire pour cela.

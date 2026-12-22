@@ -1258,3 +1258,6 @@
 9068	Samtale med {0}
 9069	Søg, som din AI gør det (Ctrl+K)
 9070	Stil et spørgsmål, som din AI ville stille det
+9071	Det husker, hvilke chats der mangler, og lærer af dem senere. Intet går tabt, og din pc regner ikke i stedet.
+9072	Mangler at lære af: {0}.
+9073	Dine ønsker og rettelser husker det stadig, det kræver ingen AI.

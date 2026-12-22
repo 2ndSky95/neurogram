@@ -1258,3 +1258,6 @@
 9068	Rozmowa z {0}
 9069	Szukaj tak, jak robi to twoja AI (Ctrl+K)
 9070	Zadaj pytanie tak, jak zadałaby je twoja AI
+9071	Pamięta, których czatów jeszcze brakuje, i nauczy się z nich później. Nic nie przepada, a twój komputer nie liczy w zastępstwie.
+9072	Pozostało do nauki: {0}.
+9073	Twoje życzenia i poprawki zapamiętuje nadal, do tego nie potrzeba AI.
