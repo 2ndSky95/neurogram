@@ -13,6 +13,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - *Search model*: one suggestion per kind of computer and the model in use; the whole catalogue is in the fold.
 - The switch "Expert values" is gone: these values are in the folds of *Retrieval* and *Learning*. Whoever had it switched on finds the folds open.
 
+**Autostart is off for new installations**
+- New installations no longer start with the computer by themselves. The switch is on the last page of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
+
 ### Fixed
 
 - Opening the settings window directly on *Search model* showed an empty page.
