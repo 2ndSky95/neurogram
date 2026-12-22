@@ -446,7 +446,7 @@ ngr cleanup [--knowledge]                        vor dem Entfernen: alles zurüc
 
 ## Leistung
 
-**Die nächste Version: Arbeit je Nachricht.** Gemessen am 22.12.2026 unter Linux auf einem Prozessor mit 4 Kernen, ohne Grafikkarte, mit BGE-M3. Gleicher erfundener Datenbestand wie unten (96.032 Abschnitte), 50 Fragen mit genauer Antwort. *Vorher* ist der Entwicklungsstand direkt vor dieser Änderung; *Voll* arbeitet weiter so.
+**Version 0.7.0: Arbeit je Nachricht.** Gemessen am 22.12.2026 unter Linux auf einem Prozessor mit 4 Kernen, ohne Grafikkarte, mit BGE-M3. Gleicher erfundener Datenbestand wie unten (96.032 Abschnitte), 50 Fragen mit genauer Antwort. *Vorher* ist der Entwicklungsstand direkt vor dieser Änderung; *Voll* arbeitet weiter so.
 
 | Kennzahl | Vorher | Leise (neuer Standard) |
 |---|---|---|
