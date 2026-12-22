@@ -1108,5 +1108,7 @@
 "2102":"Bitte warten …",
 "2103":"Noch einmal versuchen",
 "2104":"Neurogram öffnen",
-"2105":"Das Suchmodell ließ sich nicht laden. Meist liegt das am Internet. Versuche es noch einmal oder geh zurück und wähle „{0}“."
+"2105":"Das Suchmodell ließ sich nicht laden. Meist liegt das am Internet. Versuche es noch einmal oder geh zurück und wähle „{0}“.",
+"2201":"Klick auf das Symbol neben der Uhr",
+"2202":"Das kleine Symbol zeigt, dass Neurogram läuft. Wähle, was sich beim Anklicken öffnet: die Einstellungen, der Reader zum Lesen deines Wissens oder die Grafik mit allen Verbindungen."
 }

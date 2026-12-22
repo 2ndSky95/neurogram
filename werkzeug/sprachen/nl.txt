@@ -1108,3 +1108,5 @@
 2103	Opnieuw proberen
 2104	Neurogram openen
 2105	Het zoekmodel kon niet worden gedownload. Meestal ligt dat aan het internet. Probeer het opnieuw, of ga terug en kies ‘{0}’.
+2201	Klik op het pictogram naast de klok
+2202	Het kleine pictogram laat zien dat Neurogram draait. Kies wat een klik opent: de instellingen, de Reader om je kennis te lezen of de Grafiek met alle verbindingen.

@@ -1108,3 +1108,5 @@
 2103	Yritä uudelleen
 2104	Avaa Neurogram
 2105	Hakumallia ei voitu ladata. Syy on yleensä internetyhteydessä. Yritä uudelleen tai palaa takaisin ja valitse ”{0}”.
+2201	Kellon vieressä olevan kuvakkeen napsautus
+2202	Pieni kuvake näyttää, että Neurogram on käynnissä. Valitse, mitä napsautus avaa: asetukset, Lukijan tietojesi lukemiseen vai Graafin, jossa näkyvät kaikki yhteydet.

@@ -1108,3 +1108,5 @@
 2103	Riprova
 2104	Apri Neurogram
 2105	Non è stato possibile scaricare il modello di ricerca. Di solito dipende da internet. Riprova, oppure torna indietro e scegli «{0}».
+2201	Clic sull’icona accanto all’orologio
+2202	La piccola icona mostra che Neurogram è in funzione. Scegli che cosa si apre con un clic: le impostazioni, il Lettore per leggere le tue conoscenze o il Grafo con tutti i collegamenti.

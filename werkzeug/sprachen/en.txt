@@ -1108,3 +1108,5 @@
 2103	Try again
 2104	Open Neurogram
 2105	The search model could not be downloaded. Usually the internet connection is the reason. Try again, or go back and choose “{0}”.
+2201	Click on the icon next to the clock
+2202	The small icon shows that Neurogram is running. Choose what a click on it opens: the settings, the Reader for reading your knowledge, or the Graph with all connections.

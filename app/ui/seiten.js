@@ -182,6 +182,9 @@ const STUFEN = [
     { titel_mehr: 8, breite: 200, kandidaten: 64, je_notiz: 3, stark: 0.5, vermutet: "text" }],
 ];
 const stufeAktiv = () => (STUFEN.find(([, , , e, s]) => Object.entries(e).every(([k, w]) => E[k] === w) && Object.entries(s).every(([k, w]) => E.suche[k] === w)) || [])[0];
+/** What a click on the icon next to the clock opens. On Linux the panel opens the menu and tells the program of no click. */
+const symbolWahl = () => L.system === "linux" ? null : opt(T("Klick auf das Symbol neben der Uhr"), T("Das kleine Symbol zeigt, dass Neurogram läuft. Wähle, was sich beim Anklicken öffnet: die Einstellungen, der Reader zum Lesen deines Wissens oder die Grafik mit allen Verbindungen."),
+  segment([["haupt", T("Einstellungen")], ["reader", T("Reader")], ["grafik", T("Grafik")]], E.symbol_klick, v => speichern({ symbol_klick: v })));
 /** Rough cost of one message with these values, in tokens: texts, their headers, title lines. */
 const stufeKosten = (e, s) => tok(e.einblenden_anzahl * (e.einblenden_zeichen * (e.einblenden_sparsam ? 0.7 : 0.85) + 90) + (s.titel_mehr + (s.vermutet === "titel" || s.vermutet === "erster" ? 3 : 0)) * 60);
 function stufenWahl(nachher = () => zeigeBereich("finden")) {

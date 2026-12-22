@@ -303,6 +303,9 @@ pub struct Einstellungen {
     /// this field was written means yes, as it always did.
     #[serde(default = "ja")]
     pub autostart: bool,
+    /// What a click on the icon next to the clock opens: "haupt" (settings), "reader" or "grafik".
+    #[serde(default = "haupt")]
+    pub symbol_klick: String,
     /// Folder for the daily copy of the knowledge file. None = no backup.
     #[serde(default)]
     pub sicherung_ordner: Option<PathBuf>,
@@ -466,6 +469,9 @@ fn auto() -> String {
 fn dunkel() -> String {
     "dunkel".into()
 }
+fn haupt() -> String {
+    "haupt".into()
+}
 fn haiku() -> String {
     "haiku".into()
 }
@@ -532,6 +538,15 @@ impl Einstellungen {
     /// folder there is nothing else it could be: whoever starts with Neurogram alone is there.
     pub fn in_datenbank(&self) -> bool {
         self.wissen_ort == "datenbank" || self.notizen.is_none()
+    }
+
+    /// The window a click on the icon next to the clock opens. Before the setup is done there is
+    /// only the tutorial, which lives in the settings window.
+    pub fn symbol_fenster(&self) -> &str {
+        match self.symbol_klick.as_str() {
+            w @ ("reader" | "grafik") if self.eingerichtet => w,
+            _ => "haupt",
+        }
     }
 
     /// The search model as shown to the user.
@@ -622,6 +637,20 @@ mod tests {
             assert_eq!(Einstellungen::aus_datei(&datei).autostart, an, "{inhalt}");
         }
         let _ = std::fs::remove_dir_all(&ordner);
+    }
+
+    #[test]
+    fn klick_auf_das_symbol() {
+        for (inhalt, fenster) in [
+            (r#"{"eingerichtet": true}"#, "haupt"),
+            (r#"{"eingerichtet": true, "symbol_klick": "reader"}"#, "reader"),
+            (r#"{"eingerichtet": true, "symbol_klick": "grafik"}"#, "grafik"),
+            (r#"{"eingerichtet": true, "symbol_klick": "etwas"}"#, "haupt"),
+            (r#"{"eingerichtet": false, "symbol_klick": "reader"}"#, "haupt"),
+        ] {
+            let e: Einstellungen = serde_json::from_str(inhalt).unwrap();
+            assert_eq!(e.symbol_fenster(), fenster, "{inhalt}");
+        }
     }
 
     #[test]

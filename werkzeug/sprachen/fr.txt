@@ -1108,3 +1108,5 @@
 2103	Réessayer
 2104	Ouvrir Neurogram
 2105	Le modèle de recherche n’a pas pu être téléchargé. Le plus souvent, cela vient d’Internet. Réessaie, ou reviens en arrière et choisis « {0} ».
+2201	Clic sur l’icône à côté de l’horloge
+2202	La petite icône montre que Neurogram tourne. Choisis ce qu’un clic ouvre : les réglages, le Lecteur pour lire tes connaissances ou le Graphe avec tous les liens.

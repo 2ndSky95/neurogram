@@ -1339,7 +1339,7 @@ fn main() {
                 })
                 .on_tray_icon_event(|t, ev| {
                     if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = ev {
-                        fenster(t.app_handle(), "reader");
+                        fenster_oeffnen(t.app_handle().clone(), Einstellungen::laden().symbol_fenster().into());
                     }
                 })
                 .build(app)?;

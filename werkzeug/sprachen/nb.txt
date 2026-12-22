@@ -1108,3 +1108,5 @@
 2103	Prøv igjen
 2104	Åpne Neurogram
 2105	Søkemodellen kunne ikke lastes ned. Som regel skyldes det internett. Prøv igjen, eller gå tilbake og velg «{0}».
+2201	Klikk på ikonet ved siden av klokken
+2202	Det lille ikonet viser at Neurogram kjører. Velg hva et klikk åpner: innstillingene, Leser for å lese kunnskapen din eller Graf med alle forbindelser.

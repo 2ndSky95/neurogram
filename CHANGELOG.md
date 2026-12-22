@@ -23,6 +23,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 **Autostart is off for new installations**
 - New installations no longer start with the computer by themselves. The switch is on the page *Your computer* of the setup and under *General*. Existing installations keep their setting. Without autostart the background service starts when Neurogram is opened or a connected AI tool first asks for it, so the first message after switching the computer on may come without memories.
 
+**A click on the icon next to the clock opens the settings**
+- Before, it opened the Reader. Choose settings, Reader or Graph in the setup (*Your computer*) or under *General*. On Linux a click opens the menu, as before.
+
 **The setup asks less**
 - The setup suggests three choices for the search instead of the whole catalogue, which is one click away. A computer too weak for BGE-M3 starts with a smaller model. The finer settings for the AI and for learning are only in the settings now, with the same defaults.
 - If the setup fails (for example without internet), it says what to do and can be tried again or changed on the spot. Before, the window had to be reopened.

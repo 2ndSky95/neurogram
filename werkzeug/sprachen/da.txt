@@ -1108,3 +1108,5 @@
 2103	Prøv igen
 2104	Åbn Neurogram
 2105	Søgemodellen kunne ikke hentes. Det skyldes som regel internettet. Prøv igen, eller gå tilbage og vælg “{0}”.
+2201	Klik på ikonet ved siden af uret
+2202	Det lille ikon viser, at Neurogram kører. Vælg, hvad et klik åbner: indstillingerne, Læser til at læse din viden eller Graf med alle forbindelser.
