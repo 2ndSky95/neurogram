@@ -49,6 +49,8 @@ pub fn beenden(app: &AppHandle) {
     }
     let app = app.clone();
     std::thread::spawn(move || {
+        // a sign-in the user started in the window waits for them in the background
+        kern::ki::anmelden_abbrechen();
         // gone for the eye at once; the service may need a moment to end
         if let Some(t) = app.tray_by_id("neurogram") {
             let _ = t.set_visible(false);

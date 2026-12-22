@@ -9,7 +9,6 @@ use serde_json::{Value, json};
 
 use crate::client as dienst;
 use crate::pfade::{self, Einstellungen};
-use crate::umgebung::ohne_sitzung;
 
 pub(crate) fn exe() -> String {
     pfade::programm().join(if cfg!(windows) { "ngr.exe" } else { "ngr" }).to_string_lossy().replace('\\', "/")
@@ -266,7 +265,7 @@ pub fn werkzeuge() -> Result<()> {
     let stdin = std::io::stdin();
     let mut aus = std::io::stdout();
     // which assistant is on the other end; shown as the source of what it saves
-    let mut wer = String::from("Claude");
+    let mut wer = assistent("");
     for zeile in stdin.lock().lines() {
         let zeile = zeile?;
         let Ok(m) = serde_json::from_str::<Value>(&zeile) else { continue };
@@ -365,7 +364,12 @@ fn assistent(client: &str) -> String {
 // --- register / unregister -----------------------------------------------------------
 
 /// Claude Code's own folder (~/.claude); NEUROGRAM_CLAUDE_ORDNER points tests somewhere else.
-fn claude_ordner() -> PathBuf {
+/// Is Claude Code on this machine? The editor extensions bring no command, but use the same folder.
+pub fn da() -> bool {
+    claude_cli().is_some() || claude_ordner().is_dir()
+}
+
+pub(crate) fn claude_ordner() -> PathBuf {
     std::env::var_os("NEUROGRAM_CLAUDE_ORDNER").map(PathBuf::from).unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join(".claude"))
 }
 
@@ -504,51 +508,7 @@ pub fn hook_austragen() -> Result<()> {
 }
 
 pub fn claude_cli() -> Option<PathBuf> {
-    let namen = ["claude.exe", "claude.cmd", "claude"];
-    // a program started from the desktop of a Mac does not get the terminal's PATH
-    let mac: &[&str] = if cfg!(target_os = "macos") { &["/opt/homebrew/bin", "/usr/local/bin"] } else { &[] };
-    std::env::split_paths(&std::env::var_os("PATH")?)
-        .chain([dirs::home_dir()?.join(".local").join("bin")])
-        .chain(mac.iter().map(PathBuf::from))
-        .flat_map(|o| namen.iter().map(move |n| o.join(n)))
-        .find(|p| p.is_file())
-}
-
-/// When Claude Code last stored a sign-in (on a Mac it lies in the keychain: unknown).
-#[cfg(feature = "rechnen")]
-pub(crate) fn anmeldung_zeit() -> Option<std::time::SystemTime> {
-    let ordner = std::env::var_os("CLAUDE_CONFIG_DIR").filter(|o| !o.is_empty()).map(PathBuf::from).unwrap_or_else(claude_ordner);
-    std::fs::metadata(ordner.join(".credentials.json")).and_then(|m| m.modified()).ok()
-}
-
-/// Lets the user sign in to Claude Code: it opens the browser by itself. Returns once that is
-/// done, or with an error when the sign-in was given up.
-pub fn anmelden() -> Result<()> {
-    let cli = claude_cli().ok_or_else(|| anyhow::anyhow!("Claude Code nicht gefunden"))?;
-    let mut c = std::process::Command::new(cli);
-    c.args(["auth", "login"]);
-    // its own window on Windows: there the user can paste the code if the browser shows one
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        c.creation_flags(0x0000_0010); // CREATE_NEW_CONSOLE
-    }
-    #[cfg(not(windows))]
-    c.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
-    let mut k = ohne_sitzung(&mut c).spawn()?;
-    let bis = std::time::Instant::now() + Duration::from_secs(600);
-    loop {
-        if let Some(s) = k.try_wait()? {
-            anyhow::ensure!(s.success(), "Die Anmeldung wurde nicht abgeschlossen.");
-            return Ok(());
-        }
-        if std::time::Instant::now() > bis {
-            let _ = k.kill();
-            let _ = k.wait();
-            anyhow::bail!("Die Anmeldung wurde nicht abgeschlossen.");
-        }
-        std::thread::sleep(Duration::from_millis(300));
-    }
+    crate::ki::cli(crate::ki::CLAUDE)
 }
 
 /// Registers the MCP tools for this user (`claude mcp add -s user neurogram`).

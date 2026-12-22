@@ -213,6 +213,7 @@ fn main() -> Result<()> {
                     "modelle" => e.modelle = Some(PathBuf::from(v)),
                     "datenbank" => e.datenbank = Some(PathBuf::from(v)),
                     "verlaeufe" => e.verlaeufe = ja,
+                    "verlaeufe_codex" => e.verlaeufe_codex = ja,
                     "grafikkarte" => e.grafikkarte = ja,
                     "einblenden_ab" => e.einblenden_ab = v.parse()?,
                     _ => bail!("unknown setting: {k}"),

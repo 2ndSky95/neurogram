@@ -340,7 +340,12 @@ impl Dienst {
             "letzter_import": letzter,
             "fortschritt": *self.fortschritt.lock().unwrap(),
             "helfer": *self.helfer_text.lock().unwrap(),
-            "helfer_fehler": helfer::fehler(),
+            "helfer_fehler": helfer::fehler().map(|mut f| {
+                if f["art"] == "kontingent" {
+                    f["wartend"] = json!(helfer::wartende_chats(&con).unwrap_or(0));
+                }
+                f
+            }),
             "einblenden_ab": self.e.einblenden_ab,
         }))
     }
@@ -828,7 +833,7 @@ impl Dienst {
 /// Ends the service with everything it started. Nothing of ours stays behind.
 fn schluss() -> ! {
     crate::lernmodell::fuer_immer_beenden();
-    helfer::abbrechen();
+    crate::ki::abbrechen();
     let _ = std::fs::remove_file(adresse_datei());
     std::process::exit(0);
 }

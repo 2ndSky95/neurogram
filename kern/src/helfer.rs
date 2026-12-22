@@ -1,14 +1,14 @@
 //! The helper: writes for the memory while Claude is quiet.
 //!
-//! - Learning: after a Claude Code conversation has ended, it pulls out lasting facts
+//! - Learning: after a conversation with an assistant has ended, it pulls out lasting facts
 //!   (decisions, paths, versions, preferences) and keeps them with `merken`.
 //! - Overview cards: when an area changed, it rewrites that area's short card.
 //!
-//! No fixed night time: a step runs only when Claude has not asked anything for the chosen
+//! No fixed night time: a step runs only when no assistant has asked anything for the chosen
 //! quiet time and no import runs. What is left when the PC is switched off is done next time.
-//! The writer is Claude (claude -p, small model) or a local model behind an OpenAI-style API
+//! The writer is an assistant the user has (Claude Code or Codex, each called without a window and
+//! with its small model) or a local model behind an OpenAI-style API
 //! (Ollama, LM Studio) or the one Neurogram runs itself (`lernmodell`). Every change is logged in `gelernt` and can be taken back.
-use std::io::Write;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -18,7 +18,8 @@ use serde_json::{Value, json};
 
 use crate::db::EIGEN;
 use crate::dienst::Dienst;
-use crate::einlesen::{self, VERLAUF_PRAEFIX};
+use crate::einlesen;
+use crate::ki;
 use crate::lernmodell;
 use crate::pfade::{self, Einstellungen, Feinlernen};
 
@@ -98,42 +99,62 @@ fn status(d: &Dienst, t: &str) {
 }
 
 const NICHT_ANGEMELDET: &str = "Claude Code ist nicht angemeldet. Im Terminal „claude“ starten und dort /login eingeben.";
-const KONTINGENT: &str = "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder.";
-const NICHT_GEFUNDEN: &str = "Claude Code nicht gefunden";
-
-/// What kind of trouble a message of the writer is: the window offers the matching way out.
-fn fehler_art(text: &str) -> &'static str {
-    match text {
-        NICHT_ANGEMELDET => "anmelden",
-        KONTINGENT => "kontingent",
-        NICHT_GEFUNDEN => "fehlt",
-        t if t.starts_with("Das Sprachmodell unter") || t == "kein lokales Modell eingetragen" => "lokal",
-        _ => "sonst",
+const CODEX_NICHT_ANGEMELDET: &str = "Codex ist nicht angemeldet. Im Terminal „codex login“ eingeben.";
+/// What an assistant's own program needs to be able to work, by assistant.
+fn nicht_angemeldet(wer: &str) -> &'static str {
+    if wer == ki::CODEX { CODEX_NICHT_ANGEMELDET } else { NICHT_ANGEMELDET }
+}
+fn kontingent(wer: &str) -> &'static str {
+    if wer == ki::CODEX {
+        "Das Codex-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder."
+    } else {
+        "Das Claude-Kontingent ist gerade aufgebraucht. Neurogram versucht es später wieder."
     }
 }
+fn nicht_gefunden(wer: &str) -> &'static str {
+    if wer == ki::CODEX { "Codex nicht gefunden" } else { "Claude Code nicht gefunden" }
+}
+fn programm(wer: &str) -> &'static str {
+    ki::ki(wer).map_or("", |k| k.programm)
+}
 
-/// What the Claude program printed when it failed, as a message the user can act on.
+/// What kind of trouble a message of the writer is, and whose: the window offers the matching
+/// way out.
+fn fehler_art(text: &str) -> (&'static str, &'static str) {
+    for k in &ki::LISTE {
+        for (art, t) in [("anmelden", nicht_angemeldet(k.id)), ("kontingent", kontingent(k.id)), ("fehlt", nicht_gefunden(k.id))] {
+            if text == t {
+                return (art, k.id);
+            }
+        }
+    }
+    if text.starts_with("Das Sprachmodell unter") || text == "kein lokales Modell eingetragen" { ("lokal", "") } else { ("sonst", "") }
+}
+
+/// What the assistant's program printed when it failed, as a message the user can act on.
 /// It reports some errors on its normal output and leaves the error channel empty.
-pub fn cli_fehler(aus: &[u8], fehler: &[u8]) -> String {
+pub fn cli_fehler(wer: &str, aus: &[u8], fehler: &[u8]) -> String {
     let t = format!("{} {}", String::from_utf8_lossy(fehler).trim(), String::from_utf8_lossy(aus).trim());
     let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
     let klein = t.to_lowercase();
     let eins = |z: &[&str]| z.iter().any(|z| klein.contains(z));
     // the limits come first: such a message may also name /login as a way to another account
-    if eins(&["usage limit", "rate limit", "limit reached", "you've hit your", "quota"]) {
-        return KONTINGENT.into();
+    if eins(&["usage limit", "rate limit", "limit reached", "you've hit your", "quota", "usage_limit", "too many requests", "credit balance", "out of credits"]) {
+        return kontingent(wer).into();
     }
     // passes by itself and says nothing about being signed in
     if eins(&["temporary network issue", "is refreshing it"]) {
-        return "Claude Code konnte die Anmeldung gerade nicht prüfen. Neurogram versucht es später wieder.".into();
+        return format!("{} konnte die Anmeldung gerade nicht prüfen. Neurogram versucht es später wieder.", programm(wer));
     }
-    if eins(&["not logged in", "/login", "login expired", "login reached its time limit", "failed to authenticate", "oauth", "authentication", "invalid api key"]) {
-        return NICHT_ANGEMELDET.into();
+    if eins(&["not logged in", "/login", "login expired", "login reached its time limit", "failed to authenticate", "oauth", "authentication", "invalid api key"])
+        || (wer == ki::CODEX && eins(&["401 unauthorized", "codex login", "sign in again", "signing in again", "log in again"]))
+    {
+        return nicht_angemeldet(wer).into();
     }
     if t.is_empty() {
-        return "Claude Code hat ohne Meldung abgebrochen.".into();
+        return format!("{} hat ohne Meldung abgebrochen.", programm(wer));
     }
-    format!("Claude Code meldet: {}", t.chars().take(300).collect::<String>())
+    format!("{} meldet: {}", programm(wer), t.chars().take(300).collect::<String>())
 }
 
 /// One run of the writer: its answer and what it used.
@@ -187,13 +208,150 @@ fn claude_antwort(roh: &str, modell: &str, frage: usize) -> Option<Lauf> {
     }
     l.gemessen = je.is_some() || v["usage"].is_object();
     if v["is_error"].as_bool() == Some(true) || v["result"].as_str().is_none() {
-        l.fehler = Some(cli_fehler(if text.is_empty() { v["subtype"].as_str().unwrap_or("") } else { &text }.as_bytes(), b""));
+        l.fehler = Some(cli_fehler(ki::CLAUDE, if text.is_empty() { v["subtype"].as_str().unwrap_or("") } else { &text }.as_bytes(), b""));
     } else if l.ein + l.aus == 0 {
         // an answer without any tokens cannot be: the count is missing
         (l.ein, l.aus, l.gemessen) = (geschaetzt(frage), geschaetzt(text.chars().count()), false);
     }
     l.text = text;
     Some(l)
+}
+
+/// The answer of `codex exec --json`: one event per line.
+fn codex_antwort(roh: &str, modell: &str, frage: usize) -> Lauf {
+    let mut l = Lauf { modell: modell.into(), ..Default::default() };
+    let mut fertig = false;
+    for v in roh.lines().filter_map(|z| serde_json::from_str::<Value>(z).ok()) {
+        match v["type"].as_str().unwrap_or("") {
+            // the last message is the answer, earlier ones only say what it is about to do
+            "item.completed" if v["item"]["type"] == "agent_message" => l.text = v["item"]["text"].as_str().unwrap_or("").trim().to_string(),
+            "turn.completed" => {
+                fertig = true;
+                let z = |k: &str| v["usage"][k].as_u64().unwrap_or(0);
+                l.ein += z("input_tokens");
+                l.cache += z("cached_input_tokens");
+                l.aus += z("output_tokens");
+                l.gemessen = v["usage"].is_object();
+            }
+            // "error" alone may be one of several tries; what ends the run is turn.failed
+            "error" if l.fehler.is_none() => l.fehler = v["message"].as_str().map(str::to_string),
+            "turn.failed" => l.fehler = Some(v["error"]["message"].as_str().unwrap_or("").to_string()),
+            _ => {}
+        }
+    }
+    if fertig {
+        l.fehler = None;
+        if l.ein + l.aus == 0 {
+            (l.ein, l.aus, l.gemessen) = (geschaetzt(frage) + CODEX_RAHMEN, geschaetzt(l.text.chars().count()), false);
+        }
+        return l;
+    }
+    let text = cli_fehler(ki::CODEX, l.fehler.unwrap_or_default().as_bytes(), b"");
+    // refused before it began: nothing was used. Anything else may have been, and Codex does not say
+    if matches!(fehler_art(&text).0, "anmelden" | "kontingent") {
+        l.gemessen = true;
+    } else {
+        l.ein = geschaetzt(frage) + CODEX_RAHMEN;
+    }
+    l.fehler = Some(text);
+    l
+}
+
+/// What Codex adds to every question by itself, in tokens, with everything switched off that can
+/// be (measured with 0.179: 11,600 characters; with everything on it is four times that).
+const CODEX_RAHMEN: u64 = 3_000;
+
+/// The names of Codex's models change every few months, their families do not: the current name of
+/// the small one ("luna") or the middle one ("sol"), from the list Codex carries with it.
+fn codex_modell(liste: &str, wahl: &str) -> Option<String> {
+    let v: Value = serde_json::from_str(liste.get(liste.find('{')?..)?).ok()?;
+    let familie = if wahl == "gruendlich" { "sol" } else { "luna" };
+    v["models"]
+        .as_array()?
+        .iter()
+        .filter(|m| m["visibility"] == "list")
+        .filter_map(|m| Some((m["priority"].as_i64().unwrap_or(i64::MAX), m["slug"].as_str().filter(|s| s.split('-').any(|t| t == familie))?)))
+        .min()
+        .map(|(_, s)| s.to_string())
+}
+
+/// How Codex is called: no session file, none of the user's servers and hooks, no tools that
+/// could touch anything, and as little as possible of what it adds by itself.
+fn codex_befehl(ordner: &std::path::Path, modell: Option<&str>, eigener_anbieter: bool, ablage: Option<&str>, sparsam: bool) -> Vec<String> {
+    let mut a: Vec<String> = ["exec", "--json", "--ephemeral", "--skip-git-repo-check", "-s", "read-only", "--disable", "shell_tool"].map(String::from).to_vec();
+    // a provider of the user's own stands in the config: then it has to be read
+    if !eigener_anbieter {
+        a.push("--ignore-user-config".into());
+    }
+    let mut c = |w: String| a.extend(["-c".to_string(), w]);
+    if let Some(x) = ablage.filter(|_| !eigener_anbieter) {
+        c(format!("cli_auth_credentials_store={x}"));
+    }
+    if sparsam {
+        // values without quotes: a .cmd starter on Windows would trip over them
+        c(format!("model_instructions_file={}", ordner.join("anweisung.md").display()));
+        for w in ["web_search=disabled", "approval_policy=never", "model_reasoning_effort=low", "project_doc_max_bytes=0", "agents.enabled=false", "include_permissions_instructions=false",
+            "include_apps_instructions=false", "include_environment_context=false", "skills.include_instructions=false", "tools.update_plan.enabled=false", "tools.experimental_request_user_input.enabled=false"]
+        {
+            c(w.into());
+        }
+        for f in ["unified_exec", "apps", "plugins", "goals", "hooks", "image_generation", "tool_suggest", "sleep_tool"] {
+            a.extend(["--disable".to_string(), f.to_string()]);
+        }
+    }
+    if let Some(m) = modell {
+        a.extend(["-m".to_string(), m.to_string()]);
+    }
+    a.push("-".into());
+    a
+}
+
+/// One question to Codex.
+fn codex_fragen(e: &Einstellungen, frage: &str) -> Result<Lauf> {
+    let cli = ki::cli(ki::CODEX).ok_or_else(|| anyhow!(nicht_gefunden(ki::CODEX)))?;
+    let ordner = pfade::helfer_ordner();
+    std::fs::create_dir_all(&ordner)?;
+    std::fs::write(ordner.join("anweisung.md"), ANWEISUNG)?;
+    let starten = |args: &[String], frage: &str, s: u64| {
+        ki::laufen(std::process::Command::new(&cli).args(args).current_dir(&ordner).env("NEUROGRAM_AUS", "1"), frage, Duration::from_secs(s))
+    };
+    let eigener = ki::codex_eigener_anbieter();
+    let mut modell = if eigener {
+        None
+    } else {
+        let l = starten(&["debug".into(), "models".into()], "", 30)?;
+        l.and_then(|(_, aus, _)| codex_modell(&String::from_utf8_lossy(&aus), &e.helfer_codex))
+    };
+    let ablage = ki::codex_ablage();
+    let laenge = frage.chars().count() + ANWEISUNG.len();
+    let mut sparsam = true;
+    loop {
+        let name = modell.as_deref().unwrap_or("Codex");
+        let args = codex_befehl(&ordner, modell.as_deref(), eigener, ablage.as_deref(), sparsam);
+        let Some((gut, aus, fehler)) = starten(&args, frage, 900)? else {
+            let spaet = format!("{} hat nach 15 Minuten nicht geantwortet.", programm(ki::CODEX));
+            return Ok(Lauf { modell: name.into(), ein: geschaetzt(laenge) + CODEX_RAHMEN, fehler: Some(spaet), ..Default::default() });
+        };
+        let roh = String::from_utf8_lossy(&aus);
+        if !roh.contains("\"turn.started\"") {
+            // It never asked anything. Another version may not know one of the savings: without them then
+            let t = String::from_utf8_lossy(&fehler);
+            if sparsam && !gut && ["nknown", "unexpected", "invalid", "Error loading config"].iter().any(|w| t.contains(w)) {
+                sparsam = false;
+                continue;
+            }
+            // warnings come first and would hide the reason
+            let grund: String = t.lines().skip_while(|z| !z.to_lowercase().starts_with("error")).collect::<Vec<_>>().join(" ");
+            bail!("{}", cli_fehler(ki::CODEX, &aus, if grund.is_empty() { fehler.as_slice() } else { grund.as_bytes() }));
+        }
+        let l = codex_antwort(&roh, name, laenge);
+        // a plan without this model: the one Codex takes by itself
+        let kein_modell = l.fehler.as_deref().is_some_and(|f| f.contains("model") && ["not supported", "does not exist", "not have access"].iter().any(|w| f.contains(w)));
+        if kein_modell && modell.take().is_some() {
+            continue;
+        }
+        return Ok(l);
+    }
 }
 
 /// Writes one run into the log the user sees on the page "Lernen".
@@ -221,7 +379,7 @@ fn protokolliert(con: &Connection, e: &Einstellungen, wer: &str, art: &str, tite
 pub fn kosten(con: &Connection, f: &Feinlernen) -> Result<Value> {
     let heute = jetzt()[..10].to_string();
     let monat = (chrono::Local::now() - chrono::Duration::days(29)).format("%Y-%m-%d").to_string();
-    // only what Claude used counts against the user's quota: every sum names its writer
+    // every writer has a quota of its own, and a local model has none: every sum names its writer
     let summe = |ab: &str| -> Result<Vec<Value>> {
         let mut st = con.prepare(
             "SELECT wer, count(*), sum(ein), sum(cache), sum(aus), sum(eintraege), sum(fehler IS NOT NULL), min(gemessen)
@@ -247,9 +405,12 @@ pub fn kosten(con: &Connection, f: &Feinlernen) -> Result<Value> {
     // the user's own conversations of the last 30 days, as learning would have read them
     let ab = chrono::Local::now().timestamp() - 30 * 86_400;
     let (chats, zeichen): (i64, i64) = con.query_row(
-        "SELECT count(*), coalesce(sum(min(length(inhalt), ?1)), 0) FROM quellen
-         WHERE pfad LIKE ?2 AND inhalt IS NOT NULL AND coalesce(mtime, 0) >= ?3 AND length(inhalt) >= ?4",
-        params![lesen_zeichen(f) as i64, format!("{VERLAUF_PRAEFIX}%"), ab, f.min_zeichen],
+        &format!(
+            "SELECT count(*), coalesce(sum(min(length(inhalt), ?1)), 0) FROM quellen
+             WHERE {} AND inhalt IS NOT NULL AND coalesce(mtime, 0) >= ?2 AND length(inhalt) >= ?3",
+            einlesen::verlauf_sql("pfad")
+        ),
+        params![lesen_zeichen(f) as i64, ab, f.min_zeichen],
         |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
     let rahmen = geschaetzt(lernen_prompt(f).chars().count() + ANWEISUNG.len());
@@ -261,10 +422,15 @@ pub fn kosten(con: &Connection, f: &Feinlernen) -> Result<Value> {
         karten += 1;
         karten_token += geschaetzt(bereich_text(con, &b)?.chars().count() + karte_prompt(f).chars().count() + ANWEISUNG.len()) + f.karte_woerter.clamp(60, 600) as u64 * 2;
     }
+    // what the assistant's program adds to every run counts too
+    let vorschau = |zuschlag: u64| {
+        let je_chat = if chats > 0 { je_chat + zuschlag } else { 0 };
+        json!({"chats": gelesen, "je_chat": je_chat, "token": gelesen as u64 * je_chat, "hoechstens": geschaetzt(lesen_zeichen(f)) + rahmen + antwort + zuschlag,
+            "karten": karten, "karten_token": karten_token + karten * zuschlag, "karte_hoechstens": 9_000 + zuschlag, "zuschlag": zuschlag})
+    };
     Ok(json!({
         "heute": summe(&heute)?, "monat": summe(&monat)?, "gesamt": summe("")?, "laeufe": laeufe,
-        "vorschau": {"chats": gelesen, "je_chat": je_chat, "token": gelesen as u64 * je_chat,
-            "hoechstens": geschaetzt(lesen_zeichen(f)) + rahmen + antwort, "karten": karten, "karten_token": karten_token},
+        "vorschau": {"claude": vorschau(0), "codex": vorschau(CODEX_RAHMEN)},
     }))
 }
 
@@ -274,26 +440,13 @@ fn lesen_zeichen(f: &Feinlernen) -> usize {
     f.lesen_zeichen.clamp(4_000, 400_000) as usize
 }
 
-/// The runs of Claude Code that write for the helper right now.
-static LAEUFE: std::sync::Mutex<Vec<std::process::Child>> = std::sync::Mutex::new(Vec::new());
-
-/// The service ends: a run under way ends too, and none can start any more.
-pub fn abbrechen() {
-    let mut g = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
-    for mut k in g.drain(..) {
-        let _ = k.kill();
-        let _ = k.wait();
-    }
-    std::mem::forget(g);
-}
-
 /// One question to the chosen writer. Err = it never got to work; a run that failed on the way
 /// comes back as `Lauf` with `fehler`, because it may have used tokens.
 pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
     let laenge = frage.chars().count();
     match art {
-        "claude" => {
-            let cli = crate::claude::claude_cli().ok_or_else(|| anyhow!(NICHT_GEFUNDEN))?;
+        ki::CLAUDE => {
+            let cli = ki::cli(ki::CLAUDE).ok_or_else(|| anyhow!(nicht_gefunden(ki::CLAUDE)))?;
             let ordner = pfade::helfer_ordner();
             std::fs::create_dir_all(&ordner)?;
             let mut c = std::process::Command::new(cli);
@@ -301,75 +454,25 @@ pub fn schreiben(e: &Einstellungen, art: &str, frage: &str) -> Result<Lauf> {
                 .args(["--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands"])
                 .args(["--system-prompt", ANWEISUNG])
                 .current_dir(&ordner)
-                .env("NEUROGRAM_AUS", "1")
-                .stdin(std::process::Stdio::piped())
-                .stdout(std::process::Stdio::piped())
-                .stderr(std::process::Stdio::piped());
-            #[cfg(windows)]
-            {
-                use std::os::windows::process::CommandExt;
-                c.creation_flags(0x0800_0000);
-            }
-            let mut platz = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
-            let mut k = crate::umgebung::ohne_sitzung(&mut c).spawn()?;
-            // Windows ends it, and what it started itself, together with the service
-            #[cfg(windows)]
-            let _gruppe = lernmodell::windows::Gruppe::mit(&k);
-            // question in and both outputs out on their own threads: a full pipe must not block,
-            // and a program that hangs is ended after a quarter of an hour
-            let mut ein = k.stdin.take().unwrap();
-            let f2 = frage.to_string();
-            std::thread::spawn(move || {
-                let _ = ein.write_all(f2.as_bytes());
-            });
-            fn alles(mut r: impl std::io::Read + Send + 'static) -> std::thread::JoinHandle<Vec<u8>> {
-                std::thread::spawn(move || {
-                    let mut v = Vec::new();
-                    let _ = r.read_to_end(&mut v);
-                    v
-                })
-            }
-            let (aus, fehler) = (alles(k.stdout.take().unwrap()), alles(k.stderr.take().unwrap()));
-            let nr = k.id();
-            platz.push(k);
-            drop(platz);
-            let bis = std::time::Instant::now() + Duration::from_secs(900);
-            let ende = loop {
-                let mut platz = LAEUFE.lock().unwrap_or_else(|p| p.into_inner());
-                let i = platz.iter().position(|k| k.id() == nr).ok_or_else(|| anyhow!("Neurogram wurde beendet."))?;
-                if let Some(s) = platz[i].try_wait()? {
-                    platz.remove(i);
-                    break s;
-                }
-                if std::time::Instant::now() > bis {
-                    let mut k = platz.remove(i);
-                    let _ = k.kill();
-                    let _ = k.wait();
-                    let spaet = anyhow!("Claude Code hat nach 15 Minuten nicht geantwortet.");
-                    return Ok(Lauf {
-                        modell: e.helfer_claude.clone(),
-                        ein: geschaetzt(laenge + ANWEISUNG.len()),
-                        fehler: Some(spaet.to_string()),
-                        ..Default::default()
-                    });
-                }
-                drop(platz);
-                std::thread::sleep(Duration::from_millis(200));
+                .env("NEUROGRAM_AUS", "1");
+            let Some((gut, aus, fehler)) = ki::laufen(&mut c, frage, Duration::from_secs(900))? else {
+                let spaet = format!("{} hat nach 15 Minuten nicht geantwortet.", programm(ki::CLAUDE));
+                return Ok(Lauf { modell: e.helfer_claude.clone(), ein: geschaetzt(laenge + ANWEISUNG.len()), fehler: Some(spaet), ..Default::default() });
             };
-            let (aus, fehler) = (aus.join().unwrap_or_default(), fehler.join().unwrap_or_default());
             let roh = String::from_utf8_lossy(&aus);
             if let Some(mut l) = claude_antwort(&roh, &e.helfer_claude, laenge + ANWEISUNG.len()) {
-                if !ende.success() && l.fehler.is_none() {
-                    l.fehler = Some(cli_fehler(b"", &fehler));
+                if !gut && l.fehler.is_none() {
+                    l.fehler = Some(cli_fehler(ki::CLAUDE, b"", &fehler));
                 }
                 return Ok(l);
             }
-            if !ende.success() {
-                bail!("{}", cli_fehler(&aus, &fehler));
+            if !gut {
+                bail!("{}", cli_fehler(ki::CLAUDE, &aus, &fehler));
             }
             let text = roh.trim().to_string();
             Ok(Lauf { modell: e.helfer_claude.clone(), ein: geschaetzt(laenge + ANWEISUNG.len()), aus: geschaetzt(text.chars().count()), text, ..Default::default() })
         }
+        ki::CODEX => codex_fragen(e, frage),
         "lokal" => {
             if e.lokal_modell.is_empty() {
                 bail!("kein lokales Modell eingetragen");
@@ -433,6 +536,20 @@ fn lernen_ab_pflegen(con: &Connection, an: bool) -> Result<()> {
 /// was switched on: reading everything in afresh gives old ones a new import time, so the time of
 /// the conversation's own file counts as well.
 fn naechster_chat(con: &Connection) -> Result<Option<(String, String, String)>> {
+    let Some((wo, ab, ab_datei)) = wartet_noch(con)? else { return Ok(None) };
+    let sql = format!("SELECT pfad, titel, inhalt FROM quellen WHERE {wo} ORDER BY importiert LIMIT 1");
+    Ok(con.query_row(&sql, params![ab, ab_datei], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).optional()?)
+}
+
+/// How many conversations wait to be learned from. A conversation leaves this list only together
+/// with what was learned from it, in one step: a writer without quota loses none and repeats none.
+pub fn wartende_chats(con: &Connection) -> Result<i64> {
+    let Some((wo, ab, ab_datei)) = wartet_noch(con)? else { return Ok(0) };
+    Ok(con.query_row(&format!("SELECT count(*) FROM quellen WHERE {wo}"), params![ab, ab_datei], |r| r.get(0))?)
+}
+
+/// The condition for a conversation to be waiting, with its two values; None = learning is off.
+fn wartet_noch(con: &Connection) -> Result<Option<(String, String, i64)>> {
     let Some(ab) = con.query_row("SELECT wert FROM meta WHERE schluessel='lernen_ab'", [], |r| r.get::<_, String>(0)).optional()? else {
         return Ok(None);
     };
@@ -441,14 +558,21 @@ fn naechster_chat(con: &Connection) -> Result<Option<(String, String, String)>> 
         .and_then(|t| t.and_local_timezone(chrono::Local).earliest())
         .map(|t| t.timestamp())
         .unwrap_or(0);
-    Ok(con
-        .query_row(
-            "SELECT pfad, titel, inhalt FROM quellen WHERE pfad LIKE ?1 AND importiert >= ?2 AND inhalt IS NOT NULL
-             AND coalesce(mtime, 0) >= ?3 AND pfad NOT IN (SELECT pfad FROM ausgewertet) ORDER BY importiert LIMIT 1",
-            params![format!("{VERLAUF_PRAEFIX}%"), ab, ab_datei],
-            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
-        )
-        .optional()?)
+    let wo = format!(
+        "{} AND importiert >= ?1 AND inhalt IS NOT NULL AND coalesce(mtime, 0) >= ?2 AND pfad NOT IN (SELECT pfad FROM ausgewertet)",
+        einlesen::verlauf_sql("pfad")
+    );
+    Ok(Some((wo, ab, ab_datei)))
+}
+
+/// Some versions hand over "limit reached" as if it were the answer. Taken for an answer without
+/// facts, the conversation would count as done and never be learned from.
+fn abgewiesen(wer: &str, antwort: &str) -> Option<String> {
+    if ki::ki(wer).is_none() || antwort.contains('[') || antwort.chars().count() > 300 {
+        return None;
+    }
+    let t = cli_fehler(wer, antwort.as_bytes(), b"");
+    matches!(fehler_art(&t).0, "kontingent" | "anmelden").then_some(t)
 }
 
 fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
@@ -468,6 +592,9 @@ fn lernen(d: &Arc<Dienst>, e: &Einstellungen) -> Result<bool> {
     }
     status(d, &format!("Lernt aus „{titel}“"));
     let (lauf, antwort) = protokolliert(&con, e, &e.lernen, "lernen", &titel, &format!("{}{TRENNER}{}", lernen_prompt(f), ende(&inhalt, lesen_zeichen(f))))?;
+    if let Some(grund) = abgewiesen(&e.lernen, &antwort) {
+        bail!("{grund}");
+    }
     let start = antwort.find('[').unwrap_or(0);
     let ende_i = antwort.rfind(']').map(|i| i + 1).unwrap_or(antwort.len());
     let fakten: Vec<Value> = serde_json::from_str(&antwort[start..ende_i]).unwrap_or_default();
@@ -593,12 +720,16 @@ static PAUSE: std::sync::Mutex<Pause> = std::sync::Mutex::new(Pause { bis: None,
 /// tell: it goes on to "waits until the AI is quiet" while nothing has been solved.
 pub fn fehler() -> Option<Value> {
     let p = PAUSE.lock().unwrap();
-    (!p.text.is_empty()).then(|| json!({"text": p.text, "art": fehler_art(&p.text)}))
+    (!p.text.is_empty()).then(|| {
+        let (art, wer) = fehler_art(&p.text);
+        json!({"text": p.text, "art": art, "wer": wer})
+    })
 }
 
 /// Signed in since the failure? Then waiting for hours would only keep an old message on show.
 fn neu_angemeldet(p: &Pause) -> bool {
-    p.text == NICHT_ANGEMELDET && p.seit.zip(crate::claude::anmeldung_zeit()).is_some_and(|(seit, neu)| neu > seit)
+    let (art, wer) = fehler_art(&p.text);
+    art == "anmelden" && p.seit.zip(ki::anmeldung_zeit(wer)).is_some_and(|(seit, neu)| neu > seit)
 }
 
 /// Minutes to wait after the n-th failure in a row.
@@ -755,16 +886,28 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ohne_kontingent_geht_kein_chat_verloren() {
+        for t in ["Claude AI usage limit reached|1766430000", "You've hit your limit · resets 5pm", "Credit balance is too low"] {
+            assert_eq!(abgewiesen("claude", t).as_deref(), Some(kontingent("claude")), "{t}");
+        }
+        assert!(abgewiesen("codex", r#"{"type":"usage_limit_reached"}"#).is_some());
+        // real answers, also one about limits, and other writers
+        assert!(abgewiesen("claude", r#"[{"titel":"Rate limit","text":"100 je Minute"}]"#).is_none());
+        assert!(abgewiesen("claude", "[]").is_none() && abgewiesen("claude", "Nichts Dauerhaftes.").is_none());
+        assert!(abgewiesen("lokal", "rate limit").is_none());
+    }
+
+    #[test]
     fn fehler_auf_der_normalen_ausgabe_wird_gelesen() {
         // the Claude program writes this to its normal output and leaves the error channel empty
-        let t = cli_fehler("Not logged in · Please run /login".as_bytes(), b"");
+        let t = cli_fehler("claude", "Not logged in · Please run /login".as_bytes(), b"");
         assert!(t.contains("nicht angemeldet"), "{t}");
         assert!(t.contains("/login"));
     }
 
     #[test]
     fn meldungen_werden_richtig_zugeordnet() {
-        let art = |t: &str| fehler_art(&cli_fehler(t.as_bytes(), b""));
+        let art = |t: &str| fehler_art(&cli_fehler("claude", t.as_bytes(), b"")).0;
         for t in ["Not logged in · Please run /login", "Login expired · Please run /login", "Login reached its time limit · Please run /login", "API Error: 401 Invalid authentication credentials"] {
             assert_eq!(art(t), "anmelden", "{t}");
         }
@@ -773,13 +916,13 @@ mod tests {
             assert_eq!(art(t), "kontingent", "{t}");
         }
         assert_eq!(art("Authentication error · This may be a temporary network issue"), "sonst");
-        assert_eq!(fehler_art("Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: x"), "lokal");
+        assert_eq!(fehler_art("Das Sprachmodell unter http://127.0.0.1:11434/v1 antwortet nicht: x").0, "lokal");
     }
 
     #[test]
     fn leerer_abbruch_hat_einen_text() {
-        assert!(!cli_fehler(b"", b"  ").is_empty());
-        assert!(cli_fehler(b"", b"boom").contains("boom"));
+        assert!(!cli_fehler("claude", b"", b"  ").is_empty());
+        assert!(cli_fehler("claude", b"", b"boom").contains("boom"));
     }
 
     #[test]
@@ -801,7 +944,7 @@ mod tests {
     fn chat(con: &Connection, name: &str, zeichen: usize, vor_s: i64) {
         con.execute(
             "INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert, mtime, inhalt) VALUES (?1,'chat',?2,?2,'2026-01-01',?3,?4,?5)",
-            params![format!("{VERLAUF_PRAEFIX}{name}"), name, jetzt(), chrono::Local::now().timestamp() - vor_s, "ä".repeat(zeichen)],
+            params![format!("{}{name}", if name.starts_with("codex") { einlesen::CODEX_PRAEFIX } else { einlesen::VERLAUF_PRAEFIX }), name, jetzt(), chrono::Local::now().timestamp() - vor_s, "ä".repeat(zeichen)],
         )
         .unwrap();
     }
@@ -825,6 +968,40 @@ mod tests {
         assert_eq!((l.ein, l.aus, l.gemessen), (10, 1, false));
         assert!(claude_antwort("[]", "haiku", 1).is_none());
         assert!(claude_antwort("einfach Text", "haiku", 1).is_none());
+    }
+
+    #[test]
+    fn verbrauch_wie_codex_ihn_meldet() {
+        let l = codex_antwort(
+            "{\"type\":\"thread.started\",\"thread_id\":\"x\"}\n{\"type\":\"turn.started\"}\n{\"type\":\"error\",\"message\":\"Reconnecting... 1/5\"}\n\
+             {\"type\":\"item.completed\",\"item\":{\"id\":\"0\",\"type\":\"agent_message\",\"text\":\"Ich lese.\"}}\n{\"type\":\"item.completed\",\"item\":{\"id\":\"1\",\"type\":\"agent_message\",\"text\":\" [] \"}}\n\
+             {\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":5200,\"cached_input_tokens\":1000,\"output_tokens\":90,\"reasoning_output_tokens\":20}}\n",
+            "gpt-6-luna",
+            4000,
+        );
+        assert_eq!((l.text.as_str(), l.modell.as_str(), l.ein, l.cache, l.aus, l.gemessen, l.fehler), ("[]", "gpt-6-luna", 5200, 1000, 90, true, None));
+        // the real messages of Codex 0.179
+        let aus = |m: &str| codex_antwort(&json!({"type": "turn.failed", "error": {"message": m}}).to_string(), "m", 4000);
+        let l = aus("unexpected status 401 Unauthorized: Your authentication token has been invalidated. Please try signing in again., url: x");
+        assert_eq!((fehler_art(l.fehler.as_deref().unwrap()), l.ein, l.gemessen), (("anmelden", "codex"), 0, true));
+        let l = aus("You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro) or try again at Dec 23rd, 2026 4:26 AM.");
+        assert_eq!((fehler_art(l.fehler.as_deref().unwrap()), l.ein), (("kontingent", "codex"), 0));
+        // broke off on the way: it may have used tokens, so an estimate stands there
+        let l = aus("stream disconnected before completion");
+        assert_eq!((l.fehler.as_deref(), l.ein, l.gemessen), (Some("Codex meldet: stream disconnected before completion"), 1000 + CODEX_RAHMEN, false));
+        assert!(codex_antwort("", "m", 40).fehler.is_some());
+        assert_eq!(fehler_art(&cli_fehler("codex", b"", b"Error: Not logged in. Run `codex login` or set CODEX_API_KEY.")), ("anmelden", "codex"));
+    }
+
+    #[test]
+    fn kleines_modell_von_codex() {
+        let l = r#"WARNING: x
+            {"models":[{"slug":"gpt-6.3-astra","visibility":"list","priority":1},{"slug":"gpt-6.2-sol","visibility":"list","priority":2},{"slug":"gpt-6-sol","visibility":"list","priority":7},
+            {"slug":"gpt-7-luna","visibility":"hide","priority":0},{"slug":"gpt-5.6-luna","visibility":"list","priority":11},{"slug":"gpt-6-luna","visibility":"list","priority":8}]}"#;
+        assert_eq!(codex_modell(l, "sparsam").as_deref(), Some("gpt-6-luna"));
+        assert_eq!(codex_modell(l, "gruendlich").as_deref(), Some("gpt-6.2-sol"));
+        assert_eq!(codex_modell("Error", "sparsam"), None);
+        assert_eq!(codex_modell(r#"{"models":[]}"#, "sparsam"), None);
     }
 
     #[test]
@@ -860,18 +1037,21 @@ mod tests {
     fn vorschau_rechnet_mit_den_eigenen_chats() {
         let (p, con) = speicher();
         chat(&con, "kurz", 4_000, 60);
-        chat(&con, "lang", 100_000, 60);
+        chat(&con, "codex-lang", 100_000, 60);
         chat(&con, "alt", 100_000, 40 * 86_400);
         let f = Feinlernen::default();
         let k = kosten(&con, &f).unwrap();
-        assert_eq!(k["vorschau"]["chats"], 2);
-        let je = k["vorschau"]["je_chat"].as_u64().unwrap();
+        assert_eq!(k["vorschau"]["claude"]["chats"], 2);
+        let je = k["vorschau"]["claude"]["je_chat"].as_u64().unwrap();
         // (4,000 + 40,000 read characters) / 2 / 4, plus the instruction and the answer
         assert!((5_500..7_000).contains(&je), "{je}");
-        assert_eq!(k["vorschau"]["token"].as_u64().unwrap(), 2 * je);
-        assert!(k["vorschau"]["hoechstens"].as_u64().unwrap() > 10_000);
+        assert_eq!(k["vorschau"]["claude"]["token"].as_u64().unwrap(), 2 * je);
+        // Codex adds its own instructions to every run, and the forecast says so
+        assert_eq!(k["vorschau"]["codex"]["je_chat"].as_u64().unwrap(), je + CODEX_RAHMEN);
+        assert_eq!(k["vorschau"]["codex"]["token"].as_u64().unwrap(), 2 * (je + CODEX_RAHMEN));
+        assert!(k["vorschau"]["claude"]["hoechstens"].as_u64().unwrap() > 10_000);
         let k = kosten(&con, &Feinlernen { min_zeichen: 5_000, ..f }).unwrap();
-        assert_eq!(k["vorschau"]["chats"], 1);
+        assert_eq!(k["vorschau"]["claude"]["chats"], 1);
         drop(con);
         let _ = std::fs::remove_file(p);
     }
@@ -884,15 +1064,19 @@ mod tests {
         lernen_ab_pflegen(&con, true).unwrap(); // stays while it is on
         chat(&con, "a", 100, 3600);
         assert!(naechster_chat(&con).unwrap().is_some());
+        assert_eq!(wartende_chats(&con).unwrap(), 1);
+        con.execute("INSERT INTO ausgewertet SELECT pfad, '' FROM quellen", []).unwrap();
+        assert_eq!(wartende_chats(&con).unwrap(), 0);
+        con.execute("DELETE FROM ausgewertet", []).unwrap();
         lernen_ab_pflegen(&con, false).unwrap();
         assert!(naechster_chat(&con).unwrap().is_none());
         lernen_ab_pflegen(&con, true).unwrap();
         // the conversation is an hour old, only its import is new
         con.execute("UPDATE quellen SET importiert='2099-01-01T00:00:00'", []).unwrap();
         assert!(naechster_chat(&con).unwrap().is_none());
-        chat(&con, "b", 100, -5);
+        chat(&con, "codex-b", 100, -5);
         con.execute("UPDATE quellen SET importiert='2099-01-01T00:00:00'", []).unwrap();
-        assert_eq!(naechster_chat(&con).unwrap().unwrap().1, "b");
+        assert_eq!(naechster_chat(&con).unwrap().unwrap().1, "codex-b");
         drop(con);
         let _ = std::fs::remove_file(p);
     }

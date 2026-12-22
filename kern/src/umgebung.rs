@@ -6,10 +6,16 @@
 //! authentication credentials") although the user is signed in.
 use std::process::Command;
 
+/// What Codex sets for the programs it starts itself. Its sign-in is not among them.
+const VON_CODEX: [&str; 6] = ["CODEX_THREAD_ID", "CODEX_CI", "CODEX_SANDBOX", "CODEX_SANDBOX_NETWORK_DISABLED", "CODEX_INTERNAL_ORIGINATOR_OVERRIDE", "CODEX_MANAGED_BY_NPM"];
+
 /// Starts `c` as if from the user's own desktop: without what belongs to a running session.
 pub fn ohne_sitzung(c: &mut Command) -> &mut Command {
     let alle: Vec<(String, String)> = std::env::vars_os().map(|(n, w)| (n.to_string_lossy().into_owned(), w.to_string_lossy().into_owned())).collect();
     for n in fremde(&alle) {
+        c.env_remove(n);
+    }
+    for n in VON_CODEX {
         c.env_remove(n);
     }
     c

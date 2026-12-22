@@ -14,12 +14,27 @@ use regex::Regex;
 use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::db::EIGEN;
+use crate::ki::{codex_dateien, verlauf_dateien};
 use crate::modell::{self, Einbetter, Netz};
 use crate::pfade::{self, Einstellungen};
 
 pub const VERLAUF_PRAEFIX: &str = "Claude-Code-Verlauf/";
-/// A Claude Code session is imported once it has been quiet this long (seconds).
+pub const CODEX_PRAEFIX: &str = "Codex-Verlauf/";
+
+/// A conversation with an assistant, whichever it was.
+pub fn ist_verlauf(pfad: &str) -> bool {
+    pfad.starts_with(VERLAUF_PRAEFIX) || pfad.starts_with(CODEX_PRAEFIX)
+}
+
+/// The same as a condition for the database.
+pub fn verlauf_sql(spalte: &str) -> String {
+    format!("({spalte} LIKE '{VERLAUF_PRAEFIX}%' OR {spalte} LIKE '{CODEX_PRAEFIX}%')")
+}
+
+/// An assistant's session is imported once it has been quiet this long (seconds).
 const VERLAUF_RUHE: f64 = 600.0;
+/// Files that hold no conversation, with their time of change: not read again every minute.
+static OHNE_GESPRAECH: LazyLock<std::sync::Mutex<HashMap<PathBuf, u64>>> = LazyLock::new(Default::default);
 const ABSCHNITT_MAX: usize = 1200;
 const IGNORIEREN: [&str; 4] = [".obsidian", ".gedaechtnis", ".trash", ".neurogram"];
 
@@ -218,31 +233,79 @@ fn saeubern(text: &str) -> String {
     TAGS.replace_all(&t, "").trim().to_string()
 }
 
-pub fn verlauf_ordner() -> PathBuf {
-    std::env::var_os("NEUROGRAM_VERLAEUFE")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join(".claude").join("projects"))
-}
-
-/// Main sessions only (`projects/<project>/<session>.jsonl`); subagent transcripts are internal.
-fn verlauf_dateien() -> Vec<PathBuf> {
-    let mut v = Vec::new();
-    let Ok(projekte) = std::fs::read_dir(verlauf_ordner()) else { return v };
-    // The helper's own runs (learning, cards) must never be read back in.
-    let helfer: String = pfade::helfer_ordner().to_string_lossy().chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).collect();
-    for p in projekte.flatten() {
-        if p.file_name().to_string_lossy().eq_ignore_ascii_case(&helfer) {
-            continue;
-        }
-        let Ok(dateien) = std::fs::read_dir(p.path()) else { continue };
-        for d in dateien.flatten() {
-            let pfad = d.path();
-            if pfad.is_file() && pfad.extension().is_some_and(|e| e == "jsonl") {
-                v.push(pfad);
-            }
+/// The user's own words in a message to Codex. Its editor extension puts what is open in the
+/// editor in front of them; instructions and surroundings come as messages of their own.
+fn codex_frage(text: &str) -> &str {
+    const ANFRAGE: &str = "## My request for Codex:";
+    let t = text.trim();
+    if let Some((davor, frage)) = t.split_once(ANFRAGE) {
+        if davor.trim_start().starts_with("# Context from my IDE setup") {
+            return frage.trim();
         }
     }
-    v
+    if t.starts_with("# AGENTS.md instructions") || t.starts_with("<environment_context>") || t.starts_with("<user_instructions>") { "" } else { t }
+}
+
+/// A conversation of Codex in the same form as one of Claude Code.
+///
+/// Codex writes what was said twice: as it went to the model, mixed with instructions, and as
+/// events for the window. The user's words are taken from the events, whose form changed over
+/// time; only the oldest files have none.
+pub fn codex_lesen(pfad: &Path, nutzer: &str) -> Option<(String, String, String)> {
+    let roh = std::fs::read(pfad).ok()?;
+    let roh = String::from_utf8_lossy(&roh);
+    // (time, from an event, by the user, text)
+    let mut alle: Vec<(String, bool, bool, String)> = Vec::new();
+    for zeile in roh.lines() {
+        // most lines are tool output and settings: not even parsed
+        if !["session_meta", "\"UserMessage\"", "\"user_message\"", "\"message\""].iter().any(|w| zeile.contains(w)) {
+            continue;
+        }
+        let Ok(d) = serde_json::from_str::<serde_json::Value>(zeile) else { continue };
+        let p = &d["payload"];
+        let (ereignis, nutzer_sagt, text) = match (d["type"].as_str().unwrap_or(""), p["type"].as_str().unwrap_or("")) {
+            ("session_meta", _) => {
+                // helpers Codex started itself are internal, and our own runs are never read back in
+                let eigener = p["cwd"].as_str().is_some_and(|c| Path::new(c) == pfade::helfer_ordner());
+                if alle.is_empty() && (eigener || p["source"].get("subagent").is_some() || p["thread_source"] == "subagent") {
+                    return None;
+                }
+                continue;
+            }
+            ("event_msg", "user_message") => (true, true, p["message"].as_str().unwrap_or("").to_string()),
+            ("event_msg", "item_completed") if p["item"]["type"] == "UserMessage" => (true, true, codex_text(&p["item"]["content"])),
+            ("response_item", "message") if p["role"] == "user" => (false, true, codex_text(&p["content"])),
+            ("response_item", "message") if p["role"] == "assistant" => (false, false, codex_text(&p["content"])),
+            _ => continue,
+        };
+        let text = if nutzer_sagt { codex_frage(&text).to_string() } else { text.trim().to_string() };
+        if !text.is_empty() {
+            alle.push((d["timestamp"].as_str().unwrap_or("").chars().take(16).collect::<String>().replace('T', " "), ereignis, nutzer_sagt, text));
+        }
+    }
+    let ereignisse = alle.iter().any(|(_, e, n, _)| *e && *n);
+    let mut nachrichten: Vec<(bool, String, String)> = Vec::new();
+    for (zeit, ereignis, vom_nutzer, text) in alle {
+        // the same message can stand there in two forms of event, one right after the other
+        let doppelt = nachrichten.last().is_some_and(|(n, _, t)| *n == vom_nutzer && *t == text);
+        if !doppelt && (!vom_nutzer || ereignis == ereignisse) {
+            nachrichten.push((vom_nutzer, zeit, text));
+        }
+    }
+    let titel = nachrichten.iter().find(|(n, ..)| *n)?.2.split_whitespace().collect::<Vec<_>>().join(" ");
+    let titel = geheimnisse_entfernen(bis(&titel, 70));
+    let datum: String = nachrichten.first().map(|(_, z, _)| z.chars().take(10).collect()).filter(|d: &String| !d.is_empty()).unwrap_or_else(|| datum_von(mtime(pfad)));
+    let md = nachrichten
+        .iter()
+        .map(|(n, zeit, t)| format!("## {} · {zeit}\n\n{}", if *n { nutzer } else { "Codex" }, geheimnisse_entfernen(t)))
+        .collect::<Vec<_>>()
+        .join("\n\n");
+    Some((format!("{datum} {titel}"), datum, md))
+}
+
+fn codex_text(inhalt: &serde_json::Value) -> String {
+    let teile = inhalt.as_array().map(Vec::as_slice).unwrap_or_default();
+    teile.iter().filter_map(|t| t["text"].as_str()).filter(|t| !codex_frage(t).is_empty()).collect::<Vec<_>>().join("\n")
 }
 
 /// (title, date, markdown) of a session, or None if it holds no real conversation.
@@ -405,6 +468,12 @@ fn quellen_liste(e: &Einstellungen) -> (Vec<(PathBuf, String, &'static str)>, bo
             v.push((p, name, "verlauf"));
         }
     }
+    if e.verlaeufe_codex {
+        for p in codex_dateien() {
+            let name = format!("{CODEX_PRAEFIX}{}", p.file_stem().unwrap_or_default().to_string_lossy());
+            v.push((p, name, "codex"));
+        }
+    }
     (v, notizen_ok)
 }
 
@@ -504,13 +573,19 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
             gleich_n += 1; // untouched: not even read
             continue;
         }
-        let (titel, datum, roh) = if *quelle_art == "verlauf" {
+        let (titel, datum, roh) = if matches!(*quelle_art, "verlauf" | "codex") {
             if jetzt_s - mt < VERLAUF_RUHE {
                 continue; // session still running: wait until it is quiet
             }
-            match verlauf_lesen(p, &nutzer) {
+            if OHNE_GESPRAECH.lock().unwrap().get(p) == Some(&mt.to_bits()) {
+                continue;
+            }
+            match if *quelle_art == "codex" { codex_lesen(p, &nutzer) } else { verlauf_lesen(p, &nutzer) } {
                 Some(x) => x,
-                None => continue,
+                None => {
+                    OHNE_GESPRAECH.lock().unwrap().insert(p.clone(), mt.to_bits());
+                    continue;
+                }
             }
         } else {
             let Ok(roh) = lesen_text(p) else { continue };
@@ -535,7 +610,7 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
     // Files that are gone (or whose source was switched off).
     let weg: Vec<i64> = vorhanden
         .iter()
-        .filter(|(p, _)| !p.starts_with(EIGEN) && !gesehen.contains(*p) && (notizen_ok || p.starts_with(VERLAUF_PRAEFIX)))
+        .filter(|(p, _)| !p.starts_with(EIGEN) && !gesehen.contains(*p) && (notizen_ok || ist_verlauf(p)))
         .map(|(_, v)| v.0)
         .collect();
     for q in &weg {
@@ -906,9 +981,10 @@ pub fn zuruecknehmen(con: &Connection, id: i64) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     fn schwaerzen_zweimal_ist_einmal() {
-        use super::geheimnisse_entfernen;
         // a note that went through once (on the device) must come out the same on the server
         let roh = "Der Dienst nutzt `Token=abcDEF123456`, das reicht. passwort: hunter2 und weiter.";
         let einmal = geheimnisse_entfernen(roh);
@@ -916,6 +992,44 @@ mod tests {
         assert_eq!(geheimnisse_entfernen(&einmal), einmal);
         let alt = "ser Token=[entfernt]`, das funktioniert";
         assert_eq!(geheimnisse_entfernen(alt), alt);
+    }
+
+    fn codex_datei(name: &str, zeilen: &[&str]) -> PathBuf {
+        let p = std::env::temp_dir().join(format!("ng-codex-{}-{name}.jsonl", std::process::id()));
+        std::fs::write(&p, zeilen.join("\n")).unwrap();
+        p
+    }
+
+    #[test]
+    fn codex_gespraech_ohne_beiwerk() {
+        const META: &str = r##"{"timestamp":"2026-12-22T19:01:07.742Z","type":"session_meta","payload":{"id":"x","cwd":"/a","source":"cli","thread_source":"user"}}"##;
+        const UMGEBUNG: &str = r##"{"timestamp":"2026-12-22T19:01:07.793Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"# AGENTS.md instructions for /a\n\nAlways X"},{"type":"input_text","text":"<environment_context>\n</environment_context>"}]}}"##;
+        const FRAGE: &str = r##"{"timestamp":"2026-12-22T19:01:07.795Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"Ab jetzt immer Port 8443.\n"}]}}"##;
+        const ANTWORT: &str = r##"{"timestamp":"2026-12-22T19:02:07.827Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Gern."}]}}"##;
+        let soll = "## Anna · 2026-12-22 19:01\n\nAb jetzt immer Port 8443.\n\n## Codex · 2026-12-22 19:02\n\nGern.";
+        // today's form
+        let neu = r##"{"timestamp":"2026-12-22T19:01:07.797Z","type":"event_msg","payload":{"type":"item_completed","item":{"type":"UserMessage","content":[{"type":"text","text":"Ab jetzt immer Port 8443.\n"}]}}}"##;
+        // the form before that, from the editor extension; both at once must not double it
+        let alt = r##"{"timestamp":"2026-12-22T19:01:07.797Z","type":"event_msg","payload":{"type":"user_message","message":"# Context from my IDE setup:\n\n## Open tabs:\n- a.rs\n\n## My request for Codex:\nAb jetzt immer Port 8443.\n"}}"##;
+        for (name, zeilen) in [
+            ("neu", vec![META, UMGEBUNG, FRAGE, neu, ANTWORT]),
+            ("alt", vec![META, UMGEBUNG, FRAGE, alt, ANTWORT]),
+            ("beide", vec![META, UMGEBUNG, FRAGE, alt, neu, ANTWORT, "kaputt"]),
+            ("ohne", vec![META, UMGEBUNG, FRAGE, ANTWORT]),
+        ] {
+            let p = codex_datei(name, &zeilen);
+            let (titel, datum, md) = codex_lesen(&p, "Anna").unwrap();
+            assert_eq!((titel.as_str(), datum.as_str(), md.as_str()), ("2026-12-22 Ab jetzt immer Port 8443.", "2026-12-22", soll), "{name}");
+            let _ = std::fs::remove_file(p);
+        }
+        // helpers of Codex, our own runs, and files without a question are no conversations
+        let helfer = r##"{"type":"session_meta","payload":{"source":{"subagent":{"thread_spawn":{}}}}}"##;
+        let eigen = serde_json::json!({"type": "session_meta", "payload": {"source": "exec", "cwd": pfade::helfer_ordner()}}).to_string();
+        for (name, zeilen) in [("helfer", vec![helfer, neu, ANTWORT]), ("eigen", vec![eigen.as_str(), neu]), ("leer", vec![META, UMGEBUNG, ANTWORT])] {
+            let p = codex_datei(name, &zeilen);
+            assert!(codex_lesen(&p, "Anna").is_none(), "{name}");
+            let _ = std::fs::remove_file(p);
+        }
     }
 
     #[test]

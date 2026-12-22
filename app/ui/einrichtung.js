@@ -70,17 +70,34 @@ function suchWahl() {
 }
 
 // --- the AI: connect it, how much it gets, what is remembered ----------------------------------
+/** The AI programs besides Claude Code that were found here (kern/src/anbinden.rs), and those to be connected. */
+let gefunden = [], gesucht = false;
+const verbinden = new Set();
+const zuVerbinden = () => [E.claude && "Claude Code", ...gefunden.filter(w => verbinden.has(w.id)).map(w => w.name)].filter(Boolean);
+function programmWahl() {
+  const zeile = (name, an, setzen) => el("div.programm", {}, el("b", { text: name }), schalter(an, setzen));
+  const zeilen = [
+    L.claude_da ? zeile("Claude Code", E.claude, v => speichern({ claude: v })) : null,
+    ...gefunden.map(w => zeile(w.name, verbinden.has(w.id), v => { verbinden[v ? "add" : "delete"](w.id); })),
+  ].filter(Boolean);
+  if (!zeilen.length) return [hinweis("plug", T("Auf diesem PC wurde kein KI-Programm gefunden. Sobald eines da ist, verbindest du es in Neurogram unter „{0}“.", T("KI-Werkzeuge")))];
+  return [
+    el("div.abschnitt", {}, el("b", { text: T("Welche KI soll dein Wissen bekommen?") }),
+      el("span", { text: T("Diese Programme sind auf deinem PC.") + " " + T("Neurogram trägt sich dort selbst ein. Ausschalten entfernt den Eintrag wieder.") })),
+    el("div.programme", {}, ...zeilen),
+  ];
+}
 function kiWahl() {
   const stufen = el("div");
   const zeichnen = () => stufen.replaceChildren(stufenWahl(zeichnen));
   zeichnen();
   return [
-    opt(T("Mit Claude Code verbinden"), L.claude_da ? T("Neurogram trägt sich dort selbst ein. Ausschalten entfernt den Eintrag wieder.") : T("Claude Code wurde auf diesem PC nicht gefunden. Die Einstellungen greifen, sobald es installiert ist."), feldSchalter("claude")),
+    ...programmWahl(),
     el("div.abschnitt", {}, el("b", { text: T("Wie viel Wissen soll die KI zu jeder Nachricht bekommen?") }),
       el("span", { text: T("Token sind die Einheit, in der KI-Dienste den Verbrauch zählen. Mehr Wissen heißt mehr Verbrauch.") })),
     stufen,
     opt(T("Wünsche und Korrekturen merken"), T("Sagst du der KI „antworte ab jetzt kurz“, merkt sich Neurogram diesen Satz und erinnert sie beim nächsten Mal daran."), feldSchalter("merksaetze")),
-    hinweis("plug", T("Du nutzt Codex, Gemini CLI, Cursor oder ein anderes Programm? Das verbindest du nach der Einrichtung unter „{0}“.", T("KI-Werkzeuge"))),
+    L.claude_da || gefunden.length ? hinweis("plug", T("Dein Programm fehlt hier? Weitere verbindest du nach der Einrichtung unter „{0}“.", T("KI-Werkzeuge"))) : null,
   ];
 }
 
@@ -129,9 +146,9 @@ function ueberblick() {
   }
   zeile("db", T("Wissensdatei anlegen"), L.daten, "");
   if (E.notizen) zeile("folder", T("{0} einlesen", T("{0} Notizen", zahl(L.notizen_zahl))), T("nur lesen"), "");
-  if (E.verlaeufe && L.verlaeufe_zahl) zeile("chat", T("{0} einlesen", T("{0} Chats", zahl(L.verlaeufe_zahl))), T("nur lesen"), "");
+  if (chatZahl()) zeile("chat", T("{0} einlesen", T("{0} Chats", zahl(chatZahl()))), T("nur lesen"), "");
   if (uebernehmen) zeile("db", T("Altes Gedächtnis übernehmen"), T("alte Datei bleibt"), "");
-  if (E.claude) zeile("plug", T("Mit Claude Code verbinden"), T("Benutzer-Einstellungen von Claude Code"), "");
+  if (zuVerbinden().length) zeile("plug", T("KI-Programme verbinden"), zuVerbinden().join(", "), "");
   zeile("play", AUF_WINDOWS() ? T("Mit Windows starten") : T("Beim Anmelden starten"), T("nur für dein Konto"), E.autostart ? T("an") : T("aus"));
   return [t, AUF_WINDOWS() ? hinweis("undo", T("Über „Apps“ in Windows lässt sich alles wieder entfernen. Deine Notizen bleiben unberührt.")) : null].filter(Boolean);
 }
@@ -139,13 +156,13 @@ function ueberblick() {
 // --- setting up ------------------------------------------------------------------------------------
 const SCHRITTE = [
   ["modelle", T("Suchmodell bereitstellen"), T("Damit Neurogram nach Bedeutung suchen kann, nicht nur nach Wörtern.")],
-  ["claude", T("Claude Code verbinden"), T("Claude bekommt ab jetzt passende Erinnerungen.")],
+  ["verbinden", T("KI-Programme verbinden"), T("Deine KI bekommt ab jetzt passende Erinnerungen.")],
   ["dienst", T("Helfer im Hintergrund starten"), T("Er sucht für deine KI, auch wenn dieses Fenster zu ist.")],
   ["einlesen", T("Dein Wissen einlesen"), T("Dauert beim ersten Mal am längsten. Du musst nicht darauf warten.")],
 ];
 function ablauf() {
   const ol = el("ol.ablauf");
-  for (const [id, t, s] of SCHRITTE) if (id !== "claude" || E.claude) ol.append(el("li", { "data-s": id }, el("span.st"), el("div", {}, el("b", { text: t }), el("span", { text: s }), el("div.balken", { hidden: true }, el("i"))), el("em")));
+  for (const [id, t, s] of SCHRITTE) if (id !== "verbinden" || zuVerbinden().length) ol.append(el("li", { "data-s": id }, el("span.st"), el("div", {}, el("b", { text: t }), el("span", { text: s }), el("div.balken", { hidden: true }, el("i"))), el("em")));
   return ol;
 }
 function schrittSetzen(id, stand, text, anteil) {
@@ -166,13 +183,13 @@ function einrichtenStarten() {
   lage = "laeuft"; leseStand = "";
   zeige(EINRICHTEN);
   if (!E.suchmodell) schrittSetzen("modelle", "fertig", T("ohne Modell"));
-  invoke("einrichten", { auswahl: { einstellungen: E, uebernehmen } });
+  invoke("einrichten", { auswahl: { einstellungen: E, uebernehmen, verbinden: gesucht ? [...verbinden] : null } });
 }
 /** Progress of the program while it sets up. */
 function einrichtungFortschritt(p) {
   if (lage !== "laeuft") return;
   if (p.schritt === "modelle") schrittSetzen("modelle", p.fertig >= p.gesamt && p.text === "Fertig" ? "fertig" : "laeuft", p.gesamt > 1 ? T("{0} von {1}", groesse(p.fertig / 1e6), groesse(p.gesamt / 1e6)) : "", p.gesamt > 1 ? p.fertig / p.gesamt : null);
-  else if (p.schritt === "claude" || p.schritt === "dienst") {
+  else if (p.schritt === "verbinden" || p.schritt === "dienst") {
     schrittSetzen(p.schritt, p.fertig >= p.gesamt ? "fertig" : "laeuft", p.fertig >= p.gesamt ? "" : TF(p.text));
     // the service is up: from here on nobody has to wait
     if (p.schritt === "dienst" && p.fertig >= p.gesamt) { lage = "bereit"; knoepfeSetzen(); leseUhr = setInterval(einlesenVerfolgen, 1500); einlesenVerfolgen(); }
@@ -223,7 +240,7 @@ function leseZeile() {
   if (z) { z.hidden = !leseStand; $("span", z).textContent = T("Dein Wissen wird noch eingelesen ({0}). Bis dahin findet die KI noch nicht alles.", leseStand); }
 }
 function loslegen() {
-  const leer = !E.notizen && !(E.verlaeufe && L.verlaeufe_zahl);
+  const leer = !E.notizen && !chatZahl();
   const satz = leer ? T("Merk dir: Ich trinke meinen Kaffee ohne Zucker.") : T("Was weißt du schon über meine Projekte?");
   const kopie = el("button.btn.klein", {}, ico("kopie"), T("Kopieren"));
   kopie.onclick = () => navigator.clipboard.writeText(satz).then(() => melde(T("Kopiert")));
@@ -233,14 +250,21 @@ function loslegen() {
   lesen.id = "lesezeile";
   lesen.hidden = true;
   setTimeout(leseZeile);
-  return [lesen, el("div.naechste", {},
-    E.claude
-      ? karte("chat", T("Frag deine KI"), T("Öffne Claude Code neu und schreib zum Beispiel:"), el("div.satz", {}, el("q", { text: satz }), kopie))
+  const verbunden = zuVerbinden().length > 0, offen = el("div");
+  if (verbinden.size) invoke("werkzeuge_stand").then(({ liste }) => {
+    const da = liste.filter(w => verbinden.has(w.id));
+    offen.replaceChildren(
+      ...da.filter(w => !w.verbunden).map(w => hinweis("info", T("{0} ließ sich nicht verbinden. Versuche es noch einmal unter „{1}“.", w.name, T("KI-Werkzeuge")))),
+      ...da.filter(w => w.hooks_warten).map(w => hinweis("info", T("Noch ein Schritt: Beim nächsten Start fragt {0}, ob die neuen Hooks laufen dürfen („Hooks need review“). Stimme dort zu, erst dann blendet Neurogram Erinnerungen von selbst ein.", w.name))));
+  }).catch(() => {});
+  return [lesen, offen, el("div.naechste", {},
+    verbunden
+      ? karte("chat", T("Frag deine KI"), T("Öffne dein KI-Programm neu und schreib zum Beispiel:"), el("div.satz", {}, el("q", { text: satz }), kopie))
       : karte("plug", T("Verbinde deine KI"), T("Öffne Neurogram und schalte unter „{0}“ dein Programm ein. Vorher bekommt keine KI etwas.", T("KI-Werkzeuge"))),
     karte("book", T("Stöbere in deinem Wissen"), T("Der Reader zeigt alles, was Neurogram kennt. Die Grafik zeigt, wie es zusammenhängt."), el("div.zeile", {}, auf("reader", T("Reader öffnen")), auf("grafik", T("Grafik öffnen")))),
     el("div.naechstes.breit", {}, ico("info", "gross"), el("div", {}, el("b", { text: T("So machst du Neurogram aus") }),
       el("span", { text: T("Beim Schließen des Fensters fragt Neurogram, ob es weiterlaufen soll. Ganz aus: Rechtsklick auf das Symbol neben der Uhr, dann „{0}“.", T("Ganz beenden")) }), // on every system: see show_menu_on_left_click in main.rs
-      E.claude ? el("span", { text: T("Nach dem Beenden hat deine KI kein Gedächtnis, bis du Neurogram wieder öffnest.") }) : null), L.system === "macos" ? null : symbolBild()))];
+      verbunden ? el("span", { text: T("Nach dem Beenden hat deine KI kein Gedächtnis, bis du Neurogram wieder öffnest.") }) : null), L.system === "macos" ? null : symbolBild()))];
 }
 
 // --- the pages ---------------------------------------------------------------------------------------
@@ -267,11 +291,20 @@ const SEITEN = [
   [T("Einrichten"), () => [...seitenKopf(T("Neurogram wird eingerichtet"), T("Du kannst das Fenster schließen, es geht im Hintergrund weiter.")), ablauf()]],
   [T("Loslegen"), () => [...seitenKopf(T("Geschafft! So geht es weiter"), T("Neurogram ist eingerichtet. Drei Dinge, die du wissen solltest:")), ...loslegen()]],
 ];
-const EINRICHTEN = SEITEN.length - 2;
+const EINRICHTEN = SEITEN.length - 2, KI_SEITE = 4;
 
 let seite = 0;
 function assistent() {
   imAssistent = true;
+  // nobody was asked about these yet; the page "Dein Wissen" shows them ticked
+  if (L.verlaeufe.codex.zahl) E.verlaeufe_codex = true;
+  if (!L.claude_da) E.claude = false;
+  invoke("werkzeuge_stand").then(({ liste }) => {
+    gesucht = true;
+    gefunden = liste.filter(w => w.da || w.verbunden);
+    gefunden.forEach(w => verbinden.add(w.id));
+    if (seite === KI_SEITE) zeige(seite);
+  }).catch(() => {});
   // a machine too weak for the usual model starts with one that suits it
   const [name, sortieren] = modellRat();
   if (E.suchmodell === "bge-m3" && name !== "bge-m3") Object.assign(E, { suchmodell: name, nachsortieren: sortieren });

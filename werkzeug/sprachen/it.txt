@@ -184,11 +184,8 @@
 184	ad es. Rispondi in italiano e in breve.
 185	Rimuovi riga
 186	Nucleo salvato
-187	L’essenziale su di te. La tua IA lo riceve all’inizio di ogni sessione, senza cercarlo.
 188	Il nucleo è spento. Si accende in «Strumenti IA».
 189	Si riempie da solo
-190	Ciò che hai detto
-191	I tuoi desideri e le tue correzioni durevoli dalle chat, alla lettera. I singoli elementi si gestiscono in «Appreso».
 192	Mappa della memoria
 193	Quali aree esistono e cosa contengono. Così l’IA sa cosa può chiedere.
 194	Ultime modifiche
@@ -264,7 +261,6 @@
 264	Non viene più sincronizzata: il database è l’originale.
 265	File Markdown, ad es. un vault di Obsidian. Viene solo letta.
 266	Conversazioni di Claude Code
-267	Solo le tue domande e le risposte di Claude. Password e chiavi vengono rimosse prima.
 268	Riprendere la vecchia memoria
 269	Evita di ricalcolare tutto. Il vecchio file resta invariato.
 270	trovato
@@ -279,19 +275,10 @@
 279	Originale
 280	I tuoi file Markdown sono l’originale. Neurogram li legge ogni minuto e ci cerca dentro.
 281	Database
-282	Il file della conoscenza è l’originale. Claude legge, scrive e modifica direttamente lì, senza file.
 283	La cartella delle note non viene più sincronizzata. Resta lì invariata.
 284	Il passaggio non costa nulla e si può annullare. Prima viene spiegato cosa succede.
 285	Il servizio non risponde:
-286	{0} scelte · {1} a ogni inizio sessione
 287	niente scelto
-288	Sostituisci CLAUDE.md
-289	Non hai un CLAUDE.md. Non viene creato nulla.
-290	È già la breve istruzione di Neurogram.
-291	Esiste già un CLAUDE.md.old. Prima spostalo, poi questo passo funziona.
-292	La tua istruzione attuale viene rinominata in CLAUDE.md.old. Al suo posto arriva una breve istruzione in inglese che dice a Claude soltanto come usare Neurogram.
-293	Cosa deve continuare a sapere sempre Claude?
-294	Questo stava finora nel tuo CLAUDE.md. Le righe spuntate vanno nel nucleo e continuano a valere in ogni sessione. Le regole sulla cartella delle note non ti servono più.
 295	Passa ora
 296	Annulla
 297	Finora i tuoi file Markdown sono l’originale e il file della conoscenza solo il loro indice di ricerca. Dopo il passaggio è il contrario.
@@ -299,8 +286,6 @@
 299	La cartella delle note viene letta ancora una volta. Poi tutte le {0} note stanno con il testo completo nel file della conoscenza.
 300	2. Il file della conoscenza diventa l’originale
 301	Da quel momento la cartella non viene più letta. Resta lì invariata; ciò che modifichi ancora lì non arriva più.
-302	3. Claude lavora direttamente nel database
-303	Con gli strumenti remember, change e delete. Fa risparmiare token: Claude non deve più leggere e riscrivere file interi.
 304	4. Tutto resta annullabile
 305	Ogni modifica sta in «Appreso» e si può annullare singolarmente. «Esporta come Markdown» ne rifà dei file in qualsiasi momento, e la strada per tornare alla cartella resta aperta.
 306	{0} note più vecchie non hanno ancora il testo completo. L’ultima sincronizzazione lo recupera.
@@ -468,27 +453,12 @@
 468	«{0}» acquisito
 469	Cartella con tokenizer.json e una rete ONNX, anche così come arriva da Hugging Face.
 470	Cartella dei modelli
-471	Mostra in tutte le pagine valori aggiuntivi per la regolazione fine. I valori standard vanno bene per la maggior parte.
-472	Claude Code non è stato trovato su questo PC. Le impostazioni valgono appena è installato.
-473	Collega a Claude Code
-474	Registra Neurogram nelle impostazioni utente di Claude Code. Spegnendo, la voce viene rimossa.
-475	Prima che l’IA legga il tuo messaggio, Neurogram cerca i passaggi pertinenti e li aggiunge.
-476	Solo i risultati sicuri arrivano come testo, i più deboli come riga di titolo. In una sessione nulla arriva due volte. L’IA recupera di più se serve.
-477	I fatti fissi più importanti su di te (pagina «Nucleo»). L’IA li riceve una volta, all’avvio di una sessione.
-478	Strumenti per l’IA
-479	L’IA può consultare da sola
-480	, recuperare più testo
-481	e ricordare qualcosa
-482	sempre incluso
 483	Spento
 484	IA a riposo da {0} min
-485	Claude Haiku legge la chat
 486	Il modello locale legge la chat
 487	Lo scrivano legge la chat
-488	Chat in Claude Code
 489	fino a {0} nuovi fatti
 490	Cartella «Neurogram › Gemerkt»
-491	Claude Haiku riassume
 492	Il modello locale riassume
 493	Lo scrivano riassume
 494	Area modificata
@@ -497,7 +467,6 @@
 497	Haiku (parsimonioso, consigliato)
 498	Sonnet (più approfondito)
 499	Modello Claude
-500	Funziona con il tuo abbonamento Claude tramite Claude Code, senza strumenti e senza accesso ai file. Consuma un po’ della tua quota di utilizzo.
 501	ad es. qwen2.5:7b
 502	Chiave salvata
 503	Chiave, se serve
@@ -558,49 +527,23 @@
 558	Indicazione propria per le schede
 559	ad es. Citare prima la persona responsabile
 560	Ricordare desideri e correzioni
-561	Se in una chat dici come deve essere qualcosa d’ora in poi, o correggi l’IA, Neurogram riprende la tua frase alla lettera. Senza IA, senza account, senza costi.
 562	Imparare dalle chat con l’IA
-563	Uno scrivano legge ogni conversazione una volta e inserisce fatti nuovi e validi a lungo: decisioni, impostazioni, procedure. Parte solo dall’accensione; le chat più vecchie restano intatte.
 564	Quanto severo
 565	Severo: solo ciò che hai deciso o corretto espressamente. Generoso: anche scoperte e nessi utili.
 566	Severo
 567	Normale
 568	Generoso
 569	Scrivere schede riassuntive
-570	Se in un’area (ad es. «Progetti») è cambiato qualcosa, viene riscritto un breve riassunto. Le aree con meno di {0} documenti non ne ricevono.
 571	Tutto ciò che è stato appreso sta nella pagina «Appreso» e lì si può annullare singolarmente. Le tue note non vengono mai modificate.
 572	Lingua
 573	Come il sistema ({0})
 574	Benvenuto
-575	Una memoria per i tuoi strumenti IA
-576	Neurogram ricorda la tua conoscenza e a ogni domanda dà alla tua IA i passaggi pertinenti.
 577	La tua conoscenza
 578	Note, vecchie chat
-579	ordina, collega, trova
-580	Claude Code, Codex, Gemini …
-581	ricevono solo ciò che serve
-582	Locale
-583	Tutto resta su questo PC
-584	Leggere la conoscenza come in Obsidian
-585	Guardarla crescere
-586	Conoscenza
-587	Da dove viene la conoscenza?
-588	Neurogram legge soltanto. I tuoi file restano invariati.
-589	Niente scelto? Allora Neurogram parte vuoto e si riempie tramite la tua IA.
 590	Modello di ricerca
-591	Con cosa si deve cercare?
-592	Il modello di ricerca converte ogni sezione una volta in numeri. Si può cambiare in qualsiasi momento, anche con uno proprio.
-593	Cosa riceve l’IA?
-594	Più ricordi danno una visione migliore, ma costano token.
-595	Codex, Gemini CLI, Cursor, Antigravity, Grok Build e altri si collegano dopo in «Strumenti IA». Tutti condividono la stessa memoria.
 596	Apprendimento
-597	Neurogram deve imparare da solo?
-598	Serve uno scrivano che capisca il testo. Senza scrivano tutto resta com’è stato importato.
 599	Panoramica
 600	Ecco cosa succede ora
-601	Con «Configura» si parte. Poi la finestra si può chiudere, continua in background.
-602	Configurazione in corso
-603	Puoi chiudere la finestra. Neurogram continua a lavorare nell’area di notifica in basso a destra.
 604	Modello di ricerca {0} {1}
 605	verificare
 606	scaricare
@@ -610,23 +553,15 @@
 610	{0} chat
 611	importare {0}
 612	il vecchio file resta
-613	Impostazioni utente di Claude Code
 614	Avviare all’accesso
 615	Avviare con Windows
 616	solo per il tuo account
 617	Da «App» in Windows si può rimuovere tutto. Le tue note restano intatte.
 618	Preparare il modello di ricerca
 619	Perché Neurogram possa cercare per significato, non solo per parole.
-620	Collegare Claude Code
-621	Da ora Claude riceve ricordi pertinenti.
-622	Avviare il servizio in background
-623	Carica il modello di ricerca e lo tiene pronto.
-624	Importare e capire la conoscenza
-625	Note e chat vengono divise in sezioni e convertite una volta. La prima volta dura di più.
 626	Versione
 627	Si parte
 628	Avanti
-629	Continua in background
 630	senza modello
 631	Aspetto il servizio in background …
 632	In corso …
@@ -637,12 +572,10 @@
 637	Panoramica
 638	Fonti
 639	Ricerca
-640	Programma
 641	Sfondo animato
 642	Generale
 643	Converte ogni sezione una volta in numeri, perché la ricerca capisca il significato. Viene scaricato solo ciò che scegli; al cambio si ricalcola una volta.
 644	Esegui ora
-645	Neurogram integra la sua conoscenza da solo. Solo quando il PC è acceso e l’IA è a riposo.
 646	Importa ora
 647	Importazione avviata
 648	Apri nel Lettore
@@ -719,7 +652,6 @@
 719	Cronologia
 720	File della conoscenza esterno, sola lettura
 721	Dal server «{0}»
-722	Conversazione di Claude Code
 723	{0} parole · {1} caratteri
 724	{0} rimandi
 725	Tutte le aree
@@ -777,7 +709,6 @@
 779	Apri Grafo
 780	Connessione …
 781	File (barra laterale sì e no)
-782	Ricerca come la fa Claude (Ctrl+K)
 783	Grafo (Ctrl+G)
 784	Apertura rapida (Ctrl+O)
 785	Apri le impostazioni di Neurogram
@@ -790,7 +721,6 @@
 792	Larghezza di lettura
 793	Cambia dimensione del carattere
 794	Barra destra sì e no
-795	Fai una domanda come la farebbe Claude
 796	Cerca
 797	La ricerca trova per significato, non solo per parole.
 798	Altri risultati
@@ -868,7 +798,6 @@
 871	Manca la chiave di accesso per il server. Inseriscila di nuovo nelle impostazioni.
 872	Il server non è raggiungibile ({0}).
 873	Il server risponde con l’errore {0}. L’indirizzo è giusto?
-874	Esiste già un CLAUDE.md.old. Prima guardalo e spostalo: {0}
 875	importato
 876	Strumenti IA
 877	Processore
@@ -900,8 +829,6 @@
 903	Libera ora
 904	La memoria è libera. La prossima domanda ricarica il modello.
 905	Memoria in uso
-906	Espandi barra laterale
-907	Comprimi barra laterale
 908	Aspetto
 909	Scuro, chiaro o come il tuo sistema. Vale per tutte le finestre.
 910	Scuro
@@ -1060,7 +987,6 @@
 1203	Neurogram usa {0}.
 1204	Spazio liberato per {0}.
 1205	Avviso durante il gioco
-1206	Compare una volta, brevemente, quando avvii un gioco e Claude o un altro strumento di IA è ancora aperto.
 1207	Ancora attivo in background: {0}.
 1208	Neurogram tiene pronti {0} di memoria grafica per questo.
 1209	Se l'IA chiede qualcosa, Neurogram riprende per un attimo della memoria grafica.
@@ -1106,7 +1032,6 @@
 2032	Quanta conoscenza deve ricevere l’IA con ogni messaggio?
 2033	I token sono l’unità con cui i servizi di IA contano il consumo. Più conoscenza significa più consumo.
 2034	Se dici all’IA «d’ora in poi rispondi in breve», Neurogram memorizza la frase e gliela ricorda la prossima volta.
-2035	Usi Codex, Gemini CLI, Cursor o un altro programma? Lo colleghi dopo la configurazione in «{0}».
 2036	Memoria della scheda grafica
 2037	Memoria RAM
 2038	quasi nulla
@@ -1135,7 +1060,6 @@
 2061	Ricorda: bevo il caffè senza zucchero.
 2062	Cosa sai già dei miei progetti?
 2063	Chiedi alla tua IA
-2064	Riavvia Claude Code e scrivi per esempio:
 2065	Collega la tua IA
 2066	Apri Neurogram e attiva il tuo programma in «{0}». Prima di allora nessuna IA riceve nulla.
 2067	Esplora la tua conoscenza
@@ -1198,8 +1122,6 @@
 4008	Circa {0} token per chat, al massimo circa {1}.
 4009	Negli ultimi 30 giorni hai avuto {0} chat, sarebbero stati circa {1} token.
 4010	Disattivato: non consuma nulla.
-4011	Consuma la tua quota Claude.
-4012	Non consuma la tua quota Claude.
 4013	Oggi
 4014	Ultimi 30 giorni
 4015	In totale
@@ -1211,29 +1133,20 @@
 4021	letti {0} · scritti {1}
 4022	di quelli letti, {0} dalla cache
 4023	Mostra le ultime {0} esecuzioni
-4024	Modello proprio: {0} token in totale, non di Claude.
-4025	Dopo ogni esecuzione conta direttamente Claude Code o il modello proprio. Se davanti c’è «≈», il conteggio mancava e il numero è una stima. Le esecuzioni precedenti a questa versione non sono incluse. Quale percentuale della tua quota sia dipende dal tuo abbonamento.
 4026	Attiva
-4027	Lasciare lavorare Claude in background?
 4028	Che cosa succede
-4029	Quando una chat in Claude Code è finita, Claude la legge ancora una volta e annota al massimo {0} fatti. Per farlo, il testo viene inviato a Claude tramite il tuo account.
-4030	Claude legge titoli, intestazioni e inizi delle note di un’area e scrive un riassunto. Per farlo, il testo viene inviato a Claude tramite il tuo account.
 4031	Quanto consuma
 4032	Conta nella stessa quota con cui lavori tu.
 4033	Come tenerlo d’occhio
 4034	Dopo, ogni esecuzione compare con i suoi token nella pagina «Apprendimento». Lì, in «Avanzate», limiti le chat al giorno e puoi disattivare tutto in qualsiasi momento.
 4035	Funziona con il tuo abbonamento Claude tramite Claude Code, senza strumenti e senza accesso ai file. Sonnet pesa sulla quota più di Haiku.
 4036	Se in una chat dici come deve essere qualcosa d’ora in poi, o correggi l’IA, Neurogram riprende la tua frase parola per parola. Lo fa solo il tuo computer: senza IA, 0 token.
-4037	Claude o un modello proprio legge una volta in background ogni nuova chat di Claude Code e annota i fatti validi a lungo. Le chat precedenti all’attivazione non vengono toccate.
-4038	Se in un’area (ad es. «Progetti») cambia qualcosa, Claude o un modello proprio ne riscrive in background un breve riassunto. Le aree con meno di {0} documenti non ne ricevono.
 4039	Che cosa ricorda Neurogram dalle tue chat, chi lo fa e quanto consuma.
-4040	Consumato dalla quota Claude
 4041	Che cosa viene appreso
 4042	«Apprendimento» raccoglie nuove conoscenze. Il «Nucleo» è un’altra cosa: ne dà alla tua IA la parte più importante all’inizio di ogni sessione.
 4043	Ogni singola esecuzione
 5001	Su questo computer
 5002	Modello di apprendimento
-5003	Funziona su questo computer, senza token di Claude. Le tue chat non lo lasciano. Occupa memoria solo mentre impara.
 5004	Senza scheda grafica calcola il processore: una conversazione lunga richiede allora molti minuti.
 5005	Il modello di apprendimento non è ancora stato scaricato.
 5007	La giusta via di mezzo per la maggior parte dei computer.
@@ -1259,19 +1172,13 @@
 6009	{0} non è raggiungibile
 6010	La ricerca su questo PC continua normalmente. Controlla che il server sia in esecuzione e che l'indirizzo e la chiave qui sotto siano corretti.
 6011	Riconnetti
-6012	Claude Code non ha effettuato l'accesso
-6013	Per imparare, Neurogram usa Claude Code su questo PC, che non ha effettuato l'accesso. L'accesso nell'app Claude non vale per questo. «Accedi ora» apre il browser, dove confermi una volta.
 6014	Accedi ora
 6015	In attesa del browser …
-6016	Quota di Claude esaurita
 6017	Non devi fare nulla. Neurogram riproverà da solo.
-6018	Claude Code non è stato trovato
-6019	Per imparare, Neurogram ha bisogno di Claude Code su questo PC. Installalo oppure imposta l'apprendimento qui sotto su «Spento» o «Su questo computer».
 6020	Il tuo modello linguistico non risponde
 6021	Controlla che il suo programma sia in esecuzione e che l'indirizzo e il modello qui sotto siano corretti.
 6022	L'apprendimento al momento non funziona
 6023	Risolto
-6024	L'accesso è già aperto nel browser.
 6025	Riprende da solo
 6026	Risolvi qui
 6027	L'accesso non è stato completato.
@@ -1279,6 +1186,79 @@
 6029	Claude Code segnala
 6030	Claude Code non è riuscito a verificare l'accesso in questo momento. Neurogram riproverà più tardi.
 7001	amministrare tutto
+9001	Lasciare lavorare {0} in background?
+9002	Quando una chat è finita, {0} la legge ancora una volta e annota al massimo {1} fatti. Per farlo, il testo viene inviato a {2} tramite il tuo account.
+9003	Le tue chat vengono lette da: {0}.
+9004	{0} legge titoli, intestazioni e inizi delle note di un’area e scrive un riassunto. Per farlo, il testo viene inviato a {1} tramite il tuo account.
+9005	Se usi {0} con una chiave API invece che con un abbonamento, ogni esecuzione costa denaro.
+9006	Si apre il tuo browser
+9007	Lì appare la pagina di accesso di {0}.
+9008	Accedi e conferma nel browser
+9009	Usa l’account con cui utilizzi {0} di solito. La password la inserisci solo lì, Neurogram non la riceve.
+9010	Questa finestra se ne accorge da sola.
+9011	Incolla il codice
+9012	Il browser mostra un codice? Incollalo qui.
+9013	Apri di nuovo il browser
+9014	Accedi a {0}
+9015	Accedi una volta, poi {0} può imparare per te.
+9016	Questo vale per {0} su questo PC.
+9017	L’accesso nell’app Claude non vale per questo.
+9018	Avvio dell’accesso …
+9019	Accesso effettuato. Tutto pronto.
+9020	Verifica del codice …
+9021	{0} non ha effettuato l’accesso
+9022	Per imparare, Neurogram usa {0} su questo PC, che non ha effettuato l’accesso. «Accedi ora» ti guida in tre brevi passaggi.
+9023	Quota di {0} esaurita
+9024	{0} non è stato trovato
+9025	Per imparare, Neurogram ha bisogno di {0} su questo PC. Installalo oppure scegli qui sotto un’altra IA, «Su questo computer» o «Spento».
+9026	Conversazioni di {0}
+9027	Solo le tue domande e le risposte di {0}. Password e chiavi vengono rimosse prima.
+9028	Di ogni esecuzione, circa {0} token sono istruzioni che {1} invia sempre da sé.
+9029	Consuma la tua quota {0}.
+9030	Non consuma alcuna quota della tua IA.
+9031	Consumato dalla quota {0}
+9032	Consumato dalla quota della tua IA
+9033	Modello proprio: {0} token in totale, senza quota.
+9034	Dopo ogni esecuzione conta direttamente l’IA. Se davanti c’è «≈», il conteggio mancava e il numero è una stima. Le esecuzioni precedenti a questa versione non sono incluse. Quale percentuale della tua quota sia dipende dal tuo abbonamento.
+9035	{0} legge la chat
+9036	Chat con la tua IA
+9037	{0} riassume
+9038	Funziona su questo computer e non costa token. Le tue chat non lo lasciano. Occupa memoria solo mentre impara.
+9039	Modello di Codex
+9040	Funziona con il tuo accesso a Codex, senza eseguire comandi. Neurogram usa sempre il modello più recente della dimensione scelta. Quello più grande pesa di più sulla quota.
+9041	Economico (consigliato)
+9042	Più approfondito
+9043	Un’IA a tua scelta legge una volta in background ogni nuova chat e annota i fatti validi a lungo. Le chat precedenti all’attivazione non vengono toccate.
+9044	Neurogram non legge ancora le chat di {0}, quindi non ne impara nulla. Puoi attivarle in «{1}».
+9045	Se in un’area (ad es. «Progetti») cambia qualcosa, un’IA a tua scelta ne riscrive in background un breve riassunto. Le aree con meno di {0} documenti non ne ricevono.
+9046	{0} non trovato
+9047	La quota di Claude è esaurita al momento. Neurogram riproverà più tardi.
+9048	La quota di Codex è esaurita al momento. Neurogram riproverà più tardi.
+9049	Codex non trovato
+9050	Codex non è riuscito a verificare l’accesso in questo momento. Neurogram riproverà più tardi.
+9051	Codex si è interrotto senza alcun messaggio.
+9052	Codex segnala
+9053	Codex non ha risposto dopo 15 minuti.
+9054	Claude Code non ha effettuato l’accesso. Avvia «claude» nel terminale e scrivi lì /login.
+9055	Codex non ha effettuato l’accesso. Scrivi «codex login» nel terminale.
+9056	Compare una volta, brevemente, quando avvii un gioco e un programma di IA è ancora aperto.
+9057	Su questo PC non è stato trovato alcun programma di IA. Appena ce n’è uno, lo colleghi in Neurogram in «{0}».
+9058	Quale IA deve ricevere le tue conoscenze?
+9059	Questi programmi sono sul tuo PC.
+9060	Manca il tuo programma? Gli altri li colleghi dopo la configurazione in «{0}».
+9061	Collegare i programmi di IA
+9062	Da ora la tua IA riceve i ricordi adatti.
+9063	Non è stato possibile collegare {0}. Riprova in «{1}».
+9064	Riavvia il tuo programma di IA e scrivi per esempio:
+9065	Il file delle conoscenze è l’originale. La tua IA vi legge, scrive e modifica direttamente, senza file.
+9066	3. La tua IA lavora direttamente nel database
+9067	Con gli strumenti remember, change e delete. Fa risparmiare token: non deve più leggere e riscrivere file interi.
+9068	Conversazione con {0}
+9069	Cerca come fa la tua IA (Ctrl+K)
+9070	Fai una domanda come la farebbe la tua IA
+9071	Ricorda quali chat mancano ancora e le recupera in seguito. Non si perde nulla e il tuo PC non calcola al suo posto.
+9072	Ancora da imparare: {0}.
+9073	Continua a ricordare i tuoi desideri e le tue correzioni, per questo non serve un’IA.
 11001	Allora è tutto spento, anche in background. La tua IA continua a lavorare normalmente, ma non ha memoria finché non riapri Neurogram.
 11002	Lascia in funzione
 11003	Chiudi del tutto

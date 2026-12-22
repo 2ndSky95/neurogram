@@ -5,6 +5,7 @@ pub mod client;
 pub mod db;
 pub mod grafikspeicher;
 pub mod katalog;
+pub mod ki;
 pub mod lernmodell;
 pub mod namen;
 pub mod paket;

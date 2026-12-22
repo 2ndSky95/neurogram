@@ -1,0 +1,30 @@
+# The sign-in to the assistants Neurogram can learn with, tried with the real programs: they must
+# name their sign-in page without a console. Nobody signs in here.
+name: KI-Anmeldung
+on:
+  pull_request:
+    paths: ['kern/src/ki.rs', '.github/workflows/ki.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ki-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  anmeldung:
+    name: Anmeldung auf ${{ matrix.lauf }}
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.lauf }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - run: npm install -g @openai/codex @anthropic-ai/claude-code
+      - run: cargo test --locked -p neurogram-kern --no-default-features --features rechnen --lib echte_programme -- --ignored --nocapture
