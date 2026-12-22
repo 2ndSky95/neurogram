@@ -40,7 +40,7 @@ function modellRat() {
 function modellBedarf(name, sortieren) {
   if (!name) return [0, 0];
   const karte = E.grafikkarte && L.grafikkarten.length > 0;
-  const teile = [modellInfo(name), sortieren && modellInfo(E.sortierer)].filter(Boolean);
+  const teile = [modellInfo(name), sortieren && E.leistung === "voll" && modellInfo(E.sortierer)].filter(Boolean);
   return [teile.reduce((n, m) => n + (m.da ? 0 : (karte ? m.laden_mb : m.laden_cpu_mb) || 0), 0), teile.reduce((n, m) => n + (m.speicher_mb || m.mb || 0), 0)];
 }
 function suchWahl() {
@@ -114,7 +114,7 @@ function verbrauch() {
       speicher ? T("Nur solange das Suchmodell geladen ist.") : T("Du hast kein Suchmodell gewählt."), speicher && ganz ? speicher / ganz : null),
     kachel("down", T("Einmal herunterladen"), laden ? groesse(laden) : T("nichts"), laden ? T("Danach geht die Suche auch ohne Internet.") : T("Alles Nötige ist schon da.")),
     // only the model makes reading heavy work
-    E.suchmodell ? kachel("clock", T("Beim ersten Einlesen"), T("viel Arbeit"), T("Dein Rechner kann dabei lauter und langsamer werden. Danach schaut Neurogram nur noch nach Neuem.")) : null);
+    E.suchmodell ? kachel("clock", T("Beim ersten Einlesen"), E.leistung === "voll" ? T("viel Arbeit") : T("etwas Geduld"), E.leistung !== "voll" ? T("Neurogram liest langsam und mit Pausen, damit dein Rechner leise bleibt. Bei vielen Chats kann das Stunden dauern. Suchen kannst du schon vorher.") : T("Dein Rechner kann dabei lauter und langsamer werden. Danach schaut Neurogram nur noch nach Neuem.")) : null);
 }
 /** "Always ready" or "only when needed": two settings of the program behind one plain question. */
 function bereitWahl() {
@@ -125,7 +125,9 @@ function bereitWahl() {
 }
 function rechnerSeite() {
   return [verbrauch(),
-    E.suchmodell ? bereitWahl() : null,
+    // the choice changes what the tiles above say, so the page is drawn again
+    E.suchmodell ? leistungWahl(() => zeige(seite)) : null,
+    E.suchmodell && E.leistung !== "kurz" ? bereitWahl() : null,
     // full-screen programs are only recognised on Windows (kern/src/system.rs)
     AUF_WINDOWS() && E.suchmodell ? opt(T("Platz machen für Spiele"), T("Läuft ein Spiel im Vollbild und die KI fragt nichts, gibt Neurogram den Speicher nach ein paar Minuten frei."), feldSchalter("frei_vollbild")) : null,
     opt(AUF_WINDOWS() ? T("Mit Windows starten") : T("Beim Anmelden starten"), T("Ausgeschaltet startet Neurogram erst, wenn du es öffnest oder deine verbundene KI etwas fragst. Ihre erste Antwort kann dann noch ohne Erinnerungen sein."), feldSchalter("autostart")),
@@ -142,7 +144,7 @@ function ueberblick() {
     const rest = m => (m.da ? T("schon da") : groesse(karte ? m.laden_mb : m.laden_cpu_mb));
     zeile("down", T("Suchmodell {0} {1}", mName(E.suchmodell), mi.da ? T("prüfen") : T("laden")), L.modelle_ordner, rest(mi));
     const so = modellInfo(E.sortierer);
-    if (E.nachsortieren) zeile("down", T("Nachsortierer {0}", so.da ? T("prüfen") : T("laden")), L.modelle_ordner, rest(so));
+    if (sortiert()) zeile("down", T("Nachsortierer {0}", so.da ? T("prüfen") : T("laden")), L.modelle_ordner, rest(so));
   }
   zeile("db", T("Wissensdatei anlegen"), L.daten, "");
   if (E.notizen) zeile("folder", T("{0} einlesen", T("{0} Notizen", zahl(L.notizen_zahl))), T("nur lesen"), "");

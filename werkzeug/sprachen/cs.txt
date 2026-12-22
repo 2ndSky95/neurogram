@@ -1261,3 +1261,14 @@
 9071	Pamatuje si, které chaty ještě chybí, a naučí se z nich později. Nic se neztratí a tvůj počítač místo toho nepočítá.
 9072	Ještě zbývá: {0}.
 9073	Tvá přání a opravy si pamatuje dál, k tomu AI nepotřebuje.
+10001	trochu trpělivosti
+10002	Neurogram čte pomalu a s přestávkami, aby tvůj počítač zůstal tichý. U mnoha chatů to může trvat hodiny. Hledat můžeš už předtím.
+10003	Zapnutí přepne Neurogram na „{0}“: každá otázka pak vyžaduje mnohem více výpočetního výkonu.
+10004	Naplno
+10005	Doporučeno. Otázka zaměstná tvůj počítač jen na okamžik. Nové poznámky a chaty čte Neurogram pomalu a s přestávkami.
+10006	Hledá stejně úsporně jako „{0}“ a hned po hledání zase uvolní paměť. Další otázka pak vyhledávací model načte znovu: trvá to pár sekund a stojí to víc výkonu než samotné hledání.
+10007	Tiše
+10008	Druhý model ještě jednou zkontroluje nejlepší nálezy a novinky se načítají co nejrychleji. Tvůj počítač přitom může být při každé otázce hlučný.
+10009	Kolik smí Neurogram počítat?
+10010	Krátce
+10011	uvolněno hned po hledání

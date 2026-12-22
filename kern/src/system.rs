@@ -306,6 +306,59 @@ pub fn programme() -> Vec<String> {
     String::from_utf8_lossy(&o.stdout).lines().skip(1).map(|n| n.trim().to_lowercase()).collect()
 }
 
+/// Hands memory that was freed back to the system. The C library on Linux keeps most of it
+/// otherwise, and an unloaded model would still count as in use.
+pub fn speicher_zurueck() {
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
+    {
+        unsafe extern "C" {
+            fn malloc_trim(rest: usize) -> i32;
+        }
+        unsafe { malloc_trim(0) };
+    }
+}
+
+/// Tells the system that this thread's work is not urgent: it may run on the economical cores
+/// and at a low clock, which keeps the fan quiet. Best effort, an older system ignores it.
+#[cfg(windows)]
+pub fn faden_leise() {
+    #[repr(C)]
+    struct Drosselung {
+        fassung: u32,
+        maske: u32,
+        zustand: u32,
+    }
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn GetCurrentThread() -> isize;
+        fn SetThreadPriority(faden: isize, rang: i32) -> i32;
+        fn SetThreadInformation(faden: isize, art: i32, daten: *const Drosselung, groesse: u32) -> i32;
+    }
+    const THREAD_POWER_THROTTLING: i32 = 3;
+    const TEMPO: u32 = 1; // THREAD_POWER_THROTTLING_EXECUTION_SPEED
+    let d = Drosselung { fassung: 1, maske: TEMPO, zustand: TEMPO };
+    unsafe {
+        SetThreadPriority(GetCurrentThread(), -1); // below normal
+        SetThreadInformation(GetCurrentThread(), THREAD_POWER_THROTTLING, &d, std::mem::size_of::<Drosselung>() as u32);
+    }
+}
+
+#[cfg(target_os = "macos")]
+pub fn faden_leise() {
+    unsafe extern "C" {
+        fn pthread_set_qos_class_self_np(klasse: u32, rang: i32) -> i32;
+    }
+    unsafe { pthread_set_qos_class_self_np(0x11, 0) }; // QOS_CLASS_UTILITY
+}
+
+#[cfg(target_os = "linux")]
+pub fn faden_leise() {
+    unsafe extern "C" {
+        fn setpriority(art: i32, wer: u32, rang: i32) -> i32;
+    }
+    unsafe { setpriority(0, 0, 10) }; // on Linux this means the calling thread only
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

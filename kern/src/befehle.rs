@@ -40,6 +40,7 @@ const EINSTELLUNGEN: &[(&str, &str)] = &[
     ("codex_history", "verlaeufe_codex"),
     ("gpu", "grafikkarte"),
     ("inject_from", "einblenden_ab"),
+    ("power", "leistung"),
 ];
 
 /// What an access may do: (shown and typed, stored and sent). Existing access lists and older
@@ -77,7 +78,7 @@ pub fn nach_innen(a: Vec<String>) -> Vec<String> {
             ("einstellen", _) => match wort.split_once('=') {
                 Some((k, w)) => {
                     let k = alt(EINSTELLUNGEN, k);
-                    let w = if k == "notizen" { alt(&[("off", "aus")], w) } else { alt(&[("yes", "ja"), ("on", "an"), ("no", "nein"), ("off", "nein")], w) };
+                    let w = if k == "notizen" { alt(&[("off", "aus")], w) } else if k == "leistung" { alt(&[("quiet", "leise"), ("brief", "kurz"), ("full", "voll")], w) } else { alt(&[("yes", "ja"), ("on", "an"), ("no", "nein"), ("off", "nein")], w) };
                     format!("{k}={w}")
                 }
                 None => wort.clone(),
@@ -114,6 +115,8 @@ mod tests {
             ("connect claude", "verbinden claude"),
             ("claude off", "claude aus"),
             ("set notes=off gpu=yes history=off", "einstellen notizen=aus grafikkarte=ja verlaeufe=nein"),
+            ("set power=quiet", "einstellen leistung=leise"),
+            ("set power=full", "einstellen leistung=voll"),
             ("set notes=D:\\a=b", "einstellen notizen=D:\\a=b"),
             ("search full index --full", "suche full index --full"),
             ("status", "status"),
