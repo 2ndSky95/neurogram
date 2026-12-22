@@ -98,8 +98,15 @@ fn zeigen(app: &AppHandle) {
         .focused(false)
         .focusable(false)
         .build();
-    if let Err(f) = w {
-        kern::pfade::melden(&format!("Hinweis beim Spielen nicht gezeigt: {f}"));
+    match w {
+        // the page closes itself; should it ever hang, nothing may stay on top of the game
+        Ok(w) => {
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_secs(120));
+                let _ = w.destroy();
+            });
+        }
+        Err(f) => kern::pfade::melden(&format!("Hinweis beim Spielen nicht gezeigt: {f}")),
     }
 }
 
