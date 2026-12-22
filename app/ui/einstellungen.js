@@ -645,10 +645,9 @@ function modellOptionen() {
     const frei = opt(T("Speicher"), lage(), fb);
     fb.onclick = async () => {
       fb.disabled = true;
-      try {
-        await invoke("speicher_frei"); melde(T("Der Speicher ist frei. Die nächste Frage lädt das Modell wieder."));
-        await statusHolen(); $(".ot span", frei).textContent = lage();
-      } catch (e) { melde(TF(String(e)), true); }
+      await grafikFreigeben();
+      $(".ot span", frei).textContent = lage();
+      fb.disabled = !S || !!S.aus || !S.geladen;
     };
     const b = el("button.btn.klein", {}, ico("plus"), T("Ordner wählen"));
     b.onclick = async () => {

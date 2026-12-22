@@ -1066,3 +1066,9 @@
 1209	Pokud se AI na něco zeptá, Neurogram si na chvíli vezme paměť grafické karty zpět.
 1210	Už nezobrazovat
 1211	Právě hraješ {0}
+1212	Počkat, až AI skončí
+1213	Přesto uvolnit
+1214	Tvoje AI právě pracuje s Neurogramem
+1215	Paměť grafické karty můžeš přesto uvolnit, nic se neztratí. Při další otázce AI však Neurogram načte vyhledávací model znovu: tato odpověď potrvá o pár sekund déle a paměť bude opět obsazená.
+1216	Když počkáš, Neurogram ji uvolní sám, jakmile se AI {0} min na nic nezeptá.
+1217	Uvolní se, až bude AI v klidu.

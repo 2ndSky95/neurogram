@@ -1068,3 +1068,9 @@
 1209	Se a IA perguntar algo, o Neurogram volta a usar memória de vídeo por um momento.
 1210	Não mostrar mais
 1211	Você está jogando {0}
+1212	Esperar a IA terminar
+1213	Liberar mesmo assim
+1214	Sua IA está trabalhando com o Neurogram agora
+1215	Você pode liberar a memória de vídeo mesmo assim, nada se perde. Mas, na próxima pergunta da IA, o Neurogram carrega o modelo de busca de novo: essa resposta leva alguns segundos a mais e a memória volta a ser ocupada.
+1216	Se você esperar, o Neurogram a libera sozinho quando a IA ficar {0} minutos sem perguntar nada.
+1217	Será liberada quando a IA estiver em repouso.

@@ -1066,3 +1066,9 @@
 1209	Hvis KI-en spør om noe, tar Neurogram kort tilbake litt grafikkminne.
 1210	Ikke vis igjen
 1211	Du spiller {0}
+1212	Vent til KI-en er ferdig
+1213	Frigjør likevel
+1214	KI-en din jobber med Neurogram akkurat nå
+1215	Du kan frigjøre grafikkminnet likevel, ingenting går tapt. Ved KI-ens neste spørsmål laster Neurogram imidlertid søkemodellen på nytt: Det svaret tar noen sekunder lenger, og minnet er i bruk igjen.
+1216	Hvis du venter, frigjør Neurogram det av seg selv når KI-en ikke har spurt om noe på {0} minutter.
+1217	Frigjøres når KI-en er i ro.

@@ -1068,3 +1068,9 @@
 1209	If the AI asks something, Neurogram briefly takes some graphics memory back.
 1210	Don't show again
 1211	You are playing {0}
+1212	Wait until the AI is done
+1213	Free anyway
+1214	Your AI is working with Neurogram right now
+1215	You can free the graphics memory anyway, nothing is lost. With the AI's next question, however, Neurogram loads the search model again: that answer takes a few seconds longer, and the memory is in use again.
+1216	If you wait, Neurogram frees it by itself once the AI has asked nothing for {0} minutes.
+1217	Will be freed once the AI is quiet.

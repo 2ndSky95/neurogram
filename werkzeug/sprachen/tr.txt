@@ -1066,3 +1066,9 @@
 1209	Yapay zekâ bir şey sorarsa Neurogram kısa süreliğine grafik belleğini geri alır.
 1210	Bir daha gösterme
 1211	Şu anda oynuyorsun: {0}
+1212	Yapay zekâ bitirene kadar bekle
+1213	Yine de boşalt
+1214	Yapay zekân şu anda Neurogram ile çalışıyor
+1215	Grafik belleğini yine de boşaltabilirsin, hiçbir şey kaybolmaz. Ancak yapay zekânın bir sonraki sorusunda Neurogram arama modelini yeniden yükler: O yanıt birkaç saniye daha uzun sürer ve bellek yeniden dolar.
+1216	Beklersen, yapay zekâ {0} dakika boyunca bir şey sormadığında Neurogram belleği kendiliğinden boşaltır.
+1217	Yapay zekâ boşta kalınca boşaltılacak.

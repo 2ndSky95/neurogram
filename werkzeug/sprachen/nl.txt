@@ -1066,3 +1066,9 @@
 1209	Als de AI iets vraagt, neemt Neurogram kort weer grafisch geheugen in gebruik.
 1210	Niet meer tonen
 1211	Je speelt nu {0}
+1212	Wachten tot de AI klaar is
+1213	Toch vrijgeven
+1214	Je AI werkt nu met Neurogram
+1215	Je kunt het grafisch geheugen toch vrijgeven, er gaat niets verloren. Bij de volgende vraag van de AI laadt Neurogram het zoekmodel wel opnieuw: dat antwoord duurt een paar seconden langer en het geheugen is weer in gebruik.
+1216	Als je wacht, geeft Neurogram het vanzelf vrij zodra de AI {0} minuten niets heeft gevraagd.
+1217	Komt vrij zodra de AI rust.

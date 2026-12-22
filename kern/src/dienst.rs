@@ -149,6 +149,12 @@ impl Dienst {
         self.einb.lock().unwrap().clone()
     }
 
+    /// Seconds since an assistant last asked something; None while none has since the start.
+    fn ki_vor_s(&self) -> Option<u64> {
+        let z = *self.claude_zuletzt.lock().unwrap();
+        (z > self.start).then(|| z.elapsed().as_secs())
+    }
+
     fn geladen(&self) -> bool {
         self.einb.lock().unwrap().is_some() || self.sort.lock().unwrap().is_some()
     }
@@ -300,6 +306,7 @@ impl Dienst {
             "ruht": self.ruht.lock().unwrap().as_ref().map(|r| r.text()),
             "umfeld": *self.umfeld.lock().unwrap(),
             "speicher": crate::grafikspeicher::lesen(),
+            "ki_vor_s": self.ki_vor_s(),
             "helfer_laeuft": self.helfer_laeuft.load(Ordering::Relaxed),
             "nachsortierer": self.sort.lock().unwrap().as_ref().map(|s| s.geraet),
             "datenbank": self.db,

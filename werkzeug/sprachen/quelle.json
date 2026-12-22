@@ -1052,5 +1052,11 @@
 "1208":"Neurogram hält dafür {0} Grafikspeicher bereit.",
 "1209":"Fragt die KI etwas, holt sich Neurogram kurz Grafikspeicher zurück.",
 "1210":"Nicht mehr zeigen",
-"1211":"Du spielst gerade {0}"
+"1211":"Du spielst gerade {0}",
+"1212":"Warten, bis die KI fertig ist",
+"1213":"Trotzdem freigeben",
+"1214":"Deine KI arbeitet gerade mit Neurogram",
+"1215":"Du kannst den Grafikspeicher trotzdem freigeben, es geht nichts verloren. Bei der nächsten Frage der KI lädt Neurogram das Suchmodell aber wieder: Diese Antwort dauert ein paar Sekunden länger, und der Speicher ist erneut belegt.",
+"1216":"Wenn du wartest, gibt Neurogram ihn von selbst frei, sobald die KI {0} Minuten nichts gefragt hat.",
+"1217":"Wird frei, sobald die KI ruht."
 }

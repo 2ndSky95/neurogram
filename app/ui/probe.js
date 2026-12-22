@@ -112,7 +112,7 @@ if (!window.__TAURI__) {
       case "speicher_frei": frei = true; return true;
       case "spiel_stand": return { spiel: "Cyberpunk 2077", werkzeuge: ["Claude"], geladen: SPIEL === "belegt", speicher: { gesamt_mb: 12115, eigen_mb: SPIEL === "belegt" ? 2210 : 96 } };
       case "status": return { version: "0.5.0", laeuft_seit_s: 11400, nachsortierer: frei ? null : "Grafikkarte", umfeld: { werkzeuge: ["claude", "codex"], spiel: SPIEL ? { name: "Cyberpunk 2077", allein: false } : null, im_weg: SPIEL ? "„Cyberpunk 2077“ läuft" : null },
-        speicher: location.search.includes("schwach") ? null : { karte: "NVIDIA GeForce RTX 3060", gesamt_mb: 12115, eigen_mb: frei ? 96 : 2210 }, ruht: frei ? (SPIEL ? "„Cyberpunk 2077“ läuft" : "von Hand freigegeben") : null,
+        speicher: location.search.includes("schwach") ? null : { karte: "NVIDIA GeForce RTX 3060", gesamt_mb: 12115, eigen_mb: frei ? 96 : 2210 }, ki_vor_s: location.search.includes("kiaktiv") ? 20 : 4000, ruht: frei ? (SPIEL ? "„Cyberpunk 2077“ läuft" : "von Hand freigegeben") : null,
         suchmodell: "bge-m3", geraet: frei ? null : "Grafikkarte", geladen: !frei, quellen: { wissen: 156, chat: 1834 }, eigene: 12, abschnitte: 95455, abschnitte_im_speicher: 95455, dinge: 405, verbindungen: 1947, kern: kern.length, geteilt: location.search.includes("team") ? { name: "Werkstatt", suchen: true, schreiben: false, fehler: null } : null, gelernt_neu: 3, letzter_abgleich: "2026-12-17 10:20:00", fortschritt: { text: "", fertig: 0, gesamt: 0, laeuft: false }, helfer: "Wartet, bis die KI ruht" };
       case "ordner_zahl": return { zahl: 156, mb: 4 };
       case "dokumente": return doks.map(({ inhalt, ...d }) => d);

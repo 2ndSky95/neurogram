@@ -1066,3 +1066,9 @@
 1209	Dacă AI-ul întreabă ceva, Neurogram ia înapoi pentru scurt timp memorie grafică.
 1210	Nu mai afișa
 1211	Te joci {0}
+1212	Așteaptă până termină AI-ul
+1213	Eliberează oricum
+1214	AI-ul tău lucrează acum cu Neurogram
+1215	Poți elibera oricum memoria grafică, nu se pierde nimic. La următoarea întrebare a AI-ului, însă, Neurogram încarcă din nou modelul de căutare: acel răspuns durează câteva secunde în plus, iar memoria este din nou ocupată.
+1216	Dacă aștepți, Neurogram o eliberează singur după ce AI-ul nu a întrebat nimic timp de {0} minute.
+1217	Se eliberează când AI-ul este în repaus.
