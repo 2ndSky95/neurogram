@@ -155,6 +155,12 @@ await teil("2. Update bei laufendem Programm", async () => {
   soll(["recall", "read", "remember", "change", "delete"].every(n => namen.includes(n)) && !namen.includes("erinnern"), "Werkzeuge heißen englisch", namen.join(", "));
   soll(/3:00/.test(text(neu)), "Gemerktes von vor dem Update gefunden (recall)");
   soll(/Oktober/.test(text(alt)), "Alter Werkzeugname geht noch (erinnern)");
+  // a message to the AI while the service is off: the hook starts it and has to let the AI go on
+  spawnSync(NGR, ["beenden"], { timeout: 20000 }); await warte(4000);
+  const t0 = Date.now(), haken = spawnSync(NGR, ["einblenden"], { input: JSON.stringify({ session_id: "t", hook_event_name: "UserPromptSubmit", prompt: "Wann läuft das Backup in der Nacht?" }), encoding: "utf8", timeout: 30000 });
+  soll(!haken.error && Date.now() - t0 < 10000, "Nachricht bei ausgeschaltetem Dienst hält die KI nicht auf", `${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  await bis("Dienst wieder da", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 60);
+  soll(true, "Der Dienst ist danach da");
   const p = await bis("Erlaubnisse übernommen", () => { const p = lies(path.join(CLAUDE, "settings.json")).permissions; return p.allow.includes("mcp__neurogram__recall") && p; }, 30);
   soll(p.deny.includes("mcp__neurogram__delete") && p.allow.includes("Bash(ls)"), "Erlaubt und verboten gilt auch für die neuen Namen", JSON.stringify(p));
   schirm("neu-auf-dem-bildschirm");
