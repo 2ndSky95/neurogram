@@ -88,7 +88,7 @@ Neurogram gibt KI-Werkzeugen das Wissen, das schon da ist: Markdown-Notizen (zum
 | **Linux x86_64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-x86_64.rpm) |
 | **Linux ARM64** | [.deb](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.deb) · [.rpm](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-linux-aarch64.rpm) |
 | **macOS (Apple Silicon)** | [.dmg](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-macos-arm64.dmg) |
-| **Server** (ein Gedächtnis für mehrere Geräte oder ein Team) | Windows: [Setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) · Linux und Mac: [eine Zeile](#server-einrichten) · [Docker](#mit-docker) |
+| **Server** (ein Gedächtnis für mehrere Geräte oder ein Team) | Windows: [Setup (.exe)](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) (ab der nächsten Version) · Linux und Mac: [eine Zeile](#server-einrichten) · [Docker](#mit-docker) |
 
 Voraussetzungen, Speicherorte und Deinstallation stehen unter [Installation](#installation). Was sich geändert hat, steht bei den [Versionen](https://github.com/2ndSky95/neurogram/releases) und in der [Änderungsliste](CHANGELOG.md) (englisch).
 
@@ -303,6 +303,8 @@ Treffer vom Server sind als solche markiert. Fällt er aus, läuft die eigene Su
 Der Server läuft auf einem Rechner, der eingeschaltet bleibt: ein Büro-PC, ein Mac mini, ein Raspberry Pi oder ein richtiger Server. Alle anderen brauchen nur das normale Programm.
 
 **Windows 10, 11 und Windows Server:** [Neurogram-Server-Setup.exe](https://github.com/2ndSky95/neurogram/releases/latest/download/Neurogram-Server-Setup.exe) herunterladen und doppelklicken. Das Setup ist nicht signiert; meldet Windows deshalb „Der Computer wurde durch Windows geschützt“, auf *Weitere Informationen → Trotzdem ausführen* klicken.
+
+> **Hinweis:** Die Setup-Datei für Windows erscheint erst mit der nächsten Version nach 0.6.6. Bis dahin führt der Link ins Leere. Linux, Mac und Docker gehen schon jetzt.
 
 **Linux und Mac (Apple-Chip):** Terminal öffnen, diese Zeile einfügen und das Passwort des Rechners eingeben:
 
