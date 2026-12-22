@@ -524,7 +524,7 @@ function serverSeite() {
     return { name: a.name, adresse: adr.value.trim().replace(/\/+$/, ""), suchen: a.suchen, schreiben: a.schreiben, art: a.art, anzahl: a.anzahl,
       schluessel: neu ? await invoke("schluessel_schuetzen", { klar: neu }) : (a.schluessel || "") };
   };
-  const ROLLE = { lesen: T("nur lesen"), schreiben: T("lesen und schreiben"), verwalten: "verwalten" };
+  const ROLLE = { lesen: T("nur lesen"), schreiben: T("lesen und schreiben"), verwalten: T("alles verwalten") };
   // what was typed when the check passed, and the server as it was checked (its key protected once)
   const getippt = () => JSON.stringify([adr.value.trim(), key.value.trim()]);
   let geprueft = null, gepruefter = null;
@@ -603,8 +603,8 @@ function serverSeite() {
   teile.push(erweitert("server", [T("Eigenen Server aufsetzen")],
     el("div.gruppe-opt.aufsetzen", {},
       opt(T("Mit Docker"), T("Läuft auf jedem Rechner mit Docker: NAS, Mini-PC, Mietserver, Raspberry Pi 5."), befehl("docker compose up -d")),
-      opt(T("Als Programm"), T("Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows."), befehl("ngr server --name Zuhause")),
-      opt(T("Zugang für ein Gerät oder eine Person"), T("Zeigt einen neuen Schlüssel genau einmal. Rollen: lesen, schreiben, verwalten."), befehl("ngr zugang neu laptop schreiben")),
+      opt(T("Als Programm"), T("Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows."), befehl("ngr server --name Home")),
+      opt(T("Zugang für ein Gerät oder eine Person"), T("Zeigt einen neuen Schlüssel genau einmal. Rollen: read (lesen), write (schreiben), manage (verwalten)."), befehl("ngr access add laptop write")),
       opt(T("Ganze Anleitung"), T("Mit Vorlage für Docker, https und Sicherung."), (() => { const b = el("button.btn.klein", {}, ico("ext"), T("Öffnen")); b.onclick = () => invoke("ordner_oeffnen", { pfad: ANLEITUNG }); return b; })()))));
   return teile;
 }

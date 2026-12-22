@@ -245,7 +245,7 @@
 245	Které programy používají tvou paměť. Všechny sdílejí stejné znalosti.
 246	Jiný nástroj
 247	Jakýkoli nástroj s MCP
-248	Zkopíruj tento záznam do nastavení MCP nástroje. V Linuxu a macOS to samé udělá „ngr verbinden“.
+248	Zkopíruj tento záznam do nastavení MCP nástroje. V Linuxu a macOS to samé udělá „ngr connect“.
 249	Co nástroje dostanou
 250	Jádro na začátku relace
 251	To nejdůležitější o tobě, jednou za relaci. Obsah a místo v „Jádro“.
@@ -437,7 +437,7 @@
 445	Jako program
 446	Bez Dockeru: spusť soubor ngr, v Linuxu, macOS nebo Windows.
 447	Přístup pro zařízení nebo osobu
-448	Ukáže nový klíč přesně jednou. Role: lesen (číst), schreiben (psát), verwalten (spravovat).
+448	Ukáže nový klíč přesně jednou. Role: read (číst), write (psát), manage (spravovat).
 449	Celý návod
 450	Se šablonou pro Docker, https a zálohu.
 451	Otevřít
@@ -1151,3 +1151,4 @@
 4041	Co se učí
 4042	„Učení“ sbírá nové znalosti. „Jádro“ je něco jiného: na začátku každé relace předá tvé AI to nejdůležitější z nich.
 4043	Každý běh zvlášť
+7001	spravovat vše

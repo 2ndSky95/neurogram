@@ -245,7 +245,7 @@
 245	Ce programe îți folosesc memoria. Toate împart aceleași cunoștințe.
 246	Alt instrument
 247	Orice instrument cu MCP
-248	Copiază această înregistrare în setările MCP ale instrumentului. Pe Linux și macOS, același lucru îl face „ngr verbinden”.
+248	Copiază această înregistrare în setările MCP ale instrumentului. Pe Linux și macOS, același lucru îl face „ngr connect”.
 249	Ce primesc instrumentele
 250	Nucleu la începutul sesiunii
 251	Cel mai important despre tine, o dată pe sesiune. Conținut și spațiu la „Nucleu”.
@@ -437,7 +437,7 @@
 445	Ca program
 446	Fără Docker: pornește fișierul ngr pe Linux, macOS sau Windows.
 447	Acces pentru un dispozitiv sau o persoană
-448	Arată o cheie nouă exact o dată. Roluri: lesen (citire), schreiben (scriere), verwalten (administrare).
+448	Arată o cheie nouă exact o dată. Roluri: read (citire), write (scriere), manage (administrare).
 449	Ghidul complet
 450	Cu șablon pentru Docker, https și copie de siguranță.
 451	Deschide
@@ -1151,3 +1151,4 @@
 4041	Ce se învață
 4042	„Învățare” adună cunoștințe noi. „Nucleu” este altceva: îi dă IA tale ce e mai important din ele la începutul fiecărei sesiuni.
 4043	Fiecare rulare în parte
+7001	să administrezi totul

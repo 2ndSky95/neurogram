@@ -136,8 +136,8 @@ jobs:
           TOKEN="$(docker logs ng 2>&1 | grep -o 'ng_[0-9a-f]\{64\}' | head -1)"
           curl -sS -X POST localhost:47800/merken -H "Authorization: Bearer $TOKEN" -d '{"titel":"Urlaubsregel","text":"Urlaub wird vier Wochen vorher eingetragen."}'
           curl -sS -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel
-          docker exec ng ngr zugang neu anna lesen | grep -q 'ng_'
-          docker exec ng ngr zugang liste
+          docker exec ng ngr access add anna read | grep -q 'ng_'
+          docker exec ng ngr access list
           # the data must survive a restart
           docker restart ng && sleep 5
           curl -sS --retry 10 --retry-connrefused -X POST localhost:47800/suche -H "Authorization: Bearer $TOKEN" -d '{"frage":"Urlaub","n":1}' | grep -q Urlaubsregel

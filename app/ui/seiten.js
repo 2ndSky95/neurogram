@@ -435,7 +435,7 @@ async function werkzeugeSeite() {
     box,
     erweitert("werkzeuge", [T("Ein anderes Werkzeug"), T("Kern zu Sitzungsbeginn"), T("Regeln übernehmen")],
     el("div.karte.wzandere", {}, el("div", {}, el("b", { text: T("Jedes Werkzeug mit MCP") }),
-      el("span.leise", { text: T("Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr verbinden“.") })),
+      el("span.leise", { text: T("Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr connect“.") })),
       el("pre", { text: r.schnipsel }), kopie),
     zwischen(T("Was die Werkzeuge bekommen")),
     el("div.kompakt", {},

@@ -36,6 +36,9 @@ ruf /merken "$TOKEN" '{"titel":"Kuchen","text":"Für den Kuchen braucht man Mehl
 ruf /merken "$TOKEN" '{"titel":"Sicherung","text":"Das Backup startet jede Nacht um drei Uhr auf dem Server.","bereich":"Technik"}' > /dev/null
 
 LESER="$("$NGR" zugang neu leser lesen | grep -o 'ng_[0-9a-f]\{64\}')"
+"$NGR" access add writer write | grep -q 'ng_[0-9a-f]\{64\}' || fehler "Der englische Befehl legt keinen Zugang an."
+"$NGR" access list | grep -q "^leser *read " || fehler "Die Rolle wird nicht englisch angezeigt."
+grep -q '"rolle": "schreiben"' "$NEUROGRAM_DATEN/zugang.json" || fehler "Die Rolle wird nicht wie bisher gespeichert."
 [ "$(code /merken "$LESER" '{"titel":"X","text":"y"}')" = 403 ] || fehler "Ein Leser durfte schreiben."
 
 # notes of another device arrive whole; a path cannot leave the server's own tree

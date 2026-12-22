@@ -243,7 +243,7 @@
 "245":"Welche Programme dein Gedächtnis nutzen. Alle teilen sich dasselbe Wissen.",
 "246":"Ein anderes Werkzeug",
 "247":"Jedes Werkzeug mit MCP",
-"248":"Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr verbinden“.",
+"248":"Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr connect“.",
 "249":"Was die Werkzeuge bekommen",
 "250":"Kern zu Sitzungsbeginn",
 "251":"Das Wichtigste über dich, einmal je Sitzung. Inhalt und Platz unter „Kern“.",
@@ -435,7 +435,7 @@
 "445":"Als Programm",
 "446":"Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows.",
 "447":"Zugang für ein Gerät oder eine Person",
-"448":"Zeigt einen neuen Schlüssel genau einmal. Rollen: lesen, schreiben, verwalten.",
+"448":"Zeigt einen neuen Schlüssel genau einmal. Rollen: read (lesen), write (schreiben), manage (verwalten).",
 "449":"Ganze Anleitung",
 "450":"Mit Vorlage für Docker, https und Sicherung.",
 "451":"Öffnen",
@@ -1143,5 +1143,6 @@
 "4040":"Vom Claude-Kontingent verbraucht",
 "4041":"Was gelernt wird",
 "4042":"„Lernen“ sammelt neues Wissen. Der „Kern“ ist etwas anderes: Er gibt deiner KI zu Beginn jeder Sitzung das Wichtigste davon mit.",
-"4043":"Jeder Lauf einzeln"
+"4043":"Jeder Lauf einzeln",
+"7001":"alles verwalten"
 }

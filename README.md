@@ -58,7 +58,7 @@ Neurogram gives AI tools the knowledge that already exists: Markdown notes (an O
 | **Server** (optional) | Linux, macOS, Docker, Raspberry Pi 5, Windows | One memory on the network: for your own devices or as shared knowledge for a team |
 
 > [!NOTE]
-> The interface is available in 27 languages. The names of the MCP tools are English in every language. Commands (`ngr verbinden`, …) are German; this page explains each one where it appears.
+> The interface is available in 27 languages. The names of tools and commands are English in every language. Up to version 0.6.6 they were German (`ngr verbinden`, `ngr zugang neu`, …); those still work.
 
 ## A look inside
 
@@ -131,7 +131,7 @@ Set up the Neurogram server on this machine (one memory for my devices or my tea
 4. Read the first access key (it starts with ng_) with "docker compose logs neurogram"
    and show it to me exactly once. It belongs to the administrator.
 5. Ask me which devices or people should get access and create one key for each:
-   docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
+   docker compose exec neurogram ngr access add <name> read|write
 6. Tell me the address for Settings → Advanced → Server (http://<IP>:47800) and point out that
    without https the server should only be reachable inside my own network.
 ```
@@ -227,7 +227,7 @@ With a cloud provider, all sections go there once to be converted, and after tha
 
 ## AI tools
 
-Under *Settings → AI tools* Neurogram shows which tools it finds on the machine and connects them with a switch. On Linux and macOS the same is done with `ngr verbinden` (connect). In the tools' files Neurogram changes only its own entry and removes it again when you disconnect.
+Under *Settings → AI tools* Neurogram shows which tools it finds on the machine and connects them with a switch. On Linux and macOS the same is done with `ngr connect`. In the tools' files Neurogram changes only its own entry and removes it again when you disconnect.
 
 | Tool | Tools (MCP) | Automatic recall | Entry in |
 |---|---|---|---|
@@ -240,7 +240,7 @@ Under *Settings → AI tools* Neurogram shows which tools it finds on the machin
 | GitHub Copilot (command line and agents in VS Code) | yes | – | `~/.copilot/mcp-config.json` |
 | OpenCode | yes | – | `~/.config/opencode/opencode.json` (new and older format) |
 | VS Code (own file), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | yes | – | the respective MCP file |
-| Any other tool with MCP | yes | – | entry to copy in the app, or with `ngr verbinden` |
+| Any other tool with MCP | yes | – | entry to copy in the app, or with `ngr connect` |
 
 Without automatic recall the AI looks things up itself (`recall`). For Codex and Gemini CLI, Neurogram can add a short, marked hint to `AGENTS.md` or `GEMINI.md`.
 
@@ -282,8 +282,8 @@ Every [version](https://github.com/2ndSky95/neurogram/releases) comes with packa
 
 ```bash
 sudo apt install ./Neurogram-linux-x86_64.deb     # Fedora: sudo dnf install ./Neurogram-linux-x86_64.rpm
-ngr verbinden                                     # lists the AI tools it found
-ngr verbinden claude                              # or codex, gemini, cursor …
+ngr connect                                     # lists the AI tools it found
+ngr connect claude                              # or codex, gemini, cursor …
 ```
 
 - The macOS package is not notarized by Apple. On first start: right-click the app → *Open*.
@@ -357,16 +357,16 @@ WantedBy=multi-user.target
 Every device and every person gets a key of their own. It is shown exactly once; the server stores only its fingerprint.
 
 ```bash
-ngr zugang neu laptop schreiben    # new key "laptop" with the role "write"; with Docker: docker compose exec neurogram ngr zugang …
-ngr zugang liste                   # list
-ngr zugang weg laptop              # remove
+ngr access add laptop write    # new key "laptop" with the role "write"; with Docker: docker compose exec neurogram ngr access …
+ngr access list                   # list
+ngr access remove laptop              # remove
 ```
 
 | Role | May |
 |---|---|
-| `lesen` (read) | search and read |
-| `schreiben` (write) | also create, change and delete notes and upload from a device |
-| `verwalten` (manage) | also set core rules, re-index and take entries back |
+| `read` | search and read |
+| `write` | also create, change and delete notes and upload from a device |
+| `manage` | also set core rules, re-index and take entries back |
 
 Who wrote something is decided by the server from the key, not by the request.
 
@@ -407,21 +407,21 @@ By default the notes folder is the original and Neurogram only reads. Under *Set
 
 ## Command line
 
-The command names are German. What each one does:
+Up to version 0.6.6 the commands were German (`ngr verbinden`, `ngr zugang neu`, …). Those still work.
 
 ```text
-ngr status                           state of the service
-ngr suche "question"                 test the search
-ngr einlesen [--neu]                 start indexing (--neu: from scratch)
-ngr einstellen notizen=D:\Notes      change a setting
-ngr modell <name> [--holen]          load and check a search model (--holen: download it)
-ngr katalog                          names of all loadable models
-ngr verbinden [tool] [--hooks] [--hinweis]    list the AI tools or connect one
-ngr trennen <tool>                   remove the entry again
-ngr claude ein|aus                   register or unregister the Claude Code connection
-ngr server [--port 47800] [--name Home]       start the server
-ngr zugang neu <name> <role> | liste | weg <name>    access keys: new, list, remove
-ngr beenden                          stop the service and the windows
+ngr status                                       state of the service
+ngr search "question"                            test the search
+ngr index [--full]                               start indexing (--full: from scratch)
+ngr set notes=D:\Notes                           change a setting
+ngr model <name> [--download]                    load and check a search model (--download: download it)
+ngr catalog                                      names of all loadable models
+ngr connect [tool] [--hooks] [--note]            list the AI tools or connect one
+ngr disconnect <tool>                            remove the entry again
+ngr claude on|off                                register or unregister the Claude Code connection
+ngr server [--port 47800] [--name Home]          start the server
+ngr access add <name> <role> | list | remove <name> access keys: new, list, remove
+ngr stop                                         stop the service and the windows
 ```
 
 ## Performance

@@ -245,7 +245,7 @@
 245	Những chương trình nào dùng bộ nhớ của bạn. Tất cả dùng chung một tri thức.
 246	Công cụ khác
 247	Mọi công cụ có MCP
-248	Sao chép mục này vào cài đặt MCP của công cụ. Trên Linux và macOS, “ngr verbinden” làm việc tương tự.
+248	Sao chép mục này vào cài đặt MCP của công cụ. Trên Linux và macOS, “ngr connect” làm việc tương tự.
 249	Công cụ nhận được gì
 250	Lõi khi bắt đầu phiên
 251	Điều quan trọng nhất về bạn, mỗi phiên một lần. Nội dung và dung lượng ở “Lõi”.
@@ -437,7 +437,7 @@
 445	Dưới dạng chương trình
 446	Không cần Docker: chạy tệp ngr trên Linux, macOS hoặc Windows.
 447	Quyền truy cập cho một thiết bị hoặc một người
-448	Hiện khóa mới đúng một lần. Vai trò: lesen (đọc), schreiben (ghi), verwalten (quản lý).
+448	Hiện khóa mới đúng một lần. Vai trò: read (đọc), write (ghi), manage (quản lý).
 449	Hướng dẫn đầy đủ
 450	Kèm mẫu cho Docker, https và sao lưu.
 451	Mở
@@ -1151,3 +1151,4 @@
 4041	Những gì được học
 4042	“Học” thu thập kiến thức mới. “Lõi” là thứ khác: nó đưa cho AI của bạn phần quan trọng nhất khi bắt đầu mỗi phiên.
 4043	Từng lượt chạy
+7001	quản lý mọi thứ

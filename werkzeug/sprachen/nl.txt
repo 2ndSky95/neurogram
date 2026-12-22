@@ -245,7 +245,7 @@
 245	Welke programma’s je geheugen gebruiken. Ze delen allemaal dezelfde kennis.
 246	Een andere tool
 247	Elke tool met MCP
-248	Kopieer dit item naar de MCP-instellingen van de tool. Op Linux en macOS gaat hetzelfde met ‘ngr verbinden’.
+248	Kopieer dit item naar de MCP-instellingen van de tool. Op Linux en macOS gaat hetzelfde met ‘ngr connect’.
 249	Wat de tools krijgen
 250	Kern bij het begin van de sessie
 251	Het belangrijkste over jou, één keer per sessie. Inhoud en ruimte onder ‘Kern’.
@@ -437,7 +437,7 @@
 445	Als programma
 446	Zonder Docker: start het bestand ngr, op Linux, macOS of Windows.
 447	Toegang voor een apparaat of een persoon
-448	Toont een nieuwe sleutel precies één keer. Rollen: lesen (lezen), schreiben (schrijven), verwalten (beheren).
+448	Toont een nieuwe sleutel precies één keer. Rollen: read (lezen), write (schrijven), manage (beheren).
 449	Volledige handleiding
 450	Met sjabloon voor Docker, https en back-up.
 451	Openen
@@ -1151,3 +1151,4 @@
 4041	Wat er wordt geleerd
 4042	‘Leren’ verzamelt nieuwe kennis. De ‘Kern’ is iets anders: die geeft je AI daarvan het belangrijkste mee aan het begin van elke sessie.
 4043	Elke run afzonderlijk
+7001	alles beheren

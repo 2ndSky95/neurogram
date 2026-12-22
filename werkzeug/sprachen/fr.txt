@@ -245,7 +245,7 @@
 245	Quels programmes utilisent ta mémoire. Tous partagent les mêmes connaissances.
 246	Un autre outil
 247	Tout outil avec MCP
-248	Copie cette entrée dans les réglages MCP de l’outil. Sous Linux et macOS, « ngr verbinden » fait la même chose.
+248	Copie cette entrée dans les réglages MCP de l’outil. Sous Linux et macOS, « ngr connect » fait la même chose.
 249	Ce que reçoivent les outils
 250	Noyau en début de session
 251	L’essentiel à ton sujet, une fois par session. Contenu et place sous « Noyau ».
@@ -437,7 +437,7 @@
 445	Comme programme
 446	Sans Docker : lancer le fichier ngr, sous Linux, macOS ou Windows.
 447	Accès pour un appareil ou une personne
-448	Affiche une nouvelle clé une seule fois. Rôles : lesen (lire), schreiben (écrire), verwalten (gérer).
+448	Affiche une nouvelle clé une seule fois. Rôles : read (lire), write (écrire), manage (gérer).
 449	Guide complet
 450	Avec un modèle pour Docker, https et sauvegarde.
 451	Ouvrir
@@ -1151,3 +1151,4 @@
 4041	Ce qui est appris
 4042	« Apprentissage » recueille de nouvelles connaissances. Le « Noyau » est autre chose : il en donne l’essentiel à ton IA au début de chaque session.
 4043	Chaque passage en détail
+7001	tout gérer

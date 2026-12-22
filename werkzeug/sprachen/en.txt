@@ -245,7 +245,7 @@
 245	Which programs use your memory. All of them share the same knowledge.
 246	Another tool
 247	Any tool with MCP
-248	Copy this entry into the tool's MCP settings. On Linux and macOS the same works with “ngr verbinden”.
+248	Copy this entry into the tool's MCP settings. On Linux and macOS the same works with “ngr connect”.
 249	What the tools get
 250	Core at session start
 251	The most important things about you, once per session. Content and space under “Core”.
@@ -437,7 +437,7 @@
 445	As a program
 446	Without Docker: start the file ngr, on Linux, macOS or Windows.
 447	Access for a device or a person
-448	Shows a new key exactly once. Roles: lesen (read), schreiben (write), verwalten (manage).
+448	Shows a new key exactly once. Roles: read, write, manage.
 449	Full guide
 450	With a template for Docker, https and backup.
 451	Open
@@ -1151,3 +1151,4 @@
 4041	What is learned
 4042	“Learning” collects new knowledge. The “Core” is something else: it gives your AI the most important part of it at the start of every session.
 4043	Every single run
+7001	manage everything

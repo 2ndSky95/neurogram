@@ -23,6 +23,10 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 - At the first start after the update Neurogram carries over once what you had allowed or forbidden for the earlier names: in Claude Code (your settings and the private `settings.local.json` of your projects), Codex, Gemini CLI, Cursor, Kiro and the other tools that keep such lists in a file. The earlier entries stay. Its own notes in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md` name the new tools.
 - Where an assistant keeps its permissions elsewhere (Claude Desktop, VS Code, "always allow" in Gemini CLI) or in a project's shared settings file, it asks once more.
 
+**The commands have English names**
+- `ngr connect`, `disconnect`, `index`, `search`, `set`, `model`, `catalog`, `access`, `claude on|off` and `stop` replace the German ones, with English switches and output. The roles of the server's access keys are shown as `read`, `write` and `manage`. The earlier commands, switches and roles still work, and every key that was handed out stays valid.
+- The first access of a new server is called `admin` (before: `verwaltung`).
+
 **The settings window shows less at once**
 - The side bar has five pages (*Overview*, *Sources*, *Learned*, *AI tools*, *General*) instead of eleven. *Retrieval*, *Learning*, *Core*, *Search model*, *Server* and *Live wallpaper* are in the group "Advanced", folded until you open it.
 - Every page starts with what most people need. The rest is in one fold, "Advanced", whose line names what is inside. Nothing was removed, and each fold remembers whether it is open.

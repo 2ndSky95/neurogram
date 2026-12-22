@@ -245,7 +245,7 @@
 245	Program mana yang memakai memorimu. Semuanya berbagi pengetahuan yang sama.
 246	Alat lain
 247	Alat apa pun dengan MCP
-248	Salin entri ini ke pengaturan MCP alat tersebut. Di Linux dan macOS, “ngr verbinden” melakukan hal yang sama.
+248	Salin entri ini ke pengaturan MCP alat tersebut. Di Linux dan macOS, “ngr connect” melakukan hal yang sama.
 249	Yang diterima alat
 250	Inti di awal sesi
 251	Hal terpenting tentangmu, sekali per sesi. Isi dan ruang di “Inti”.
@@ -437,7 +437,7 @@
 445	Sebagai program
 446	Tanpa Docker: jalankan berkas ngr di Linux, macOS, atau Windows.
 447	Akses untuk satu perangkat atau satu orang
-448	Menampilkan kunci baru tepat satu kali. Peran: lesen (membaca), schreiben (menulis), verwalten (mengelola).
+448	Menampilkan kunci baru tepat satu kali. Peran: read (membaca), write (menulis), manage (mengelola).
 449	Panduan lengkap
 450	Dengan templat untuk Docker, https, dan pencadangan.
 451	Buka
@@ -1151,3 +1151,4 @@
 4041	Apa yang dipelajari
 4042	“Pembelajaran” mengumpulkan pengetahuan baru. “Inti” berbeda: ia memberi AI-mu bagian terpentingnya di awal setiap sesi.
 4043	Setiap proses satu per satu
+7001	mengelola semuanya

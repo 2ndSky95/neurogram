@@ -245,7 +245,7 @@
 245	Vilka program som använder ditt minne. Alla delar samma kunskap.
 246	Ett annat verktyg
 247	Alla verktyg med MCP
-248	Kopiera den här posten till verktygets MCP-inställningar. På Linux och macOS görs samma sak med ”ngr verbinden”.
+248	Kopiera den här posten till verktygets MCP-inställningar. På Linux och macOS görs samma sak med ”ngr connect”.
 249	Vad verktygen får
 250	Kärna i början av sessionen
 251	Det viktigaste om dig, en gång per session. Innehåll och utrymme under ”Kärna”.
@@ -437,7 +437,7 @@
 445	Som program
 446	Utan Docker: starta filen ngr, på Linux, macOS eller Windows.
 447	Åtkomst för en enhet eller en person
-448	Visar en ny nyckel exakt en gång. Roller: lesen (läsa), schreiben (skriva), verwalten (administrera).
+448	Visar en ny nyckel exakt en gång. Roller: read (läsa), write (skriva), manage (administrera).
 449	Hela guiden
 450	Med mall för Docker, https och säkerhetskopia.
 451	Öppna
@@ -1151,3 +1151,4 @@
 4041	Vad som lärs in
 4042	”Inlärning” samlar ny kunskap. ”Kärna” är något annat: den ger din AI det viktigaste av den i början av varje session.
 4043	Varje körning för sig
+7001	administrera allt

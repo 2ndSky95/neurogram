@@ -128,7 +128,7 @@ Richte auf diesem Rechner den Neurogram-Server ein (ein Gedächtnis für meine G
 4. Lies mit "docker compose logs neurogram" den ersten Zugangsschlüssel (beginnt mit ng_)
    und zeig ihn mir genau einmal. Er gehört der Verwaltung.
 5. Frag mich, welche Geräte oder Personen Zugang bekommen sollen, und lege je einen eigenen an:
-   docker compose exec neurogram ngr zugang neu <name> lesen|schreiben
+   docker compose exec neurogram ngr access add <name> read|write
 6. Nenne mir die Adresse für Einstellungen → Erweitert → Server (http://<IP>:47800) und weise mich
    darauf hin, dass der Server ohne https nur im eigenen Netz erreichbar sein sollte.
 ```
@@ -226,7 +226,7 @@ Bei einem Cloud-Anbieter gehen alle Abschnitte einmal zum Umrechnen dorthin, dan
 
 ## KI-Werkzeuge
 
-Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf dem Rechner findet, und verbindet sie mit einem Schalter. Auf Linux und macOS geht dasselbe mit `ngr verbinden`. Neurogram ändert in den Dateien der Werkzeuge nur den eigenen Eintrag und nimmt ihn beim Trennen wieder heraus.
+Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf dem Rechner findet, und verbindet sie mit einem Schalter. Auf Linux und macOS geht dasselbe mit `ngr connect`. Neurogram ändert in den Dateien der Werkzeuge nur den eigenen Eintrag und nimmt ihn beim Trennen wieder heraus.
 
 | Werkzeug | Werkzeuge (MCP) | Automatisches Einblenden | Eintrag in |
 |---|---|---|---|
@@ -239,7 +239,7 @@ Unter *Einstellungen → KI-Werkzeuge* zeigt Neurogram, welche Werkzeuge es auf 
 | GitHub Copilot (Befehlszeile und Agenten in VS Code) | ja | – | `~/.copilot/mcp-config.json` |
 | OpenCode | ja | – | `~/.config/opencode/opencode.json` (neues und älteres Format) |
 | VS Code (eigene Datei), Windsurf, Devin, Kiro, Qwen Code, Claude Desktop | ja | – | die jeweilige MCP-Datei |
-| Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr verbinden` |
+| Jedes andere Werkzeug mit MCP | ja | – | Eintrag zum Kopieren im Programm oder mit `ngr connect` |
 
 Ohne automatisches Einblenden schlägt die KI selbst nach (`recall`). Für Codex und Gemini CLI kann Neurogram dazu einen kurzen, markierten Hinweis in `AGENTS.md` beziehungsweise `GEMINI.md` schreiben.
 
@@ -279,8 +279,8 @@ An jeder [Version](https://github.com/2ndSky95/neurogram/releases) hängen Paket
 
 ```bash
 sudo apt install ./Neurogram-linux-x86_64.deb     # Fedora: sudo dnf install ./Neurogram-linux-x86_64.rpm
-ngr verbinden                                     # zeigt die gefundenen KI-Werkzeuge
-ngr verbinden claude                              # oder codex, gemini, cursor …
+ngr connect                                     # zeigt die gefundenen KI-Werkzeuge
+ngr connect claude                              # oder codex, gemini, cursor …
 ```
 
 - Das macOS-Paket ist nicht bei Apple beglaubigt. Beim ersten Start: Rechtsklick auf das Programm → *Öffnen*.
@@ -354,16 +354,16 @@ WantedBy=multi-user.target
 Jedes Gerät und jede Person bekommt einen eigenen Schlüssel. Er wird genau einmal gezeigt; der Server speichert nur seinen Fingerabdruck.
 
 ```bash
-ngr zugang neu laptop schreiben    # mit Docker: docker compose exec neurogram ngr zugang …
-ngr zugang liste
-ngr zugang weg laptop
+ngr access add laptop write    # mit Docker: docker compose exec neurogram ngr access …
+ngr access list
+ngr access remove laptop
 ```
 
 | Rolle | Darf |
 |---|---|
-| `lesen` | suchen und lesen |
-| `schreiben` | zusätzlich Notizen anlegen, ändern, löschen und von einem Gerät hochladen |
-| `verwalten` | zusätzlich Kernregeln setzen, neu einlesen, Einträge zurücknehmen |
+| `read` (lesen) | suchen und lesen |
+| `write` (schreiben) | zusätzlich Notizen anlegen, ändern, löschen und von einem Gerät hochladen |
+| `manage` (verwalten) | zusätzlich Kernregeln setzen, neu einlesen, Einträge zurücknehmen |
 
 Wer etwas geschrieben hat, legt der Server anhand des Schlüssels fest, nicht die Anfrage.
 
@@ -404,19 +404,21 @@ Standard ist: Der Notiz-Ordner ist das Original, Neurogram liest nur. Unter *Ein
 
 ## Befehlszeile
 
+Bis Version 0.6.6 hießen die Befehle deutsch (`ngr verbinden`, `ngr zugang neu` …). Sie funktionieren weiter.
+
 ```text
-ngr status                           Zustand des Dienstes
-ngr suche "frage"                    Suche testen
-ngr einlesen [--neu]                 Einlesen anstoßen (--neu: komplett neu)
-ngr einstellen notizen=D:\Notizen    Einstellung ändern
-ngr modell <name> [--holen]          Ein Suchmodell laden und prüfen
-ngr katalog                          Namen aller ladbaren Modelle
-ngr verbinden [werkzeug] [--hooks] [--hinweis]    KI-Werkzeuge zeigen oder eines verbinden
-ngr trennen <werkzeug>               Eintrag wieder herausnehmen
-ngr claude ein|aus                   Claude-Code-Anbindung an- oder abmelden
-ngr server [--port 47800] [--name Zuhause]    Server starten
-ngr zugang neu <name> <rolle> | liste | weg <name>
-ngr beenden                          Dienst und Fenster beenden
+ngr status                                       Zustand des Dienstes
+ngr search "frage"                               Suche testen
+ngr index [--full]                               Einlesen anstoßen (--full: komplett neu)
+ngr set notes=D:\Notizen                         Einstellung ändern
+ngr model <name> [--download]                    Ein Suchmodell laden und prüfen
+ngr catalog                                      Namen aller ladbaren Modelle
+ngr connect [werkzeug] [--hooks] [--note]        KI-Werkzeuge zeigen oder eines verbinden
+ngr disconnect <werkzeug>                        Eintrag wieder herausnehmen
+ngr claude on|off                                Claude-Code-Anbindung an- oder abmelden
+ngr server [--port 47800] [--name Zuhause]       Server starten
+ngr access add <name> <rolle> | list | remove <name>
+ngr stop                                         Dienst und Fenster beenden
 ```
 
 ## Leistung

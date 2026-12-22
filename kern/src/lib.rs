@@ -1,4 +1,5 @@
 pub mod anbinden;
+pub mod befehle;
 pub mod claude;
 pub mod client;
 pub mod db;
