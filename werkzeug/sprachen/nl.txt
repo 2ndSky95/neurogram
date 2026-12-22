@@ -1261,3 +1261,14 @@
 9071	Het onthoudt welke chats nog ontbreken en leert er later van. Er gaat niets verloren, en je pc neemt het rekenwerk niet over.
 9072	Nog te leren: {0}.
 9073	Je wensen en correcties blijft het onthouden, daar is geen AI voor nodig.
+10001	even geduld
+10002	Neurogram leest langzaam en met pauzes, zodat je computer stil blijft. Bij veel chats kan dat uren duren. Zoeken kan al eerder.
+10003	Inschakelen zet Neurogram op ‘{0}’: elke vraag kost dan veel meer rekenkracht.
+10004	Vol
+10005	Aanbevolen. Een vraag houdt je computer maar even bezig. Nieuwe notities en chats leest Neurogram langzaam en met pauzes in.
+10006	Zoekt net zo zuinig als ‘{0}’ en geeft het geheugen meteen na het zoeken weer vrij. De volgende vraag laadt het zoekmodel dan opnieuw: dat duurt een paar seconden en kost meer kracht dan het zoeken zelf.
+10007	Stil
+10008	Een tweede model controleert de beste treffers nog eens, en nieuwe dingen worden zo snel mogelijk ingelezen. Je computer kan daarbij bij elke vraag luid worden.
+10009	Hoeveel mag Neurogram rekenen?
+10010	Kort
+10011	meteen na het zoeken vrijgegeven

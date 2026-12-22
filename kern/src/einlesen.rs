@@ -15,7 +15,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 
 use crate::db::EIGEN;
 use crate::ki::{codex_dateien, verlauf_dateien};
-use crate::modell::{self, Einbetter, Netz};
+use crate::modell::{self, Einbetter, Netz, Takt};
 use crate::pfade::{self, Einstellungen};
 
 pub const VERLAUF_PRAEFIX: &str = "Claude-Code-Verlauf/";
@@ -431,6 +431,8 @@ pub struct Ergebnis {
     pub gleich: usize,
     pub entfernt: usize,
     pub vektoren: usize,
+    /// Sections still without a vector: the run stopped early (`Rechner::halt`).
+    pub offen: usize,
 }
 
 /// Progress for the window: (text, done, total).
@@ -486,6 +488,14 @@ pub struct Rechner<'a> {
     pub gpu: bool,
     /// The running service's loaded model: reused for small batches.
     pub abfrage: Option<&'a Einbetter>,
+    /// How hard reading in may work the machine.
+    pub takt: Takt,
+    /// Most sections to do in this run, the newest notes first.
+    pub hoechstens: usize,
+    /// Sections done in earlier runs of the same job (for the progress).
+    pub schon: usize,
+    /// Asked after every batch: stop here and go on with the next run?
+    pub halt: &'a dyn Fn() -> bool,
 }
 
 /// Writes one document (full text for reading, chunks for searching, links for the graph).
@@ -624,23 +634,22 @@ pub fn importieren(con: &Connection, e: &Einstellungen, r: &Rechner, alles_neu: 
     con.execute_batch("COMMIT")?;
     if !geaendert {
         // Nothing new to read, but a newly chosen search model may still lack vectors.
-        let vek = vektoren_berechnen(con, r, melden)?;
-        return Ok(Ergebnis { gleich: gleich_n, vektoren: vek, ..Default::default() });
+        let (vek, offen) = vektoren_berechnen(con, r, melden)?;
+        return Ok(Ergebnis { gleich: gleich_n, vektoren: vek, offen, ..Default::default() });
     }
     melden(&format!("Dateien: {neu_n} neu oder geändert, {gleich_n} unverändert, {} entfernt", weg.len()), gesamt, gesamt);
-    let vek = vektoren_berechnen(con, r, melden)?;
+    let (vek, offen) = vektoren_berechnen(con, r, melden)?;
     con.execute("INSERT OR REPLACE INTO meta VALUES ('letzter_import', ?1)", [&jetzt])?;
-    melden(&format!("Fertig in {} s ({vek} neue Vektoren)", t0.elapsed().as_secs()), 1, 1);
-    Ok(Ergebnis { neu: neu_n, gleich: gleich_n, entfernt: weg.len(), vektoren: vek })
+    if offen == 0 {
+        melden(&format!("Fertig in {} s ({vek} neue Vektoren)", t0.elapsed().as_secs()), 1, 1);
+    }
+    Ok(Ergebnis { neu: neu_n, gleich: gleich_n, entfernt: weg.len(), vektoren: vek, offen })
 }
 
 fn whoami() -> String {
     std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_else(|_| "Nutzer".into())
 }
 
-/// Embeds every chunk whose text hash has no vector yet.
-/// GPU: chunks are grouped by token length into fixed shapes (32x128, 16x256, 8x512); each
-/// group gets its own session for the time it runs. Small batches reuse the query session.
 /// One index card per note: what it is about, in a few lines. A question that describes a thing
 /// without naming it ("my server") fits the card where no single section fits.
 fn karte_text(con: &Connection, qid: i64, titel: &str, pfad: &str) -> Result<String> {
@@ -665,8 +674,16 @@ fn karte_text(con: &Connection, qid: i64, titel: &str, pfad: &str) -> Result<Str
     Ok(format!("{titel} ({ordner})\n{}\n{}\n{}", al.join("; "), ue.join("; "), anfang.trim()))
 }
 
+/// Text that still needs a vector: rank (the smallest comes first), hash, text.
+type Fehlend = (i64, String, String);
+
+/// Notes before chats, new ones before old ones.
+fn rang(qid: i64, wissen: bool) -> i64 {
+    if wissen { -qid } else { i64::MAX / 2 - qid }
+}
+
 /// Brings the index cards up to date; returns those that still need a vector.
-fn karten(con: &Connection, modell_id: &str) -> Result<Vec<(String, String)>> {
+fn karten(con: &Connection, modell_id: &str) -> Result<Vec<Fehlend>> {
     let quellen: Vec<(i64, String, String, Option<String>)> = {
         let mut st = con.prepare("SELECT id, titel, pfad, karte FROM quellen WHERE art='wissen'")?;
         st.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))?.collect::<rusqlite::Result<_>>()?
@@ -680,51 +697,60 @@ fn karten(con: &Connection, modell_id: &str) -> Result<Vec<(String, String)>> {
         }
         let da = con.query_row("SELECT 1 FROM vektoren WHERE hash=?1 AND modell=?2", params![h, modell_id], |_| Ok(())).optional()?.is_some();
         if !da {
-            fehlt.push((h, t));
+            fehlt.push((rang(id, true), h, t));
         }
     }
     Ok(fehlt)
 }
 
-pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Result<usize> {
+/// Embeds every chunk whose text hash has no vector yet; returns how many were done and how
+/// many are left because the run was to stop (`Rechner::hoechstens`, `Rechner::halt`).
+/// GPU: chunks are grouped by token length into fixed shapes (32x128, 16x256, 8x512); each
+/// group gets its own session for the time it runs. Small batches reuse the query session.
+pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Result<(usize, usize)> {
     if r.modell.is_empty() {
-        return Ok(0); // keywords only
+        return Ok((0, 0)); // keywords only
     }
     let modell_id = r.id.clone();
-    let mut fehlend: Vec<(String, String)> = {
+    let mut fehlend: Vec<Fehlend> = {
         let mut st = con.prepare(
-            "SELECT a.hash, q.titel, a.ueberschrift, a.text FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id
+            "SELECT a.hash, q.titel, a.ueberschrift, a.text, max(q.id), q.art FROM abschnitte a JOIN quellen q ON q.id=a.quelle_id
              WHERE a.hash NOT IN (SELECT hash FROM vektoren WHERE modell=?1) GROUP BY a.hash",
         )?;
         st.query_map([&modell_id], |z| {
             let t: String = z.get(1)?;
             let u: Option<String> = z.get(2)?;
             let x: String = z.get(3)?;
-            Ok((z.get::<_, String>(0)?, format!("{t} › {}\n{x}", u.unwrap_or_default())))
+            let rang = rang(z.get(4)?, z.get::<_, String>(5)? == "wissen");
+            Ok((rang, z.get::<_, String>(0)?, format!("{t} › {}\n{x}", u.unwrap_or_default())))
         })?
         .collect::<rusqlite::Result<_>>()?
     };
     fehlend.extend(karten(con, &modell_id)?);
     if fehlend.is_empty() {
-        return Ok(0);
+        return Ok((0, 0));
     }
+    fehlend.sort_by_key(|f| f.0);
+    let alle_offenen = fehlend.len();
+    fehlend.truncate(r.hoechstens.max(1));
     let ordner = r.modelle.join(&r.modell);
     let gesamt = fehlend.len();
-    let speichern_alle = |e: &Einbetter, stapel: usize| -> Result<usize> {
+    let gemeldet = |fertig: usize| melden(&format!("Abschnitte verstehen: {} von {}", r.schon + fertig, r.schon + alle_offenen), r.schon + fertig, r.schon + alle_offenen);
+    let speichern_alle = |e: &Einbetter, stapel: usize| -> Result<(usize, usize)> {
         let mut fertig = 0;
         for teil in fehlend.chunks(stapel) {
-            let texte: Vec<String> = teil.iter().map(|f| f.1.clone()).collect();
+            let texte: Vec<String> = teil.iter().map(|f| f.2.clone()).collect();
             let vek = e.einbetten(&texte)?;
             con.execute_batch("BEGIN")?;
             for (f, v) in teil.iter().zip(vek) {
                 let b: Vec<u8> = v.iter().flat_map(|x| half::f16::from_f32(*x).to_le_bytes()).collect();
-                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![f.0, modell_id, b])?;
+                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![f.1, modell_id, b])?;
             }
             con.execute_batch("COMMIT")?;
             fertig += teil.len();
-            melden(&format!("Abschnitte verstehen: {fertig} von {gesamt}"), fertig, gesamt);
+            gemeldet(fertig);
         }
-        Ok(gesamt)
+        Ok((gesamt, alle_offenen - gesamt))
     };
     // Static table or a model behind an address: nothing to plan, plain batches. With an
     // address every finished batch is kept, so a failed run goes on where it stopped.
@@ -737,52 +763,78 @@ pub fn vektoren_berechnen(con: &Connection, r: &Rechner, melden: Melden) -> Resu
         return Err(anyhow::anyhow!("Die Schnittstelle für das Suchmodell ist nicht bereit."));
     }
     if modell::ist_statisch(&ordner) {
-        return speichern_alle(&Einbetter::laden(&ordner, false)?, 1024);
+        return speichern_alle(&Einbetter::laden(&ordner, false, r.takt.faeden)?, 1024);
     }
     let abfrage = r.abfrage.and_then(Einbetter::netz);
-    let laengen = modell::token_laengen(&ordner, fehlend.iter().map(|f| f.1.as_str()))?;
+    let laengen = modell::token_laengen(&ordner, fehlend.iter().map(|f| f.2.as_str()))?;
     let fertig = std::cell::Cell::new(0usize);
+    let halt = std::cell::Cell::new(false);
+    // what is done is kept after every portion; small ones let somebody who waits get in soon
+    let portion = match (r.takt.pause > 0.0, r.gpu) {
+        (true, false) => 4,
+        (true, true) => 32,
+        (false, false) => 64,
+        (false, true) => 512,
+    };
     let speichern = |idx: &[usize], netz: &Netz| -> Result<()> {
-        for teil in idx.chunks(512) {
-            let texte: Vec<String> = teil.iter().map(|&i| fehlend[i].1.clone()).collect();
+        for teil in idx.chunks(portion) {
+            if halt.get() {
+                return Ok(());
+            }
+            let t = Instant::now();
+            let texte: Vec<String> = teil.iter().map(|&i| fehlend[i].2.clone()).collect();
             let vek = netz.einbetten(&texte)?;
             con.execute_batch("BEGIN")?;
             for (&i, v) in teil.iter().zip(vek) {
                 let b: Vec<u8> = v.iter().flat_map(|x| half::f16::from_f32(*x).to_le_bytes()).collect();
-                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![fehlend[i].0, modell_id, b])?;
+                con.execute("INSERT OR REPLACE INTO vektoren(hash, modell, vek) VALUES (?1,?2,?3)", params![fehlend[i].1, modell_id, b])?;
             }
             con.execute_batch("COMMIT")?;
             fertig.set(fertig.get() + teil.len());
-            melden(&format!("Abschnitte verstehen: {} von {gesamt}", fertig.get()), fertig.get(), gesamt);
+            gemeldet(fertig.get());
+            if fertig.get() < gesamt {
+                halt.set((r.halt)());
+                if !halt.get() {
+                    std::thread::sleep(r.takt.ruhe(t.elapsed(), netz.gpu()));
+                }
+            }
         }
         Ok(())
     };
-    let alle: Vec<usize> = (0..gesamt).collect();
+    let stand = |fertig: usize| (fertig, alle_offenen - fertig);
+    let mut alle: Vec<usize> = (0..gesamt).collect();
     if !r.gpu {
-        let netz = Netz::laden(&ordner, false, 16, 512)?;
-        speichern(&alle, &netz)?;
-        return Ok(gesamt);
+        // like lengths together, but only within a stretch, so the order by rank stays
+        for teil in alle.chunks_mut(256) {
+            teil.sort_by_key(|&i| laengen[i]);
+        }
+        // a few new sections are no reason to load the model a second time
+        match abfrage.filter(|a| gesamt < 200 && !a.gpu() && laengen.iter().all(|&l| l.min(modell::MAX_TOKEN) <= a.laenge())) {
+            Some(a) => speichern(&alle, a)?,
+            None => speichern(&alle, &Netz::laden(&ordner, false, 4, modell::MAX_TOKEN, r.takt.faeden)?)?,
+        }
+        return Ok(stand(fertig.get()));
     }
     let gruppe = |von: usize, bis: usize| -> Vec<usize> { alle.iter().copied().filter(|&i| laengen[i] > von && laengen[i] <= bis).collect() };
     if gesamt < 200 {
         if let Some(a) = abfrage {
             speichern(&gruppe(0, 256), a)?;
             let lang = gruppe(256, usize::MAX);
-            if !lang.is_empty() {
-                speichern(&lang, &Netz::laden(&ordner, true, 8, 512)?)?;
+            if !lang.is_empty() && !halt.get() {
+                speichern(&lang, &Netz::laden(&ordner, true, 8, 512, r.takt.faeden)?)?;
             }
-            return Ok(gesamt);
+            return Ok(stand(fertig.get()));
         }
     }
     for (von, bis, zeilen, laenge) in [(0, 128, 32, 128), (128, 256, 16, 256), (256, usize::MAX, 8, 512)] {
         let g = gruppe(von, bis);
-        if !g.is_empty() {
-            melden(&format!("Abschnitte verstehen: Gruppe bis {laenge} Token ({} Abschnitte)", g.len()), fertig.get(), gesamt);
-            let netz = Netz::laden(&ordner, true, zeilen, laenge)?;
+        if !g.is_empty() && !halt.get() {
+            melden(&format!("Abschnitte verstehen: Gruppe bis {laenge} Token ({} Abschnitte)", g.len()), r.schon + fertig.get(), r.schon + alle_offenen);
+            let netz = Netz::laden(&ordner, true, zeilen, laenge, r.takt.faeden)?;
             speichern(&g, &netz)?;
         }
     }
-    Ok(gesamt)
+    Ok(stand(fertig.get()))
 }
 
 // --- documents Neurogram keeps itself (merken, learning, overview cards) ---------------

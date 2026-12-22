@@ -1261,5 +1261,16 @@
 "9070":"Frage stellen, so wie deine KI sie stellen würde",
 "9071":"Es merkt sich, welche Chats noch fehlen, und lernt sie nach. Nichts geht verloren, und dein PC rechnet nicht ersatzweise.",
 "9072":"Noch zu lernen: {0}.",
-"9073":"Deine Wünsche und Korrekturen merkt es sich weiter, das braucht keine KI."
+"9073":"Deine Wünsche und Korrekturen merkt es sich weiter, das braucht keine KI.",
+"10001":"etwas Geduld",
+"10002":"Neurogram liest langsam und mit Pausen, damit dein Rechner leise bleibt. Bei vielen Chats kann das Stunden dauern. Suchen kannst du schon vorher.",
+"10003":"Einschalten stellt Neurogram auf „{0}“: Jede Frage kostet dann viel mehr Rechenkraft.",
+"10004":"Voll",
+"10005":"Empfohlen. Eine Frage beschäftigt deinen Rechner nur einen Augenblick. Neue Notizen und Chats liest Neurogram langsam und mit Pausen ein.",
+"10006":"Sucht so sparsam wie „{0}“ und gibt den Speicher gleich nach der Suche wieder frei. Die nächste Frage lädt das Suchmodell dann neu: Das dauert ein paar Sekunden und kostet mehr Kraft als die Suche.",
+"10007":"Leise",
+"10008":"Ein zweites Modell prüft die besten Treffer noch einmal, und Neues wird so schnell wie möglich eingelesen. Dein Rechner kann dabei bei jeder Frage laut werden.",
+"10009":"Wie viel darf Neurogram rechnen?",
+"10010":"Kurz",
+"10011":"nach der Suche gleich freigegeben"
 }

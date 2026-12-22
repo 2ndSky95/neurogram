@@ -1261,3 +1261,14 @@
 9071	Megjegyzi, mely csevegések hiányoznak még, és később tanul belőlük. Semmi sem vész el, és a géped nem számol helyette.
 9072	Még tanulásra vár: {0}.
 9073	A kéréseidet és javításaidat továbbra is megjegyzi, ahhoz nem kell MI.
+10001	egy kis türelem
+10002	A Neurogram lassan, szünetekkel olvas, hogy a géped csendes maradjon. Sok csevegésnél ez órákig tarthat. Keresni már előbb is tudsz.
+10003	A bekapcsolás a Neurogramot „{0}” módra állítja: ekkor minden kérdés sokkal több számítást igényel.
+10004	Teljes
+10005	Ajánlott. Egy kérdés csak egy pillanatra foglalja le a gépedet. Az új jegyzeteket és csevegéseket a Neurogram lassan, szünetekkel olvassa be.
+10006	Ugyanolyan takarékosan keres, mint a „{0}”, és a keresés után azonnal felszabadítja a memóriát. A következő kérdés újra betölti a keresőmodellt: ez pár másodpercig tart, és több erőt igényel, mint maga a keresés.
+10007	Csendes
+10008	Egy második modell még egyszer ellenőrzi a legjobb találatokat, az újdonságokat pedig a lehető leggyorsabban olvassa be. A géped minden kérdésnél hangos lehet.
+10009	Mennyit számolhat a Neurogram?
+10010	Rövid
+10011	a keresés után azonnal felszabadítva

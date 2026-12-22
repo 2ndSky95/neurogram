@@ -1261,3 +1261,14 @@
 9071	Ricorda quali chat mancano ancora e le recupera in seguito. Non si perde nulla e il tuo PC non calcola al suo posto.
 9072	Ancora da imparare: {0}.
 9073	Continua a ricordare i tuoi desideri e le tue correzioni, per questo non serve un’IA.
+10001	un po’ di pazienza
+10002	Neurogram legge lentamente e con pause, così il tuo computer resta silenzioso. Con molte chat può richiedere ore. Puoi già cercare prima che finisca.
+10003	Attivandolo, Neurogram passa a “{0}”: ogni domanda richiede allora molta più potenza di calcolo.
+10004	Pieno
+10005	Consigliato. Una domanda impegna il tuo computer solo per un attimo. Neurogram legge note e chat nuove lentamente e con pause.
+10006	Cerca con la stessa parsimonia di “{0}” e libera la memoria subito dopo la ricerca. La domanda successiva ricarica il modello di ricerca: ci vogliono alcuni secondi e più potenza della ricerca stessa.
+10007	Silenzioso
+10008	Un secondo modello ricontrolla i risultati migliori e le novità vengono lette il più velocemente possibile. Il tuo computer può diventare rumoroso a ogni domanda.
+10009	Quanto può calcolare Neurogram?
+10010	Breve
+10011	liberato subito dopo la ricerca

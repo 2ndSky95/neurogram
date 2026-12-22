@@ -7,7 +7,7 @@ use kern::{anbinden, claude, client, db, dienst, einlesen, pfade::Einstellungen,
 use serde_json::json;
 
 const HILFE: &str = "ngr service | index [--full] | search <question> | status | stop
-ngr set notes=<folder|off> models=<folder> history=yes|no gpu=yes|no
+ngr set notes=<folder|off> models=<folder> history=yes|no gpu=yes|no power=quiet|brief|full
 ngr import-vectors <old database>   (take over vectors)
 ngr catalog                         (names of all models that can be downloaded)
 ngr model <name> [--cpu] [--download]   (load and check a model; --download fetches it from the catalogue first)
@@ -123,7 +123,7 @@ fn main() -> Result<()> {
             let con = db::oeffnen(&e.datenbank())?;
             // a model behind an address has no folder to load from: open it here
             let fern = if e.suchmodell == kern::pfade::FERN { kern::modell::Einbetter::fuer(&e)? } else { None };
-            let r = einlesen::Rechner { modelle: e.modelle(), modell: e.suchmodell.clone(), id: e.vektor_id().unwrap_or_default(), gpu: e.grafikkarte, abfrage: fern.as_ref() };
+            let r = einlesen::Rechner { modelle: e.modelle(), modell: e.suchmodell.clone(), id: e.vektor_id().unwrap_or_default(), gpu: e.grafikkarte, abfrage: fern.as_ref(), takt: kern::modell::Takt::VOLL, hoechstens: usize::MAX, schon: 0, halt: &|| false };
             let melden = |t: &str, _: usize, _: usize| eprintln!("{t}");
             let erg = einlesen::importieren(&con, &e, &r, a.iter().any(|x| x == "--neu"), &melden)?;
             println!("{}", serde_json::to_string(&erg)?);
@@ -149,7 +149,7 @@ fn main() -> Result<()> {
             };
             let t = Instant::now();
             if kern::modell::art(&ordner) == Some("sortierer") {
-                let n = kern::modell::Netz::laden(&ordner, gpu, 32, 160)?;
+                let n = kern::modell::Netz::laden(&ordner, gpu, 32, 160, 0)?;
                 let geladen = t.elapsed();
                 let t = Instant::now();
                 let s = n.bewerten(&texte.iter().map(|x| (frage.to_string(), x.clone())).collect::<Vec<_>>())?;
@@ -158,7 +158,7 @@ fn main() -> Result<()> {
                     anyhow::bail!("{name} does not rate the matching text above the other one.");
                 }
             } else {
-                let m = kern::modell::Einbetter::laden(&ordner, gpu)?;
+                let m = kern::modell::Einbetter::laden(&ordner, gpu, 0)?;
                 let geladen = t.elapsed();
                 let t = Instant::now();
                 let q = m.frage(frage)?;
@@ -200,6 +200,8 @@ fn main() -> Result<()> {
                     "verlaeufe_codex" => e.verlaeufe_codex = ja,
                     "grafikkarte" => e.grafikkarte = ja,
                     "einblenden_ab" => e.einblenden_ab = v.parse()?,
+                    "leistung" if matches!(v, "leise" | "kurz" | "voll") => e.leistung = v.into(),
+                    "leistung" => bail!("power: quiet, brief or full"),
                     _ => bail!("unknown setting: {k}"),
                 }
             }

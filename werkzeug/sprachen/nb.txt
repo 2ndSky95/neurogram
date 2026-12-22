@@ -1261,3 +1261,14 @@
 9071	Det husker hvilke chatter som mangler, og lærer av dem senere. Ingenting går tapt, og PC-en din regner ikke i stedet.
 9072	Gjenstår å lære av: {0}.
 9073	Ønskene og rettelsene dine husker det fortsatt, det krever ingen KI.
+10001	litt tålmodighet
+10002	Neurogram leser sakte og med pauser, slik at datamaskinen din holder seg stille. Med mange chatter kan det ta timer. Du kan søke allerede før det er ferdig.
+10003	Når du slår dette på, settes Neurogram til «{0}»: hvert spørsmål krever da mye mer regnekraft.
+10004	Full
+10005	Anbefales. Et spørsmål opptar datamaskinen din bare et øyeblikk. Nye notater og chatter leser Neurogram sakte og med pauser.
+10006	Søker like sparsomt som «{0}» og frigjør minnet rett etter søket. Neste spørsmål laster da søkemodellen på nytt: det tar noen sekunder og krever mer kraft enn selve søket.
+10007	Stille
+10008	En modell nummer to sjekker de beste treffene en gang til, og nytt leses inn så raskt som mulig. Datamaskinen din kan bli høylytt ved hvert spørsmål.
+10009	Hvor mye får Neurogram regne?
+10010	Kort
+10011	frigjort rett etter søket
