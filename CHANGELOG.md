@@ -6,6 +6,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### New
 
+**Windows from the command line**
+- `neurogram -settings`, `neurogram -graph` and `neurogram -reader` open that window, with one or two dashes. If Neurogram is already running, only the window appears.
+
 **For every AI, not only for Claude**
 - *Learning* and the overview cards can use Codex as well as Claude. Neurogram offers the ones it finds on the computer, so whoever only has Codex sees Codex. A model on your computer or an address of your own work as before.
 - Before one of them is switched on, a window says what happens, who gets the text and about how many tokens it takes, worked out from your own conversations. Afterwards every run is listed with the tokens that AI reports. Learning with AI stays off until you switch it on.

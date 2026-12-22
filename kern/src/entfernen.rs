@@ -60,6 +60,9 @@ pub fn alles(loeschen: bool, alle_konten: bool) -> Bericht {
         #[cfg(windows)]
         {
             windows::registrierung(r"HKCU\Software", r"HKCU\Software\Classes");
+            if let Some(d) = dirs::data_local_dir() {
+                befehl_weg(&d);
+            }
             if alle_konten {
                 windows::andere_konten();
             }
@@ -101,6 +104,15 @@ pub fn alles(loeschen: bool, alle_konten: bool) -> Bericht {
     }
     b.wissen = Some(e.datenbank()).filter(|p| p.is_file());
     b
+}
+
+/// The file behind the command `neurogram` (Windows).
+#[cfg(windows)]
+fn befehl_weg(lokal: &Path) {
+    let datei = pfade::befehl_datei(lokal);
+    if pfade::befehl_ist_unser(&datei) {
+        weg(&datei);
+    }
 }
 
 fn weg(p: &Path) {
@@ -235,6 +247,7 @@ mod windows {
             reg(&["delete", &format!(r"{klassen}\.ng"), "/f"]);
         }
         reg(&["delete", &format!(r"{klassen}\Neurogram.Wissen"), "/f"]);
+        reg(&["delete", &format!(r"{software}\Microsoft\Windows\CurrentVersion\App Paths\neurogram.exe"), "/f"]);
     }
 
     /// The other people on this computer: the program is gone for them too, so their AI tools
@@ -265,5 +278,6 @@ mod windows {
         }
         claude::entfernen_in(&heim.join(".claude"), &heim.join(".claude.json"));
         anbinden::entfernen(&o);
+        super::befehl_weg(&lokal);
     }
 }
