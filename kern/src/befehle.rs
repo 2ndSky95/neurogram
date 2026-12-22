@@ -70,7 +70,7 @@ pub fn nach_innen(a: Vec<String>) -> Vec<String> {
             ("suche", _) => wort.clone(), // the question, word for word
             _ if wert => wort.clone(),
             ("zugang", 1) => alt(&[("add", "neu"), ("list", "liste"), ("remove", "weg")], wort).into(),
-            ("zugang", 2) => wort.clone(), // a name, even if it reads like a switch
+            ("zugang", 2) if !matches!(a[1].as_str(), "list" | "liste") => wort.clone(), // a name, even if it reads like a switch
             ("zugang", 3) => rolle_innen(wort).into(),
             ("claude", 1) => alt(&[("on", "ein"), ("off", "aus")], wort).into(),
             ("einstellen", _) => match wort.split_once('=') {
@@ -103,6 +103,7 @@ mod tests {
             ("access add list manage", "zugang neu list verwalten"),
             ("access remove laptop", "zugang weg laptop"),
             ("access list", "zugang liste"),
+            ("access list --data /srv/a", "zugang liste --daten /srv/a"),
             ("index --full", "einlesen --neu"),
             ("model bge-m3 --cpu --download", "modell bge-m3 --prozessor --holen"),
             ("learning-model qwen3.5-4b --download talk.txt", "lernmodell qwen3.5-4b --holen talk.txt"),
