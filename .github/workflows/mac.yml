@@ -1,0 +1,112 @@
+# Builds and tests the service and the program on macOS; for a version it adds both files to the
+# release. "Bau" starts it on main and for a version. By hand (Actions → Mac → Run workflow) it
+# checks any state, also a version whose Mac files are still missing.
+# GitHub is often short of Mac machines and gives a part up after 15 minutes. So a run started by
+# hand only waits (werkzeug/mac-abwarten.sh): it starts a second run that does the work, starts
+# its parts again until they got a machine, and turns red only when something really failed.
+name: Mac
+run-name: ${{ inputs.kennung && format('Mac {0} ({1})', inputs.stand, inputs.kennung) || 'Mac abwarten' }}
+on:
+  workflow_dispatch:
+    inputs:
+      stand:
+        description: Version (v1.2.3) or commit to build (empty = the newest of the chosen branch)
+        default: ""
+      kennung:
+        description: Leave empty (set by werkzeug/mac-abwarten.sh)
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  abwarten:
+    name: Auf den Mac warten
+    if: inputs.kennung == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      actions: write
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          STAND: ${{ inputs.stand || github.sha }}
+        run: bash werkzeug/mac-abwarten.sh "$STAND"
+
+  # the same steps as "Dienst" in bau.yml
+  dienst:
+    name: Dienst macos-arm64
+    if: inputs.kennung != ''
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.stand }}
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Bauen
+        run: cargo build --release --locked -p neurogram-kern --no-default-features --features rechnen
+      - name: Selbsttests
+        run: cargo test --release --locked -p neurogram-kern --no-default-features --features rechnen --lib
+      - name: Server von Anfang bis Ende
+        run: bash werkzeug/server-test.sh target/release/ngr
+      - name: Beenden und Entfernen
+        run: bash werkzeug/ende-test.sh target/release/ngr
+      - name: Packen
+        run: tar czf ngr-macos-arm64.tar.gz -C target/release ngr
+      - name: Server einrichten, aktualisieren, entfernen
+        run: bash werkzeug/server-installieren-test.sh ngr-macos-arm64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ngr-macos-arm64
+          path: ngr-macos-arm64.tar.gz
+
+  # the same steps as "Programm" in bau.yml
+  programm:
+    name: Programm macos-arm64
+    if: inputs.kennung != ''
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.stand }}
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dienst bauen
+        run: sh werkzeug/ngr-bauen.sh
+      - name: Selbsttests des Programms
+        run: cargo test --release --locked -p neurogram-app
+      - name: Programm bauen
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 build
+      - name: Packen
+        run: |
+          mkdir aus
+          cp target/release/bundle/dmg/*.dmg aus/Neurogram-macos-arm64.dmg
+          ls -l aus
+      - uses: actions/upload-artifact@v4
+        with:
+          name: programm-macos-arm64
+          path: aus/*
+
+  # Both files for the Mac together, once both passed. The program offers an update only where
+  # the version has a file for the system (app/src/aktuell.rs), so nobody is sent to a missing one.
+  freigabe:
+    name: Dateien für den Mac nachreichen
+    if: startsWith(inputs.stand, 'v')
+    needs: [dienst, programm]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          pattern: '*-macos-arm64'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          STAND: ${{ inputs.stand }}
+        run: gh release upload "$STAND" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"
