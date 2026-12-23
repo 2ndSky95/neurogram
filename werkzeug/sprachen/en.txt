@@ -931,7 +931,6 @@
 1007	Neurogram will restart in a moment …
 1009	Downloading … {0} %
 1010	Check for updates
-1011	Asks GitHub once a day for a new version. Only the version number is sent. Nothing is installed until you click.
 1012	New version
 1013	Neurogram downloads the installer from GitHub, verifies it and then restarts.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	When you close the window, Neurogram asks whether it should keep running. To quit completely: right-click the icon next to the clock, then “{0}”.
 11028	After you quit, your AI has no memory until you open Neurogram again.
 11029	You can uninstall it in the Windows settings under “Apps”.
+11030	Recognize more games
+11031	Downloads a list of thousands of games straight from Discord once a week. Discord sees your IP address when it does. You do not need a Discord account.
+11032	Asks GitHub once a day for a new version. Only the version number is sent. Nothing is installed until you click. It also fetches the newest list of models and games.

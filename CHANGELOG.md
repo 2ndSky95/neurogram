@@ -2,6 +2,15 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### New
+- Models and games are now a [list in the repository](listen/README.md). Neurogram fetches the newest one once a day, together with the look for updates, so new models and games arrive without a new version. Without the internet it uses the list it came with.
+- Many more games are recognised, also outside the folders of the shops (World of Warcraft, Minecraft, Roblox and thousands more). For that Neurogram fetches the list of games Discord knows straight from Discord, once a week. *General → Recognize more games* turns it off.
+
+### Safer
+- Search models are checked against a checksum after the download, like the learning models before. All models from Hugging Face are fetched at one fixed state, so a later change there reaches nobody unnoticed. A broken download goes on where it stopped.
+
 ## [0.7.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.0) – 2026-12-22
 
 A calmer window, a quieter computer, a tutorial for the first start, learning with every AI, and a server that is set up with a double click.

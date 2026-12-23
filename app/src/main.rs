@@ -66,7 +66,7 @@ fn groesse(p: &Path) -> u64 {
 
 // --- models ----------------------------------------------------------------------------
 
-fn modell_dateien(name: &str, gpu: bool) -> Option<Vec<(String, String)>> {
+fn modell_dateien(name: &str, gpu: bool) -> Option<Vec<katalog::Datei>> {
     katalog::dateien(name, gpu)
 }
 
@@ -87,7 +87,7 @@ fn modell_art(o: &Path) -> Option<&'static str> {
 
 fn modell_da(ordner: &Path, name: &str, gpu: bool) -> bool {
     match modell_dateien(name, gpu) {
-        Some(d) => d.iter().all(|(n, _)| ordner.join(name).join(n).is_file()),
+        Some(d) => d.iter().all(|d| ordner.join(name).join(&d.name).is_file()),
         None => modell_art(&ordner.join(name)).is_some(),
     }
 }
@@ -165,13 +165,13 @@ fn modell_holen(app: &AppHandle, ziel: &Path, name: &str, gpu: bool) -> anyhow::
         return Ok(());
     }
     let dateien = modell_dateien(name, gpu).ok_or_else(|| anyhow::anyhow!("{name}: unbekanntes Modell"))?;
-    let lokal = modell_quelle().map(|q| q.join(name)).filter(|q| dateien.iter().all(|(n, _)| q.join(n).is_file()));
+    let lokal = modell_quelle().map(|q| q.join(name)).filter(|q| dateien.iter().all(|d| q.join(&d.name).is_file()));
     let gesamt: u64 = match &lokal {
-        Some(q) => dateien.iter().filter_map(|(n, _)| std::fs::metadata(q.join(n)).ok()).map(|m| m.len()).sum(),
+        Some(q) => dateien.iter().filter_map(|d| std::fs::metadata(q.join(&d.name)).ok()).map(|m| m.len()).sum(),
         None => {
             let mut summe = 0;
-            for (_, url) in &dateien {
-                let r = ureq::head(url).call()?;
+            for d in &dateien {
+                let r = ureq::head(&d.url).call()?;
                 summe += r.headers().get("content-length").and_then(|v| v.to_str().ok()).and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
             }
             summe
@@ -179,30 +179,22 @@ fn modell_holen(app: &AppHandle, ziel: &Path, name: &str, gpu: bool) -> anyhow::
     };
     let titel = format!("{} {name}", if lokal.is_some() { "Kopiert" } else { "Lädt" });
     let mut fertig = 0u64;
-    for (n, url) in dateien {
-        let z = ziel.join(name).join(&n);
+    for d in dateien {
+        let z = ziel.join(name).join(&d.name);
         if z.is_file() {
             continue;
         }
-        std::fs::create_dir_all(z.parent().unwrap())?;
-        let tmp = z.with_extension("teil");
-        let mut ein: Box<dyn std::io::Read> = match &lokal {
-            Some(q) => Box::new(std::fs::File::open(q.join(&n))?),
-            None => Box::new(ureq::get(&url).call()?.into_body().into_reader()),
-        };
-        let mut aus = std::fs::File::create(&tmp)?;
-        let mut puffer = vec![0u8; 8 << 20];
-        loop {
-            let k = ein.read(&mut puffer)?;
-            if k == 0 {
-                break;
+        match &lokal {
+            Some(q) => {
+                std::fs::create_dir_all(z.parent().unwrap())?;
+                let tmp = z.with_extension("teil");
+                std::fs::copy(q.join(&d.name), &tmp)?;
+                std::fs::rename(&tmp, &z)?;
             }
-            std::io::Write::write_all(&mut aus, &puffer[..k])?;
-            fertig += k as u64;
-            melden(app, "modelle", &titel, fertig, gesamt);
+            None => kern::lernmodell::datei_holen(&d.url, &z, &d.summe, &|da, _| melden(app, "modelle", &titel, fertig + da, gesamt))?,
         }
-        drop(aus);
-        std::fs::rename(&tmp, &z)?;
+        fertig += std::fs::metadata(&z)?.len();
+        melden(app, "modelle", &titel, fertig, gesamt);
     }
     Ok(())
 }
@@ -294,7 +286,7 @@ fn modelle_liste(e: &Einstellungen) -> Vec<Value> {
     let ordner = e.modelle();
     let gpu = e.grafikkarte;
     // the catalogue first (with its texts), then own folders the user added
-    let mut liste: Vec<Value> = katalog::KATALOG
+    let mut liste: Vec<Value> = katalog::alle()
         .iter()
         .map(|k| {
             let p = ordner.join(k.name);
@@ -487,9 +479,9 @@ fn ngr(args: &[&str]) -> anyhow::Result<String> {
 }
 
 /// Settings the running service reads only when it starts.
-const DIENST_FELDER: [&str; 29] = [
+const DIENST_FELDER: [&str; 30] = [
     "leistung", "server", "wissen_ort", "such_anbieter", "sortierer", "einblenden_sparsam", "notizen", "verlaeufe", "verlaeufe_codex", "grafikkarte", "modelle", "datenbank", "chat_ordner", "suchmodell", "nachsortieren",
-    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "helfer_codex", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
+    "modell_halten_min", "modell_laden", "halten_werkzeug", "frei_vollbild", "spiele_discord", "frei_programme", "rang_nutzung", "lernen", "verdichten", "helfer_claude", "helfer_codex", "lern_modell", "lokal_adresse", "lokal_modell", "ruhe_min",
 ];
 
 fn dienst_neu() {
@@ -1455,6 +1447,14 @@ fn main() {
                         if let Ok(s) = aktuell::suchen(client::VERSION) {
                             update_zeigen(&griff, &s);
                         }
+                        // no harm if it fails: the lists of this build or of yesterday stay
+                        let _ = kern::listen::aktualisieren();
+                    }
+                    let e = Einstellungen::laden();
+                    if !e.spiele_discord {
+                        kern::listen::discord_weg();
+                    } else if cfg!(windows) && (e.frei_vollbild || e.spiel_hinweis) && std::env::var_os("NEUROGRAM_DATEN").is_none() {
+                        let _ = kern::listen::discord_aktualisieren();
                     }
                     std::thread::sleep(Duration::from_secs(24 * 3600));
                 }

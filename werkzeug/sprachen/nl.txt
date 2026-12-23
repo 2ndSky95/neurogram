@@ -931,7 +931,6 @@
 1007	Neurogram start zo opnieuw …
 1009	Downloadt … {0} %
 1010	Naar updates zoeken
-1011	Vraagt GitHub één keer per dag naar een nieuwe versie. Alleen het versienummer wordt verstuurd. Er wordt pas geïnstalleerd als je klikt.
 1012	Nieuwe versie
 1013	Neurogram downloadt het installatieprogramma van GitHub, controleert het en start daarna opnieuw.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	Als je het venster sluit, vraagt Neurogram of het moet blijven draaien. Helemaal afsluiten: klik met rechts op het pictogram naast de klok en kies ‘{0}’.
 11028	Na het afsluiten heeft je AI geen geheugen tot je Neurogram weer opent.
 11029	Verwijderen doe je in de Windows-instellingen onder ‘Apps’.
+11030	Meer games herkennen
+11031	Downloadt één keer per week een lijst met duizenden games rechtstreeks van Discord. Discord ziet daarbij je IP-adres. Je hebt geen Discord-account nodig.
+11032	Vraagt GitHub één keer per dag naar een nieuwe versie. Alleen het versienummer wordt verstuurd. Er wordt pas geïnstalleerd als je klikt. Haalt ook de nieuwste lijst met modellen en games op.

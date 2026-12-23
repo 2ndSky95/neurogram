@@ -338,7 +338,7 @@ function modellZeile(m, gruppe, gewaehlt, beiWahl) {
   zeile.append(radio,
     el("div.mt", {}, el("div.mk", {}, el("b", { text: m.titel }), gruppe === "suchmodell" ? el("span.marke-klein.aktiv", { text: T("Aktiv") }) : null, m.empfohlen ? el("span.marke-klein", { text: T("Empfohlen"), title: T("Der beste Ausgleich aus Trefferqualität, Tempo und Speicher.") }) : null)),
     el("div.mw", {}, ...werte), unten,
-    el("div.mu", {}, el("span.mb", { text: m.bekannt ? TF(m.text) : T("Aus deinem Modelle-Ordner.") }), el("div.tags", {}, ...tags)));
+    el("div.mu", {}, el("span.mb", { text: m.bekannt ? listenText(m) : T("Aus deinem Modelle-Ordner.") }), el("div.tags", {}, ...tags)));
   zustand(unten, n, m, gruppe);
   radio.onchange = () => beiWahl(n);
   return zeile;
@@ -835,7 +835,7 @@ function lernmodellZeilen() {
     return el("label.mz" + (an ? ".an" : ""), { "data-n": m.name, "data-g": "lernmodell" }, radio,
       el("div.mt", {}, el("div.mk", {}, el("b", { text: m.titel }), el("span.marke-klein.aktiv", { text: T("Aktiv") }), L.lern_vorschlag === m.name ? el("span.marke-klein", { text: T("Empfohlen") }) : null)),
       el("div.mw.zwei", {}, wert(T("Download"), groesse(m.laden_mb)), wert(T("Im Betrieb"), "≈ " + groesse(m.speicher_mb))), unten,
-      el("div.mu", {}, el("span.mb", { text: TF(m.text) }), el("div.tags", {}, tag(m.hersteller, "wer", T("Hersteller")), tag(m.lizenz, "", T("Lizenz: auch in Firmen frei nutzbar")))));
+      el("div.mu", {}, el("span.mb", { text: listenText(m) }), el("div.tags", {}, tag(m.hersteller, "wer", T("Hersteller")), tag(m.lizenz, "", T("Lizenz: auch in Firmen frei nutzbar")))));
   }));
 }
 function lernmodellNehmen(n) { speichern({ lern_modell: n }); lernmodellZeilen(); }
@@ -1205,9 +1205,13 @@ function updateZeilen() {
   if (TAURI) TAURI.event.listen("update", e => { if (e.payload.gesamt) text.textContent = T("Lädt herunter … {0} %", Math.round(e.payload.da / e.payload.gesamt * 100)); });
   invoke("update_stand").then(r => { kann = r.kann; zeigen(r.stand); }).catch(() => {});
   return [
-    opt(T("Nach Updates suchen"), T("Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick."), feldSchalter("updates")),
+    opt(T("Nach Updates suchen"), T("Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick. Dabei holt es auch die neueste Liste der Modelle und Spiele."), feldSchalter("updates")),
     opt(T("Neue Version"), L.system && L.system !== "windows" ? T("Neue Versionen lädst du von der GitHub-Seite.") : T("Neurogram lädt den Installer von GitHub, prüft ihn und startet danach neu."), text, neues, inst, such),
   ];
+}
+/** What the list says about a model. One that came after this version has no translation yet: English then. */
+function listenText(m) {
+  return SPRACHE !== "de" && m.text_en && !T_INDEX.has(m.text) ? m.text_en : TF(m.text);
 }
 /** "ca. 0,5 s" from the catalogue in the user's language and number format. */
 function dauerText(t) {

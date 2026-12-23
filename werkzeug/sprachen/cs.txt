@@ -931,7 +931,6 @@
 1007	Neurogram se za chvíli restartuje …
 1009	Stahuji … {0} %
 1010	Hledat aktualizace
-1011	Jednou denně se zeptá GitHubu na novou verzi. Odesílá se jen číslo verze. Nic se nenainstaluje bez tvého kliknutí.
 1012	Nová verze
 1013	Neurogram stáhne instalátor z GitHubu, ověří ho a pak se restartuje.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	Při zavření okna se Neurogram zeptá, jestli má běžet dál. Úplné ukončení: klikni pravým tlačítkem na ikonu vedle hodin a pak na „{0}“.
 11028	Po ukončení nemá tvoje AI paměť, dokud Neurogram znovu neotevřeš.
 11029	Odinstaluješ ho v nastavení Windows v části „Aplikace“.
+11030	Rozpoznat více her
+11031	Jednou týdně stáhne seznam tisíců her přímo z Discordu. Discord přitom vidí tvou IP adresu. Účet na Discordu nepotřebuješ.
+11032	Jednou denně se zeptá GitHubu na novou verzi. Odesílá se jen číslo verze. Nic se nenainstaluje bez tvého kliknutí. Zároveň stáhne nejnovější seznam modelů a her.

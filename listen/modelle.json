@@ -1,0 +1,477 @@
+{
+  "stand": 20261223,
+  "suche": [
+    {
+      "name": "bge-m3",
+      "titel": "BGE-M3",
+      "hersteller": "BAAI",
+      "bauweise": "Neuronales Netz",
+      "text": "Der bewährte Allrounder: versteht Bedeutung, „Sicherung“ findet auch „Backup“.",
+      "sprache": "über 100 Sprachen",
+      "lizenz": "MIT",
+      "firmen": true,
+      "parameter_mio": 568,
+      "zahlen": 1024,
+      "findet": 4,
+      "antwort": "ca. 1 s",
+      "laden_mb": 1100,
+      "laden_cpu_mb": 570,
+      "speicher_mb": 1100,
+      "klasse": "gross",
+      "empfohlen": true,
+      "rolle": "suche",
+      "quelle": {
+        "art": "eigen",
+        "summen": {
+          "model.onnx": "b88dccbab20d9c7ab0b76b86d4197741d8a8c8a048c9542d5e21212e2bfda818",
+          "model_cpu.onnx": "d75b68c9f495791c83b3e17f5d63eb25c9db549f2f6e42a825608f45010f0608",
+          "tokenizer.json": "5df1f55d60c9705a501ab9a75550728625740741fe4be308dac4806c16b7d51d"
+        }
+      }
+    },
+    {
+      "name": "arctic-embed-l-v2",
+      "titel": "Arctic Embed L 2.0",
+      "hersteller": "Snowflake",
+      "bauweise": "Neuronales Netz",
+      "text": "Auf das Wiederfinden von Textstellen getrimmt, gleiche Größe wie BGE-M3.",
+      "sprache": "über 70 Sprachen",
+      "lizenz": "Apache 2.0",
+      "firmen": true,
+      "parameter_mio": 568,
+      "zahlen": 1024,
+      "findet": 5,
+      "antwort": "ca. 1 s",
+      "laden_mb": 1150,
+      "laden_cpu_mb": 590,
+      "speicher_mb": 1200,
+      "klasse": "gross",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "netz",
+        "repo": "Snowflake/snowflake-arctic-embed-l-v2.0",
+        "revision": "ac6544c8a46e00af67e330e85a9028c66b8cfd9a",
+        "gpu": [
+          "onnx/model_fp16.onnx"
+        ],
+        "cpu": [
+          "onnx/model_quantized.onnx"
+        ],
+        "pooling": "cls",
+        "frage": "query: ",
+        "text": "",
+        "summen": {
+          "onnx/model_fp16.onnx": "0b6846bcf4c0d9e53fdfc70d6dc1bbe3bb40fd205ebb7f0365da5b07064ddccc",
+          "onnx/model_quantized.onnx": "4b164a8bd09dd9806e035bdf3c34a2d81848b3db9642ba2e342b8367c00872d8",
+          "tokenizer.json": "39feb9863a378165ab9c5c689047203d789422966c0c58721c5309fd039a8edc"
+        }
+      }
+    },
+    {
+      "name": "embeddinggemma-300m",
+      "titel": "EmbeddingGemma 300M",
+      "hersteller": "Google",
+      "bauweise": "Neuronales Netz",
+      "text": "Für Geräte mit wenig Speicher gebaut und in seiner Größe sehr treffsicher.",
+      "sprache": "über 100 Sprachen",
+      "lizenz": "Gemma",
+      "firmen": true,
+      "parameter_mio": 308,
+      "zahlen": 768,
+      "findet": 4,
+      "antwort": "ca. 0,5 s",
+      "laden_mb": 1260,
+      "laden_cpu_mb": 330,
+      "speicher_mb": 1300,
+      "klasse": "mittel",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "netz",
+        "repo": "onnx-community/embeddinggemma-300m-ONNX",
+        "revision": "5090578d9565bb06545b4552f76e6bc2c93e4a66",
+        "gpu": [
+          "onnx/model.onnx",
+          "onnx/model.onnx_data"
+        ],
+        "cpu": [
+          "onnx/model_quantized.onnx",
+          "onnx/model_quantized.onnx_data"
+        ],
+        "pooling": "mean",
+        "frage": "task: search result | query: ",
+        "text": "title: none | text: ",
+        "summen": {
+          "onnx/model.onnx": "ea91fd315a7c152d427d231746f0f811a1ac93beaba656abfdf2b24e091265e4",
+          "onnx/model.onnx_data": "ef835ae565d8695236652475903078e8ed794c7c35faf1164d78ec3238e8a88d",
+          "onnx/model_quantized.onnx": "172efde319fe1542dc41f31be6154910b05b78f7a861c265c4600eec906bd6d8",
+          "onnx/model_quantized.onnx_data": "705626e28e4c23c82ade34566b4197d97f534c12275fa406dfb71e9937d388c0",
+          "tokenizer.json": "4dda02faaf32bc91031dc8c88457ac272b00c1016cc679757d1c441b248b9c47"
+        }
+      }
+    },
+    {
+      "name": "arctic-embed-m-v2",
+      "titel": "Arctic Embed M 2.0",
+      "hersteller": "Snowflake",
+      "bauweise": "Neuronales Netz",
+      "text": "Halb so groß wie BGE-M3 und fast so treffsicher. Gut neben anderen Programmen.",
+      "sprache": "über 70 Sprachen",
+      "lizenz": "Apache 2.0",
+      "firmen": true,
+      "parameter_mio": 305,
+      "zahlen": 768,
+      "findet": 4,
+      "antwort": "ca. 0,5 s",
+      "laden_mb": 630,
+      "laden_cpu_mb": 330,
+      "speicher_mb": 700,
+      "klasse": "mittel",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "netz",
+        "repo": "Snowflake/snowflake-arctic-embed-m-v2.0",
+        "revision": "95c2741480856aa9666782eb4afe11959938017f",
+        "gpu": [
+          "onnx/model_fp16.onnx"
+        ],
+        "cpu": [
+          "onnx/model_quantized.onnx"
+        ],
+        "pooling": "cls",
+        "frage": "query: ",
+        "text": "",
+        "summen": {
+          "onnx/model_fp16.onnx": "f27ab40ab6e230265ba49a202a37f1ad031556256cbbc105d0ca9c0bdc7ec42e",
+          "onnx/model_quantized.onnx": "03d923bb1850ebdccb068e2f3abd8aa43fe81c50d07d037ef103fe3d0fb78e3b",
+          "tokenizer.json": "f1cc44ad7faaeec47241864835473fd5403f2da94673f3f764a77ebcb0a803ec"
+        }
+      }
+    },
+    {
+      "name": "granite-embedding-278m",
+      "titel": "Granite Embedding 278M",
+      "hersteller": "IBM",
+      "bauweise": "Neuronales Netz",
+      "text": "Für Firmen gedacht: nur mit Daten trainiert, deren Nutzung geklärt ist.",
+      "sprache": "12 Sprachen, auch Deutsch",
+      "lizenz": "Apache 2.0",
+      "firmen": true,
+      "parameter_mio": 278,
+      "zahlen": 768,
+      "findet": 3,
+      "antwort": "ca. 0,5 s",
+      "laden_mb": 1120,
+      "laden_cpu_mb": 1120,
+      "speicher_mb": 1200,
+      "klasse": "mittel",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "netz",
+        "repo": "ibm-granite/granite-embedding-278m-multilingual",
+        "revision": "a9cb5338491faf32b73dd17b714a31821c021bbf",
+        "gpu": [
+          "model.onnx"
+        ],
+        "cpu": [
+          "model.onnx"
+        ],
+        "pooling": "cls",
+        "frage": "",
+        "text": "",
+        "summen": {
+          "model.onnx": "aefac97b384f92932a61a19900d41c870679d5b8e6ceb682768eb153d0e31c7d",
+          "tokenizer.json": "2a0d7366dd7780ea36cc42431dd74cd79289b783ab01acd33013fcc96865a8e9"
+        }
+      }
+    },
+    {
+      "name": "multilingual-e5-small",
+      "titel": "Multilingual E5 Small",
+      "hersteller": "Microsoft",
+      "bauweise": "Neuronales Netz",
+      "text": "Das kleine Netz für schwache Rechner: versteht Bedeutung und braucht kaum Speicher.",
+      "sprache": "über 90 Sprachen",
+      "lizenz": "MIT",
+      "firmen": true,
+      "parameter_mio": 118,
+      "zahlen": 384,
+      "findet": 3,
+      "antwort": "ca. 0,2 s",
+      "laden_mb": 255,
+      "laden_cpu_mb": 135,
+      "speicher_mb": 300,
+      "klasse": "klein",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "netz",
+        "repo": "Xenova/multilingual-e5-small",
+        "revision": "761b726dd34fb83930e26aab4e9ac3899aa1fa78",
+        "gpu": [
+          "onnx/model_fp16.onnx"
+        ],
+        "cpu": [
+          "onnx/model_quantized.onnx"
+        ],
+        "pooling": "mean",
+        "frage": "query: ",
+        "text": "passage: ",
+        "summen": {
+          "onnx/model_fp16.onnx": "0e0fe349c99ea21c6f3aa273af21f7fb753c1e1174ef1647032029c2be3251c3",
+          "onnx/model_quantized.onnx": "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193",
+          "tokenizer.json": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+        }
+      }
+    },
+    {
+      "name": "granite-embedding-107m",
+      "titel": "Granite Embedding 107M",
+      "hersteller": "IBM",
+      "bauweise": "Neuronales Netz",
+      "text": "Die kleine Ausgabe für Firmen, läuft auch ohne Grafikkarte flott.",
+      "sprache": "12 Sprachen, auch Deutsch",
+      "lizenz": "Apache 2.0",
+      "firmen": true,
+      "parameter_mio": 107,
+      "zahlen": 384,
+      "findet": 3,
+      "antwort": "ca. 0,2 s",
+      "laden_mb": 440,
+      "laden_cpu_mb": 440,
+      "speicher_mb": 500,
+      "klasse": "klein",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "netz",
+        "repo": "ibm-granite/granite-embedding-107m-multilingual",
+        "revision": "d6cffd338414d6a1c1f5decfad5fec62eebc90d5",
+        "gpu": [
+          "model.onnx"
+        ],
+        "cpu": [
+          "model.onnx"
+        ],
+        "pooling": "cls",
+        "frage": "",
+        "text": "",
+        "summen": {
+          "model.onnx": "387e6f91dce3c651cb3dc06661d74fb1d3947f20ed9c3ecf49d2b3b77086b954",
+          "tokenizer.json": "7fc9e475f2ac473f070052d92b0c46ec2b91d9cd672935feb6fd837a65d33f78"
+        }
+      }
+    },
+    {
+      "name": "potion-multilingual-128M",
+      "titel": "Potion Multilingual",
+      "hersteller": "MinishLab",
+      "bauweise": "Wort-Tabelle",
+      "text": "Schlägt Wörter nach, statt zu rechnen. Sehr schnell, findet etwas weniger.",
+      "sprache": "über 100 Sprachen",
+      "lizenz": "MIT",
+      "firmen": true,
+      "parameter_mio": 128,
+      "zahlen": 256,
+      "findet": 2,
+      "antwort": "unter 0,1 s",
+      "laden_mb": 530,
+      "laden_cpu_mb": 530,
+      "speicher_mb": 300,
+      "klasse": "klein",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "tabelle",
+        "repo": "minishlab/potion-multilingual-128M",
+        "revision": "73908c3438cf03b6a01bcb9611d62b23d0726f08",
+        "summen": {
+          "model.safetensors": "14b5eb39cb4ce5666da8ad1f3dc6be4346e9b2d601c073302fa0a31bf7943397",
+          "tokenizer.json": "19f1909063da3cfe3bd83a782381f040dccea475f4816de11116444a73e1b6a1",
+          "config.json": "595e4cab2093732efd5dbe084fd5c1826b5eea693b73b4c1fd971672867d2e54"
+        }
+      }
+    },
+    {
+      "name": "potion-retrieval-32M",
+      "titel": "Potion Retrieval",
+      "hersteller": "MinishLab",
+      "bauweise": "Wort-Tabelle",
+      "text": "Auf das Wiederfinden von Textstellen trainiert. Klein und schnell.",
+      "sprache": "nur Englisch",
+      "lizenz": "MIT",
+      "firmen": true,
+      "parameter_mio": 32,
+      "zahlen": 512,
+      "findet": 2,
+      "antwort": "unter 0,1 s",
+      "laden_mb": 131,
+      "laden_cpu_mb": 131,
+      "speicher_mb": 80,
+      "klasse": "klein",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "tabelle",
+        "repo": "minishlab/potion-retrieval-32M",
+        "revision": "6fc8051fab2a1e0ee76689cf08c853792ac285e7",
+        "summen": {
+          "model.safetensors": "07609e5bd33aad37900b3fd62f4ec96f6daec88ca4d46b9d8b928bfababf6ea0",
+          "tokenizer.json": "7d75cbc54318138807c401b0f0c9721117c628b39de8e8e0edb6cb17e0ee7d18",
+          "config.json": "63c00d90824c832c04ec1d02b6a983fb90489bf049f29fbff15ba481b8a432ee"
+        }
+      }
+    },
+    {
+      "name": "potion-base-8M",
+      "titel": "Potion Mini",
+      "hersteller": "MinishLab",
+      "bauweise": "Wort-Tabelle",
+      "text": "Das kleinste Modell, für sehr schwache Rechner.",
+      "sprache": "nur Englisch",
+      "lizenz": "MIT",
+      "firmen": true,
+      "parameter_mio": 8,
+      "zahlen": 256,
+      "findet": 1,
+      "antwort": "unter 0,1 s",
+      "laden_mb": 31,
+      "laden_cpu_mb": 31,
+      "speicher_mb": 20,
+      "klasse": "klein",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "tabelle",
+        "repo": "minishlab/potion-base-8M",
+        "revision": "bf8b056651a2c21b8d2565580b8569da283cab23",
+        "summen": {
+          "model.safetensors": "f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2",
+          "tokenizer.json": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50",
+          "config.json": "2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553"
+        }
+      }
+    },
+    {
+      "name": "",
+      "titel": "Ohne Modell",
+      "hersteller": "Neurogram",
+      "bauweise": "Stichwortsuche",
+      "text": "Findet nur Stellen mit den gleichen Wörtern. Nichts zu laden.",
+      "sprache": "jede Sprache",
+      "lizenz": "",
+      "firmen": true,
+      "parameter_mio": 0,
+      "zahlen": 0,
+      "findet": 1,
+      "antwort": "sofort",
+      "laden_mb": 0,
+      "laden_cpu_mb": 0,
+      "speicher_mb": 0,
+      "klasse": "klein",
+      "empfohlen": false,
+      "rolle": "suche",
+      "quelle": {
+        "art": "keine"
+      }
+    },
+    {
+      "name": "bge-reranker-v2-m3",
+      "titel": "BGE Reranker v2 M3",
+      "hersteller": "BAAI",
+      "bauweise": "Neuronales Netz",
+      "text": "Der gründliche Nachsortierer: liest Frage und Fundstelle zusammen.",
+      "sprache": "über 100 Sprachen",
+      "lizenz": "Apache 2.0",
+      "firmen": true,
+      "parameter_mio": 568,
+      "zahlen": 0,
+      "findet": 5,
+      "antwort": "+0,5 s",
+      "laden_mb": 1100,
+      "laden_cpu_mb": 570,
+      "speicher_mb": 1100,
+      "klasse": "mittel",
+      "empfohlen": true,
+      "rolle": "sortierer",
+      "quelle": {
+        "art": "eigen",
+        "summen": {
+          "model.onnx": "6e148c3a264aca37197bd77f3d3dab1140942fd7db1d5e4f3301b4a07440008d",
+          "model_cpu.onnx": "62fa23bb371acfe57adadfb5fa26dd4fb6e7a3ccfb7049c73ca763268009728a",
+          "tokenizer.json": "5df1f55d60c9705a501ab9a75550728625740741fe4be308dac4806c16b7d51d"
+        }
+      }
+    },
+    {
+      "name": "gte-reranker-base",
+      "titel": "GTE Reranker Base",
+      "hersteller": "Alibaba",
+      "bauweise": "Neuronales Netz",
+      "text": "Halb so groß und etwa doppelt so schnell, etwas weniger gründlich.",
+      "sprache": "über 70 Sprachen",
+      "lizenz": "Apache 2.0",
+      "firmen": true,
+      "parameter_mio": 306,
+      "zahlen": 0,
+      "findet": 4,
+      "antwort": "+0,25 s",
+      "laden_mb": 650,
+      "laden_cpu_mb": 360,
+      "speicher_mb": 700,
+      "klasse": "mittel",
+      "empfohlen": false,
+      "rolle": "sortierer",
+      "quelle": {
+        "art": "netz",
+        "repo": "onnx-community/gte-multilingual-reranker-base",
+        "revision": "ee64367e35a2db0da46bb6497e13a18f8bd585cb",
+        "gpu": [
+          "onnx/model_fp16.onnx"
+        ],
+        "cpu": [
+          "onnx/model_quantized.onnx"
+        ],
+        "pooling": "",
+        "frage": "",
+        "text": "",
+        "summen": {
+          "onnx/model_fp16.onnx": "baba50ee1c61dfc47601ca54518d325eab03560fd06c4b45685cc4ecc4514df4",
+          "onnx/model_quantized.onnx": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+          "tokenizer.json": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98"
+        }
+      }
+    }
+  ],
+  "lernen": [
+    {
+      "name": "qwen3.5-4b",
+      "titel": "Qwen 3.5 4B",
+      "hersteller": "Alibaba",
+      "lizenz": "Apache 2.0",
+      "text": "Der gute Mittelweg für die meisten Rechner.",
+      "laden_mb": 2740,
+      "speicher_mb": 4000,
+      "repo": "unsloth/Qwen3.5-4B-GGUF",
+      "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+      "datei": "Qwen3.5-4B-Q4_K_M.gguf",
+      "summe": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    },
+    {
+      "name": "qwen3.5-9b",
+      "titel": "Qwen 3.5 9B",
+      "hersteller": "Alibaba",
+      "lizenz": "Apache 2.0",
+      "text": "Am gründlichsten. Für Rechner mit einer großen Grafikkarte.",
+      "laden_mb": 5680,
+      "speicher_mb": 7300,
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "datei": "Qwen3.5-9B-Q4_K_M.gguf",
+      "summe": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    }
+  ]
+}

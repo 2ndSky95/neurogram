@@ -931,7 +931,6 @@
 1007	Neurogram käynnistyy pian uudelleen …
 1009	Ladataan … {0} %
 1010	Etsi päivityksiä
-1011	Kysyy GitHubista kerran päivässä uutta versiota. Vain versionumero lähetetään. Mitään ei asenneta ennen kuin napsautat.
 1012	Uusi versio
 1013	Neurogram lataa asennusohjelman GitHubista, tarkistaa sen ja käynnistyy sitten uudelleen.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	Kun suljet ikkunan, Neurogram kysyy, jätetäänkö se käyntiin. Sulje kokonaan: napsauta hiiren oikealla kuvaketta kellon vieressä ja valitse ”{0}”.
 11028	Sulkemisen jälkeen tekoälylläsi ei ole muistia, ennen kuin avaat Neurogramin uudelleen.
 11029	Asennus poistetaan Windowsin asetusten kohdassa ”Sovellukset”.
+11030	Tunnista enemmän pelejä
+11031	Lataa kerran viikossa tuhansien pelien luettelon suoraan Discordista. Discord näkee tällöin IP-osoitteesi. Et tarvitse Discord-tiliä.
+11032	Kysyy GitHubista kerran päivässä uutta versiota. Vain versionumero lähetetään. Mitään ei asenneta ennen kuin napsautat. Hakee samalla uusimman luettelon malleista ja peleistä.

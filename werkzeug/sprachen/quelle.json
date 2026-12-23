@@ -932,7 +932,6 @@
 "1007":"Neurogram startet gleich neu …",
 "1009":"Lädt herunter … {0} %",
 "1010":"Nach Updates suchen",
-"1011":"Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick.",
 "1012":"Neue Version",
 "1013":"Neurogram lädt den Installer von GitHub, prüft ihn und startet danach neu.",
 "1014":"{0} s",
@@ -1299,5 +1298,8 @@
 "11026":"Nicht geklappt hat: {0}",
 "11027":"Beim Schließen des Fensters fragt Neurogram, ob es weiterlaufen soll. Ganz aus: Rechtsklick auf das Symbol neben der Uhr, dann „{0}“.",
 "11028":"Nach dem Beenden hat deine KI kein Gedächtnis, bis du Neurogram wieder öffnest.",
-"11029":"Das Deinstallieren geht über die Windows-Einstellungen unter „Apps“."
+"11029":"Das Deinstallieren geht über die Windows-Einstellungen unter „Apps“.",
+"11030":"Mehr Spiele erkennen",
+"11031":"Lädt einmal in der Woche eine Liste mit Tausenden Spielen direkt bei Discord. Discord sieht dabei deine IP-Adresse. Ein Discord-Konto brauchst du nicht.",
+"11032":"Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick. Dabei holt es auch die neueste Liste der Modelle und Spiele."
 }

@@ -931,7 +931,6 @@
 1007	Neurogram akan segera dimulai ulang …
 1009	Mengunduh … {0} %
 1010	Cari pembaruan
-1011	Bertanya ke GitHub sekali sehari apakah ada versi baru. Hanya nomor versi yang dikirim. Tidak ada yang dipasang sebelum kamu mengeklik.
 1012	Versi baru
 1013	Neurogram mengunduh pemasang dari GitHub, memeriksanya, lalu mulai ulang.
 1014	{0} dtk
@@ -1299,3 +1298,6 @@
 11027	Saat kamu menutup jendela, Neurogram bertanya apakah harus tetap berjalan. Keluar sepenuhnya: klik kanan ikon di samping jam, lalu “{0}”.
 11028	Setelah keluar, AI-mu tidak punya ingatan sampai kamu membuka Neurogram lagi.
 11029	Penghapusan dilakukan di pengaturan Windows pada “Aplikasi”.
+11030	Kenali lebih banyak game
+11031	Mengunduh daftar ribuan game langsung dari Discord sekali seminggu. Saat itu Discord melihat alamat IP kamu. Kamu tidak perlu akun Discord.
+11032	Bertanya ke GitHub sekali sehari apakah ada versi baru. Hanya nomor versi yang dikirim. Tidak ada yang dipasang sebelum kamu mengeklik. Sekaligus mengambil daftar model dan game terbaru.

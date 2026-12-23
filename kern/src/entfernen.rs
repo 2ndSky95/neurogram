@@ -179,7 +179,7 @@ fn modelle_weg(e: &Einstellungen, echt: bool) {
         }
     }
     if let Some(eigen) = e.modelle.as_ref().filter(|m| **m != standard && m.is_dir()) {
-        for n in katalog::namen().iter().map(|n| n.to_string()).chain(lernmodell::KATALOG.iter().map(|m| m.name.to_string())).filter(|n| !n.is_empty()) {
+        for n in katalog::namen().iter().map(|n| n.to_string()).chain(lernmodell::alle().iter().map(|m| m.name.to_string())).filter(|n| !n.is_empty()) {
             weg(&eigen.join(n));
         }
         weg(&lernmodell::programm_ordner(eigen));

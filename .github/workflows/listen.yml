@@ -1,0 +1,25 @@
+# Checks the lists of models and games (listen/) the way Neurogram reads them, and that every
+# file is where the list says, with its checksum. Small on purpose: a new game needs no whole build.
+name: Listen
+on:
+  push:
+    branches: [main]
+    paths: ['listen/**', 'kern/src/listen.rs', '.github/workflows/listen.yml']
+  pull_request:
+    paths: ['listen/**', 'kern/src/listen.rs', '.github/workflows/listen.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  listen:
+    name: Modelle und Spiele
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+      # Discord may turn machines of GitHub away; that says nothing about the lists
+      - run: cargo test --locked -p neurogram-kern --no-default-features --lib listen:: -- --include-ignored --skip discord_echt

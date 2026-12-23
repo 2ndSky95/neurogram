@@ -1,10 +1,10 @@
 # Runs the learning model for real: fetches the program and the models from the addresses in
-# kern/src/lernmodell.rs, checks their checksums and lets them learn from a sample conversation.
+# listen/modelle.json, checks their checksums and lets them learn from a sample conversation.
 # Only when something about it changed, because the downloads are large.
 name: Lernmodell
 on:
   pull_request:
-    paths: ['kern/src/lernmodell.rs', 'werkzeug/lernmodell/**', '.github/workflows/lernmodell.yml']
+    paths: ['kern/src/lernmodell.rs', 'listen/modelle.json', 'werkzeug/lernmodell/**', '.github/workflows/lernmodell.yml']
   workflow_dispatch:
 
 permissions:

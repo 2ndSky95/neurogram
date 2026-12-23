@@ -393,6 +393,9 @@ pub struct Einstellungen {
     /// Say so, once per game, when a coding tool is still open while a game runs.
     #[serde(default = "ja")]
     pub spiel_hinweis: bool,
+    /// Fetch the list of games Discord knows, straight from Discord, once a week (Windows).
+    #[serde(default = "ja")]
+    pub spiele_discord: bool,
     /// Program names (comma separated) that get the memory too while they run.
     #[serde(default)]
     pub frei_programme: String,
@@ -446,7 +449,7 @@ pub struct Einstellungen {
     /// models anew every few months, so the name itself is looked up when it runs.
     #[serde(default = "sparsam")]
     pub helfer_codex: String,
-    /// The model for "eigen", a name from `lernmodell::KATALOG`.
+    /// The model for "eigen", a name from `lernmodell::alle`.
     #[serde(default = "lern_modell_standard")]
     pub lern_modell: String,
     /// Local writer: OpenAI-compatible address (Ollama, LM Studio) and model name.

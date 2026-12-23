@@ -71,5 +71,11 @@
  "auch der zweite Start läuft im Paket einer anderen App",
  "Der Dienst konnte aus der App heraus nicht starten: {0}. Neurogram einmal über das Startmenü öffnen hilft.",
  "Neurogram wurde beendet.",
- "Zeit abgelaufen"
+ "Zeit abgelaufen",
+ "quelle fehlt",
+ "name, rolle oder klasse passt nicht",
+ "repo oder revision passt nicht",
+ "gpu, cpu oder pooling passt nicht",
+ "Prüfsumme fehlt: {0}",
+ "name, repo, revision, datei oder summe passt nicht"
 ]

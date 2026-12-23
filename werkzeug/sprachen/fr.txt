@@ -931,7 +931,6 @@
 1007	Neurogram va redémarrer …
 1009	Téléchargement … {0} %
 1010	Rechercher les mises à jour
-1011	Demande une fois par jour à GitHub s’il existe une nouvelle version. Seul le numéro de version est transmis. Rien n’est installé sans ton clic.
 1012	Nouvelle version
 1013	Neurogram télécharge l’installateur depuis GitHub, le vérifie puis redémarre.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	Quand tu fermes la fenêtre, Neurogram demande s'il doit continuer à tourner. Pour quitter complètement : clic droit sur l'icône à côté de l'horloge, puis « {0} ».
 11028	Une fois Neurogram quitté, ton IA n'a plus de mémoire tant que tu ne l'as pas rouvert.
 11029	La désinstallation se fait dans les paramètres de Windows, sous « Applications ».
+11030	Reconnaître plus de jeux
+11031	Télécharge une fois par semaine une liste de milliers de jeux directement depuis Discord. Discord voit alors ton adresse IP. Tu n’as pas besoin de compte Discord.
+11032	Demande une fois par jour à GitHub s’il existe une nouvelle version. Seul le numéro de version est transmis. Rien n’est installé sans ton clic. Récupère aussi la liste la plus récente des modèles et des jeux.
