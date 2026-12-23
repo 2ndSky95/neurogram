@@ -1,6 +1,6 @@
-# Restarts the missing parts of a "Bau" run when GitHub had no free machine for them (mostly
-# macOS). Such a part never ran, so nothing is known about the code. A part that ran and failed
-# is never repeated: that run stays red.
+# Restarts the missing parts of a "Bau" run when GitHub had no free machine for them. Such a part
+# never ran, so nothing is known about the code. A part that ran and failed is never repeated:
+# that run stays red. The Mac is waited for in werkzeug/mac-abwarten.sh instead.
 name: Nachholen
 on:
   workflow_run:

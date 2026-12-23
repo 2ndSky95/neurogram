@@ -1,8 +1,8 @@
-# Builds the service (also the server) for Linux x86_64 and ARM (Raspberry Pi 5) and for macOS,
-# tests it end to end, checks the Docker image, and builds the program with its windows for
-# Linux and macOS. On Windows it runs the tests of the service and of the program. Builds the server's
+# Builds the service (also the server) for Linux x86_64 and ARM (Raspberry Pi 5), tests it end to
+# end, checks the Docker image, and builds the program with its windows for Linux. On Windows it runs the tests of the service and of the program. Builds the server's
 # setup for Windows and tries every way of installing the server on a real machine.
 # A version tag adds the files to its release; a pull request is only checked.
+# The same for macOS is in mac.yml, started from here on main and for a version.
 name: Bau
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
           - { lauf: ubuntu-24.04, name: linux-x86_64 }
           - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
     runs-on: ${{ matrix.lauf }}
-    steps: &dienst
+    steps:
       - uses: actions/checkout@v4
       - run: rustup update stable && rustup default stable
       - uses: Swatinem/rust-cache@v2
@@ -56,7 +56,7 @@ jobs:
           - { lauf: ubuntu-24.04, name: linux-x86_64 }
           - { lauf: ubuntu-24.04-arm, name: linux-aarch64 }
     runs-on: ${{ matrix.lauf }}
-    steps: &programm
+    steps:
       - uses: actions/checkout@v4
       - run: rustup update stable && rustup default stable
       - uses: Swatinem/rust-cache@v2
@@ -291,25 +291,6 @@ jobs:
         shell: powershell
         run: ./werkzeug/server-setup-test.ps1 ./Neurogram-Server-Setup.exe
 
-  # The Mac on its own: GitHub is often short of Mac machines, and a version must not wait for them.
-  dienst-mac:
-    name: Dienst ${{ matrix.name }}
-    strategy:
-      matrix:
-        include:
-          - { lauf: macos-latest, name: macos-arm64 }
-    runs-on: ${{ matrix.lauf }}
-    steps: *dienst
-
-  programm-mac:
-    name: Programm ${{ matrix.name }}
-    strategy:
-      matrix:
-        include:
-          - { lauf: macos-latest, name: macos-arm64 }
-    runs-on: ${{ matrix.lauf }}
-    steps: *programm
-
   freigabe:
     name: Dateien an die Version hängen
     if: startsWith(github.ref, 'refs/tags/v')
@@ -328,20 +309,25 @@ jobs:
           mv Neurogram-Testversion.exe "Neurogram-Installer-${GITHUB_REF_NAME#v}.exe"
           gh release upload "$GITHUB_REF_NAME" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"
 
-  # Both files for the Mac together, once both passed. The program offers an update only where
-  # the version has a file for the system (app/src/aktuell.rs), so nobody is sent to a missing one.
-  freigabe-mac:
-    name: Dateien für den Mac nachreichen
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [freigabe, dienst-mac, programm-mac]
+  # The Mac comes last and only on main and for a version (.github/workflows/mac.yml): GitHub is
+  # often short of Mac machines, and nothing else must wait for them. This part waits for one. It
+  # turns red only when something really failed on the Mac.
+  mac:
+    name: Mac
+    needs: freigabe
+    if: >-
+      !cancelled() && !failure() && github.event_name != 'pull_request' &&
+      (needs.freigabe.result == 'success' || !startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-24.04
+    timeout-minutes: 350
     permissions:
-      contents: write
+      contents: read
+      actions: write
+      checks: read
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          merge-multiple: true
-          pattern: '*-macos-arm64'
-      - env:
+      - uses: actions/checkout@v4
+      - name: Auf den Mac warten
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" ngr-*.tar.gz Neurogram-* --clobber --repo "$GITHUB_REPOSITORY"
+          STAND: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || github.sha }}
+        run: bash werkzeug/mac-abwarten.sh "$STAND"
