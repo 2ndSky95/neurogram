@@ -187,7 +187,7 @@ Das geht auch mit zwei Strichen. Läuft Neurogram schon, erscheint nur das Fenst
 - **Hell oder dunkel:** Dunkler und heller Modus oder wie das System.
 - **Designs:** Neurogram, Nordlicht, Papier, Neon, Kirschblüte und Kontrast, jedes dunkel und hell.
 - **Sicherung:** Unter *Allgemein* wählst du einen Ordner, und Neurogram schreibt einmal am Tag eine vollständige, geprüfte Kopie der Wissensdatei hinein, während es weiterläuft. Die neuesten 1 bis 7 Kopien bleiben. Lege den Ordner dorthin, wo deine eigene Datensicherung ihn mitnimmt.
-- **Updates:** Neurogram fragt einmal am Tag bei GitHub nach einer neuen Version und zeigt sie unter *Allgemein*. Unter Windows lädt ein Klick den Installer, prüft ihn gegen die Prüfsumme der Version und installiert ihn. Abschaltbar.
+- **Updates:** Neurogram fragt einmal am Tag bei GitHub nach einer neuen Version und zeigt sie unter *Allgemein*. Unter Windows lädt ein Klick den Installer, prüft ihn gegen die Prüfsumme der Version und installiert ihn. Die neueste [Liste der Modelle und Spiele](listen/README.md) kommt gleich mit. Abschaltbar.
 - **Macht Platz:** Neurogram zeigt, wie viel Grafikspeicher es belegt, und gibt ihn auf Klick frei. Läuft ein Spiel (auch im Fenster) oder ein Vollbild-Programm und die KI fragt nichts, macht es von selbst Platz. Ist beim Spielstart noch ein KI-Werkzeug offen, erinnert ein kurzer Hinweis daran (abschaltbar). Anzeige, Spiele-Erkennung und Hinweis gibt es unter Windows. Das Suchmodell lädt wahlweise beim Start, mit dem Coding-Werkzeug oder bei der ersten Frage.
 
 ## Suchmodelle
@@ -529,13 +529,14 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 
 ## Datenschutz
 
-- Standard: Alles wird lokal verarbeitet. Es gibt kein Konto und keine Übertragung an Dritte.
+- Standard: Alles wird lokal verarbeitet. Es gibt kein Konto, und nichts von deinem Wissen geht an Dritte.
 - **Online-Suchmodell** (nur wenn gewählt): Texte und Fragen gehen an den gewählten Anbieter.
 - **Server** (nur wenn verbunden): Fragen gehen an den eigenen Server. Als *Team* wird das eigene Wissen nie hochgeladen, und geschrieben wird dort nur auf ausdrücklichen Wunsch. Als *Meine Geräte* landet Gemerktes dort; Notizen nur, wenn man sie hochlädt.
 - **KI-Werkzeuge:** Neurogram trägt in deren Einstellungen nur den eigenen Eintrag ein und lässt eine Datei unberührt, die es nicht sicher lesen kann.
 - **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude- oder Codex-Konto des Benutzers, ein Modell, das Neurogram auf diesem Rechner startet, oder eine selbst gewählte Adresse.
 - Zugangsschlüssel werden unter Windows mit dem Windows-Konto verschlüsselt gespeichert, auf Linux und macOS in der eigenen Einstellungsdatei.
-- **Updates** (abschaltbar unter *Allgemein*): Einmal am Tag fragt Neurogram bei `api.github.com` nach der neuesten Version. Übertragen werden nur Name und Version des Programms; GitHub sieht dabei wie bei jedem Download deine IP-Adresse. Installiert wird nichts ohne Klick.
+- **Updates** (abschaltbar unter *Allgemein*): Einmal am Tag fragt Neurogram bei `api.github.com` nach der neuesten Version. Übertragen werden nur Name und Version des Programms; GitHub sieht dabei wie bei jedem Download deine IP-Adresse. Installiert wird nichts ohne Klick. Genauso kommt von `raw.githubusercontent.com` die neueste Liste der Modelle und Spiele.
+- **Spiele erkennen** (Windows, abschaltbar unter *Allgemein*): Einmal in der Woche lädt Neurogram die Liste der Spiele, die Discord kennt, direkt von `discord.com`. Discord sieht dabei deine IP-Adresse; welche Spiele du hast oder spielst, wird nicht übertragen. Ein Discord-Konto ist nicht nötig.
 - Der Desktop-Hintergrund zeigt keine Notiznamen oder Inhalte.
 
 ## Lizenz

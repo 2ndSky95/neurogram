@@ -58,7 +58,7 @@ pub fn umfeld(e: &Einstellungen) -> Umfeld {
     let laufend = programme();
     let werkzeuge = WERKZEUGE.iter().filter(|w| laufend.iter().any(|p| p == *w)).map(|w| w.to_string()).collect();
     let bild = vollbild();
-    let spiel = spiel(bild);
+    let spiel = spiel(bild, e.spiele_discord);
     let genannt = namen(&e.frei_programme).into_iter().find(|n| laufend.iter().any(|p| p == n));
     let (im_weg, frist) = im_weg(genannt, spiel.as_ref(), bild, e.frei_vollbild);
     Umfeld { werkzeuge, spiel, im_weg, frist }
@@ -79,27 +79,56 @@ fn im_weg(genannt: Option<String>, spiel: Option<&Spiel>, bild: u8, erlaubt: boo
     }
 }
 
-/// Folders game shops install into; the folder after them carries the game's name.
-const SPIELE_ORDNER: [&[&str]; 9] = [
-    &["steamapps", "common"], &["epic games"], &["gog galaxy", "games"], &["gog games"], &["riot games"],
-    &["xboxgames"], &["ea games"], &["ubisoft game launcher", "games"], &["rockstar games"],
-];
-/// What lies in those folders without being a game.
-const KEIN_SPIEL: [&str; 14] = [
-    "launcher", "riot client", "social club", "wallpaper_engine", "steamvr", "steamworks shared", "soundpad", "lossless scaling",
-    "obs studio", "blender", "krita", "aseprite", "godot engine", "directxredist",
-];
+/// How games are recognised: `listen/spiele.json`, everything in lower case. See `listen.rs`.
+pub struct Spiele {
+    /// Folders game shops install into; the folder after them carries the game's name.
+    pub ordner: Vec<Vec<String>>,
+    /// What lies in those folders without being a game.
+    pub kein_spiel: Vec<String>,
+    /// Programs that other lists take for a game.
+    pub kein_programm: Vec<String>,
+    /// Games that lie elsewhere: the program without ".exe", with folders in front ("a/b/game")
+    /// where its name alone says too little -> the game's name.
+    pub programme: std::collections::BTreeMap<String, String>,
+}
+
+/// The game's name from its program, None if the list does not have it.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn spiel_aus_liste(pfad: &str, programme: &std::collections::BTreeMap<String, String>) -> Option<String> {
+    let klein = pfad.to_lowercase().replace('\\', "/");
+    let klein = klein.strip_suffix(".exe").unwrap_or(&klein);
+    let mut ab = Some(0);
+    // the whole path first, then shorter and shorter ends of it: the most exact entry counts
+    while let Some(i) = ab {
+        if let Some(name) = programme.get(&klein[i..]) {
+            return Some(name.clone());
+        }
+        ab = klein[i..].find('/').map(|n| i + n + 1);
+    }
+    None
+}
+
+/// Our own list first, then the folders of the shops, then what Discord knows.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn spiel_bekannt(pfad: &str, spiele: &Spiele, discord: &std::collections::BTreeMap<String, String>) -> Option<String> {
+    spiel_aus_liste(pfad, &spiele.programme).or_else(|| spiel_aus_pfad(pfad, spiele)).or_else(|| {
+        let teile: Vec<String> = pfad.split(['\\', '/']).map(str::to_lowercase).collect();
+        let programm = teile.last().map(|t| t.strip_suffix(".exe").unwrap_or(t).to_string()).unwrap_or_default();
+        let kein = spiele.kein_programm.contains(&programm) || teile.iter().any(|t| spiele.kein_spiel.contains(t));
+        if kein { None } else { spiel_aus_liste(pfad, discord) }
+    })
+}
 
 /// The game's name from where its program lies, None if that is no folder for games.
 #[cfg_attr(not(windows), allow(dead_code))]
-fn spiel_aus_pfad(pfad: &str) -> Option<String> {
+fn spiel_aus_pfad(pfad: &str, spiele: &Spiele) -> Option<String> {
     let teile: Vec<&str> = pfad.split(['\\', '/']).collect();
     let klein: Vec<String> = teile.iter().map(|t| t.to_lowercase()).collect();
-    for ordner in SPIELE_ORDNER {
+    for ordner in &spiele.ordner {
         let Some(i) = klein.windows(ordner.len()).position(|w| w.iter().zip(ordner).all(|(a, b)| a == b)) else { continue };
         let n = i + ordner.len();
         // the program itself has to lie below the game's folder
-        if n + 1 < teile.len() && !KEIN_SPIEL.contains(&klein[n].as_str()) {
+        if n + 1 < teile.len() && !spiele.kein_spiel.contains(&klein[n]) {
             return Some(teile[n].to_string());
         }
         return None;
@@ -116,14 +145,14 @@ fn programm_name(pfad: &str) -> String {
 }
 
 #[cfg(not(windows))]
-fn spiel(_bild: u8) -> Option<Spiel> {
+fn spiel(_bild: u8, _discord: bool) -> Option<Spiel> {
     None
 }
 
 /// The game in front, or the one seen in front before as long as it keeps running: switching to
 /// the browser for a moment does not end it.
 #[cfg(windows)]
-fn spiel(bild: u8) -> Option<Spiel> {
+fn spiel(bild: u8, discord: bool) -> Option<Spiel> {
     static OFFEN: std::sync::Mutex<Option<(u32, String, String)>> = std::sync::Mutex::new(None);
     #[link(name = "user32")]
     unsafe extern "system" {
@@ -136,7 +165,8 @@ fn spiel(bild: u8) -> Option<Spiel> {
     let mut offen = OFFEN.lock().unwrap_or_else(|p| p.into_inner());
     if let Some(p) = &vorn {
         // Windows' own list of games has other programs in it now and then: full screen has to agree
-        let name = spiel_aus_pfad(p).or_else(|| (bild > 0 && windows_kennt_spiel(p)).then(|| programm_name(p)));
+        let andere = if discord { crate::listen::spiele_discord() } else { Default::default() };
+        let name = spiel_bekannt(p, &crate::listen::spiele(), &andere).or_else(|| (bild > 0 && windows_kennt_spiel(p)).then(|| programm_name(p)));
         if let Some(n) = name {
             *offen = Some((pid, p.clone(), n.clone()));
             return Some(Spiel { name: n, allein: bild == 2 });
@@ -371,7 +401,8 @@ mod tests {
 
     #[test]
     fn spiele_am_ordner_erkannt() {
-        let n = |p: &str| spiel_aus_pfad(p);
+        let liste = crate::listen::spiele();
+        let n = |p: &str| spiel_aus_pfad(p, &liste);
         assert_eq!(n(r"D:\SteamLibrary\steamapps\common\Cyberpunk 2077\bin\x64\Cyberpunk2077.exe").as_deref(), Some("Cyberpunk 2077"));
         assert_eq!(n(r"C:\Program Files\Epic Games\Fortnite\FortniteGame\Fortnite.exe").as_deref(), Some("Fortnite"));
         assert_eq!(n(r"C:\Riot Games\VALORANT\live\VALORANT.exe").as_deref(), Some("VALORANT"));
@@ -383,6 +414,32 @@ mod tests {
         assert_eq!(n(r"C:\Program Files\Mozilla Firefox\firefox.exe"), None);
         assert_eq!(programm_name(r"C:\Spiele\Doom.EXE"), "Doom");
         assert_eq!(programm_name("ü"), "ü");
+    }
+
+    #[test]
+    fn spiele_am_programm_erkannt() {
+        let liste = crate::listen::spiele();
+        let n = |p: &str| spiel_aus_liste(p, &liste.programme);
+        assert_eq!(n(r"C:\Program Files (x86)\World of Warcraft\_retail_\Wow.exe").as_deref(), Some("World of Warcraft"));
+        assert_eq!(n(r"D:\Spiele\runtime\java-runtime-delta\windows-x64\java-runtime-delta\bin\javaw.exe").as_deref(), Some("Minecraft"));
+        assert_eq!(n(r"C:\Users\Ü\AppData\Local\Roblox\Versions\v1\RobloxPlayerBeta.exe").as_deref(), Some("Roblox"));
+        // Java alone is no game, and neither is a program whose name only ends the same way
+        assert_eq!(n(r"C:\Program Files\Java\bin\javaw.exe"), None);
+        assert_eq!(n(r"C:\Tools\notwow.exe"), None);
+        assert_eq!(n(r"C:\Program Files\Mozilla Firefox\firefox.exe"), None);
+        assert_eq!(n(""), None);
+    }
+
+    #[test]
+    fn discord_ergaenzt_und_irrt_sich_manchmal() {
+        let liste = crate::listen::spiele();
+        let discord = [("mein spiel/spiel", "Mein Spiel"), ("wow", "Falsch"), ("bin/krita", "Krita"), ("wallpaper64", "Wallpaper")].map(|(a, b)| (a.to_string(), b.to_string())).into();
+        let n = |p: &str| spiel_bekannt(p, &liste, &discord);
+        assert_eq!(n(r"D:\Mein Spiel\Spiel.exe").as_deref(), Some("Mein Spiel"));
+        assert_eq!(n(r"D:\Anderes\Spiel.exe"), None);
+        assert_eq!(n(r"D:\WoW\Wow.exe").as_deref(), Some("World of Warcraft"));
+        assert_eq!(n(r"C:\Program Files\Krita (x64)\bin\krita.exe"), None);
+        assert_eq!(n(r"D:\Steam\steamapps\common\wallpaper_engine\wallpaper64.exe"), None);
     }
 
     #[test]

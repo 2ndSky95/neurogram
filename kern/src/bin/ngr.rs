@@ -72,7 +72,7 @@ fn main() -> Result<()> {
         "lernmodell" => {
             let mut e = Einstellungen::laden();
             let Some(name) = a.get(1) else {
-                for m in kern::lernmodell::KATALOG {
+                for m in kern::lernmodell::alle() {
                     println!("{:<12} {} MB{}", m.name, m.laden_mb, if kern::lernmodell::da(&e.modelle(), m.name) { "  downloaded" } else { "" });
                 }
                 return Ok(());

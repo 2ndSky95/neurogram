@@ -931,7 +931,6 @@
 1007	A Neurogram mindjárt újraindul …
 1009	Letöltés … {0} %
 1010	Frissítések keresése
-1011	Naponta egyszer megkérdezi a GitHubot, van-e új verzió. Csak a verziószám kerül átvitelre. Semmi sem települ a kattintásod nélkül.
 1012	Új verzió
 1013	A Neurogram letölti a telepítőt a GitHubról, ellenőrzi, majd újraindul.
 1014	{0} mp
@@ -1299,3 +1298,6 @@
 11027	Az ablak bezárásakor a Neurogram megkérdezi, hogy fusson-e tovább. Teljes kilépés: kattints jobb gombbal az óra melletti ikonra, majd „{0}”.
 11028	Kilépés után az MI-dnek nincs emlékezete, amíg újra meg nem nyitod a Neurogramot.
 11029	Az eltávolítás a Windows beállításaiban, az „Alkalmazások” alatt végezhető el.
+11030	Több játék felismerése
+11031	Hetente egyszer letölt egy több ezer játékot tartalmazó listát közvetlenül a Discordról. A Discord ilyenkor látja az IP-címedet. Discord-fiókra nincs szükséged.
+11032	Naponta egyszer megkérdezi a GitHubot, van-e új verzió. Csak a verziószám kerül átvitelre. Semmi sem települ a kattintásod nélkül. Egyúttal letölti a modellek és játékok legújabb listáját is.

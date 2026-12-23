@@ -931,7 +931,6 @@
 1007	Neurogram repornește imediat …
 1009	Se descarcă … {0} %
 1010	Caută actualizări
-1011	Întreabă GitHub o dată pe zi dacă există o versiune nouă. Se transmite doar numărul versiunii. Nimic nu se instalează fără clicul tău.
 1012	Versiune nouă
 1013	Neurogram descarcă programul de instalare de pe GitHub, îl verifică și apoi repornește.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	Când închizi fereastra, Neurogram întreabă dacă să ruleze în continuare. Închidere completă: clic dreapta pe pictograma de lângă ceas, apoi „{0}”.
 11028	După închidere, IA ta nu are memorie până când deschizi din nou Neurogram.
 11029	Dezinstalarea se face în setările Windows, la „Aplicații”.
+11030	Recunoaște mai multe jocuri
+11031	Descarcă o dată pe săptămână o listă cu mii de jocuri direct de la Discord. Discord îți vede atunci adresa IP. Nu ai nevoie de un cont Discord.
+11032	Întreabă GitHub o dată pe zi dacă există o versiune nouă. Se transmite doar numărul versiunii. Nimic nu se instalează fără clicul tău. Preia și cea mai nouă listă de modele și jocuri.

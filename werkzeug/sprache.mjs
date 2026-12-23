@@ -225,7 +225,6 @@ function schluesselAusRust(rs, datei) {
       .replace(/\{[^{}]*\}/g, () => `{${nr++}}`).replace(/\u0001/g, "{").replace(/\u0002/g, "}");
     if (fuerMenschen(t.replace(/\{\d+\}/g, "")) && /[a-zäöüß]{3}/.test(t)) aus.push(t);
   };
-  if (["katalog.rs", "lernmodell.rs"].includes(datei)) for (const m of rs.matchAll(/\b(?:text|bauweise|sprache|antwort):\s*"((?:[^"\\]|\\.)*)"/g)) nimm(m[1]);
   // the writer's status line: status(d, "…") and both arms of status(d, if x { "…" } else { "…" })
   for (const m of rs.matchAll(/\bstatus\(\s*\w+\s*,([^;]*);/g)) for (const t of m[1].matchAll(/"((?:[^"\\]|\\.)+)"/g)) nimm(t[1]);
   for (const m of rs.matchAll(/\b(?:melden|bail!|anyhow!|Err|context|with_context|fehler)\(\s*(?:\|\|\s*)?(?:&?format!\(\s*)?"((?:[^"\\]|\\.)*)"/g)) nimm(m[1]);
@@ -254,6 +253,8 @@ if (was === "einsetzen") {
   // log lines and answers meant for the assistant stay as they are
   const auslassen = new Set(JSON.parse(fs.readFileSync(path.join(ORT, "auslassen.json"), "utf8")));
   for (const d of RUST) vomProgramm.push(...schluesselAusRust(fs.readFileSync(path.join(WURZEL, d), "utf8"), path.basename(d)).filter(t => !auslassen.has(t)));
+  const modelle = JSON.parse(fs.readFileSync(path.join(WURZEL, "listen", "modelle.json"), "utf8"));
+  for (const m of [...modelle.suche, ...modelle.lernen]) vomProgramm.push(...[m.text, m.bauweise, m.sprache, m.antwort].filter(t => t && fuerMenschen(t) && /[a-zäöüß]{3}/.test(t)));
   alle.push(...vomProgramm);
   const zusatz = path.join(ORT, "zusatz.json");   // texts that come from the service and are shown as they are
   if (fs.existsSync(zusatz)) alle.push(...JSON.parse(fs.readFileSync(zusatz, "utf8")));

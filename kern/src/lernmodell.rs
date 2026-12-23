@@ -3,7 +3,7 @@
 //!
 //! Neurogram fetches two things when the user picks a model: the program that runs it
 //! (llama.cpp's server, MIT) and the model (one GGUF file). Both come from fixed addresses and are
-//! only used if their checksum is the one written here.
+//! only used if their checksum is the one written here or in the list of models.
 //!
 //! It is loaded only while there is something to learn. The helper stops it as soon as it has
 //! nothing to do, a game starts or the user frees the memory; the service stops it when it ends.
@@ -14,16 +14,17 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use anyhow::{Result, anyhow, bail};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
+use crate::listen::{adresse, name_ok, repo_ok, summe_ok};
 use crate::pfade::Einstellungen;
 
 /// The value of `lernen` and `verdichten` that stands for this model.
 pub const EIGEN: &str = "eigen";
 
-#[derive(Serialize, Clone, Copy)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Eintrag {
     /// Folder name under the models folder.
     pub name: &'static str,
@@ -31,48 +32,45 @@ pub struct Eintrag {
     pub hersteller: &'static str,
     pub lizenz: &'static str,
     pub text: &'static str,
+    /// The same in English, for a model that came after this version and its translations.
+    #[serde(default)]
+    pub text_en: &'static str,
     /// Download, and memory while it learns, in MB.
     pub laden_mb: u32,
     pub speicher_mb: u32,
-    #[serde(skip)]
+    #[serde(skip_serializing)]
+    repo: &'static str,
+    #[serde(skip_serializing)]
+    revision: &'static str,
+    #[serde(skip_serializing)]
     datei: &'static str,
-    #[serde(skip)]
-    url: &'static str,
-    #[serde(skip)]
-    summe: &'static str,
+    #[serde(skip_serializing)]
+    pub(crate) summe: &'static str,
 }
 
-/// From small to large. Smaller ones (Qwen 3.5 2B) were tried and overlook most of a conversation;
-/// `werkzeug/lernmodell/pruefen.sh` shows what a model finds.
-pub const KATALOG: [Eintrag; 2] = [
-    Eintrag {
-        name: "qwen3.5-4b",
-        titel: "Qwen 3.5 4B",
-        text: "Der gute Mittelweg für die meisten Rechner.",
-        hersteller: "Alibaba",
-        lizenz: "Apache 2.0",
-        laden_mb: 2740,
-        speicher_mb: 4000,
-        datei: "Qwen3.5-4B-Q4_K_M.gguf",
-        url: "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/main/Qwen3.5-4B-Q4_K_M.gguf",
-        summe: "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
-    },
-    Eintrag {
-        name: "qwen3.5-9b",
-        titel: "Qwen 3.5 9B",
-        text: "Am gründlichsten. Für Rechner mit einer großen Grafikkarte.",
-        hersteller: "Alibaba",
-        lizenz: "Apache 2.0",
-        laden_mb: 5680,
-        speicher_mb: 7300,
-        datei: "Qwen3.5-9B-Q4_K_M.gguf",
-        url: "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf",
-        summe: "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
-    },
-];
+/// The models of `listen/modelle.json`, from small to large; see `listen.rs`. Smaller ones
+/// (Qwen 3.5 2B) were tried and overlook most of a conversation; `werkzeug/lernmodell/pruefen.sh`
+/// shows what a model finds.
+pub fn alle() -> &'static [Eintrag] {
+    &crate::listen::modelle().lernen
+}
+
+impl Eintrag {
+    pub(crate) fn url(&self) -> String {
+        adresse(self.repo, self.revision, self.datei)
+    }
+
+    /// May this entry be used? Its file needs a fixed address and a checksum.
+    pub(crate) fn pruefen(&self) -> Result<()> {
+        if !name_ok(self.name) || !repo_ok(self.repo, self.revision) || !name_ok(self.datei) || !self.datei.ends_with(".gguf") || !summe_ok(self.summe) {
+            bail!("name, repo, revision, datei oder summe passt nicht");
+        }
+        Ok(())
+    }
+}
 
 pub fn eintrag(name: &str) -> Option<&'static Eintrag> {
-    KATALOG.iter().find(|e| e.name == name)
+    alle().iter().find(|e| e.name == name)
 }
 
 /// The model that suits this computer. `karte_mb`: the memory of its graphics card, 0 = none or
@@ -125,7 +123,7 @@ pub fn da(modelle: &Path, name: &str) -> bool {
 
 /// The models for the window.
 pub fn liste(modelle: &Path) -> Vec<Value> {
-    KATALOG
+    alle()
         .iter()
         .map(|e| {
             let mut v = serde_json::to_value(e).unwrap_or_default();
@@ -151,7 +149,7 @@ fn summe(datei: &Path) -> Result<String> {
 }
 
 /// Fetches one file and checks it. What a broken download left behind is continued, not repeated.
-fn datei_holen(url: &str, ziel: &Path, soll: &str, melden: &dyn Fn(u64, u64)) -> Result<()> {
+pub fn datei_holen(url: &str, ziel: &Path, soll: &str, melden: &dyn Fn(u64, u64)) -> Result<()> {
     if ziel.is_file() {
         return Ok(());
     }
@@ -249,14 +247,14 @@ pub fn holen(modelle: &Path, name: &str, melden: &dyn Fn(u64, u64)) -> Result<()
             }
         }
     }
-    datei_holen(e.url, &modelle.join(name).join(e.datei), e.summe, melden)
+    datei_holen(&e.url(), &modelle.join(name).join(e.datei), e.summe, melden)
 }
 
 /// Removes a model's file; the last one takes the program along.
 pub fn loeschen(modelle: &Path, name: &str) -> Result<()> {
     let e = eintrag(name).ok_or_else(|| anyhow!("{name}: unbekanntes Modell"))?;
     std::fs::remove_dir_all(modelle.join(e.name))?;
-    if !KATALOG.iter().any(|e| modelle.join(e.name).join(e.datei).is_file()) {
+    if !alle().iter().any(|e| modelle.join(e.name).join(e.datei).is_file()) {
         let _ = std::fs::remove_dir_all(programm_ordner(modelle));
     }
     Ok(())
@@ -692,9 +690,8 @@ mod tests {
 
     #[test]
     fn katalog_ist_vollstaendig() {
-        for e in KATALOG {
-            assert!(e.url.starts_with("https://huggingface.co/") && e.url.ends_with(e.datei), "{}", e.name);
-            assert!(e.summe.len() == 64 && e.summe.bytes().all(|b| b.is_ascii_hexdigit()), "{}", e.name);
+        for e in alle() {
+            e.pruefen().unwrap();
         }
         assert!(paket().is_none_or(|p| p.1.len() == 64));
     }

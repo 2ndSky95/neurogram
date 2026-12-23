@@ -931,7 +931,6 @@
 1007	Neurogram genstarter om lidt …
 1009	Henter … {0} %
 1010	Søg efter opdateringer
-1011	Spørger GitHub én gang om dagen efter en ny version. Kun versionsnummeret sendes. Intet installeres, før du klikker.
 1012	Ny version
 1013	Neurogram henter installationsprogrammet fra GitHub, kontrollerer det og genstarter derefter.
 1014	{0} s
@@ -1299,3 +1298,6 @@
 11027	Når du lukker vinduet, spørger Neurogram, om det skal køre videre. Afslut helt: højreklik på ikonet ved siden af uret, og vælg »{0}«.
 11028	Når du har afsluttet, har din AI ingen hukommelse, før du åbner Neurogram igen.
 11029	Du afinstallerer i Windows-indstillingerne under »Apps«.
+11030	Genkend flere spil
+11031	Henter én gang om ugen en liste med tusindvis af spil direkte fra Discord. Discord ser samtidig din IP-adresse. Du behøver ikke en Discord-konto.
+11032	Spørger GitHub én gang om dagen efter en ny version. Kun versionsnummeret sendes. Intet installeres, før du klikker. Henter samtidig den nyeste liste over modeller og spil.

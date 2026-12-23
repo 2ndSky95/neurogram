@@ -931,7 +931,6 @@
 1007	Neurogram sắp khởi động lại …
 1009	Đang tải xuống … {0} %
 1010	Kiểm tra bản cập nhật
-1011	Mỗi ngày hỏi GitHub một lần xem có phiên bản mới không. Chỉ gửi số phiên bản. Không cài gì cho đến khi bạn bấm.
 1012	Phiên bản mới
 1013	Neurogram tải trình cài đặt từ GitHub, kiểm tra rồi khởi động lại.
 1014	{0} giây
@@ -1299,3 +1298,6 @@
 11027	Khi bạn đóng cửa sổ, Neurogram hỏi có chạy tiếp hay không. Thoát hẳn: nhấp chuột phải vào biểu tượng cạnh đồng hồ, rồi chọn “{0}”.
 11028	Sau khi thoát, AI của bạn không có trí nhớ cho đến khi bạn mở lại Neurogram.
 11029	Gỡ cài đặt trong phần cài đặt Windows, mục “Ứng dụng”.
+11030	Nhận diện nhiều trò chơi hơn
+11031	Mỗi tuần một lần tải danh sách hàng nghìn trò chơi trực tiếp từ Discord. Khi đó Discord thấy địa chỉ IP của bạn. Bạn không cần tài khoản Discord.
+11032	Mỗi ngày hỏi GitHub một lần xem có phiên bản mới không. Chỉ gửi số phiên bản. Không cài gì cho đến khi bạn bấm. Đồng thời tải danh sách mô hình và trò chơi mới nhất.

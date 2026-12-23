@@ -931,7 +931,6 @@
 1007	Neurogram birazdan yeniden başlayacak …
 1009	İndiriliyor … % {0}
 1010	Güncellemeleri ara
-1011	Günde bir kez GitHub'a yeni sürüm olup olmadığını sorar. Yalnızca sürüm numarası gönderilir. Sen tıklamadan hiçbir şey kurulmaz.
 1012	Yeni sürüm
 1013	Neurogram kurulum dosyasını GitHub'dan indirir, doğrular ve ardından yeniden başlar.
 1014	{0} sn
@@ -1299,3 +1298,6 @@
 11027	Pencereyi kapattığında Neurogram çalışmaya devam edip etmeyeceğini sorar. Tamamen kapatmak için: saatin yanındaki simgeye sağ tıkla, sonra “{0}”.
 11028	Kapattıktan sonra Neurogram'ı yeniden açana kadar yapay zekânın hafızası olmaz.
 11029	Kaldırma işlemi Windows ayarlarında “Uygulamalar” altında yapılır.
+11030	Daha fazla oyun tanı
+11031	Haftada bir kez binlerce oyunluk bir listeyi doğrudan Discord'dan indirir. Discord bu sırada IP adresini görür. Discord hesabına ihtiyacın yok.
+11032	Günde bir kez GitHub'a yeni sürüm olup olmadığını sorar. Yalnızca sürüm numarası gönderilir. Sen tıklamadan hiçbir şey kurulmaz. Ayrıca modellerin ve oyunların en yeni listesini indirir.
