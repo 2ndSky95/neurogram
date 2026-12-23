@@ -1301,5 +1301,11 @@
 "11029":"Das Deinstallieren geht über die Windows-Einstellungen unter „Apps“.",
 "11030":"Mehr Spiele erkennen",
 "11031":"Lädt einmal in der Woche eine Liste mit Tausenden Spielen direkt bei Discord. Discord sieht dabei deine IP-Adresse. Ein Discord-Konto brauchst du nicht.",
-"11032":"Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick. Dabei holt es auch die neueste Liste der Modelle und Spiele."
+"11032":"Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick. Dabei holt es auch die neueste Liste der Modelle und Spiele.",
+"11033":"So steht es gerade",
+"11034":"Was eingetragen wird",
+"11035":"Start und Fenster",
+"11036":"Leistung und Spiele",
+"11037":"Updates und Sicherung",
+"11038":"Darstellung"
 }

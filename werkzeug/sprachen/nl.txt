@@ -1301,3 +1301,9 @@
 11030	Meer games herkennen
 11031	Downloadt één keer per week een lijst met duizenden games rechtstreeks van Discord. Discord ziet daarbij je IP-adres. Je hebt geen Discord-account nodig.
 11032	Vraagt GitHub één keer per dag naar een nieuwe versie. Alleen het versienummer wordt verstuurd. Er wordt pas geïnstalleerd als je klikt. Haalt ook de nieuwste lijst met modellen en games op.
+11038	Weergave
+11035	Opstarten en venster
+11036	Prestaties en games
+11037	Updates en back-up
+11033	Huidige status
+11034	Wat wordt opgeslagen

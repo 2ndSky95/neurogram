@@ -1301,3 +1301,9 @@
 11030	Nhận diện nhiều trò chơi hơn
 11031	Mỗi tuần một lần tải danh sách hàng nghìn trò chơi trực tiếp từ Discord. Khi đó Discord thấy địa chỉ IP của bạn. Bạn không cần tài khoản Discord.
 11032	Mỗi ngày hỏi GitHub một lần xem có phiên bản mới không. Chỉ gửi số phiên bản. Không cài gì cho đến khi bạn bấm. Đồng thời tải danh sách mô hình và trò chơi mới nhất.
+11038	Hiển thị
+11035	Khởi động và cửa sổ
+11036	Hiệu năng và trò chơi
+11037	Cập nhật và sao lưu
+11033	Trạng thái hiện tại
+11034	Nội dung được lưu

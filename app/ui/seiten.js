@@ -30,7 +30,7 @@ function verlaufSammeln(v, art) {
 /** Stacked bars, one per day or month. `reihen`: [field, css class, word for the legend]. */
 function saeulenBild(titel, keys, w, reihen, art) {
   const max = Math.max(1, ...keys.map(k => reihen.reduce((s, [f]) => s + w.get(k)[f], 0)));
-  const reihe = el("div.saeulen", { style: `grid-template-columns:repeat(${keys.length},1fr);gap:${keys.length > 12 ? 3 : 8}px` });
+  const reihe = el("div.saeulen", { style: `grid-template-columns:repeat(${keys.length},minmax(0,1fr));gap:${keys.length > 12 ? 3 : 8}px` });
   keys.forEach((k, i) => {
     const e = w.get(k);
     const d = art === "monat" ? new Date(+k.slice(0, 4), +k.slice(5, 7) - 1, 1) : new Date(k + "T12:00:00");
@@ -119,50 +119,91 @@ async function aufgaben() {
 let uebersichtMehr = localStorage.ng_mehr_uebersicht === "1";
 let uebersichtLuecke = false;
 async function uebersichtSeite() {
-  const [g, k, v, kern, auf] = await Promise.all([
-    invoke("gelernt").catch(() => []), frag("/karten").catch(() => null), frag("/verlauf", { tage: 400 }).catch(() => null), frag("/kern").catch(() => null), aufgaben()]);
+  const [g, k, v, kern, auf, wz, sich] = await Promise.all([
+    invoke("gelernt").catch(() => []), frag("/karten").catch(() => null), frag("/verlauf", { tage: 400 }).catch(() => null), frag("/kern").catch(() => null), aufgaben(),
+    invoke("werkzeuge_stand").catch(() => null), E.sicherung_ordner ? invoke("sicherung_stand").catch(() => null) : null]);
+  const verbunden = [E.claude ? "Claude Code" : null, ...((wz && wz.liste) || []).filter(w => w.verbunden).map(w => w.name)].filter(Boolean);
   uebersichtLuecke = !k || !v;
   const s = S || {};
-  const kachel = (a, b, c, wohin) => {
-    const x = el("div.kachel" + (wohin ? ".klick" : ""), { "data-k": a }, el("span", { text: a }), el("b", { text: b }), el("em", { text: c }));
+  const tage = v ? verlaufSammeln(v, "tag") : null, heute = tage ? tage.w.get(tage.keys.at(-1)) : null;
+  const kachel = (a, b, c, wohin, verlauf) => {
+    const x = el("div.kachel" + (wohin ? ".klick" : ""), { "data-k": a }, el("span", { text: a }), el("b", { text: b }), el("em", { text: c }),
+      tage && verlauf ? verlaufLinie(tage.keys.map(t => tage.w.get(t)[verlauf]), verlauf) : null);
     if (wohin) x.onclick = () => zeigeBereich(wohin);
     return x;
   };
-  const tage = v ? verlaufSammeln(v, "tag") : null, heute = tage ? tage.w.get(tage.keys.at(-1)) : null;
   const offen = g.filter(x => !x.zurueck), kernTok = kern ? tok((kern.text || "").length) : null;
   const lernListe = el("ul.liste");
   if (!offen.length) lernListe.append(el("li.leise", { text: E.merksaetze === false && E.lernen === "aus" ? T("Lernen ist aus. Einschalten unter „Lernen“.") : T("Noch nichts gelernt. Neurogram sichtet deine Chats, sobald die KI ruht.") }));
-  for (const x of offen.slice(0, 12)) lernListe.append(el("li", {},
+  for (const x of offen.slice(0, 60)) lernListe.append(el("li", {},
     el("span.tag." + (x.art === "neu" ? "neu" : x.art === "karte" ? "ok" : "geaendert"), { text: x.art === "karte" ? T("Karte") : SORTE_NAME[x.sorte] || (x.art === "neu" ? T("Neu") : T("Ergänzt")) }),
     el("span.ellipse.wachs", { text: x.titel }), el("em", { text: datum(x.zeit) })));
   const kartenListe = el("ul.liste");
   if (!k) kartenListe.append(el("li.leise", { text: T("Dienst nicht erreichbar.") }));
   else {
     for (const w of k.wartet.slice(0, 4)) kartenListe.append(el("li", {}, el("span.tag.warte", { text: T("Wartet") }), el("span.wachs", { text: w.bereich }), el("em", { text: E.verdichten === "aus" ? T("Karten aus") : T("wenn die KI ruht") })));
-    for (const f of k.fertig.slice(0, 12 - Math.min(4, k.wartet.length))) kartenListe.append(el("li", {}, el("span.tag.ok", { text: T("Aktuell") }), el("span.wachs", { text: f.bereich }), el("em", { text: datum(f.stand) })));
+    for (const f of k.fertig.slice(0, 40)) kartenListe.append(el("li", {}, el("span.tag.ok", { text: T("Aktuell") }), el("span.wachs", { text: f.bereich }), el("em", { text: datum(f.stand) })));
     if (!k.wartet.length && !k.fertig.length) kartenListe.append(el("li.leise", { text: T("Noch keine Bereiche mit 3 oder mehr Dokumenten.") }));
   }
   const oeffner = (wer, i, t, u) => { const b = el("button", {}, ico(i), el("span", {}, el("b", { text: t }), el("em", { text: u }))); b.onclick = () => invoke("fenster_oeffnen", { wer }); return b; };
-  const unten = el("div.zwei" + (uebersichtMehr ? "" : ".eine"), {},
-    el("div.karte", {}, el("h3", {}, ico("spark"), T("Zuletzt gelernt")), lernListe),
-    uebersichtMehr ? el("div.karte", {}, el("h3", {}, ico("cards"), T("Übersichtskarten")), kartenListe) : null);
-  // a list without room for one row steps back instead of showing a cut-off card
-  new ResizeObserver(() => unten.classList.toggle("weg", unten.clientHeight < 74)).observe(unten);
+  const kartenKarte = el("div.karte.uekarten", {}, el("h3", {}, ico("cards"), T("Übersichtskarten")), kartenListe);
+  const rechts = el("div.rechts", {},
+    el("div.grosse-oeffner", {}, oeffner("reader", "book", T("Reader"), T("Wissen lesen, durchsuchen, verlinkt folgen")), oeffner("grafik", "graph", T("Grafik"), T("Sehen, wie dein Gedächtnis wächst"))),
+    el("div.karte.zustandkarte", {}, el("h3", {}, ico("check"), T("So steht es gerade")), el("div.zustandliste")), kartenKarte);
+  const lernKarte = el("div.karte.lernkarte", {}, el("h3", {}, ico("spark"), T("Zuletzt gelernt")), lernListe);
+  const unten = el("div.unten" + (uebersichtMehr ? ".mehr" : ""), {}, lernKarte, rechts);
+  // a list without room for two rows steps back instead of showing a cut-off card
+  const beob = new ResizeObserver(() => {
+    const seite = unten.parentElement;
+    if (!seite) return beob.disconnect();
+    lernKarte.classList.toggle("weg", lernKarte.clientHeight < 74);
+    // beside the list the room is what the page leaves below the state card; the card's own height would depend on the answer
+    const daneben = getComputedStyle(rechts).display !== "contents";
+    const platz = daneben ? seite.getBoundingClientRect().bottom - parseFloat(getComputedStyle(seite).paddingBottom) - $(".zustandliste", rechts).getBoundingClientRect().bottom - 24 : kartenKarte.clientHeight;
+    kartenKarte.classList.toggle("weg", platz < 100);
+  });
+  beob.observe(lernKarte); beob.observe(kartenKarte); beob.observe($("#b-uebersicht"));
+  zustandMehr = [
+    ["werkzeuge", "werkzeuge", T("KI-Werkzeuge"), verbunden.length ? "ok" : "aus", verbunden.length ? verbunden.join(", ") : T("Verbinde deine KI")],
+    ["sicherung", "allgemein", T("Sicherung"), !E.sicherung_ordner ? "wartet" : sich && sich.da !== false && sich.letzte ? "ok" : "rot",
+      !E.sicherung_ordner ? T("Noch keine Sicherung") : sich && sich.da === false ? T("Ordner nicht erreichbar") : sich && sich.letzte ? T("zuletzt {0} · {1}", new Date(sich.letzte.tag + "T12:00:00").toLocaleDateString(SPRACHE), groesse(sich.letzte.mb)) : T("noch keine Kopie")]];
+  zustandZeigen(rechts);
   return [
     auf,
-    el("div.kacheln", {},
-      kachel(T("Notizen"), zahl(s.quellen?.wissen), s.eigene ? T("+ {0} von Neurogram", zahl(s.eigene)) : inDatenbank() ? T("in der Wissensdatei") : T("aus deinem Ordner"), "quellen"),
-      kachel(T("Chats"), zahl(s.quellen?.chat), T("eingelesene Gespräche"), "quellen"),
+    el("div.kacheln.raster", { "data-min": uebersichtMehr ? 225 : 150, "data-max": uebersichtMehr ? 8 : 4 },
+      kachel(T("Notizen"), zahl(s.quellen?.wissen), s.eigene ? T("+ {0} von Neurogram", zahl(s.eigene)) : inDatenbank() ? T("in der Wissensdatei") : T("aus deinem Ordner"), "quellen", "notizen"),
+      kachel(T("Chats"), zahl(s.quellen?.chat), T("eingelesene Gespräche"), "quellen", "chats"),
       uebersichtMehr && kachel(T("Abschnitte"), zahl(s.abschnitte), E.suchmodell ? mName(E.suchmodell) : T("nur Stichwörter"), "modelle"),
       uebersichtMehr && kachel(T("Verbindungen"), zahl(s.verbindungen), T("{0} Dinge erkannt", zahl(s.dinge))),
-      kachel(T("Heute an deine KI"), heute ? zahl(heute.anfragen) + "×" : "–", heute && heute.anfragen ? T("≈ {0} Token geliefert", zahl(heute.geliefert)) : T("noch nichts gefragt"), "finden"),
+      kachel(T("Heute an deine KI"), heute ? zahl(heute.anfragen) + "×" : "–", heute && heute.anfragen ? T("≈ {0} Token geliefert", zahl(heute.geliefert)) : T("noch nichts gefragt"), "finden", "anfragen"),
       uebersichtMehr && kachel(T("Kern"), kernTok != null ? "≈ " + zahl(kernTok) : "–", E.kern_an ? T("von {0} Token je Sitzung", zahl(E.kern_token)) : T("ausgeschaltet"), "kern"),
-      kachel(T("Gelernt"), zahl(offen.length), T("Einträge von Neurogram und deiner KI"), "gelernt"),
+      kachel(T("Gelernt"), zahl(offen.length), T("Einträge von Neurogram und deiner KI"), "gelernt", "gelernt"),
       uebersichtMehr && kachel(T("Wissensdatei"), groesse(L.datenbank_mb), T("eine Datei, liegt nur bei dir"), "quellen")),
     v ? verlaufKarte(v) : hinweis("info", T("Der Hintergrund-Dienst antwortet nicht. Starten unter „Allgemein“.")),
-    el("div.grosse-oeffner", {}, oeffner("reader", "book", T("Reader"), T("Wissen lesen, durchsuchen, verlinkt folgen")), oeffner("grafik", "graph", T("Grafik"), T("Sehen, wie dein Gedächtnis wächst"))),
     unten,
   ];
+}
+/** The course of one number over the last 30 days as a small area, for the free half of a tile. */
+function verlaufLinie(werte, art) {
+  const max = Math.max(1, ...werte), n = werte.length - 1;
+  const punkte = werte.map((w, i) => `${(i / n * 100).toFixed(1)},${(30 - w / max * 27).toFixed(1)}`).join(" ");
+  const s = svgEl("svg", { class: "linie " + art, viewBox: "0 0 100 32", preserveAspectRatio: "none", "aria-hidden": "true" });
+  s.append(svgEl("polygon", { points: `0,32 ${punkte} 100,32` }), svgEl("polyline", { points: punkte }));
+  return s;
+}
+/** How each part of the program is doing, one line each; a click leads to its page. Follows every status. */
+let zustandMehr = [];
+function zustandZeigen(wo = document) {
+  const box = $(".zustandliste", wo);
+  if (!box || !S) return;
+  const teile = [...teileListe(), ...zustandMehr], neu = JSON.stringify(teile);
+  if (box.dataset.k === neu) return;
+  box.dataset.k = neu;
+  box.replaceChildren(...teile.map(([, wohin, name, art, text]) => {
+    const b = el("button", { type: "button", title: text }, el("i.licht." + art), el("b", { text: name }), el("span.ellipse", { text }), ico("chev"));
+    b.onclick = () => zeigeBereich(wohin);
+    return b;
+  }));
 }
 
 // ============================ finding ============================
@@ -189,7 +230,7 @@ const symbolWahl = () => L.system === "linux" ? null : opt(T("Klick auf das Symb
 const stufeKosten = (e, s) => tok(e.einblenden_anzahl * (e.einblenden_zeichen * (e.einblenden_sparsam ? 0.7 : 0.85) + 90) + (s.titel_mehr + (s.vermutet === "titel" || s.vermutet === "erster" ? 3 : 0)) * 60);
 function stufenWahl(nachher = () => zeigeBereich("finden")) {
   const aktiv = stufeAktiv();
-  const box = el("div.stufen");
+  const box = el("div.stufen.raster", { "data-min": 190, "data-max": 5 });
   for (const [id, name, text, e, s] of STUFEN) {
     const b = el("button.stufe" + (aktiv === id ? ".an" : ""), {}, el("b", { text: name }), el("span", { text }),
       el("em", { text: T("bis {0} Stellen · höchstens ≈ {1} Token je Nachricht", e.einblenden_anzahl, zahl(Math.round(stufeKosten(e, s) / 50) * 50)) }));
@@ -240,8 +281,7 @@ function findenSeite() {
     stufenWahl(), findenProbe(),
   ];
   const fein = [
-    zwischen(T("Zu jeder Nachricht (automatisch)")),
-    el("div.kompakt", {},
+    gruppe("chat", T("Zu jeder Nachricht (automatisch)"),
       opt(T("Stellen je Nachricht"), T("So viele passende Stellen legt Neurogram vor jede deiner Nachrichten. 0 schaltet das Einblenden aus."), er("einblenden_anzahl", 0, 12, 1, stellen)),
       opt(T("Länge je Stelle"), T("Längere Stellen geben mehr Zusammenhang, kosten aber mehr Token."), es("einblenden_zeichen", [[300, T("kurz")], [600, T("mittel")], [900, T("lang")], [1500, T("sehr lang")]])),
       opt(T("Ab welcher Sicherheit"), T("Treffer darunter bekommt die KI nicht als sicheren Treffer. Höher heißt weniger, aber passendere Erinnerungen."), er("einblenden_ab", 0, 0.9, 0.05, v => v === 0 ? T("alles") : T("ab {0}", proz(v)))),
@@ -252,12 +292,10 @@ function findenSeite() {
       opt(T("Weitere Treffer als Titel"), T("Zusätzliche gute Treffer als je eine Zeile. Kostet fast nichts, und die KI weiß, was es noch gibt."), feinRegler("titel_mehr", 0, 10, 1, v => v === 0 ? T("keine") : T("bis {0} Zeilen", v))),
       opt(T("Bekannte Werte zuerst"), T("Fragt die Nachricht nach Adresse, Nummer oder Version eines bekannten Dings, steht der Wert als eine Zeile ganz oben."), schalter(E.suche.fakten !== false, v => feinSpeichern({ fakten: v }))),
       opt(T("Kurze Nachrichten auslassen"), T("„Ja, mach weiter“ braucht keine Erinnerungen. Erst ab so vielen Wörtern wird gesucht."), er("einblenden_min_woerter", 1, 8, 1, v => v <= 1 ? T("immer suchen") : T("ab {0} Wörtern", v)))),
-    zwischen(T("Wenn die KI selbst nachschlägt")),
-    el("div.kompakt", {},
+    gruppe("search", T("Wenn die KI selbst nachschlägt"),
       opt(T("Treffer je Suche"), T("So viele Stellen liefert das Werkzeug „recall“, wenn die KI keine Zahl nennt."), er("werkzeug_anzahl", 1, 12, 1, stellen)),
       opt(T("Länge je Treffer"), T("Die KI kann jede Stelle mit „read“ ganz holen. Kurze Auszüge reichen meist."), es("werkzeug_zeichen", [[400, T("kurz")], [600, T("mittel")], [900, T("lang")], [1500, T("sehr lang")]]))),
-    zwischen(T("Wie gesucht wird")),
-    el("div.kompakt", {},
+    gruppe("sort", T("Wie gesucht wird"),
       opt(T("Bedeutung oder Wortlaut"), T("Wortlaut trifft genaue Begriffe wie Namen und Nummern. Bedeutung findet auch andere Formulierungen."),
         feinRegler("bedeutung", 0, 2, 0.1, v => v < 0.05 ? T("nur Wortlaut") : v > 1.95 ? T("nur Bedeutung") : v < 0.85 ? T("mehr Wortlaut") : v > 1.15 ? T("mehr Bedeutung") : T("ausgewogen"))),
       opt(T("Stellen je Notiz"), T("Höchstens so viele Stellen aus derselben Notiz. Weniger bringt mehr verschiedene Notizen."), fs("je_notiz", [[1, "1"], [2, "2"], [3, "3"], [5, "5"]])),
@@ -272,7 +310,7 @@ function findenSeite() {
     speichern({ ...e, einblenden_min_woerter: 3, rang_nutzung: true, suche: { ...s, bedeutung: 1, chats: 0.8, neues: 0, karten: 5, nachbarn: 3, stichwort: 0, doppelt: 0.92, fakten: true, karten_bonus: STANDARD_BONUS } });
     zeigeBereich("finden");
   };
-  fein.push(zwischen(T("Profi-Werte")), el("div.kompakt", {},
+  fein.push(gruppe("gear", T("Profi-Werte"),
     opt(T("Kandidaten je Liste"), T("So viele Stellen liefern Wort- und Bedeutungssuche jeweils, bevor gemischt wird. Standard 60."), feinRegler("breite", 20, 300, 10, v => T("{0} Stellen", v))),
     opt(T("Nachsortierer liest"), T("So viele der gemischten Kandidaten liest der Nachsortierer genau. Je 8 Stellen etwa 0,1 s auf der Grafikkarte. Standard 24."), feinRegler("kandidaten", 8, 96, 4, v => T("{0} Stellen", v))),
     opt(T("Notizen als Ganzes"), T("Jede Notiz hat eine Karteikarte (Titel, Ordner, Überschriften, Anfang). So viele der passendsten Notizen bringen ihre besten Stellen mit. Standard 5."), feinRegler("karten", 0, 20, 1, v => v === 0 ? T("aus") : T("{0} Notizen", v))),
@@ -327,14 +365,14 @@ async function kernSeite() {
   const gab = v && v.verbrauch.filter(x => x.art === "kern").reduce((s, x) => ({ n: s.n + x.anfragen, z: s.z + x.zeichen }), { n: 0, z: 0 });
   return [
     kopf(T("Kern"), T("Das Wichtigste über dich. Deine KI bekommt es zu Beginn jeder Sitzung und liest es mit, deshalb verbraucht es dort jedes Mal Token."), zaehler, balken),
-    gab ? hinweis("info", T("In den letzten 30 Tagen {0}-mal mitgegeben, zusammen ungefähr {1} Token.", zahl(gab.n), zahl(tok(gab.z)))) : null,
-    seitenHinweis("learn", T("Den Kern stellt dein Rechner selbst zusammen, ohne KI. Neues dafür sammelt „Lernen“."), "lernen", T("Lernen")),
     E.kern_an ? null : hinweis("info", T("Der Kern ist ausgeschaltet. Einschalten unter „KI-Werkzeuge“.")),
-    zwischen(T("Deine festen Zeilen (stehen immer ganz oben)")),
-    box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
-    zwischen(T("Das bekommt die KI gerade")),
-    vorschau,
-    erweitert("kern", [T("Füllt sich selbst"), T("Platz"), T("Regeln übernehmen")], el("div.kompakt", {},
+    el("div.raster", { "data-min": 560, "data-max": 2 },
+      el("section.karte.block", {}, el("h3.gkopf", {}, ico("pin"), T("Deine festen Zeilen (stehen immer ganz oben)")), box, el("div.zeile", {}, neu, el("span.wachs"), speichernKnopf),
+        el("span.wachs"),
+        gab ? hinweis("info", T("In den letzten 30 Tagen {0}-mal mitgegeben, zusammen ungefähr {1} Token.", zahl(gab.n), zahl(tok(gab.z)))) : null,
+        seitenHinweis("learn", T("Den Kern stellt dein Rechner selbst zusammen, ohne KI. Neues dafür sammelt „Lernen“."), "lernen", T("Lernen"))),
+      el("section.karte.block", {}, el("h3.gkopf", {}, ico("core"), T("Das bekommt die KI gerade")), vorschau)),
+    erweitert("kern", [T("Füllt sich selbst"), T("Platz"), T("Regeln übernehmen")], gruppe("core", T("Kern"),
       schalterTeil("kern_gelernt", T("Gemerkte Wünsche und Korrekturen"), T("Gibt deiner KI mit, was „Lernen“ gesammelt hat. Ausgeschaltet bleibt es gespeichert und auffindbar, kommt aber nicht mehr von selbst mit. Einzelnes steuerst du unter „Gelernt“.")),
       schalterTeil("kern_karte", T("Landkarte des Gedächtnisses"), T("Welche Bereiche es gibt und was darin liegt. So weiß die KI, wonach sie fragen kann.")),
       schalterTeil("kern_neu", T("Zuletzt geändert"), T("Die Notizen der letzten zwei Wochen, als eine Zeile.")),
@@ -394,13 +432,14 @@ async function gelerntSeite() {
   zeichnen();
   return [kopf(T("Gelernt"), T("Alles, was Neurogram oder deine KI selbst eingetragen haben. Zurücknehmen stellt den Stand davor wieder her."), jetzt),
     g.length ? el("div.zeile.breit", {}, chips, el("span.wachs"), el("label.suchfeld.schmal", {}, ico("search"), feld)) : null,
-    g.length ? t : el("div.leer-hinweis", { text: T("Noch nichts. Neurogram sichtet deine Chats von selbst, sobald die KI eine Weile ruht: dauerhafte Wünsche („ab jetzt immer …“) und Korrekturen übernimmt es wörtlich, ganz ohne KI. Mit „Chats jetzt sichten“ geht es sofort los.") })];
+    g.length ? el("div.karte.tafel", {}, t) : el("div.leer-hinweis", { text: T("Noch nichts. Neurogram sichtet deine Chats von selbst, sobald die KI eine Weile ruht: dauerhafte Wünsche („ab jetzt immer …“) und Korrekturen übernimmt es wörtlich, ganz ohne KI. Mit „Chats jetzt sichten“ geht es sofort los.") })];
 }
 
 // ============================ coding assistants ============================
 async function werkzeugeSeite() {
   const r = await invoke("werkzeuge_stand").catch(() => ({ liste: [], schnipsel: "" }));
-  const box = el("div.wzliste");
+  const box = el("div.wzliste.raster", { "data-min": 720, "data-max": 3 });
+  const unter = el("div");
   const zeichnen = liste => {
     box.replaceChildren();
     // Claude Code: hooks, tools and the core, all behind one switch
@@ -430,20 +469,19 @@ async function werkzeugeSeite() {
         // Codex runs new hooks only after the user approved them there
         w.hooks_warten ? el("div.wzw", {}, ico("info"), el("span", { text: T("Noch ein Schritt: Beim nächsten Start fragt {0}, ob die neuen Hooks laufen dürfen („Hooks need review“). Stimme dort zu, erst dann blendet Neurogram Erinnerungen von selbst ein.", w.name) })) : null));
     }
-    if (fehlt.length) box.append(mehr);
+    unter.replaceChildren(...(fehlt.length ? [mehr] : []));
   };
   zeichnen(r.liste);
   const kopie = el("button.btn.klein", {}, ico("kopie"), T("Kopieren"));
   kopie.onclick = () => navigator.clipboard.writeText(r.schnipsel).then(() => melde(T("Kopiert")));
   return [
     kopf(T("KI-Werkzeuge"), T("Welche Programme dein Gedächtnis nutzen. Alle teilen sich dasselbe Wissen.")),
-    box,
+    box, unter,
     erweitert("werkzeuge", [T("Ein anderes Werkzeug"), T("Kern zu Sitzungsbeginn"), T("Regeln übernehmen")],
     el("div.karte.wzandere", {}, el("div", {}, el("b", { text: T("Jedes Werkzeug mit MCP") }),
       el("span.leise", { text: T("Diesen Eintrag in die MCP-Einstellungen des Werkzeugs kopieren. Auf Linux und macOS geht dasselbe mit „ngr connect“.") })),
       el("pre", { text: r.schnipsel }), kopie),
-    zwischen(T("Was die Werkzeuge bekommen")),
-    el("div.kompakt", {},
+    gruppe("plug", T("Was die Werkzeuge bekommen"),
       opt(T("Kern zu Sitzungsbeginn"), T("Das Wichtigste über dich, einmal je Sitzung. Inhalt und Platz unter „Kern“."), feldSchalter("kern_an")),
       regelnZeile(),
       opt(T("Erinnerungen zu jeder Nachricht"), T("Wie viele Stellen, wie lang und ab welcher Sicherheit: unter „Finden“."),

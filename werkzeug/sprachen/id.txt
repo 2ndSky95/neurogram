@@ -1301,3 +1301,9 @@
 11030	Kenali lebih banyak game
 11031	Mengunduh daftar ribuan game langsung dari Discord sekali seminggu. Saat itu Discord melihat alamat IP kamu. Kamu tidak perlu akun Discord.
 11032	Bertanya ke GitHub sekali sehari apakah ada versi baru. Hanya nomor versi yang dikirim. Tidak ada yang dipasang sebelum kamu mengeklik. Sekaligus mengambil daftar model dan game terbaru.
+11038	Tampilan layar
+11035	Mulai dan jendela
+11036	Performa dan game
+11037	Pembaruan dan cadangan
+11033	Status saat ini
+11034	Yang disimpan

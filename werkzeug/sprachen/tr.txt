@@ -1301,3 +1301,9 @@
 11030	Daha fazla oyun tanı
 11031	Haftada bir kez binlerce oyunluk bir listeyi doğrudan Discord'dan indirir. Discord bu sırada IP adresini görür. Discord hesabına ihtiyacın yok.
 11032	Günde bir kez GitHub'a yeni sürüm olup olmadığını sorar. Yalnızca sürüm numarası gönderilir. Sen tıklamadan hiçbir şey kurulmaz. Ayrıca modellerin ve oyunların en yeni listesini indirir.
+11038	Görüntü
+11035	Başlangıç ve pencere
+11036	Performans ve oyunlar
+11037	Güncellemeler ve yedekleme
+11033	Şu anki durum
+11034	Neler kaydedilir

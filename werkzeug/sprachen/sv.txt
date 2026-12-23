@@ -1301,3 +1301,9 @@
 11030	Känn igen fler spel
 11031	Hämtar en gång i veckan en lista med tusentals spel direkt från Discord. Discord ser då din IP-adress. Du behöver inget Discord-konto.
 11032	Frågar GitHub en gång om dagen efter en ny version. Bara versionsnumret skickas. Inget installeras förrän du klickar. Hämtar också den senaste listan över modeller och spel.
+11038	Visning
+11035	Start och fönster
+11036	Prestanda och spel
+11037	Uppdateringar och säkerhetskopia
+11033	Läget just nu
+11034	Vad som sparas

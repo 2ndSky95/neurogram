@@ -10,20 +10,58 @@ const TAURI = AUSSEN || window.__TAURI__;
 // preview only: a framed page shares its host's sample data, unless ?eigen asks for its own (the layout check)
 const invoke = TAURI ? TAURI.core.invoke : (c, a) => (DRIN && window.parent.probe && !location.search.includes("eigen") ? window.parent.probe(c, a) : window.probe(c, a));
 
-// Option tiles (.kompakt) flow in columns: as many as fit at 410 px, but never more than there are visible
-// cards, so two cards still share the width. Each card stays as tall as its content.
+// ---------- grid of the settings ----------
+// Three kinds of boxes lay out their children in equal columns, so nothing stands crooked or alone:
+//   .raster          tiles (data-min: narrowest tile, data-max: most columns)
+//   .gr > .zellen    a group: one panel with a heading, its options as cells
+//   .gruppen > .gr   groups side by side; their rows share heights (subgrid), so the lines run through
+// As many columns as fit, rather fewer when that fills the last row; what is left of it goes to the last one.
+function spaltenZahl(n, breite, min, max) {
+  const top = Math.max(1, Math.min(n, max, Math.floor(breite / min)));
+  let best = top, frei = Infinity;
+  for (let k = top; k >= Math.ceil(top / 2); k--) { const f = (k - n % k) % k; if (f < frei) { best = k; frei = f; } }
+  return best;
+}
+const RASTER = ".raster, .gruppen, .zellen";
+const rasterKinder = e => [...e.children].filter(c => !c.hidden);
+/** Lays the visible children of `e` out in columns and returns how many there are. */
+function rasterSpalten(e, min, max) {
+  const kinder = rasterKinder(e), k = spaltenZahl(kinder.length, e.clientWidth + 10, min, max);
+  e.style.setProperty("--k", k);
+  kinder.forEach((c, i) => { c.style.gridRow = ""; c.style.gridColumn = i === kinder.length - 1 && kinder.length % k ? `span ${k - kinder.length % k + 1}` : ""; });
+  // narrow cells: controls stand below their text in all of them, not here beside and there below
+  e.classList.toggle("eng", k > 1 && e.clientWidth / k < 620);
+  return k;
+}
+function rasterLegen() {
+  for (const e of document.querySelectorAll(".raster")) if (e.clientWidth) rasterSpalten(e, +e.dataset.min || 430, +e.dataset.max || 4);
+  for (const g of document.querySelectorAll(".gruppen")) {
+    if (!g.clientWidth) continue;
+    const gr = rasterKinder(g), k = rasterSpalten(g, 430, 4);
+    for (let i = 0; i < gr.length; i += k) {
+      const reihe = gr.slice(i, i + k), hoch = Math.max(...reihe.map(x => rasterKinder(x.lastElementChild).length));
+      for (const x of reihe) {
+        const mit = reihe.length > 1, z = x.lastElementChild, zellen = rasterKinder(z);
+        x.classList.toggle("mit", mit);
+        x.style.gridRow = mit ? `span ${hoch + 1}` : "";
+        if (!mit) continue;
+        z.style.setProperty("--k", 1);
+        z.classList.toggle("eng", z.clientWidth < 620);
+        zellen.forEach((c, j) => { c.style.gridColumn = ""; c.style.gridRow = j === zellen.length - 1 && hoch > zellen.length ? `span ${hoch - zellen.length + 1}` : ""; });
+      }
+    }
+  }
+  for (const z of document.querySelectorAll(".gr:not(.mit) > .zellen")) if (z.clientWidth) rasterSpalten(z, 430, 4);
+}
 if (window.ResizeObserver) {
-  const spalten = k => {
-    const n = [...k.children].filter(c => !c.hidden && getComputedStyle(c).display !== "none").length;
-    const s = Math.max(1, Math.min(n, Math.floor((k.clientWidth + 8) / 418)));
-    if (+k.style.columnCount !== s) k.style.columnCount = s;
-  };
-  const beob = new ResizeObserver(e => e.forEach(x => spalten(x.target)));
-  const neue = () => document.querySelectorAll(".kompakt:not([data-spalten])").forEach(k => { k.dataset.spalten = ""; beob.observe(k); spalten(k); });
-  new MutationObserver(neue).observe(document.documentElement, { childList: true, subtree: true });
-  // a card shown or hidden changes the count without changing the width
-  new MutationObserver(m => m.forEach(x => x.target.parentElement && x.target.parentElement.matches(".kompakt") && spalten(x.target.parentElement)))
-    .observe(document.documentElement, { attributes: true, attributeFilter: ["hidden"], subtree: true });
+  const gesehen = new WeakSet(), beob = new ResizeObserver(rasterLegen);
+  // new boxes, and options that are shown or hidden, change the count without changing the width
+  new MutationObserver(() => {
+    const alle = document.querySelectorAll(RASTER);
+    if (!alle.length) return;
+    alle.forEach(e => { if (!gesehen.has(e)) { gesehen.add(e); beob.observe(e); } });
+    rasterLegen();
+  }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
 }
 const hoeren = TAURI ? (n, f) => TAURI.event.listen(n, e => f(e.payload)) : () => {};
 

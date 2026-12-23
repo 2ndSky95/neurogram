@@ -1301,3 +1301,9 @@
 11030	Riconosci più giochi
 11031	Scarica una volta alla settimana un elenco di migliaia di giochi direttamente da Discord. In quel momento Discord vede il tuo indirizzo IP. Non ti serve un account Discord.
 11032	Chiede a GitHub una volta al giorno se c’è una nuova versione. Viene trasmesso solo il numero di versione. Nulla viene installato senza il tuo clic. Scarica anche l’elenco più recente dei modelli e dei giochi.
+11038	Visualizzazione
+11035	Avvio e finestra
+11036	Prestazioni e giochi
+11037	Aggiornamenti e backup
+11033	Stato attuale
+11034	Cosa viene salvato
