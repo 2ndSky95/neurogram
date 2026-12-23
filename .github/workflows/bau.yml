@@ -140,14 +140,20 @@ jobs:
         shell: powershell
         run: ./werkzeug/paket-test.ps1 target/release/ngr.exe
       # The real installer clicked through: updating keeps everything, removing leaves nothing behind.
-      - name: Beenden, aktualisieren, deinstallieren
+      # The newest version that has its installer: while a new version is being published, "latest" is
+      # that version itself, still without files.
+      - name: Letzten Installer holen
         if: ${{ !cancelled() }}
-        shell: powershell
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --pattern 'Neurogram-Installer-*.exe' --dir alt
-          ./werkzeug/windows-ende-test.ps1 test/Neurogram-Testversion.exe (Get-Item alt/*.exe).FullName bilder
+          ALT="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select(.draft | not) | select(any(.assets[]; .name | startswith("Neurogram-Installer-")))][0].tag_name')"
+          gh release download "$ALT" --pattern 'Neurogram-Installer-*.exe' --dir alt
+      - name: Beenden, aktualisieren, deinstallieren
+        if: ${{ !cancelled() }}
+        shell: powershell
+        run: ./werkzeug/windows-ende-test.ps1 test/Neurogram-Testversion.exe (Get-Item alt/*.exe).FullName bilder
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -197,9 +203,17 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      # Normally the script loads the latest version itself. Only while a new version is being published,
+      # still without files, it gets the file of the one before.
       - name: Einrichten, aktualisieren, entfernen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          bash werkzeug/server-installieren-test.sh
+          if ! curl -fsIL -o /dev/null "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/ngr-linux-x86_64.tar.gz"; then
+            ALT="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select(.draft | not) | select(any(.assets[]; .name == "ngr-linux-x86_64.tar.gz"))][0].tag_name')"
+            gh release download "$ALT" --pattern ngr-linux-x86_64.tar.gz --dir alt
+          fi
+          bash werkzeug/server-installieren-test.sh $(ls alt/*.tar.gz 2> /dev/null)
           docker ps --format '{{.Names}}' | grep -qx neurogram-server
 
   # The server for Windows computes on the processor: no DirectML. A fresh Windows Server lacks the
