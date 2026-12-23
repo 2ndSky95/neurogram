@@ -22,4 +22,5 @@ jobs:
       - run: rustup update stable && rustup default stable
       - uses: Swatinem/rust-cache@v2
       # Discord may turn machines of GitHub away; that says nothing about the lists
-      - run: cargo test --locked -p neurogram-kern --no-default-features --lib listen:: -- --include-ignored --skip discord_echt
+      - run: |
+          cargo test --locked -p neurogram-kern --no-default-features --lib listen:: -- --include-ignored --skip discord_echt
