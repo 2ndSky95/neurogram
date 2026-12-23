@@ -1301,3 +1301,9 @@
 11030	Rozpoznawaj więcej gier
 11031	Raz w tygodniu pobiera listę tysięcy gier bezpośrednio z Discorda. Discord widzi wtedy twój adres IP. Nie potrzebujesz konta na Discordzie.
 11032	Raz dziennie pyta GitHub o nową wersję. Przesyłany jest tylko numer wersji. Nic się nie instaluje bez twojego kliknięcia. Pobiera przy tym także najnowszą listę modeli i gier.
+11038	Wyświetlanie
+11035	Uruchamianie i okno
+11036	Wydajność i gry
+11037	Aktualizacje i kopia zapasowa
+11033	Obecny stan
+11034	Co jest zapisywane

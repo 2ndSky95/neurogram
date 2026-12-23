@@ -1301,3 +1301,9 @@
 11030	Reconocer más juegos
 11031	Descarga una vez por semana una lista con miles de juegos directamente de Discord. Discord ve entonces tu dirección IP. No necesitas una cuenta de Discord.
 11032	Pregunta a GitHub una vez al día si hay una versión nueva. Solo se envía el número de versión. No se instala nada hasta que hagas clic. También descarga la lista más reciente de modelos y juegos.
+11038	Visualización
+11035	Inicio y ventana
+11036	Rendimiento y juegos
+11037	Actualizaciones y copia de seguridad
+11033	Estado actual
+11034	Qué se guarda

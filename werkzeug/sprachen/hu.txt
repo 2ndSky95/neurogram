@@ -1301,3 +1301,9 @@
 11030	Több játék felismerése
 11031	Hetente egyszer letölt egy több ezer játékot tartalmazó listát közvetlenül a Discordról. A Discord ilyenkor látja az IP-címedet. Discord-fiókra nincs szükséged.
 11032	Naponta egyszer megkérdezi a GitHubot, van-e új verzió. Csak a verziószám kerül átvitelre. Semmi sem települ a kattintásod nélkül. Egyúttal letölti a modellek és játékok legújabb listáját is.
+11038	Megjelenítés
+11035	Indítás és ablak
+11036	Teljesítmény és játékok
+11037	Frissítések és biztonsági mentés
+11033	Jelenlegi állapot
+11034	Mi kerül mentésre

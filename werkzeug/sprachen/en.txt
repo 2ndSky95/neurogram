@@ -1301,3 +1301,9 @@
 11030	Recognize more games
 11031	Downloads a list of thousands of games straight from Discord once a week. Discord sees your IP address when it does. You do not need a Discord account.
 11032	Asks GitHub once a day for a new version. Only the version number is sent. Nothing is installed until you click. It also fetches the newest list of models and games.
+11038	Display
+11035	Startup and window
+11036	Performance and games
+11037	Updates and backup
+11033	Current status
+11034	What gets saved

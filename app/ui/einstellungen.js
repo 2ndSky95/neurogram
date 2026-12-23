@@ -30,6 +30,10 @@ function melde(t, fehler) {
 function opt(titel, text, ...steuer) {
   return el("div.opt", {}, el("div.ot", {}, el("b", { text: titel }), text ? (text instanceof Node ? text : el("span", { text })) : null), el("div.steuer", {}, ...steuer));
 }
+/** A group: one panel with a heading, its options as cells of equal height (see the grid in gemeinsam.js). */
+function gruppe(icon, titel, ...zeilen) {
+  return el("section.gr", {}, el("h3.gkopf", {}, ico(icon), titel), el("div.zellen", {}, ...zeilen.flat()));
+}
 const feldSchalter = (k, nachher) => schalter(!!E[k], v => { speichern({ [k]: v }); nachher && nachher(v); });
 const feldSegment = (k, wahlen, nachher) => segment(wahlen, E[k], v => { speichern({ [k]: v }); nachher && nachher(v); });
 function hinweis(icon, text) { return el("div.hinweis", {}, ico(icon), el("span", {}, text)); }
@@ -359,7 +363,7 @@ function modellKarten() {
     if (m) vorn.add(m);
   }
   const zeile = m => modellZeile(m, "suchmodell", E.suchmodell === m.name, waehleModell);
-  const mehr = el("div.mliste", {}, ...alle.filter(m => !vorn.has(m)).map(zeile));
+  const mehr = el("div.mliste.raster", { "data-min": 900, "data-max": 2 }, ...alle.filter(m => !vorn.has(m)).map(zeile));
   (E.suchmodell === FERN ? box : mehr).append(anbieterZeile());
   box.prepend(el("div.zeile.kopfzeile", {}, rechnerZeile()), ...alle.filter(m => vorn.has(m)).map(zeile));
   box.append(erweitert("modelle", [T("Alle {0}", alle.length), T("Nachsortieren"), T("Grafikkarte"), T("Im Speicher halten")],
@@ -579,14 +583,14 @@ function serverSeite() {
     const trennen = el("button.btn.klein", { text: T("Trennen") });
     trennen.onclick = () => { if (!trennen.dataset.sicher) { trennen.dataset.sicher = 1; trennen.textContent = T("Wirklich trennen?"); return; } speichern({ server: null }); zeigeBereich("server"); };
     const setzen = teil => { Object.assign(a, teil); speichern({ server: { ...E.server, ...teil } }); };
-    teile.push(el("div.gruppe-opt", {},
+    const zeilen = [
       opt(a.name || T("Server"), el("span", {}, el("span.pfad", { text: a.adresse }), fehler ? el("span.rot", { text: " " + T("· gerade nicht erreichbar") }) : null),
         el("span.zustand" + (fehler ? ".rot" : ".da"), { text: fehler ? T("Pause") : T("verbunden"), title: fehler || "" }), trennen),
       opt(T("Bei jeder Suche mitfragen"), T("Treffer vom Server kommen dazu, als solche markiert. Fällt der Server aus, geht die eigene Suche normal weiter."),
         segment([[3, "3"], [5, "5"], [8, "8"]], a.anzahl, v => setzen({ anzahl: v })), el("span.leise.klein", { text: T("Treffer") }), schalter(a.suchen, v => setzen({ suchen: v }))),
       eigen()
         ? opt(T("Dort merken"), T("Was die KI sich merkt, landet auf dem Server und gilt auf allen deinen Geräten. Ist der Server nicht erreichbar, merkt es sich dieses Gerät."), schalter(a.schreiben, v => setzen({ schreiben: v })))
-        : opt(T("Die KI darf dort schreiben"), T("Nur wenn du es ausdrücklich sagst („für alle merken“) und dein Zugang schreiben darf. Privates bleibt bei dir."), schalter(a.schreiben, v => setzen({ schreiben: v })))));
+        : opt(T("Die KI darf dort schreiben"), T("Nur wenn du es ausdrücklich sagst („für alle merken“) und dein Zugang schreiben darf. Privates bleibt bei dir."), schalter(a.schreiben, v => setzen({ schreiben: v })))];
     if (eigen()) {
       const hoch = el("button.btn.klein", {}, ico("server"), T("Notizen hochladen"));
       const stand = el("span.zustand");
@@ -600,13 +604,14 @@ function serverSeite() {
         } catch (x) { stand.className = "zustand rot"; stand.textContent = TF(String(x)); }
         hoch.disabled = false; delete hoch.dataset.sicher; hoch.lastChild.textContent = T("Notizen hochladen");
       };
-      teile.push(el("div.gruppe-opt", {}, opt(T("Dieses Gerät hochladen"), T("Kopiert deine Notizen (keine Chats) auf den Server, damit deine anderen Geräte sie finden. Deine Dateien hier bleiben, wie sie sind. Wiederholen schickt nur Geändertes."), stand, hoch)));
+      zeilen.push(opt(T("Dieses Gerät hochladen"), T("Kopiert deine Notizen (keine Chats) auf den Server, damit deine anderen Geräte sie finden. Deine Dateien hier bleiben, wie sie sind. Wiederholen schickt nur Geändertes."), stand, hoch));
     }
+    teile.push(gruppe("server", T("Server"), ...zeilen));
     teile.push(zwischen(T("Zugang ändern")));
   }
   teile.push(form);
   teile.push(erweitert("server", [T("Eigenen Server aufsetzen")],
-    el("div.gruppe-opt.aufsetzen", {},
+    gruppe("server", T("Eigenen Server aufsetzen"),
       opt(T("Mit Docker"), T("Läuft auf jedem Rechner mit Docker: NAS, Mini-PC, Mietserver, Raspberry Pi 5."), befehl("docker compose up -d")),
       opt(T("Als Programm"), T("Ohne Docker: die Datei ngr starten, unter Linux, macOS oder Windows."), befehl("ngr server --name Home")),
       opt(T("Zugang für ein Gerät oder eine Person"), T("Zeigt einen neuen Schlüssel genau einmal. Rollen: read (lesen), write (schreiben), manage (verwalten)."), befehl("ngr access add laptop write")),
@@ -655,10 +660,9 @@ function sortiererWahl() {
   return g;
 }
 function modellOptionen() {
-  const g = el("div.kompakt");
-  const gk = L.grafikkarten[0];
-  if (imAssistent) g.append(opt(T("Nachsortieren"), T("Ein zweites Modell liest die besten Treffer noch einmal genau. +0,5 s und 1,1 GB.") + " " + sortiererText(), sortiererSchalter()));
-  g.append(opt(T("Grafikkarte"), gk ? T("{0} · etwa 10× schneller", gk) : T("Keine passende erkannt. Es rechnet der Prozessor."),
+  const zeilen = [], gk = L.grafikkarten[0];
+  if (imAssistent) zeilen.push(opt(T("Nachsortieren"), T("Ein zweites Modell liest die besten Treffer noch einmal genau. +0,5 s und 1,1 GB.") + " " + sortiererText(), sortiererSchalter()));
+  zeilen.push(opt(T("Grafikkarte"), gk ? T("{0} · etwa 10× schneller", gk) : T("Keine passende erkannt. Es rechnet der Prozessor."),
     gk ? feldSchalter("grafikkarte") : el("span.leise", { text: T("nicht verfügbar") })));
   if (!imAssistent) {
     const halten = opt(T("Im Speicher halten"), T("Danach wird das Modell entladen und der Speicher frei für andere Programme."),
@@ -691,10 +695,10 @@ function modellOptionen() {
     };
     const eigen = opt(T("Eigenes Modell"), T("Ordner mit tokenizer.json und einem ONNX-Netz, auch so, wie er von Hugging Face kommt."), b);
     // "kurz" decides both by itself
-    g.append(...(E.leistung === "kurz" ? [] : [wecken, halten, wach]), auch, frei, eigen,
+    zeilen.push(...(E.leistung === "kurz" ? [] : [wecken, halten, wach]), auch, frei, eigen,
       el("div.opt", {}, el("div.ot", {}, el("b", { text: T("Modelle-Ordner") }), el("span.pfad.ellipse", { text: L.modelle_ordner, title: L.modelle_ordner })), el("div.steuer", {}, ordnerKnopf(L.modelle_ordner))));
   }
-  return g;
+  return gruppe("chip", T("Im Betrieb"), ...zeilen);
 }
 
 // --- finding: fine values of the search ------------------------------------------------------
@@ -846,8 +850,7 @@ function lernmodellLaden(n) {
   lernmodellZeilen();
 }
 function schreiberFelder() {
-  const g = schreiberBox;
-  g.replaceChildren();
+  const zeilen = [], g = { append: o => zeilen.push(o) };
   const braucht = [E.lernen, E.verdichten];
   if (braucht.includes("claude")) {
     const sel = el("select.eingabe");
@@ -857,7 +860,6 @@ function schreiberFelder() {
   }
   if (braucht.includes("codex")) g.append(opt(T("Codex-Modell"), T("Läuft über deine Anmeldung bei Codex, ohne Befehle auszuführen. Neurogram nimmt immer das neueste Modell der gewählten Größe. Das größere belastet das Kontingent stärker."),
     feldSegment("helfer_codex", [["sparsam", T("Sparsam (empfohlen)")], ["gruendlich", T("Gründlicher")]])));
-  if (braucht.includes("eigen")) g.append(lernmodellWahl());
   if (braucht.includes("lokal")) {
     const adr = el("input.eingabe", { value: E.lokal_adresse, style: "width:230px", spellcheck: false });
     adr.onchange = () => speichern({ lokal_adresse: adr.value.trim() });
@@ -871,6 +873,7 @@ function schreiberFelder() {
     g.append(opt(T("Erst arbeiten, wenn die KI ruht"), T("Der Schreiber startet nur, wenn die KI so lange nichts gefragt wurde und kein Einlesen läuft. Was liegen bleibt, holt er beim nächsten Mal nach, egal wann der PC an ist."),
       feldSegment("ruhe_min", [[5, T("5 Min.")], [10, T("10 Min.")], [30, T("30 Min.")]], wegeNeu)));
   }
+  schreiberBox.replaceChildren(...[zeilen.length ? gruppe("gear", T("Modell"), ...zeilen) : null, braucht.includes("eigen") ? lernmodellWahl() : null].filter(Boolean));
 }
 /** Saves fine values of the writer; the helper reads them fresh, no restart. */
 function feinLernen(teil) {
@@ -897,38 +900,40 @@ function uhrWahl() {
   const wahl = k => { const s = el("select.eingabe"); for (let h = 0; h <= 24; h++) s.append(el("option", { value: h, text: T("{0} Uhr", h), selected: E.schreiber[k] === h })); s.onchange = () => feinLernen({ [k]: +s.value }); return s; };
   return el("div.zeile", {}, wahl("von_uhr"), el("span.leise", { text: T("bis") }), wahl("bis_uhr"));
 }
-function lernenProfi() {
-  const g = el("div.gruppe-opt");
-  const a = el("div.kompakt");
-  a.append(
+function lernenProfi(streng) {
+  const chats = [
     opt(T("Rückblick beim Sichten"), T("So weit zurück sucht Neurogram in deinen Chats nach Wünschen und Korrekturen."),
       lernSegment("rueckblick_tage", [[7, "7"], [30, "30"], [90, "90"], [365, "365"]]), el("span.leise.klein", { text: T("Tage") })),
-    opt(T("Fakten je Chat"), T("Mehr als so viele trägt der Schreiber aus einem Gespräch nicht ein."),
-      regler(E.schreiber.fakten, 1, 15, 1, v => T("höchstens {0}", v), v => feinLernen({ fakten: v }))),
     opt(T("So viel vom Chat lesen"), T("Gelesen wird vom Ende her. Mehr erfasst lange Gespräche ganz, kostet aber mehr vom Kontingent."),
       lernSegment("lesen_zeichen", [[20000, "≈ 5.000"], [40000, "≈ 10.000"], [80000, "≈ 20.000"], [160000, "≈ 40.000"]]), el("span.leise.klein", { text: T("Token") })),
     opt(T("Kurze Chats überspringen"), T("Sehr kurze Gespräche enthalten selten etwas Bleibendes."),
       lernSegment("min_zeichen", [[0, T("keine")], [1500, T("unter 1.500")], [5000, T("unter 5.000")]]), el("span.leise.klein", { text: T("Zeichen") })),
     opt(T("Chats je Tag"), T("Begrenzt, wie viele Gespräche pro Tag ausgewertet werden. Der Rest wartet bis morgen."),
-      lernSegment("je_tag", [[0, T("alle")], [5, "5"], [20, "20"], [50, "50"]])),
+      lernSegment("je_tag", [[0, T("alle")], [5, "5"], [20, "20"], [50, "50"]]))];
+  const eintraege = [
+    streng,
+    opt(T("Fakten je Chat"), T("Mehr als so viele trägt der Schreiber aus einem Gespräch nicht ein."),
+      regler(E.schreiber.fakten, 1, 15, 1, v => T("höchstens {0}", v), v => feinLernen({ fakten: v }))),
     opt(T("Sprache der Einträge"), T("In welcher Sprache Fakten und Karten geschrieben werden."),
       lernSegment("sprache", [["", T("wie die Quelle")], ["de", T("Deutsch")], ["en", T("Englisch")]])),
     opt(T("Datum anhängen"), T("Jeder Eintrag bekommt „(Stand 19.12.2026)“. So sieht die KI, wie alt ein Fakt ist. Gilt auch, wenn die KI sich selbst etwas merkt."),
-      schalter(E.schreiber.stempel, v => feinLernen({ stempel: v }))),
-    opt(T("Arbeitszeit"), T("Der Schreiber arbeitet nur in diesem Zeitfenster. Gleiche Uhrzeit bei beiden heißt: jederzeit."), uhrWahl()),
+      schalter(E.schreiber.stempel, v => feinLernen({ stempel: v })))];
+  const karten = [
     opt(T("Karten: Länge"), T("Kürzere Karten sparen Token, längere fassen große Bereiche besser."),
       lernSegment("karte_woerter", [[100, "100"], [180, "180"], [300, "300"], [450, "450"]]), el("span.leise.klein", { text: T("Wörter") })),
     opt(T("Karten: Stichpunkte"), T("So viele Punkte hat eine Übersichtskarte höchstens."), lernSegment("karte_punkte", [[5, "5"], [8, "8"], [12, "12"]])),
-    opt(T("Karten: ab wie vielen Notizen"), T("Kleinere Bereiche bekommen keine eigene Karte."), lernSegment("karte_ab", [[2, "2"], [3, "3"], [5, "5"], [10, "10"]])));
-  if ([E.lernen, E.verdichten].some(w => w === "lokal" || w === "eigen")) {
-    a.append(opt(T("Freiheit des lokalen Modells"), T("Niedrig: nüchtern und jedes Mal gleich. Hoch: freier formuliert, aber weniger verlässlich."),
-      regler(E.schreiber.temperatur, 0, 1, 0.1, v => v <= 0.2 ? T("nüchtern ({0})", v) : v <= 0.6 ? T("mittel ({0})", v) : T("frei ({0})", v), v => feinLernen({ temperatur: v }))));
-  }
-  g.append(a,
+    opt(T("Karten: ab wie vielen Notizen"), T("Kleinere Bereiche bekommen keine eigene Karte."), lernSegment("karte_ab", [[2, "2"], [3, "3"], [5, "5"], [10, "10"]])),
+    opt(T("Eigener Hinweis für Karten"), "", lernText("karte_hinweis", T("z. B. Zuständige Person zuerst nennen")))];
+  const eigene = [
     opt(T("Das soll sich Neurogram merken"), T("Welche Arten von Fakten aus Chats übernommen werden."), artenWahl()),
     opt(T("Eigener Hinweis fürs Lernen"), T("Ein Satz, der dem Schreiber mitgegeben wird."), lernText("hinweis", T("z. B. Kundennamen immer mit Firma nennen"))),
-    opt(T("Eigener Hinweis für Karten"), "", lernText("karte_hinweis", T("z. B. Zuständige Person zuerst nennen"))));
-  return g;
+    opt(T("Arbeitszeit"), T("Der Schreiber arbeitet nur in diesem Zeitfenster. Gleiche Uhrzeit bei beiden heißt: jederzeit."), uhrWahl())];
+  if ([E.lernen, E.verdichten].some(w => w === "lokal" || w === "eigen")) {
+    eigene.push(opt(T("Freiheit des lokalen Modells"), T("Niedrig: nüchtern und jedes Mal gleich. Hoch: freier formuliert, aber weniger verlässlich."),
+      regler(E.schreiber.temperatur, 0, 1, 0.1, v => v <= 0.2 ? T("nüchtern ({0})", v) : v <= 0.6 ? T("mittel ({0})", v) : T("frei ({0})", v), v => feinLernen({ temperatur: v }))));
+  }
+  return [el("div.gruppen", {}, gruppe("chat", T("Chats"), chats), gruppe("spark", T("Was eingetragen wird"), eintraege), gruppe("cards", T("Übersichtskarten"), karten)),
+    gruppe("gear", T("Eigene Werte"), eigene)];
 }
 /** A description with the line that says what this choice uses. */
 function mitKosten(k, text) {
@@ -938,19 +943,20 @@ function mitKosten(k, text) {
 function lernenOptionen() {
   const g = el("div.gruppe-opt");
   wegLernen = el("div"); wegKarten = el("div");
-  g.append(opt(T("Wünsche und Korrekturen merken"), T("Sagst du in einem Chat, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das macht dein Rechner allein: ohne KI, 0 Token."), feldSchalter("merksaetze")));
-  g.append(opt(T("Mit KI aus Chats lernen"), mitKosten("lernen", T("Eine KI deiner Wahl liest jeden neuen Chat einmal im Hintergrund und trägt dauerhaft gültige Fakten ein. Chats von vor dem Einschalten bleiben unberührt.")), schreiberWahl("lernen")));
+  const was = [opt(T("Wünsche und Korrekturen merken"), T("Sagst du in einem Chat, wie etwas ab jetzt sein soll, oder korrigierst du die KI, übernimmt Neurogram deinen Satz wörtlich. Das macht dein Rechner allein: ohne KI, 0 Token."), feldSchalter("merksaetze")),
+    opt(T("Mit KI aus Chats lernen"), mitKosten("lernen", T("Eine KI deiner Wahl liest jeden neuen Chat einmal im Hintergrund und trägt dauerhaft gültige Fakten ein. Chats von vor dem Einschalten bleiben unberührt.")), schreiberWahl("lernen")),
+    opt(T("Übersichtskarten schreiben"), mitKosten("verdichten", T("Ändert sich in einem Bereich (z. B. „Projekte“) etwas, schreibt eine KI deiner Wahl im Hintergrund eine kurze Übersicht dazu neu. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab)), schreiberWahl("verdichten"))];
+  g.append(gruppe("learn", T("Was gelernt wird"), ...was));
   for (const k of L.kis) if (L.verlaeufe[k.id].zahl && !E[CHAT_FELD[k.id]])
     g.append(seitenHinweis("chat", T("Chats aus {0} liest Neurogram noch nicht, daraus lernt es also auch nichts. Einschalten kannst du sie unter „{1}“.", k.programm, T("Quellen")), "quellen", T("Quellen")));
   const streng = opt(T("Wie streng"), T("Streng: nur, was du ausdrücklich entschieden oder korrigiert hast. Großzügig: auch nützliche Erkenntnisse und Zusammenhänge."),
     lernSegment("strenge", [["streng", T("Streng")], ["normal", T("Normal")], ["grosszuegig", T("Großzügig")]]));
-  g.append(opt(T("Übersichtskarten schreiben"), mitKosten("verdichten", T("Ändert sich in einem Bereich (z. B. „Projekte“) etwas, schreibt eine KI deiner Wahl im Hintergrund eine kurze Übersicht dazu neu. Bereiche mit weniger als {0} Dokumenten bekommen keine.", E.schreiber.karte_ab)), schreiberWahl("verdichten")));
   schreiberBox = el("div.gruppe-opt");
   g.append(schreiberBox);
   schreiberFelder();
   wegeNeu();
   g.append(erweitert("lernen", [T("Wie streng"), T("Fakten je Chat"), T("Arbeitszeit"), T("Sprache der Einträge")],
-    el("div.weg-box", {}, wegLernen, wegKarten), streng, lernenProfi()));
+    el("div.weg-box", {}, wegLernen, wegKarten), ...lernenProfi(streng)));
   wegeNeu();
   g.append(hinweis("undo", T("Alles Gelernte steht auf der Seite „Gelernt“ und lässt sich dort einzeln zurücknehmen. Deine eigenen Notizen werden nie verändert.")));
   return g;
@@ -1026,7 +1032,8 @@ function navAnpassen() {
   for (const b of $$(".ngr", nav)) b.classList.toggle("zu", !!$(".gruppe", b) && localStorage.ng_nav_mehr !== "1");
 }
 function kopf(titel, text, ...rechts) {
-  return el("div.kopf", {}, el("div", {}, el("h2", { text: titel }), text ? el("span.leise", { text }) : null), rechts.length ? el("div.zeile", {}, ...rechts) : null);
+  const bild = BEREICHE.flatMap(b => b[1]).find(s => s[0] === aktiv);
+  return el("div.kopf", {}, el("div.kopfbild", {}, ico(bild ? bild[2] : "gear")), el("div.kopftext", {}, el("h2", { text: titel }), text ? el("span.leise", { text }) : null), rechts.length ? el("div.zeile", {}, ...rechts) : null);
 }
 async function zeigeBereich(id) {
   aktiv = id;
@@ -1067,7 +1074,7 @@ const BAU = {
     kostenZeigen();
     return [kopf(T("Lernen"), T("Was sich Neurogram aus deinen Chats merkt, wer das erledigt und wie viel es verbraucht."), st, jetzt),
       bilanzTitel, bilanzBox,
-      zwischen(T("Was gelernt wird")), optionen,
+      optionen,
       seitenHinweis("core", T("„Lernen“ sammelt neues Wissen. Der „Kern“ ist etwas anderes: Er gibt deiner KI zu Beginn jeder Sitzung das Wichtigste davon mit."), "kern", T("Kern")),
       zwischen(T("Jeder Lauf einzeln")), laufBox];
   },
@@ -1084,7 +1091,7 @@ const BAU = {
       el("div.steuer", {}, el("span.leise", { text: groesse(L.datenbank_mb) }), reader, ordnerKnopf(L.daten)));
     return [
       kopf(T("Quellen"), T("Woher das Wissen kommt und wo es lebt. Deine Dateien werden nur gelesen."), lesen),
-      wissenQuellen(),
+      (() => { const q = wissenQuellen(); q.classList.add("raster"); return q; })(),
       erweitert("quellen", [T("Wo dein Wissen lebt"), T("Als Markdown ausgeben"), T("Wissensdatei")], ortKarte(), datei),
     ];
   },
@@ -1094,22 +1101,24 @@ const BAU = {
     const [sicherung, behalten] = sicherungZeilen();
     return [
     kopf(T("Allgemein"), T("Wie Neurogram läuft.")),
-    el("div.kompakt", {},
+    // the service only needs attention while it is off
+    steht ? dienst : null,
+    el("div.gruppen", {},
+      gruppe("play", T("Start und Fenster"),
+        opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
+        symbolWahl(), ...endeZeilen()),
+      gruppe("chip", T("Leistung und Spiele"),
+        E.suchmodell ? leistungWahl() : null, ...spieleZeilen()),
+      gruppe("refresh", T("Updates und Sicherung"),
+        ...updateZeilen(), sicherung, behalten)),
+    el("section.gr.darstellung", {}, el("h3.gkopf", {}, ico("stift"), T("Darstellung")), el("div.zellen", {},
       opt(T("Sprache"), T("Die Sprache der Fenster und des Menüs. Was die KI bekommt, bleibt in der Sprache deiner Notizen."), sprachWahl()),
-      opt(T("Aussehen"), T("Dunkel, hell oder wie dein System. Gilt für alle Fenster."), segment([["dunkel", T("Dunkel")], ["hell", T("Hell")], ["auto", T("System")]], THEMAWAHL, w => { E.thema = w; themaSetzen(w); })),
-      opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
-      symbolWahl(),
-      ...endeZeilen(),
-      // the service only needs attention while it is off
-      steht ? dienst : null,
-      opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
-      E.suchmodell ? leistungWahl() : null,
-      ...spieleZeilen(),
-      ...updateZeilen(),
-      sicherung),
-    designWahl(),
-    erweitert("allgemein", [steht ? null : T("Hintergrund-Dienst"), E.sicherung_ordner ? T("Kopien behalten") : null, T("Neurogram entfernen")].filter(Boolean),
-      el("div.kompakt", {}, steht ? null : dienst, behalten, entfernenZeile())),
+      opt(T("Aussehen"), T("Dunkel, hell oder wie dein System. Gilt für alle Fenster."), segment([["dunkel", T("Dunkel")], ["hell", T("Hell")], ["auto", T("System")]], THEMAWAHL, w => { E.thema = w; themaSetzen(w); }))),
+      designWahl()),
+    erweitert("allgemein", [steht ? null : T("Hintergrund-Dienst"), T("Version"), T("Neurogram entfernen")].filter(Boolean),
+      gruppe("gear", "Neurogram", steht ? null : dienst,
+        opt(T("Version"), T("Neurogram {0} · {1}", L.version, L.installiert_fuer === "alle" ? T("für alle Benutzer") : L.installiert_fuer === "benutzer" ? T("für dein Konto") : T("Entwicklungsstand")), ordnerKnopf(L.programm)),
+        entfernenZeile())),
     ];
   },
 };
@@ -1263,7 +1272,8 @@ function lageZeigen() {
   $("span", box).textContent = unten;
   box.title = n ? n.text : "";
 }
-function teileZeigen() {
+/** The parts of the program and how they are: [id, page, name, state, sentence]. */
+function teileListe() {
   const dauer = s => s >= 86400 ? T("{0} Tagen", Math.floor(s / 86400)) : s >= 3600 ? T("{0} h", Math.floor(s / 3600)) : T("{0} min", Math.max(1, Math.floor(s / 60)));
   const liest = S.fortschritt && S.fortschritt.laeuft;
   const problem = id => PROBLEME.find(p => p.id === id);
@@ -1282,7 +1292,11 @@ function teileZeigen() {
     teile.push(["lernen", "lernen", T("Lernen"), !lernt ? "aus" : problem("lernen") ? (problem("lernen").warten ? "wartet" : "rot") : S.helfer_laeuft ? "arbeitet" : "ok", !lernt ? T("Lernen ist aus.") : problem("lernen") ? problem("lernen").titel : TF(S.helfer || "Alles aktuell")]);
     if (S.geteilt) teile.push(["server", "server", T("Server"), S.geteilt.fehler ? "rot" : "ok", S.geteilt.fehler ? T("{0} nicht erreichbar: {1}", S.geteilt.name, TF(S.geteilt.fehler)) : T("{0} ist verbunden.", S.geteilt.name)]);
   }
-  const netz = $("#teile");
+  return teile;
+}
+function teileZeigen() {
+  const teile = teileListe(), netz = $("#teile");
+  zustandZeigen();
   if (teile.map(t => t[0]).join() !== [...neuro.keys()].join()) {
     neuro = new Map(); neuroBaender = []; neuroUeber = null;
     const linien = svgEl("g"), punkte = svgEl("g");

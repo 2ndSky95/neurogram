@@ -1301,3 +1301,9 @@
 11030	Rozpoznat více her
 11031	Jednou týdně stáhne seznam tisíců her přímo z Discordu. Discord přitom vidí tvou IP adresu. Účet na Discordu nepotřebuješ.
 11032	Jednou denně se zeptá GitHubu na novou verzi. Odesílá se jen číslo verze. Nic se nenainstaluje bez tvého kliknutí. Zároveň stáhne nejnovější seznam modelů a her.
+11038	Zobrazení
+11035	Spuštění a okno
+11036	Výkon a hry
+11037	Aktualizace a záloha
+11033	Aktuální stav
+11034	Co se ukládá

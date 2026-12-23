@@ -11,6 +11,10 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 ### Safer
 - Search models are checked against a checksum after the download, like the learning models before. All models from Hugging Face are fetched at one fixed state, so a later change there reaches nobody unnoticed. A broken download goes on where it stopped.
 
+### Better
+- The settings window is laid out anew, for every width from a small window up to 4K. Options that belong together share one panel with a heading, neighbours are equally tall, and no row ends in a hole. *General* is sorted into start and window, performance and games, updates and backup, and display; how many copies to keep now stands next to the backup.
+- The overview fills its whole width: the numbers show their last 30 days, and on larger screens a card says how each part of Neurogram is doing. A click leads to its page.
+
 ## [0.7.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.0) – 2026-12-22
 
 A calmer window, a quieter computer, a tutorial for the first start, learning with every AI, and a server that is set up with a double click.

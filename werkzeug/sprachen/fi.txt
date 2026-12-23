@@ -1301,3 +1301,9 @@
 11030	Tunnista enemmän pelejä
 11031	Lataa kerran viikossa tuhansien pelien luettelon suoraan Discordista. Discord näkee tällöin IP-osoitteesi. Et tarvitse Discord-tiliä.
 11032	Kysyy GitHubista kerran päivässä uutta versiota. Vain versionumero lähetetään. Mitään ei asenneta ennen kuin napsautat. Hakee samalla uusimman luettelon malleista ja peleistä.
+11038	Näyttö
+11035	Käynnistys ja ikkuna
+11036	Suorituskyky ja pelit
+11037	Päivitykset ja varmuuskopio
+11033	Tilanne nyt
+11034	Mitä tallennetaan

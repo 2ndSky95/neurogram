@@ -59,7 +59,7 @@ window.anzeigePruefen = async function () {
       if (/button/i.test(e.tagName) && kurz(e) && zeilen(e) > 2 && r.width < 120) melde(seite, "Knopf-Text umbrochen", e, `(${Math.round(r.width)} px)`);
     }
     // 4. a card stretched by a much taller neighbour in its grid row stands there half empty
-    for (const o of haupt.querySelectorAll(".kompakt > .opt, .kacheln > *, .karten > *")) {
+    for (const o of haupt.querySelectorAll(".zellen > .opt, .kacheln > *, .karten > *")) {
       if (!sichtbar(o)) continue;
       const r = o.getBoundingClientRect();
       let unten = r.top;
@@ -68,9 +68,24 @@ window.anzeigePruefen = async function () {
       for (const k of o.children) if (sichtbar(k)) oben = Math.min(oben, k.getBoundingClientRect().top);
       const leer = r.height - (unten - oben);
       // a row of tiles is as tall as its tallest tile, which is fine; a card that is mostly air is not
-      if (leer > 64 && leer > r.height * 0.55) melde(seite, "Karte halb leer", o, `(${Math.round(leer)} px frei)`);
+      // a cell inside a panel has no frame of its own: there only a big hole counts, and not in the last cell, which fills up its column
+      const zelle = o.matches(".zellen > .opt");
+      if (zelle && !o.nextElementSibling) continue;
+      if (leer > (zelle ? 120 : 64) && leer > r.height * 0.55) melde(seite, "Karte halb leer", o, `(${Math.round(leer)} px frei)`);
     }
-    // 5. the page itself must not scroll sideways
+    // 5. a grid: neighbours share top and height, and every row reaches the end of the grid (no holes)
+    for (const g of haupt.querySelectorAll(".raster, .zellen, .gruppen")) {
+      if (!sichtbar(g)) continue;
+      const gr = g.getBoundingClientRect(), reihen = new Map();
+      for (const k of g.children) if (sichtbar(k)) { const r = k.getBoundingClientRect(), o = Math.round(r.top); reihen.set(o, [...(reihen.get(o) || []), [k, r]]); }
+      for (const r of reihen.values()) {
+        const hoehen = r.map(x => x[1].height);
+        if (Math.max(...hoehen) - Math.min(...hoehen) > 1.5) melde(seite, "Nachbarn verschieden hoch", r[0][0], `(${hoehen.map(Math.round).join(" / ")} px)`);
+        const frei = gr.width - (Math.max(...r.map(x => x[1].right)) - Math.min(...r.map(x => x[1].left)));
+        if (frei > 4) melde(seite, "Lücke in der Reihe", r.at(-1)[0], `(${Math.round(frei)} px frei)`);
+      }
+    }
+    // 6. the page itself must not scroll sideways
     if (haupt.scrollWidth > haupt.clientWidth + 1) funde.push(`${seite}: Seite läuft seitlich über (${haupt.scrollWidth - haupt.clientWidth} px)`);
   };
   const assistent = document.querySelector("#assistent");
@@ -110,7 +125,7 @@ window.anzeigePruefen = async function () {
 window.anzeigeMatrix = async function (sprachen, groessen, ziele) {
   ziele = ziele || [["", ""], ["", "#neu"], ["reader.html", ""]];
   sprachen = sprachen || ["de", "en", "fr", "es", "it", "pt-BR", "nl", "pl", "cs", "sv", "da", "nb", "fi", "tr", "ru", "uk", "el", "hu", "ro", "ja", "ko", "zh-CN", "zh-TW", "id", "vi", "hi", "ar"];
-  groessen = groessen || [[1920, 1040], [1600, 900], [1240, 760], [1040, 700], [900, 650], [780, 600], [660, 560], [640, 440]];
+  groessen = groessen || [[3840, 2100], [2560, 1370], [1920, 1040], [1600, 900], [1240, 760], [1040, 700], [900, 650], [780, 600], [660, 560], [640, 440]];
   const aus = {};
   // the frames must see the files as they are now, not an earlier copy the browser kept
   const dateien = [...document.querySelectorAll("script[src], link[rel=stylesheet]")].map(e => e.src || e.href).filter(Boolean);
