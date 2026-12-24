@@ -1307,3 +1307,5 @@
 11037	Pembaruan dan cadangan
 11033	Status saat ini
 11034	Yang disimpan
+11039	Pengaturan cepat
+11040	Yang lebih sering kamu ubah.

@@ -1395,6 +1395,10 @@ fn aus_argumenten(app: &AppHandle, args: &[String]) -> bool {
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let hintergrund = args.iter().any(|a| a == "--hintergrund");
+    // below another app's package the windows would remember their options in a private place
+    if kern::paket::fenster_draussen(&args[1.min(args.len())..]) {
+        return;
+    }
     let mut bau = tauri::Builder::default();
     // a test instance with its own data folder may run next to the installed program
     if std::env::var_os("NEUROGRAM_DATEN").is_none() {

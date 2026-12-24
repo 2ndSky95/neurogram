@@ -2,7 +2,8 @@
 document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
-  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.31 5.21L10.65 2.5h2.7L13.69 5.21L15.61 6L17.76 4.32L19.68 6.24L18 8.39L18.79 10.31L21.5 10.65v2.7L18.79 13.69L18 15.61L19.68 17.76L17.76 19.68L15.61 18L13.69 18.79L13.35 21.5h-2.7L10.31 18.79L8.39 18L6.24 19.68L4.32 17.76L6 15.61L5.21 13.69L2.5 13.35v-2.7L5.21 10.31L6 8.39L4.32 6.24L6.24 4.32L8.39 6z"/></symbol>
+  <symbol id="i-regler" viewBox="0 0 24 24"><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/><path d="M3.5 7h9M17.5 7h3M3.5 17h3M11.5 17h9"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></symbol>

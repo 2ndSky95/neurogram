@@ -1307,3 +1307,5 @@
 11037	Güncellemeler ve yedekleme
 11033	Şu anki durum
 11034	Neler kaydedilir
+11039	Hızlı ayarlar
+11040	Daha sık değiştirdiğin şeyler.

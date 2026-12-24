@@ -1307,3 +1307,5 @@
 11037	Uppdateringar och säkerhetskopia
 11033	Läget just nu
 11034	Vad som sparas
+11039	Snabbinställningar
+11040	Det du ändrar oftare.

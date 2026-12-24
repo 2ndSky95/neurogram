@@ -1307,3 +1307,5 @@
 11037	Päivitykset ja varmuuskopio
 11033	Tilanne nyt
 11034	Mitä tallennetaan
+11039	Pika-asetukset
+11040	Mitä muutat useammin.

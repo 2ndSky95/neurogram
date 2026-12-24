@@ -178,7 +178,7 @@ await teil("3. Alle Seiten", async () => {
     soll(lang > 60, `Seite „${id}“`, `${lang} Zeichen`);
     await foto(s, "seite-" + id);
   }
-  soll(ids.length === 10, "Zehn Seiten in der Leiste", ids.join(", "));
+  soll(ids.length === 11, "Elf Seiten in der Leiste", ids.join(", "));
   for (const [knopf, url] of [["#o-reader", "reader.html"], ["#o-grafik", "grafik.html"]]) {
     await s.click(knopf);
     const f = await seite(url); await warte(4000); await foto(f, url.split(".")[0]);

@@ -1307,3 +1307,5 @@
 11037	Updates and backup
 11033	Current status
 11034	What gets saved
+11039	Quick settings
+11040	What you change more often.

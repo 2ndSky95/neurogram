@@ -974,18 +974,21 @@ function sprachWahl() {
 // ============================ settings ============================
 const BEREICHE = [
   // what everyone needs; the rest works well as delivered and folds away
-  [null, [["uebersicht", T("Übersicht"), "home"], ["quellen", T("Quellen"), "folder"], ["gelernt", T("Gelernt"), "spark"], ["werkzeuge", T("KI-Werkzeuge"), "plug"], ["allgemein", T("Allgemein"), "gear"]]],
-  [T("Erweitert"), [["finden", T("Finden"), "search"], ["lernen", T("Lernen"), "learn"], ["kern", T("Kern"), "core"], ["modelle", T("Suchmodell"), "chip"], ["server", T("Server"), "server"], ["grafik", T("Live-Hintergrund"), "graph"]]],
+  [null, [["uebersicht", T("Übersicht"), "home"], ["quellen", T("Quellen"), "folder"], ["gelernt", T("Gelernt"), "spark"], ["werkzeuge", T("KI-Werkzeuge"), "plug"]]],
+  [T("Erweitert"), [["finden", T("Finden"), "search"], ["lernen", T("Lernen"), "learn"], ["kern", T("Kern"), "core"], ["modelle", T("Suchmodell"), "chip"], ["server", T("Server"), "server"], ["grafik", T("Live-Hintergrund"), "graph"]], true],
+  // always in sight below it, however the group above is folded
+  [T("Einstellungen"), [["schnell", T("Schnelleinstellungen"), "regler"], ["allgemein", T("Allgemein"), "gear"]]],
 ];
 // pages of earlier versions that were renamed
 const UMBENANNT = { wissen: "quellen", team: "server", claude: "werkzeuge" };
 let aktiv = "uebersicht", S = null;
 function haupt() {
   $("#haupt").hidden = false;
-  for (const [gruppe, seiten] of BEREICHE) {
+  for (const [gruppe, seiten, faltet] of BEREICHE) {
     const box = el("div.ngr");
     $("#nav").append(box);
-    if (gruppe) {
+    if (gruppe && !faltet) box.append(el("div.gruppe", {}, el("span", { text: gruppe })));
+    else if (gruppe) {
       const g = el("button.gruppe", { type: "button", "data-t": gruppe }, el("span", { text: gruppe }), ico("chev"));
       g.onclick = () => { localStorage.ng_nav_mehr = box.classList.contains("zu") ? "1" : "0"; navAnpassen(); };
       box.append(g);
@@ -1029,7 +1032,7 @@ function navAnpassen() {
   knopf.title = schmal ? T("Seitenleiste ausklappen: Namen der Seiten zeigen") : T("Seitenleiste einklappen: nur Symbole zeigen");
   knopf.setAttribute("aria-label", knopf.title);
   for (const b of $$("[data-t]", leiste)) b.title = schmal ? b.dataset.t : "";
-  for (const b of $$(".ngr", nav)) b.classList.toggle("zu", !!$(".gruppe", b) && localStorage.ng_nav_mehr !== "1");
+  for (const b of $$(".ngr", nav)) b.classList.toggle("zu", !!$("button.gruppe", b) && localStorage.ng_nav_mehr !== "1");
 }
 function kopf(titel, text, ...rechts) {
   const bild = BEREICHE.flatMap(b => b[1]).find(s => s[0] === aktiv);
@@ -1095,6 +1098,12 @@ const BAU = {
       erweitert("quellen", [T("Wo dein Wissen lebt"), T("Als Markdown ausgeben"), T("Wissensdatei")], ortKarte(), datei),
     ];
   },
+  schnell: () => [
+    kopf(T("Schnelleinstellungen"), T("Was du öfter umstellst.")),
+    el("div.gruppen", {},
+      gruppe("chip", T("Leistung und Spiele"),
+        E.suchmodell ? leistungWahl() : null, ...spieleZeilen(), beendenZeile())),
+  ],
   allgemein: () => {
     const dienst = opt(T("Hintergrund-Dienst"), T("Sucht, liest ein und hält das Suchmodell bereit."), el("span.leise", { id: "dienst-text", text: S && !S.aus ? T("läuft") : T("aus") }), dienstKnopf());
     const steht = !!(S && S.aus);
@@ -1106,9 +1115,7 @@ const BAU = {
     el("div.gruppen", {},
       gruppe("play", T("Start und Fenster"),
         opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
-        symbolWahl(), ...endeZeilen()),
-      gruppe("chip", T("Leistung und Spiele"),
-        E.suchmodell ? leistungWahl() : null, ...spieleZeilen()),
+        symbolWahl(), schliessenZeile()),
       gruppe("refresh", T("Updates und Sicherung"),
         ...updateZeilen(), sicherung, behalten)),
     el("section.gr.darstellung", {}, el("h3.gkopf", {}, ico("stift"), T("Darstellung")), el("div.zellen", {},

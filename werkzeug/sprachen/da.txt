@@ -1307,3 +1307,5 @@
 11037	Opdateringer og sikkerhedskopi
 11033	Status lige nu
 11034	Hvad der gemmes
+11039	Hurtige indstillinger
+11040	Det, du ændrer oftere.

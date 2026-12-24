@@ -1307,3 +1307,5 @@
 11037	Mises à jour et sauvegarde
 11033	État actuel
 11034	Ce qui est enregistré
+11039	Réglages rapides
+11040	Ce que tu changes le plus souvent.

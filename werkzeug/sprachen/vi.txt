@@ -1307,3 +1307,5 @@
 11037	Cập nhật và sao lưu
 11033	Trạng thái hiện tại
 11034	Nội dung được lưu
+11039	Cài đặt nhanh
+11040	Những gì bạn thay đổi thường xuyên hơn.

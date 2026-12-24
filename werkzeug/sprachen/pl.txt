@@ -1307,3 +1307,5 @@
 11037	Aktualizacje i kopia zapasowa
 11033	Obecny stan
 11034	Co jest zapisywane
+11039	Szybkie ustawienia
+11040	To, co zmieniasz częściej.

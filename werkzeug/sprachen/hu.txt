@@ -1307,3 +1307,5 @@
 11037	Frissítések és biztonsági mentés
 11033	Jelenlegi állapot
 11034	Mi kerül mentésre
+11039	Gyorsbeállítások
+11040	Amit gyakrabban módosítasz.

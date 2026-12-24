@@ -6,14 +6,19 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 
 ### New
 - Models and games are now a [list in the repository](listen/README.md). Neurogram fetches the newest one once a day, together with the look for updates, so new models and games arrive without a new version. Without the internet it uses the list it came with.
-- Many more games are recognised, also outside the folders of the shops (World of Warcraft, Minecraft, Roblox and thousands more). For that Neurogram fetches the list of games Discord knows straight from Discord, once a week. *General → Recognize more games* turns it off.
+- Many more games are recognised, also outside the folders of the shops (World of Warcraft, Minecraft, Roblox and thousands more). For that Neurogram fetches the list of games Discord knows straight from Discord, once a week. *Quick settings → Recognize more games* turns it off.
 
 ### Safer
 - Search models are checked against a checksum after the download, like the learning models before. All models from Hugging Face are fetched at one fixed state, so a later change there reaches nobody unnoticed. A broken download goes on where it stopped.
 
 ### Better
-- The settings window is laid out anew, for every width from a small window up to 4K. Options that belong together share one panel with a heading, neighbours are equally tall, and no row ends in a hole. *General* is sorted into start and window, performance and games, updates and backup, and display; how many copies to keep now stands next to the backup.
+- The settings window is laid out anew, for every width from a small window up to 4K. Options that belong together share one panel with a heading, neighbours are equally tall, and no row ends in a hole. *General* is sorted into start and window, updates and backup, and display; how many copies to keep now stands next to the backup.
 - The overview fills its whole width: the numbers show their last 30 days, and on larger screens a card says how each part of Neurogram is doing. A click leads to its page.
+- The side bar has a third group, *Settings*, below *Advanced* and always in sight. *General* moved there, next to the new page *Quick settings* with what is changed now and then: how hard Neurogram may work, the options for games, and quitting.
+- The settings button of the graph sits at the bottom right, and the sign for settings is a real gear wheel everywhere. The old one looked like a sun.
+
+### Fixed
+- The options of the graph and the live wallpaper stay as they were set (Windows). If the Claude app had started Neurogram, for example after an installation, Windows kept them in a private place of that app, and the next normal start showed the old ones. Neurogram now always runs outside of it.
 
 ## [0.7.0](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.0) – 2026-12-22
 

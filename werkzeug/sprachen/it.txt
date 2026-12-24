@@ -1307,3 +1307,5 @@
 11037	Aggiornamenti e backup
 11033	Stato attuale
 11034	Cosa viene salvato
+11039	Impostazioni rapide
+11040	Ciò che cambi più spesso.

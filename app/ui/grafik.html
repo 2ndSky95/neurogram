@@ -20,7 +20,7 @@
     color:#9fb0c0; font-size:12px; opacity:0; user-select:none; transition:opacity .2s; }
   #zieh > * { pointer-events:none; }
   #zieh .ico { width:15px; height:15px; color:var(--ga); }
-  @media (hover:hover) { #zieh:hover, body:has(#zahnrad:hover) #zieh, body:has(#fzu:hover) #zieh { opacity:1; } }
+  @media (hover:hover) { #zieh:hover, body:has(#fzu:hover) #zieh { opacity:1; } }
   body.wand #zieh, body.drin #zieh, body.wand #fzu, body.drin #fzu { display:none; }
   .menue { position:fixed; z-index:5; min-width:220px; padding:5px; display:flex; flex-direction:column; gap:1px;
     background:rgba(14,17,21,.94); border:1px solid rgba(255,255,255,.09); border-radius:6px;
@@ -38,11 +38,11 @@
   .menue button small { font-size:11px; color:#6f7c88; }
   @media (hover:hover) { .menue button:hover { background:color-mix(in srgb, var(--ga) 10%, transparent); color:#fff; } }
   /* settings: a glass panel over the living network */
-  #zahnrad, #fzu { position:fixed; top:4px; right:44px; z-index:4; width:30px; height:30px; display:grid; place-items:center; padding:0;
+  #zahnrad, #fzu { position:fixed; right:8px; z-index:4; width:30px; height:30px; display:grid; place-items:center; padding:0;
     background:rgba(14,17,21,.55); border:1px solid rgba(255,255,255,.08); border-radius:6px; color:#9fb0c0; cursor:pointer;
     backdrop-filter:blur(10px); transition:color .15s, border-color .15s, box-shadow .15s, opacity .2s; }
-  #fzu { right:8px; }
-  body.drin #zahnrad { top:8px; right:10px; }
+  #fzu { top:4px; }
+  #zahnrad { bottom:8px; }
   #zahnrad .ico, #fzu .ico { width:16px; height:16px; }
   #zahnrad.weg, #fzu.weg { opacity:0; pointer-events:none; }
   #zahnrad:active, #fzu:active { transform:scale(.96); }
