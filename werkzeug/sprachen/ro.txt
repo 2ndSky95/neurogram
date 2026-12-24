@@ -1307,3 +1307,5 @@
 11037	Actualizări și copie de rezervă
 11033	Starea actuală
 11034	Ce se salvează
+11039	Setări rapide
+11040	Ce schimbi mai des.

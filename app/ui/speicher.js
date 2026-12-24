@@ -43,7 +43,7 @@ function speicherZeigen() {
   if (!m || !E.grafikkarte || (!E.suchmodell && !S.lernmodell)) { platz.replaceChildren(); gspeicher = null; return; }
   if (!gspeicher) {
     const kopf = el("button.gs-kopf", { type: "button" }, ico("chip"), el("span", { text: T("Grafikspeicher") }), el("em"));
-    kopf.onclick = () => zeigeBereich("allgemein");
+    kopf.onclick = () => zeigeBereich("schnell");
     const knopf = el("button.btn.klein", { title: T("Jetzt freigeben") }, ico("frei"), el("span", { text: T("Jetzt freigeben") }));
     knopf.onclick = async () => { knopf.disabled = true; try { await grafikFreigeben(); } finally { knopf.disabled = false; } };
     gspeicher = { kopf, knopf, balken: el("i"), text: el("span.gs-text") };

@@ -1307,3 +1307,5 @@
 11037	Aktualizace a záloha
 11033	Aktuální stav
 11034	Co se ukládá
+11039	Rychlé nastavení
+11040	Co měníš častěji.

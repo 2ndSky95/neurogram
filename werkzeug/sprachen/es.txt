@@ -1307,3 +1307,5 @@
 11037	Actualizaciones y copia de seguridad
 11033	Estado actual
 11034	Qué se guarda
+11039	Ajustes rápidos
+11040	Lo que cambias más a menudo.

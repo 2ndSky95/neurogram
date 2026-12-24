@@ -6,6 +6,8 @@
 //! the real one, with an old key. So the service never runs there, and a private dienst.json
 //! that is out of date is taken away. (Files that exist already are not redirected: the knowledge
 //! file and the settings stay shared. New ones next to them, like SQLite's -wal, are not.)
+//! The same goes for the window: started there it kept what the pages remember (the options of the
+//! graph) in a private browser folder, and they were gone with the next start from Windows.
 //!
 //! Asking Windows for the package of the process is not enough: programs started by the Claude
 //! app are redirected although they belong to no package (measured on 2026-12-22). What counts
@@ -69,18 +71,47 @@ pub fn kopie_loesen(datei: &Path) -> bool {
 /// `DRAUSSEN` as its last word.
 #[cfg(windows)]
 pub fn draussen_rufen(befehl: &str) -> anyhow::Result<()> {
-    per_wmi(&format!("{befehl} {DRAUSSEN}"))
+    per_wmi(&format!("{befehl} {DRAUSSEN}"), false)
+}
+
+/// Starts this window program once more outside the redirection, with the same arguments.
+/// True = the other one takes over, this one can end.
+pub fn fenster_draussen(args: &[String]) -> bool {
+    if args.last().is_some_and(|a| a == DRAUSSEN) || !umgeleitet() {
+        return false;
+    }
+    #[cfg(windows)]
+    let r = per_wmi(format!("{} {DRAUSSEN}", befehlszeile(args)).trim_start(), true);
+    #[cfg(not(windows))]
+    let r = draussen_rufen("");
+    if let Err(f) = &r {
+        pfade::melden(&format!("Neurogram läuft im Paket einer anderen App weiter: {f}"));
+    }
+    r.is_ok()
+}
+
+/// Arguments as one command line. The new process starts in another folder, so files get their full path.
+#[cfg(windows)]
+fn befehlszeile(args: &[String]) -> String {
+    let teil = |a: &String| {
+        let voll = Some(a).filter(|a| !a.starts_with('-') && Path::new(a).is_file()).and_then(|a| std::path::absolute(a).ok());
+        let a = voll.map_or_else(|| a.clone(), |p| p.to_string_lossy().into_owned());
+        if a.is_empty() || a.contains([' ', '\t']) { format!("\"{a}\"") } else { a }
+    };
+    args.iter().map(teil).collect::<Vec<_>>().join(" ")
 }
 
 /// Starts this program again through Windows' own process service (WMI): a child of this process
 /// would be redirected again. It gets the user's plain environment, not the one of this process.
 #[cfg(windows)]
-fn per_wmi(argumente: &str) -> anyhow::Result<()> {
+fn per_wmi(argumente: &str, fenster: bool) -> anyhow::Result<()> {
     use std::os::windows::process::CommandExt;
     // 16 = a console of its own, ShowWindow 0 = hidden. With a hidden console the programs the
     // service calls later open no window either; with none at all each of them would.
+    // The window program (`fenster`) has no console and must show itself: 512 (a group of its own,
+    // Windows refuses 0 here) and 1.
     const SKRIPT: &str = "$ErrorActionPreference='Stop'; \
-        $s = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0; CreateFlags=[uint32]16}; \
+        $s = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]$env:NEUROGRAM_ZEIGEN; CreateFlags=[uint32]$env:NEUROGRAM_ART}; \
         $r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=('\"' + $env:NEUROGRAM_EXE + '\" ' + $env:NEUROGRAM_ARGUMENTE); ProcessStartupInformation=$s}; \
         exit [int]$r.ReturnValue";
     let powershell = PathBuf::from(std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into()))
@@ -89,6 +120,8 @@ fn per_wmi(argumente: &str) -> anyhow::Result<()> {
         .args(["-NoProfile", "-NonInteractive", "-Command", SKRIPT])
         .env("NEUROGRAM_EXE", std::env::current_exe()?)
         .env("NEUROGRAM_ARGUMENTE", argumente)
+        .env("NEUROGRAM_ZEIGEN", if fenster { "1" } else { "0" })
+        .env("NEUROGRAM_ART", if fenster { "512" } else { "16" })
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
@@ -115,6 +148,18 @@ mod tests {
         assert!(!p(&["Local", "Packages", "App_abc", "LocalState", "dienst.json"]));
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn argumente_bleiben_ganz() {
+        let z = |a: &[&str]| befehlszeile(&a.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+        assert_eq!(z(&["--grafik", "--hintergrund"]), "--grafik --hintergrund");
+        assert_eq!(z(&["C:\\Mein Ordner\\wissen.ng"]), "\"C:\\Mein Ordner\\wissen.ng\"");
+        // a file named from the current folder is found from any other one
+        let hier = std::env::current_dir().unwrap().join("Cargo.toml");
+        assert_eq!(z(&["Cargo.toml"]).trim_matches('"'), hier.to_string_lossy());
+        assert!(!fenster_draussen(&[DRAUSSEN.to_string()]), "never a third start");
+    }
+
     /// The start through WMI, for real: this test program runs again and picks only the test
     /// below, which notes how it was started. `werkzeug/paket-test.ps1` tries the redirection.
     #[cfg(windows)]
@@ -122,7 +167,8 @@ mod tests {
     fn start_ueber_windows() {
         let zettel = std::env::current_exe().unwrap().with_extension("zettel");
         let _ = std::fs::remove_file(&zettel);
-        per_wmi("--ignored --exact paket::tests::zettel_schreiben").unwrap();
+        per_wmi("--ignored --exact paket::tests::zettel_schreiben", false).unwrap();
+        per_wmi("--exact nothing", true).expect("the start for the window program");
         let steht = (0..150).find_map(|_| {
             std::thread::sleep(std::time::Duration::from_millis(200));
             std::fs::read_to_string(&zettel).ok().filter(|t| t.ends_with('.'))

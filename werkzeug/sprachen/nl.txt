@@ -1307,3 +1307,5 @@
 11037	Updates en back-up
 11033	Huidige status
 11034	Wat wordt opgeslagen
+11039	Snelle instellingen
+11040	Wat je vaker aanpast.

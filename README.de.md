@@ -219,7 +219,7 @@ Zum Nachsortieren der besten Treffer gibt es zwei Modelle: **BGE Reranker v2 M3*
 | PC ohne Grafikkarte | Multilingual E5 Small oder Arctic Embed M 2.0 |
 | Gaming-PC mit 8–12 GB Grafikspeicher | BGE-M3; mit voller Leistung auch der Nachsortierer (zusammen etwa 2,2 GB, der Rest bleibt für andere KI frei) |
 
-**Wie viel darf Neurogram rechnen?** Eine Wahl unter *Allgemein* und in der Einrichtung:
+**Wie viel darf Neurogram rechnen?** Eine Wahl unter *Schnelleinstellungen* und in der Einrichtung:
 
 | Stufe | Was sie tut |
 |---|---|
@@ -536,7 +536,7 @@ Jeder Stand auf `main` wird automatisch gebaut und getestet: der Dienst für Lin
 - **Lernen:** Das Übernehmen von Wünschen und Korrekturen läuft ohne KI auf dem Rechner. Lernen mit einem Schreiber (nur wenn gewählt) nutzt das Claude- oder Codex-Konto des Benutzers, ein Modell, das Neurogram auf diesem Rechner startet, oder eine selbst gewählte Adresse.
 - Zugangsschlüssel werden unter Windows mit dem Windows-Konto verschlüsselt gespeichert, auf Linux und macOS in der eigenen Einstellungsdatei.
 - **Updates** (abschaltbar unter *Allgemein*): Einmal am Tag fragt Neurogram bei `api.github.com` nach der neuesten Version. Übertragen werden nur Name und Version des Programms; GitHub sieht dabei wie bei jedem Download deine IP-Adresse. Installiert wird nichts ohne Klick. Genauso kommt von `raw.githubusercontent.com` die neueste Liste der Modelle und Spiele.
-- **Spiele erkennen** (Windows, abschaltbar unter *Allgemein*): Einmal in der Woche lädt Neurogram die Liste der Spiele, die Discord kennt, direkt von `discord.com`. Discord sieht dabei deine IP-Adresse; welche Spiele du hast oder spielst, wird nicht übertragen. Ein Discord-Konto ist nicht nötig.
+- **Spiele erkennen** (Windows, abschaltbar unter *Schnelleinstellungen*): Einmal in der Woche lädt Neurogram die Liste der Spiele, die Discord kennt, direkt von `discord.com`. Discord sieht dabei deine IP-Adresse; welche Spiele du hast oder spielst, wird nicht übertragen. Ein Discord-Konto ist nicht nötig.
 - Der Desktop-Hintergrund zeigt keine Notiznamen oder Inhalte.
 
 ## Lizenz

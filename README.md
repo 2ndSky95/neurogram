@@ -220,7 +220,7 @@ Two models are available for reranking the best hits: **BGE Reranker v2 M3** (BA
 | PC without a graphics card | Multilingual E5 Small or Arctic Embed M 2.0 |
 | Gaming PC with 8–12 GB of video memory | BGE-M3; with full power also the reranker (together about 2.2 GB, the rest stays free for other AI) |
 
-**How hard may Neurogram work your computer?** One choice under *General* and in the setup:
+**How hard may Neurogram work your computer?** One choice under *Quick settings* and in the setup:
 
 | Step | What it does |
 |---|---|
@@ -541,7 +541,7 @@ The source code is written with German identifiers and English comments.
 - **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude or Codex account, a model Neurogram runs on this machine, or an address of their choice.
 - Access keys are stored encrypted with the Windows account on Windows, and in the app's own settings file on Linux and macOS.
 - **Updates** (can be switched off under *General*): once a day Neurogram asks `api.github.com` for the newest release. The request carries only the program's name and version; GitHub sees your IP address as with any download. Nothing is installed without a click. The newest list of models and games comes from `raw.githubusercontent.com` in the same way.
-- **Recognizing games** (Windows, can be switched off under *General*): once a week Neurogram fetches the list of games Discord knows straight from `discord.com`. Discord sees your IP address; which games you have or play is not sent. No Discord account is needed.
+- **Recognizing games** (Windows, can be switched off under *Quick settings*): once a week Neurogram fetches the list of games Discord knows straight from `discord.com`. Discord sees your IP address; which games you have or play is not sent. No Discord account is needed.
 - The desktop background shows no note names or content.
 
 ## License

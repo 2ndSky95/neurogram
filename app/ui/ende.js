@@ -29,14 +29,14 @@ function schliessenFragen() {
 hoeren("schliessen", schliessenFragen);
 
 /** Two rows: what closing the window means, and quitting right away. */
-function endeZeilen() {
+function schliessenZeile() {
+  return opt(T("Wenn du das Fenster schließt"), T("Weiterlaufen heißt: Deine KI kann sich weiter erinnern. Beenden heißt: Auch im Hintergrund ist alles aus, bis du Neurogram wieder öffnest."),
+      segment([["fragen", T("Fragen")], ["weiter", T("Weiterlaufen")], ["beenden", T("Beenden")]], E.beim_schliessen || "fragen", v => speichern({ beim_schliessen: v })));
+}
+function beendenZeile() {
   const knopf = el("button.btn.klein", { text: T("Ganz beenden") });
   knopf.onclick = () => invoke("ganz_beenden");
-  return [
-    opt(T("Wenn du das Fenster schließt"), T("Weiterlaufen heißt: Deine KI kann sich weiter erinnern. Beenden heißt: Auch im Hintergrund ist alles aus, bis du Neurogram wieder öffnest."),
-      segment([["fragen", T("Fragen")], ["weiter", T("Weiterlaufen")], ["beenden", T("Beenden")]], E.beim_schliessen || "fragen", v => speichern({ beim_schliessen: v }))),
-    opt(T("Neurogram beenden"), OHNE_GEDAECHTNIS(), knopf),
-  ];
+  return opt(T("Neurogram beenden"), OHNE_GEDAECHTNIS(), knopf);
 }
 
 function entfernenZeile() {

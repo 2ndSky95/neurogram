@@ -202,6 +202,7 @@
   .ngr { display:flex; flex-direction:column; gap:2px; }
   .leiste nav button.gruppe { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:9px 10px 3px; gap:6px; background:none; }
   .leiste nav button.gruppe .ico { width:11px; height:11px; margin-inline-start:auto; transform:rotate(90deg); transition:transform .15s; }
+  .leiste div.gruppe { font-size:11px; color:var(--faint); text-transform:uppercase; letter-spacing:.06em; padding:9px 10px 3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .ngr.zu button.gruppe .ico { transform:none; }
   [dir=rtl] .ngr.zu button.gruppe .ico { transform:scaleX(-1); }
   .ngr.zu > button[data-b]:not(.an) { display:none; }
@@ -250,6 +251,8 @@
   .leiste.schmal nav { padding:4px 8px; }
   .leiste.schmal nav button, .leiste.schmal .oeffner button { justify-content:center; padding:8px 0; position:relative; }
   .leiste.schmal nav button.gruppe { padding:5px 0 1px; border-top:1px solid var(--bd); border-radius:0; margin-top:3px; }
+  .leiste.schmal div.gruppe { padding:0; height:1px; margin:6px 0 3px; background:var(--bd); }
+  .leiste.schmal div.gruppe span { display:none; }
   .leiste.schmal nav button.gruppe .ico { margin:0; opacity:.7; }
   .leiste.schmal nav button .zahl { position:absolute; top:3px; inset-inline-end:3px; margin:0; padding:0 4px; font-size:10px; line-height:14px; }
   @media (max-height:600px) {
