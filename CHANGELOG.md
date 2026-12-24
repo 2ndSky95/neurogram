@@ -2,7 +2,11 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
-## Unreleased
+## [0.7.1](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.1) – 2026-12-24
+
+The options of the graph stay as you set them, the settings are sorted anew, and far more games are recognised.
+
+**Not tried yet:** the live wallpaper after this fix on a real desktop, freeing the graphics memory with a real card and a real game, and the windows of this version on a Mac. If something is wrong there, please [open an issue](https://github.com/2ndSky95/neurogram/issues).
 
 ### New
 - Models and games are now a [list in the repository](listen/README.md). Neurogram fetches the newest one once a day, together with the look for updates, so new models and games arrive without a new version. Without the internet it uses the list it came with.
