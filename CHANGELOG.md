@@ -2,7 +2,9 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
-## Unreleased
+## [0.7.2](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.2) – 2026-12-26
+
+Updates have a place of their own at the top of *General*, and Neurogram looks for them at every opening.
 
 ### Better
 - Updates have a bar of their own across the top of *General*, coloured by what is going on: up to date, new version, no connection. The buttons stay on the right, whether there is one or three.
