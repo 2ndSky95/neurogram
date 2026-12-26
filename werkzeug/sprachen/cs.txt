@@ -1300,7 +1300,7 @@
 11029	Odinstaluješ ho v nastavení Windows v části „Aplikace“.
 11030	Rozpoznat více her
 11031	Jednou týdně stáhne seznam tisíců her přímo z Discordu. Discord přitom vidí tvou IP adresu. Účet na Discordu nepotřebuješ.
-11032	Jednou denně se zeptá GitHubu na novou verzi. Odesílá se jen číslo verze. Nic se nenainstaluje bez tvého kliknutí. Zároveň stáhne nejnovější seznam modelů a her.
+11032	Při každém otevření se zeptá GitHubu na novou verzi. Odesílá se jen číslo verze. Nic se nenainstaluje bez tvého kliknutí. Zároveň stáhne nejnovější seznam modelů a her.
 11038	Zobrazení
 11035	Spuštění a okno
 11036	Výkon a hry

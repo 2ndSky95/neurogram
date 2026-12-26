@@ -1300,7 +1300,7 @@
 11029	La désinstallation se fait dans les paramètres de Windows, sous « Applications ».
 11030	Reconnaître plus de jeux
 11031	Télécharge une fois par semaine une liste de milliers de jeux directement depuis Discord. Discord voit alors ton adresse IP. Tu n’as pas besoin de compte Discord.
-11032	Demande une fois par jour à GitHub s’il existe une nouvelle version. Seul le numéro de version est transmis. Rien n’est installé sans ton clic. Récupère aussi la liste la plus récente des modèles et des jeux.
+11032	Demande à GitHub, à chaque ouverture, s’il existe une nouvelle version. Seul le numéro de version est transmis. Rien n’est installé sans ton clic. Récupère aussi la liste la plus récente des modèles et des jeux.
 11038	Affichage
 11035	Démarrage et fenêtre
 11036	Performances et jeux

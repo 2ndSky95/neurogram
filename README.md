@@ -190,7 +190,7 @@ Two dashes work too. If Neurogram is already running, only the window appears; n
 - **Light or dark:** Dark mode, light mode or follow the system.
 - **Designs:** Neurogram, Northern lights, Paper, Neon, Cherry blossom and Contrast, each in dark and light.
 - **Backup:** choose a folder under *General* and Neurogram writes a complete, checked copy of the knowledge file into it once a day, while it keeps running. The newest 1 to 7 copies are kept. Put the folder where your own backup picks it up.
-- **Updates:** Neurogram asks GitHub once a day for a new version and shows it under *General*. On Windows one click downloads the installer, checks it against the checksum of the release and installs it. The newest [list of models and games](listen/README.md) comes along. Can be switched off.
+- **Updates:** Every time you open the settings window, Neurogram asks GitHub for a new version and shows it at the top of *General*. On Windows one click downloads the installer, checks it against the checksum of the release and installs it. The newest [list of models and games](listen/README.md) comes along. Can be switched off.
 - **Makes room:** Neurogram shows how much graphics memory it holds and frees it at a click. While a game (in a window too) or a full-screen program runs and the AI asks nothing, it makes room by itself. If an AI tool is still open when a game starts, a short note says so (can be turned off). The display, finding games and the note are for Windows. The search model loads at startup, with the coding tool or with the first question, as you choose.
 
 ## Search models
@@ -540,7 +540,7 @@ The source code is written with German identifiers and English comments.
 - **AI tools:** Neurogram adds only its own entry to their settings and leaves a file untouched that it cannot read safely.
 - **Learning:** Taking over wishes and corrections runs without AI on your machine. Learning with a writer (only if chosen) uses the user's Claude or Codex account, a model Neurogram runs on this machine, or an address of their choice.
 - Access keys are stored encrypted with the Windows account on Windows, and in the app's own settings file on Linux and macOS.
-- **Updates** (can be switched off under *General*): once a day Neurogram asks `api.github.com` for the newest release. The request carries only the program's name and version; GitHub sees your IP address as with any download. Nothing is installed without a click. The newest list of models and games comes from `raw.githubusercontent.com` in the same way.
+- **Updates** (can be switched off under *General*): whenever the settings window opens, and once after a start without it, Neurogram asks `api.github.com` for the newest release. The request carries only the program's name and version; GitHub sees your IP address as with any download. Nothing is installed without a click. The newest list of models and games comes from `raw.githubusercontent.com` in the same way, once a day.
 - **Recognizing games** (Windows, can be switched off under *Quick settings*): once a week Neurogram fetches the list of games Discord knows straight from `discord.com`. Discord sees your IP address; which games you have or play is not sent. No Discord account is needed.
 - The desktop background shows no note names or content.
 

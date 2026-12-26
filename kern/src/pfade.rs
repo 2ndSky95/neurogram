@@ -320,7 +320,7 @@ pub struct Einstellungen {
     /// How many daily copies are kept.
     #[serde(default = "zwei")]
     pub sicherung_behalten: u32,
-    /// Ask GitHub once a day whether there is a newer version. Nothing is installed without a click.
+    /// Ask GitHub whenever the settings window opens whether there is a newer version. Nothing is installed without a click.
     #[serde(default = "ja")]
     pub updates: bool,
     /// Language of the windows: "auto" follows the system, otherwise a code such as "de", "en" or "pt-BR".
