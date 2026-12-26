@@ -187,6 +187,28 @@
   /* a long choice moves below its text before the text turns into a narrow column */
   .zellen:not(.eng) > .opt:has(> .steuer > .segment > :nth-child(4)) > .ot { flex-basis:380px; }
   .gr.mit > .zellen { grid-row:2 / -1; grid-template-rows:subgrid; }
+  /* the bar for updates across the top of "General": --f is the colour of its state */
+  .uleiste { --f:var(--acc); position:relative; flex:none; display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; padding:12px 16px; overflow:hidden; border:1px solid color-mix(in srgb, var(--f) 42%, transparent); border-radius:var(--r2, 8px);
+    background:linear-gradient(100deg, color-mix(in srgb, var(--f) 24%, transparent), color-mix(in srgb, var(--f2, var(--f)) 9%, transparent) 70%), var(--card); }
+  .uleiste[data-phase="aktuell"] { --f:var(--ok); --f2:var(--acc); }
+  .uleiste:is([data-phase="neu"], [data-phase="laedt"], [data-phase="startet"]) { --f:var(--acc); --f2:var(--vio); }
+  .uleiste[data-phase="fehler"] { --f:var(--amb); }
+  .ubild { flex:none; display:grid; place-items:center; width:38px; height:38px; border-radius:var(--r); color:var(--fx); background:color-mix(in srgb, var(--f) 20%, transparent); }
+  .ubild .ico { width:20px; height:20px; }
+  .ubild.sucht .ico { animation:dreh 1.2s linear infinite; }
+  .utext { flex:1 1 260px; min-width:0; display:flex; flex-direction:column; gap:1px; }
+  .utext b { font-size:15px; font-weight:600; color:var(--fx); }
+  .utext span { font-size:12px; color:var(--dim); }
+  /* one, two or three buttons: at the right end, below the text once they no longer fit beside it */
+  .uknoepfe { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-inline-start:auto; max-width:100%; }
+  .ubalken { position:absolute; inset:auto 0 0; height:3px; background:color-mix(in srgb, var(--f) 18%, transparent); }
+  .ubalken i { display:block; height:100%; background:var(--f); transition:width .2s; }
+  @media (prefers-reduced-motion:reduce) { .ubild.sucht .ico { animation:none; } }
+  /* the groups of "General" each carry a colour of their own in the heading */
+  #b-allgemein .gkopf .ico { color:var(--gf, var(--acc)); }
+  #b-allgemein .gruppen > .gr:first-child { --gf:var(--ok); }
+  #b-allgemein .gruppen > .gr:nth-child(2) { --gf:var(--amb); }
+  #b-allgemein .darstellung { --gf:var(--vio); }
   .darstellung .designs { border:0; border-top:1px solid var(--bd); border-radius:0; background:none; padding:12px 16px 16px; }
   .block { display:flex; flex-direction:column; gap:10px; padding:0 16px 14px; }
   .block > .gkopf { margin:0 -16px 2px; border-bottom:1px solid var(--bd); }

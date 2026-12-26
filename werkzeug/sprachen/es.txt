@@ -1300,7 +1300,7 @@
 11029	Se desinstala en la configuración de Windows, en «Aplicaciones».
 11030	Reconocer más juegos
 11031	Descarga una vez por semana una lista con miles de juegos directamente de Discord. Discord ve entonces tu dirección IP. No necesitas una cuenta de Discord.
-11032	Pregunta a GitHub una vez al día si hay una versión nueva. Solo se envía el número de versión. No se instala nada hasta que hagas clic. También descarga la lista más reciente de modelos y juegos.
+11032	Pregunta a GitHub cada vez que lo abres si hay una versión nueva. Solo se envía el número de versión. No se instala nada hasta que hagas clic. También descarga la lista más reciente de modelos y juegos.
 11038	Visualización
 11035	Inicio y ventana
 11036	Rendimiento y juegos

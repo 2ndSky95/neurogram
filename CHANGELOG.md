@@ -2,6 +2,12 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### Better
+- Updates have a bar of their own across the top of *General*, coloured by what is going on: up to date, new version, no connection. The buttons stay on the right, whether there is one or three.
+- Neurogram looks for a new version every time the settings window opens, no longer once a day.
+
 ## [0.7.1](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.1) – 2026-12-24
 
 The options of the graph stay as you set them, the settings are sorted anew, and far more games are recognised.

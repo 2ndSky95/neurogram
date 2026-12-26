@@ -1110,6 +1110,7 @@ const BAU = {
     const [sicherung, behalten] = sicherungZeilen();
     return [
     kopf(T("Allgemein"), T("Wie Neurogram läuft.")),
+    updateLeiste(),
     // the service only needs attention while it is off
     steht ? dienst : null,
     el("div.gruppen", {},
@@ -1117,7 +1118,7 @@ const BAU = {
         opt(L.system && L.system !== "windows" ? T("Beim Anmelden starten") : T("Mit Windows starten"), T("Startet unsichtbar im Infobereich."), feldSchalter("autostart")),
         symbolWahl(), schliessenZeile()),
       gruppe("refresh", T("Updates und Sicherung"),
-        ...updateZeilen(), sicherung, behalten)),
+        updateSchalter(), sicherung, behalten)),
     el("section.gr.darstellung", {}, el("h3.gkopf", {}, ico("stift"), T("Darstellung")), el("div.zellen", {},
       opt(T("Sprache"), T("Die Sprache der Fenster und des Menüs. Was die KI bekommt, bleibt in der Sprache deiner Notizen."), sprachWahl()),
       opt(T("Aussehen"), T("Dunkel, hell oder wie dein System. Gilt für alle Fenster."), segment([["dunkel", T("Dunkel")], ["hell", T("Hell")], ["auto", T("System")]], THEMAWAHL, w => { E.thema = w; themaSetzen(w); }))),
@@ -1194,37 +1195,69 @@ function sicherungZeilen() {
     behalten,
   ];
 }
-/** Updates from GitHub: the daily check as a switch, and what the last look found. */
-function updateZeilen() {
-  const text = el("span.leise");
-  const such = el("button.btn.klein", { text: T("Jetzt suchen") });
-  const inst = el("button.btn.klein.pri", { text: T("Jetzt installieren"), hidden: true });
-  const neues = el("button.btn.klein", { text: T("Was ist neu?"), hidden: true });
-  let kann = true;
-  const zeigen = st => {
-    if (!st) return;
-    text.textContent = st.neu ? T("Version {0} ist da", st.dort) : T("Neurogram ist aktuell");
-    neues.hidden = !st.neu;
-    inst.hidden = !(st.neu && st.datei && kann);
-  };
-  such.onclick = async () => {
-    such.disabled = true; text.textContent = T("Sucht …");
-    try { zeigen(await invoke("update_suchen")); } catch { text.textContent = T("GitHub ist nicht erreichbar."); }
-    such.disabled = false;
-  };
-  inst.onclick = async () => {
-    inst.disabled = such.disabled = true; text.textContent = T("Lädt herunter …");
-    try { await invoke("update_installieren"); text.textContent = T("Neurogram startet gleich neu …"); }
-    catch (e) { inst.disabled = such.disabled = false; text.textContent = TF(String(e)); }
-  };
-  neues.onclick = () => invoke("update_seite");
-  if (TAURI) TAURI.event.listen("update", e => { if (e.payload.gesamt) text.textContent = T("Lädt herunter … {0} %", Math.round(e.payload.da / e.payload.gesamt * 100)); });
-  invoke("update_stand").then(r => { kann = r.kann; zeigen(r.stand); }).catch(() => {});
-  return [
-    opt(T("Nach Updates suchen"), T("Fragt einmal am Tag bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick. Dabei holt es auch die neueste Liste der Modelle und Spiele."), feldSchalter("updates")),
-    opt(T("Neue Version"), L.system && L.system !== "windows" ? T("Neue Versionen lädst du von der GitHub-Seite.") : T("Neurogram lädt den Installer von GitHub, prüft ihn und startet danach neu."), text, neues, inst, such),
-  ];
+/** Updates from GitHub. The state lives outside the page, so a look or a download goes on when the page changes.
+ *  phase: "" (nothing known yet), sucht, aktuell, neu, fehler, laedt, startet */
+const UPDATE = { phase: "", stand: null, kann: true, prozent: null, fehler: "" };
+function updateSetzen(mehr) {
+  Object.assign(UPDATE, mehr);
+  const alt = $("#update-leiste");
+  if (alt) updateFuellen(alt);
 }
+const updateGefunden = st => updateSetzen(st ? { stand: st, phase: st.neu ? "neu" : "aktuell" } : { phase: "fehler", fehler: T("GitHub ist nicht erreichbar.") });
+if (TAURI) {
+  TAURI.event.listen("update", e => { if (e.payload.gesamt) updateSetzen({ prozent: Math.round(e.payload.da / e.payload.gesamt * 100) }); });
+  // the window was opened: the program looks by itself
+  TAURI.event.listen("update-suche", e => {
+    if (UPDATE.phase === "laedt" || UPDATE.phase === "startet") return;
+    if (e.payload.sucht) updateSetzen({ phase: "sucht" }); else updateGefunden(e.payload.stand);
+  });
+}
+/** The bar across the top of "General": the state on the left in its own colour, one to three buttons on the right. */
+function updateLeiste() {
+  const leiste = el("section.uleiste.farbig", { id: "update-leiste" });
+  updateFuellen(leiste);
+  invoke("update_stand").then(r => {
+    UPDATE.kann = r.kann;
+    if (r.stand && !["sucht", "laedt", "startet"].includes(UPDATE.phase)) updateGefunden(r.stand);
+    updateFuellen(leiste); // the page may not stand in the window yet
+  }).catch(() => {});
+  return leiste;
+}
+function updateFuellen(leiste) {
+  const { phase, stand, kann, prozent, fehler } = UPDATE;
+  const arbeitet = ["sucht", "laedt", "startet"].includes(phase), da = !!(stand && stand.neu);
+  const bild = { sucht: "refresh", aktuell: "check", neu: "down", laedt: "down", startet: "refresh", fehler: "info" }[phase] || "refresh";
+  const titel = { sucht: T("Sucht …"), aktuell: T("Neurogram ist aktuell"), neu: da ? T("Version {0} ist da", stand.dort) : "",
+    laedt: prozent === null ? T("Lädt herunter …") : T("Lädt herunter … {0} %", prozent), startet: T("Neurogram startet gleich neu …"), fehler }[phase] || T("Nach Updates suchen");
+  const weg = !kann || (da && !stand.datei) ? T("Neue Versionen lädst du von der GitHub-Seite.") : T("Neurogram lädt den Installer von GitHub, prüft ihn und startet danach neu.");
+  const text = da || phase === "laedt" || phase === "startet" ? weg : "Neurogram " + L.version;
+  const such = el("button.btn", {}, T("Jetzt suchen"));
+  such.disabled = arbeitet;
+  such.onclick = async () => {
+    updateSetzen({ phase: "sucht" });
+    try { updateGefunden(await invoke("update_suchen")); } catch { updateGefunden(null); }
+  };
+  const neues = da ? el("button.btn", {}, T("Was ist neu?")) : null;
+  if (neues) neues.onclick = () => invoke("update_seite");
+  const inst = da && stand.datei && kann ? el("button.btn.pri", {}, T("Jetzt installieren")) : null;
+  if (inst) {
+    inst.disabled = arbeitet;
+    inst.onclick = async () => {
+      updateSetzen({ phase: "laedt", prozent: null });
+      try { await invoke("update_installieren"); updateSetzen({ phase: "startet" }); }
+      catch (e) { updateSetzen({ phase: "fehler", fehler: TF(String(e)) }); }
+    };
+  }
+  leiste.dataset.phase = phase;
+  leiste.replaceChildren(...[
+    el("div.ubild" + (phase === "sucht" ? ".sucht" : ""), {}, ico(bild)),
+    el("div.utext", { role: "status" }, el("b", { text: titel }), el("span", { text })),
+    el("div.uknoepfe", {}, ...[such, neues, inst].filter(Boolean)),
+    phase === "laedt" ? el("div.ubalken", {}, el("i", { style: `width:${prozent || 0}%` })) : null,
+  ].filter(Boolean));
+}
+/** The switch for looking by itself. */
+const updateSchalter = () => opt(T("Nach Updates suchen"), T("Fragt bei jedem Öffnen bei GitHub nach einer neuen Version. Übertragen wird dabei nur die Versionsnummer. Installiert wird erst auf deinen Klick. Holt auch die neueste Liste der Modelle und Spiele."), feldSchalter("updates"));
 /** What the list says about a model. One that came after this version has no translation yet: English then. */
 function listenText(m) {
   return SPRACHE !== "de" && m.text_en && !T_INDEX.has(m.text) ? m.text_en : TF(m.text);

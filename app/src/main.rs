@@ -704,6 +704,26 @@ fn update_suchen(app: AppHandle) -> Result<Value, String> {
     Ok(s)
 }
 
+/// The settings window was opened: look for a newer version, as long as the user leaves it on.
+/// The page hears when the look begins and what came out of it.
+fn update_beim_oeffnen(app: &AppHandle) {
+    static LAEUFT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+    let e = Einstellungen::laden();
+    if !e.updates || !e.eingerichtet || std::env::var_os("NEUROGRAM_DATEN").is_some() || LAEUFT.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let _ = app.emit_to("haupt", "update-suche", json!({"sucht": true}));
+        let stand = aktuell::suchen(client::VERSION).ok();
+        if let Some(s) = &stand {
+            update_zeigen(&app, s);
+        }
+        LAEUFT.store(false, std::sync::atomic::Ordering::SeqCst);
+        let _ = app.emit_to("haupt", "update-suche", json!({"sucht": false, "stand": stand}));
+    });
+}
+
 /// A newer version shows in the tray icon's tooltip, so it is seen without opening a window.
 fn update_zeigen(app: &AppHandle, stand: &Value) {
     if let Some(t) = app.tray_by_id("neurogram") {
@@ -1327,6 +1347,10 @@ fn grafik_feld() -> bool {
 
 fn zeigen(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("haupt") {
+        // only a real opening counts, not bringing the open window to the front
+        if !w.is_visible().unwrap_or(false) {
+            update_beim_oeffnen(app);
+        }
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
@@ -1442,14 +1466,17 @@ fn main() {
                 vec![("Einstellungen", einst.clone()), ("Reader", reader.clone()), ("Grafik", grafik.clone()), ("Jetzt einlesen", lesen.clone()), ("Speicher freigeben", frei.clone()), (ende::MENUE, ende.clone())];
             *app.state::<sprache::Menue>().haken.lock().unwrap() = vec![("Live-Hintergrund", wand_an.clone())];
             sprache::anwenden(app.handle());
-            // once shortly after the start and then daily, as long as the user leaves it on
+            // Updates are looked for whenever the settings window opens. A start without a window looks
+            // once itself, for the tray icon; the lists of models and games are fetched daily.
             let griff = app.handle().clone();
             std::thread::spawn(move || {
                 std::thread::sleep(Duration::from_secs(90));
                 loop {
                     if Einstellungen::laden().updates && std::env::var_os("NEUROGRAM_DATEN").is_none() {
-                        if let Ok(s) = aktuell::suchen(client::VERSION) {
-                            update_zeigen(&griff, &s);
+                        if aktuell::stand().is_none() {
+                            if let Ok(s) = aktuell::suchen(client::VERSION) {
+                                update_zeigen(&griff, &s);
+                            }
                         }
                         // no harm if it fails: the lists of this build or of yesterday stay
                         let _ = kern::listen::aktualisieren();
