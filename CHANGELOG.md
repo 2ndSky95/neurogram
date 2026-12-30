@@ -5,6 +5,9 @@ All notable changes to Neurogram. The newest version comes first. Downloads for 
 ## Unreleased
 
 ### Better
+- Learning with an AI works in one go: once you have worked with your AI and it has been quiet for the chosen time, everything that waits is done, and then nothing until you work again. Starting the PC alone no longer starts it. Before, one step ran every minute.
+- Overview cards use far fewer tokens: a card is written anew at most once in 24 hours, and only when something changed that it is made from.
+- The core counts its headings too and no longer ends up slightly above its limit.
 - The side bar of the settings no longer has to be scrolled in a window of the usual size, also with *Advanced* open: in a lower window its rows move closer together. *Live wallpaper* is gone from there, because it only opened the graph, which has its own button below. The wallpaper is set in the graph, with the gear at the bottom right.
 - The settings are laid out for the smallest window too: more fits on the page, the rows under *AI tools* no longer run out of their card, and the fields under *Server* show their whole hint.
 
