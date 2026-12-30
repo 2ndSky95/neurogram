@@ -171,7 +171,7 @@ await teil("2. Update bei laufendem Programm", async () => {
 const haupt = () => seite("index.html");
 await teil("3. Alle Seiten", async () => {
   const s = await haupt();
-  const ids = await s.$$eval("#nav button[data-b]", b => b.map(x => x.dataset.b).filter(x => x !== "grafik"));
+  const ids = await s.$$eval("#nav button[data-b]", b => b.map(x => x.dataset.b));
   for (const id of ids) {
     await gehe(s, id);
     const lang = (await s.innerText("#b-" + id)).length;

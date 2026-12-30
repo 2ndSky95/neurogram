@@ -168,7 +168,6 @@ if (!window.__TAURI__) {
       }
       case "bildschirme": return [{ nr: 0, name: "DISPLAY2", b: 2560, h: 1440, x: -2560, y: 0, haupt: false }, { nr: 1, name: "DISPLAY1", b: 2560, h: 1440, x: 0, y: 0, haupt: true }, { nr: 2, name: "DISPLAY3", b: 1920, h: 1080, x: 2560, y: 200, haupt: false }];
       case "hintergrund_stand": return window.probeWand || { an: false, ziel: "haupt" };
-      case "grafik_feld": return false;
       case "wand_maus": return window.probeMaus || null;
       case "akzentfarbe": return window.probeAkzent || [0, 120, 215];
       case "leerlauf": return window.probeLeerlauf || 0;

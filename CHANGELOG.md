@@ -2,6 +2,12 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
+## Unreleased
+
+### Better
+- The side bar of the settings no longer has to be scrolled in a window of the usual size, also with *Advanced* open: in a lower window its rows move closer together. *Live wallpaper* is gone from there, because it only opened the graph, which has its own button below. The wallpaper is set in the graph, with the gear at the bottom right.
+- The settings are laid out for the smallest window too: more fits on the page, the rows under *AI tools* no longer run out of their card, and the fields under *Server* show their whole hint.
+
 ## [0.7.2](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.2) – 2026-12-26
 
 Updates have a place of their own at the top of *General*, and Neurogram looks for them at every opening.
