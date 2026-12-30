@@ -350,8 +350,51 @@ await teil("9. Tutorial beim ersten Start", async () => {
   await beenden(env);
 });
 
-// --- 10. back to the earlier version, then away with it -----------------------------------------------------
-await teil("10. Zurück zur bisherigen Version und Entfernen", async () => {
+// --- 10. the update a person clicks: look, fetch, check, install, start again ------------------------------
+// GitHub's newest release is the earlier version here, so the new program is made to believe it is older still.
+await teil("10. Update mit einem Klick in „Allgemein“", async () => {
+  const nummer = d => path.basename(d).match(/\d+\.\d+\.\d+/)[0], dort = nummer(ALT), hier = nummer(NEU);
+  const alt = "0.0." + "1".padStart(hier.length - 4, "0"), b = fs.readFileSync(APP);
+  let stellen = 0;
+  for (let i = b.indexOf(hier); i >= 0; i = b.indexOf(hier, i + 1)) { b.write(alt, i, "latin1"); stellen++; }
+  fs.writeFileSync(APP, b);
+  const vorherEinst = fs.readFileSync(EINST, "utf8");
+  let s = await starten();
+  await gehe(s, "allgemein");
+  soll(await s.evaluate(() => L.version) === alt, "Programm hält sich für älter", `${alt}, ${stellen} Stellen`);
+  const phase = () => s.getAttribute("#update-leiste", "data-phase");
+  await bis("Leiste findet die neueste Version", async () => {
+    if (await phase() === "neu") return true;
+    if (await phase() !== "sucht") await s.click("#update-leiste .uknoepfe button >> nth=0"); // GitHub can turn a shared machine away for a while
+    await warte(4000);
+  }, 180);
+  soll((await s.innerText("#update-leiste b")).includes(dort), "Leiste nennt die neueste Version", await s.innerText("#update-leiste b"));
+  await foto(s, "update-gefunden");
+  const war = prog; prog = null;
+  await s.click("#update-leiste .uknoepfe .pri");
+  const gesehen = new Set();
+  for (let i = 0; i < 1200 && war.exitCode === null; i++) {
+    const p = await phase().catch(() => null);
+    if (p && !gesehen.has(p)) { gesehen.add(p); await foto(s, "update-" + p).catch(() => {}); }
+    if (p === "fehler") throw new Error(await s.innerText("#update-leiste b"));
+    await warte(100);
+  }
+  soll(war.exitCode !== null, "Programm macht Platz für den Installer", [...gesehen].join(", "));
+  await browser?.close().catch(() => {}); browser = null;
+  await bis("Neueste Version installiert", () => !fs.readFileSync(APP).includes(alt), 120);
+  browser = await bis("Programm startet von selbst wieder", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 120);
+  s = await seite("index.html");
+  await s.waitForFunction(() => !document.querySelector("#haupt").hidden, null, { timeout: 60000 });
+  soll(await s.evaluate(() => L.version) === dort, "Danach läuft die neueste Version", await s.evaluate(() => L.version));
+  soll(JSON.parse(vorherEinst).notizen === lies(EINST).notizen && lies(EINST).eingerichtet, "Einstellungen sind noch da");
+  await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
+  soll(/3:00/.test(text(mcp(["tools/call", { name: "recall", arguments: { query: "Backup Uhr" } }])[0])), "Wissen ist noch da");
+  await foto(s, "nach-dem-update");
+});
+await beenden();
+
+// --- 11. back to the earlier version, then away with it -----------------------------------------------------
+await teil("11. Zurück zur bisherigen Version und Entfernen", async () => {
   await installieren(ALT, "Bisherige Version wieder darüber installiert");
   await starten();
   await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
