@@ -353,7 +353,8 @@ await teil("9. Tutorial beim ersten Start", async () => {
 // --- 10. the update a person clicks: look, fetch, check, install, start again ------------------------------
 // GitHub's newest release is the earlier version here, so the new program is made to believe it is older still.
 await teil("10. Update mit einem Klick in „Allgemein“", async () => {
-  const nummer = d => path.basename(d).match(/\d+\.\d+\.\d+/)[0], dort = nummer(ALT), hier = nummer(NEU);
+  const dort = path.basename(ALT).match(/\d+\.\d+\.\d+/)[0];
+  const hier = spawnSync("powershell", ["-NoProfile", "-Command", `(Get-Item "${APP}").VersionInfo.ProductVersion`], { encoding: "utf8" }).stdout.trim();
   const alt = "0.0." + "1".padStart(hier.length - 4, "0"), b = fs.readFileSync(APP);
   let stellen = 0;
   for (let i = b.indexOf(hier); i >= 0; i = b.indexOf(hier, i + 1)) { b.write(alt, i, "latin1"); stellen++; }
