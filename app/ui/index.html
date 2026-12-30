@@ -163,6 +163,8 @@
   .fernform .zustand { font-size:12px; color:var(--dim); }
   .fernform .zustand.da { color:var(--ok); }
   @media (max-width:900px) { .fernfelder { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (max-width:740px) { .mz .mw { gap:2px 8px; } .mz .mw b { white-space:normal; } }
+  @media (max-width:740px) { .fernfelder, .fernfelder.zwei { grid-template-columns:minmax(0, 1fr); } }
   /* the grid (columns: gemeinsam.js). Tiles, groups of options, groups side by side */
   .raster { display:grid; grid-template-columns:repeat(var(--k, 1), minmax(0, 1fr)); gap:10px; }
   .gr { background:var(--card); border:1px solid var(--bd); border-radius:8px; overflow:clip; min-width:0; }
@@ -278,9 +280,11 @@
   .leiste.schmal nav button.gruppe .ico { margin:0; opacity:.7; }
   .leiste.schmal nav button .zahl { position:absolute; top:3px; inset-inline-end:3px; margin:0; padding:0 4px; font-size:10px; line-height:14px; }
   /* a low window: closer and closer until every page fits without scrolling (navAnpassen) */
-  .leiste.dicht1 :is(nav, .oeffner) button { padding-block:5px; }
+  .leiste.dicht1 .oeffner button { padding-block:5px; }
+  .leiste.dicht1 nav button { padding-block:min(7px, calc(5px + var(--luft, 0px))); }
   .leiste.dicht1:not(.schmal) .gruppe { padding-block:6px 1px; }
-  .leiste.dicht2 :is(nav, .oeffner) button { padding-block:3px; }
+  .leiste.dicht2 .oeffner button { padding-block:3px; }
+  .leiste.dicht2 nav button { padding-block:min(7px, calc(3px + var(--luft, 0px))); }
   .leiste.dicht2 :is(nav, .ngr, .oeffner) { gap:1px; }
   .leiste.dicht2 .platz, .leiste.dicht2 .oeffner { padding-block:5px; }
   .leiste.dicht3 .gs-text { display:none; }
@@ -289,7 +293,11 @@
   .leiste.dicht3 .oeffner button span { display:none; }
   .leiste.dicht4 .marke { padding-block:7px 5px; }
   .leiste.dicht4 nav { padding-block:1px; }
-  .leiste.dicht4 :is(nav, .oeffner) button { padding-block:1px; }
+  .leiste.dicht4 .oeffner button { padding-block:1px; }
+  .leiste.dicht4 nav button { padding-block:min(7px, calc(1px + var(--luft, 0px))); }
+  .leiste.dicht4 nav button { line-height:16px; }
+  .leiste.dicht4 nav button[data-b] .ico { width:15px; height:15px; }
+  .leiste.dicht4 .gspeicher .btn { padding-inline:4px; font-size:11.5px; }
   .leiste.dicht4 .status { padding-block:2px; }
   .leiste.dicht4 .neuro { height:32px; }
   .leiste.dicht4 .platz, .leiste.dicht4 .oeffner { padding-block:2px; }
@@ -454,6 +462,13 @@
     #b-uebersicht .zf b { font-size:15px; }
   }
   @media (max-height:600px) {
+    .kopf { padding-bottom:0; }
+    .kopf > .kopfbild:first-child { width:32px; height:32px; }
+    .kopftext h2 { font-size:16px; }
+    .aufgaben { gap:6px; }
+    .aufgabe { padding:7px 12px; }
+    .opt { padding-block:9px; }
+    #b-uebersicht .kacheln { grid-template-columns:repeat(4, minmax(0, 1fr)); }
     #b-uebersicht.an { grid-template-rows:auto minmax(150px, 1.4fr) minmax(0, 1fr); }
     #b-uebersicht .kacheln > .kachel { flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:0 8px; padding:6px 12px; }
     #b-uebersicht .kachel span { flex:1 1 100%; font-size:11px; }
@@ -468,8 +483,6 @@
   @media (max-height:480px) {
     #b-uebersicht.an { grid-template-rows:auto minmax(150px, 1fr); }
     .unten { display:none; }
-    .leiste nav button { padding-block:5px; }
-    .leiste.schmal nav button, .leiste.schmal .oeffner button { padding-block:6px; }
   }
   /* finding: presets and what a question costs */
   .stufen.zwei { display:grid; gap:10px; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
@@ -511,10 +524,20 @@
   .wzmehr > .wz { margin-top:6px; }
   .wzk { display:flex; gap:8px; align-items:center; min-width:0; }
   .wzt { font-size:12px; color:var(--dim); min-width:0; }
-  .wzx { display:flex; gap:12px; }
+  .wzx { display:flex; flex-wrap:wrap; gap:4px 12px; min-width:0; }
   .wz > .steuer { grid-column:4; }
   .wzw { grid-column:1 / -1; display:flex; gap:8px; align-items:center; font-size:12px; }
   .wzw .ico { flex:none; color:var(--amb); }
+  /* no room for four columns: name and switch on top, the rest below at full width */
+  @media (max-width:980px) {
+    .wz { grid-template-columns:minmax(0, 1fr) auto; gap:4px 12px; }
+    .wz > .steuer { grid-area:1 / 2; }
+    .wz > :is(.wzt, .wzx) { grid-column:1 / -1; }
+    .wzx:empty { display:none; }
+    .wz:has(> .wzx:empty) { grid-template-columns:auto minmax(0, 1fr) auto; }
+    .wz:has(> .wzx:empty) > .wzt { grid-area:1 / 2; text-align:end; }
+    .wz:has(> .wzx:empty) > .steuer { grid-area:1 / 3; }
+  }
   .haken { display:flex; gap:5px; align-items:center; font-size:12px; color:var(--dim); white-space:nowrap; cursor:pointer; }
   .haken input { accent-color:var(--acc); }
   /* text, snippet and button side by side while there is room, else the snippet moves below the text */
@@ -531,6 +554,7 @@
   .kteil ul { margin:6px 0 0; padding-left:18px; font-size:12.5px; color:var(--dim); user-select:text; }
   .kteil li { margin:2px 0; }
   .chips.links { justify-content:flex-start; }
+  .chips .chip::before { content:none; }
   .suchfeld.schmal { padding:4px 10px; width:240px; flex:none; }
   select.eingabe.klein { padding:3px 6px; font-size:12px; }
   .gelernt td .tag2 { margin-right:4px; }

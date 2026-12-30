@@ -1031,8 +1031,13 @@ function navAnpassen() {
   knopf.setAttribute("aria-label", knopf.title);
   for (const b of $$(".ngr", nav)) b.classList.toggle("zu", !!$("button.gruppe", b) && localStorage.ng_nav_mehr !== "1");
   leiste.classList.remove(...DICHTE);
+  nav.style.removeProperty("--luft");
   const enger = DICHTE.values();
   for (let d; nav.scrollHeight > nav.clientHeight && (d = enger.next().value);) leiste.classList.add(d);
+  // a step can save more than was missing: the rows share what is left over
+  const zeilen = $$("button", nav).filter(b => b.offsetHeight).length;
+  const rest = nav.getBoundingClientRect().bottom - nav.lastElementChild.getBoundingClientRect().bottom - 4;
+  nav.style.setProperty("--luft", Math.max(0, Math.floor(rest / zeilen / 2)) + "px");
   // wherever a name is hidden it shows when pointing at the icon
   for (const b of $$("[data-t]", leiste)) b.title = schmal || (b.closest(".oeffner") && leiste.classList.contains("dicht3")) ? b.dataset.t : "";
 }

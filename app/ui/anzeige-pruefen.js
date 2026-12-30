@@ -51,7 +51,7 @@ window.anzeigePruefen = async function () {
       if (r.width < 130 && zeilen(e) > 4) melde(seite, "Text in schmaler Spalte", e, `(${Math.round(r.width)} px, ${zeilen(e)} Zeilen)`);
     }
     // 3. controls and labels: nothing cut off, nothing outside the page
-    for (const e of haupt.querySelectorAll("button, select, input, .btn, .seg, b, .zustand, th")) {
+    for (const e of haupt.querySelectorAll("button, select, input, label, .btn, .seg, b, .zustand, th")) {
       if (!sichtbar(e)) continue;
       const r = e.getBoundingClientRect(), st = getComputedStyle(e);
       if (r.right > rand.right + 1 || r.left < rand.left - 1) { if (!e.closest("[data-rollt]")) melde(seite, "ragt aus der Seite", e, `(${Math.round(r.right - rand.right)} px)`); }
@@ -86,7 +86,7 @@ window.anzeigePruefen = async function () {
       }
     }
     // 6. the page itself must not scroll sideways
-    if (haupt.scrollWidth > haupt.clientWidth + 1) funde.push(`${seite}: Seite läuft seitlich über (${haupt.scrollWidth - haupt.clientWidth} px)`);
+    for (const h of [haupt, ...haupt.querySelectorAll(".bereich")]) if (h.scrollWidth > h.clientWidth + 1) funde.push(`${seite}: Seite läuft seitlich über (${h.scrollWidth - h.clientWidth} px)`);
   };
   const assistent = document.querySelector("#assistent");
   // the window decides after its first answers whether it shows the assistant or the settings: wait for that
