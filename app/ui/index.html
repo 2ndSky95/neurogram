@@ -269,7 +269,7 @@
   .leiste.schmal .marke { flex-direction:column; padding:12px 0 6px; gap:8px; align-items:center; }
   .leiste.schmal .marke .icoknopf { width:36px; height:28px; }
   .leiste.schmal .marke .icoknopf .ico { transform:scaleX(-1); }
-  .leiste.schmal .marke > span, .leiste.schmal nav button > span, .leiste.schmal .leise-ico, .leiste.schmal .oeffner button span, .leiste.schmal .status .lage { display:none; }
+  .leiste.schmal .marke > span, .leiste.schmal nav button > span, .leiste.schmal .oeffner button span, .leiste.schmal .status .lage { display:none; }
   .leiste.schmal nav { padding:4px 8px; }
   .leiste.schmal nav button, .leiste.schmal .oeffner button { justify-content:center; padding:8px 0; position:relative; }
   .leiste.schmal nav button.gruppe { padding:5px 0 1px; border-top:1px solid var(--bd); border-radius:0; margin-top:3px; }
@@ -277,12 +277,23 @@
   .leiste.schmal div.gruppe span { display:none; }
   .leiste.schmal nav button.gruppe .ico { margin:0; opacity:.7; }
   .leiste.schmal nav button .zahl { position:absolute; top:3px; inset-inline-end:3px; margin:0; padding:0 4px; font-size:10px; line-height:14px; }
-  @media (max-height:600px) {
-    .oeffner { flex-direction:row; }
-    .oeffner button { flex:1; justify-content:center; }
-    .oeffner button span { display:none; }
-    .leiste.schmal .oeffner { flex-direction:column; }
-  }
+  /* a low window: closer and closer until every page fits without scrolling (navAnpassen) */
+  .leiste.dicht1 :is(nav, .oeffner) button { padding-block:5px; }
+  .leiste.dicht1:not(.schmal) .gruppe { padding-block:6px 1px; }
+  .leiste.dicht2 :is(nav, .oeffner) button { padding-block:3px; }
+  .leiste.dicht2 :is(nav, .ngr, .oeffner) { gap:1px; }
+  .leiste.dicht2 .platz, .leiste.dicht2 .oeffner { padding-block:5px; }
+  .leiste.dicht3 .gs-text { display:none; }
+  .leiste.dicht3:not(.schmal) .oeffner { flex-direction:row; }
+  .leiste.dicht3 .oeffner button { flex:1; justify-content:center; }
+  .leiste.dicht3 .oeffner button span { display:none; }
+  .leiste.dicht4 .marke { padding-block:7px 5px; }
+  .leiste.dicht4 nav { padding-block:1px; }
+  .leiste.dicht4 :is(nav, .oeffner) button { padding-block:1px; }
+  .leiste.dicht4 .status { padding-block:2px; }
+  .leiste.dicht4 .neuro { height:32px; }
+  .leiste.dicht4 .platz, .leiste.dicht4 .oeffner { padding-block:2px; }
+  .leiste.schmal.dicht4 .marke > .ico { display:none; }
   /* graphics memory: what the card has and what Neurogram holds of it */
   .gspeicher { display:flex; flex-direction:column; gap:5px; font-size:11px; color:var(--dim); }
   .gspeicher .gs-kopf { display:flex; gap:6px; align-items:center; background:none; border:0; padding:0; color:var(--tx); font:inherit; font-size:12px; text-align:start; cursor:pointer; }
@@ -294,8 +305,6 @@
   .leiste.schmal .platz { padding:8px; }
   .leiste.schmal .gs-kopf { justify-content:center; }
   .leiste.schmal .gs-kopf span, .leiste.schmal .gs-kopf em, .leiste.schmal .gs-text, .leiste.schmal .gspeicher .btn span { display:none; }
-  @media (max-height:600px) { .gs-text { display:none; } }
-  .leiste nav .leise-ico { width:13px; height:13px; color:var(--faint); }
   /* every page: its symbol, its name, what it is for; the edge stays put whether the page scrolls or not */
   .bereich { scrollbar-gutter:stable; padding:20px 14px 20px 24px; }
   [dir=rtl] .bereich { padding:20px 24px 20px 14px; }

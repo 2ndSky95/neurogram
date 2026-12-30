@@ -1456,8 +1456,7 @@
     }
     zahnrad.onclick = () => feldZeigen(true);
     hoeren("hintergrund", s => { wandStand = s; if (feld.classList.contains("auf")) feldBauen(); });
-    hoeren("einstellungen", () => feldZeigen(true));
-    if (location.hash === "#einstellungen" || await invoke("grafik_feld").catch(() => false)) feldZeigen(true);
+    if (location.hash === "#einstellungen") feldZeigen(true);
   }
 
   // Options changed here or in another window: redo only what the change touches.

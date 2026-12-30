@@ -975,7 +975,7 @@ function sprachWahl() {
 const BEREICHE = [
   // what everyone needs; the rest works well as delivered and folds away
   [null, [["uebersicht", T("Übersicht"), "home"], ["quellen", T("Quellen"), "folder"], ["gelernt", T("Gelernt"), "spark"], ["werkzeuge", T("KI-Werkzeuge"), "plug"]]],
-  [T("Erweitert"), [["finden", T("Finden"), "search"], ["lernen", T("Lernen"), "learn"], ["kern", T("Kern"), "core"], ["modelle", T("Suchmodell"), "chip"], ["server", T("Server"), "server"], ["grafik", T("Live-Hintergrund"), "graph"]], true],
+  [T("Erweitert"), [["finden", T("Finden"), "search"], ["lernen", T("Lernen"), "learn"], ["kern", T("Kern"), "core"], ["modelle", T("Suchmodell"), "chip"], ["server", T("Server"), "server"]], true],
   // always in sight below it, however the group above is folded
   [T("Einstellungen"), [["schnell", T("Schnelleinstellungen"), "regler"], ["allgemein", T("Allgemein"), "gear"]]],
 ];
@@ -994,12 +994,9 @@ function haupt() {
       box.append(g);
     }
     for (const [id, t, i] of seiten) {
-      if (id === "grafik" && L.system && L.system !== "windows") continue; // the live wallpaper needs Windows
       const b = el("button", { "data-b": id, "data-t": t }, ico(i), el("span", { text: t }));
       if (id === "gelernt") b.append(el("span.zahl", { id: "gelernt-zahl", hidden: true }));
-      // the live wallpaper is set in the graph window itself, over the living network
-      if (id === "grafik") { b.append(ico("ext", "leise-ico")); b.onclick = () => invoke("fenster_oeffnen", { wer: "grafik-einstellungen" }); }
-      else b.onclick = () => zeigeBereich(id);
+      b.onclick = () => zeigeBereich(id);
       box.append(b);
     }
   }
@@ -1022,8 +1019,9 @@ function haupt() {
   setInterval(statusHolen, 3000);
 }
 // The side bar adapts to the window: a rail of icons when it is slim. The group "Advanced" is folded
-// until someone opens it; the current page stays visible either way.
-const NAV_SCHMAL_AB = 820;
+// until someone opens it; the current page stays visible either way. In a low window its rows move
+// closer together, step by step, so that nobody has to scroll for a page.
+const NAV_SCHMAL_AB = 820, DICHTE = ["dicht1", "dicht2", "dicht3", "dicht4"];
 function navAnpassen() {
   const leiste = $(".leiste"), nav = $("#nav"), wahl = localStorage.ng_nav_schmal;
   const schmal = wahl ? wahl === "1" : innerWidth < NAV_SCHMAL_AB;
@@ -1031,8 +1029,12 @@ function navAnpassen() {
   const knopf = $("#nav-knopf");
   knopf.title = schmal ? T("Seitenleiste ausklappen: Namen der Seiten zeigen") : T("Seitenleiste einklappen: nur Symbole zeigen");
   knopf.setAttribute("aria-label", knopf.title);
-  for (const b of $$("[data-t]", leiste)) b.title = schmal ? b.dataset.t : "";
   for (const b of $$(".ngr", nav)) b.classList.toggle("zu", !!$("button.gruppe", b) && localStorage.ng_nav_mehr !== "1");
+  leiste.classList.remove(...DICHTE);
+  const enger = DICHTE.values();
+  for (let d; nav.scrollHeight > nav.clientHeight && (d = enger.next().value);) leiste.classList.add(d);
+  // wherever a name is hidden it shows when pointing at the icon
+  for (const b of $$("[data-t]", leiste)) b.title = schmal || (b.closest(".oeffner") && leiste.classList.contains("dicht3")) ? b.dataset.t : "";
 }
 function kopf(titel, text, ...rechts) {
   const bild = BEREICHE.flatMap(b => b[1]).find(s => s[0] === aktiv);

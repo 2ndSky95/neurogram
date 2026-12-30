@@ -1322,27 +1322,9 @@ fn hintergrund_setzen(app: AppHandle, ziel: Option<String>) {
 fn fenster_oeffnen(app: AppHandle, wer: String) {
     if wer == "haupt" {
         zeigen(&app);
-    } else if wer == "grafik-einstellungen" {
-        // the graph window with its settings panel open
-        let neu = app.get_webview_window("grafik").is_none();
-        fenster(&app, "grafik");
-        if neu {
-            // the page is still loading: it looks at this mark when it is ready
-            GRAFIK_FELD.store(true, std::sync::atomic::Ordering::Relaxed);
-        } else {
-            let _ = app.emit_to("grafik", "einstellungen", ());
-        }
     } else {
         fenster(&app, &wer);
     }
-}
-
-static GRAFIK_FELD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Asked once by a freshly opened graph window: open the settings panel right away?
-#[tauri::command(async)]
-fn grafik_feld() -> bool {
-    GRAFIK_FELD.swap(false, std::sync::atomic::Ordering::Relaxed)
 }
 
 fn zeigen(app: &AppHandle) {
@@ -1442,7 +1424,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             lage, ordner_zahl, einrichten, einstellungen_speichern, modell_laden, lernmodell_laden, lernmodell_loeschen, modell_eigen, modell_loeschen, status, dienst,
             dienst_starten, ki_angemeldet, ki_anmelden, ordner_oeffnen, dokumente, dokument, datei_suche, grafik_daten, gelernt, kern_liste, kern_speichern, fenster_oeffnen,
-            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, grafik_feld, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen,
+            bildschirme, hintergrund_stand, hintergrund_bild, hintergrund_setzen, wand_maus, schluessel_schuetzen, sicherung_stand, sicherung_jetzt, update_stand, update_suchen, update_installieren, update_seite, umstieg_stand, umstieg, regeln_stand, regeln_uebernehmen, regeln_zurueck, ausgeben, werkzeuge_stand, werkzeug_setzen, thema_setzen, design_setzen, akzentfarbe, leerlauf, speicher_frei, spiel::spiel_stand, sprache_setzen,
             ende::schliessen_da, ende::schliessen, ende::ganz_beenden, ende::entfernen, ende::wissen_da
         ])
         .setup(move |app| {
