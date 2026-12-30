@@ -2,7 +2,9 @@
 
 All notable changes to Neurogram. The newest version comes first. Downloads for every version are on the [releases page](https://github.com/2ndSky95/neurogram/releases).
 
-## Unreleased
+## [0.7.3](https://github.com/2ndSky95/neurogram/releases/tag/v0.7.3) – 2026-12-30
+
+Learning with an AI works once after you did, not every minute, and the settings fit into small windows.
 
 ### Better
 - Learning with an AI works in one go: once you have worked with your AI and it has been quiet for the chosen time, everything that waits is done, and then nothing until you work again. Starting the PC alone no longer starts it. Before, one step ran every minute.

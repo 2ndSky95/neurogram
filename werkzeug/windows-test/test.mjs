@@ -113,7 +113,7 @@ function mcp(...rufe) {
 const text = r => (r.content || []).map(c => c.text).join("\n") || JSON.stringify(r);
 
 // --- 1. the earlier version, in use ---------------------------------------------------------------
-let vorher;
+let vorher, altesProgramm;
 await teil("1. Bisherige Version mit Wissen und Einstellungen", async () => {
   fs.mkdirSync(path.join(NOTIZEN, "Haus"), { recursive: true });
   fs.writeFileSync(path.join(NOTIZEN, "Haus", "Heizung.md"), "# Heizung\n\nTherme: Wartung jedes Jahr im Oktober. Siehe [[Keller]].\n");
@@ -122,6 +122,7 @@ await teil("1. Bisherige Version mit Wissen und Einstellungen", async () => {
   fs.mkdirSync(CLAUDE, { recursive: true });
   fs.writeFileSync(path.join(CLAUDE, "settings.json"), JSON.stringify({ permissions: { allow: ["Bash(ls)", "mcp__neurogram__erinnern"], deny: ["mcp__neurogram__loeschen"] } }, null, 2));
   await installieren(ALT, "Bisherige Version installiert");
+  altesProgramm = fs.readFileSync(APP);
   const s = await starten();
   await foto(s, "alt-erster-start");
   await s.evaluate(ordner => { Object.assign(E, { notizen: ordner, suchmodell: "", nachsortieren: false, sprache: "de", autostart: true, updates: false, einblenden_anzahl: 4 }); return invoke("einrichten", { auswahl: { einstellungen: E, uebernehmen: false } }); }, NOTIZEN);
@@ -362,13 +363,13 @@ await teil("10. Update mit einem Klick in „Allgemein“", async () => {
   const vorherEinst = fs.readFileSync(EINST, "utf8");
   let s = await starten();
   await gehe(s, "allgemein");
-  soll(await s.evaluate(() => L.version) === alt, "Programm hält sich für älter", `${alt}, ${stellen} Stellen`);
   const phase = () => s.getAttribute("#update-leiste", "data-phase");
   await bis("Leiste findet die neueste Version", async () => {
     if (await phase() === "neu") return true;
     if (await phase() !== "sucht") await s.click("#update-leiste .uknoepfe button >> nth=0"); // GitHub can turn a shared machine away for a while
     await warte(4000);
   }, 180);
+  soll(await s.evaluate(() => UPDATE.stand.hier) === alt, "Programm hält sich für älter", `${alt}, ${stellen} Stellen`);
   soll((await s.innerText("#update-leiste b")).includes(dort), "Leiste nennt die neueste Version", await s.innerText("#update-leiste b"));
   await foto(s, "update-gefunden");
   const war = prog; prog = null;
@@ -386,6 +387,7 @@ await teil("10. Update mit einem Klick in „Allgemein“", async () => {
   browser = await bis("Programm startet von selbst wieder", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 120);
   s = await seite("index.html");
   await s.waitForFunction(() => !document.querySelector("#haupt").hidden, null, { timeout: 60000 });
+  soll(fs.readFileSync(APP).equals(altesProgramm), "Installiert ist genau das Programm der neuesten Version");
   soll(await s.evaluate(() => L.version) === dort, "Danach läuft die neueste Version", await s.evaluate(() => L.version));
   soll(JSON.parse(vorherEinst).notizen === lies(EINST).notizen && lies(EINST).eingerichtet, "Einstellungen sind noch da");
   await bis("Dienst läuft", () => spawnSync(NGR, ["status"], { timeout: 20000 }).status === 0, 90);
