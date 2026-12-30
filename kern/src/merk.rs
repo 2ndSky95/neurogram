@@ -283,7 +283,24 @@ fn fuellen(ziel: &mut Vec<String>, zeilen: impl IntoIterator<Item = String>, mut
     rest
 }
 
-/// The core as parts, each within its share of the token budget.
+const GELERNT: &str = "Said by the user (still valid)";
+const KARTE: &str = "Map of the memory (details with recall)";
+const NEU: &str = "Recently changed";
+
+/// Fills one part with a heading: at most `anteil` for its lines, and never more than `rest`
+/// together with the heading. Returns what is left of `rest`.
+fn teil_fuellen(ziel: &mut Vec<String>, titel: &str, zeilen: Vec<String>, anteil: usize, rest: usize) -> usize {
+    let platz = anteil.min(rest.saturating_sub(kopf_zeichen(titel)));
+    let uebrig = fuellen(ziel, zeilen, platz);
+    if ziel.is_empty() { rest } else { rest - kopf_zeichen(titel) - (platz - uebrig) }
+}
+
+/// What a part's heading takes in `kern_text`: the title, ":" and the line break.
+fn kopf_zeichen(titel: &str) -> usize {
+    zeichen(titel) + 2
+}
+
+/// The core as parts, each within its share of the token budget, headings included.
 pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
     let gesamt = e.kern_token.clamp(100, 20_000) as usize * 4;
     let mut rest = gesamt;
@@ -312,11 +329,9 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
                 if d.is_empty() { t } else { format!("{t} ({d})") }
             })
             .collect();
-        let anteil = (gesamt * 45 / 100).min(rest);
-        let uebrig = fuellen(&mut gelernt, zeilen, anteil);
-        rest -= anteil - uebrig;
+        rest = teil_fuellen(&mut gelernt, GELERNT, zeilen, gesamt * 45 / 100, rest);
     }
-    teile.push(Teil { name: "gelernt", titel: "Said by the user (still valid)", zeilen: gelernt });
+    teile.push(Teil { name: "gelernt", titel: GELERNT, zeilen: gelernt });
 
     // 3. a map of the memory: which areas there are and their most important notes
     let mut karte = Vec::new();
@@ -346,11 +361,9 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
                 format!("{b} ({zahl}): {}{}", oben.join(", "), if zahl > 5 { ", …" } else { "" })
             })
             .collect();
-        let anteil = (gesamt * 30 / 100).min(rest);
-        let uebrig = fuellen(&mut karte, zeilen, anteil);
-        rest -= anteil - uebrig;
+        rest = teil_fuellen(&mut karte, KARTE, zeilen, gesamt * 30 / 100, rest);
     }
-    teile.push(Teil { name: "karte", titel: "Map of the memory (details with recall)", zeilen: karte });
+    teile.push(Teil { name: "karte", titel: KARTE, zeilen: karte });
 
     // 4. what changed in the last two weeks
     let mut neu = Vec::new();
@@ -365,9 +378,9 @@ pub fn kern(con: &Connection, e: &Einstellungen) -> Result<Vec<Teil>> {
             .filter_map(|z| z.ok())
             .map(|(t, g)| format!("{t} ({})", tag(&g).get(..6).unwrap_or("")))
             .collect();
-        fuellen(&mut neu, zeilen, (gesamt * 12 / 100).min(rest));
+        teil_fuellen(&mut neu, NEU, zeilen, gesamt * 12 / 100, rest);
     }
-    teile.push(Teil { name: "neu", titel: "Recently changed", zeilen: neu });
+    teile.push(Teil { name: "neu", titel: NEU, zeilen: neu });
     Ok(teile)
 }
 
@@ -473,6 +486,28 @@ mod tests {
     #[test]
     fn gleiches_ist_gleich() {
         assert_eq!(norm("Ab jetzt: Deutsch!"), norm("ab jetzt deutsch"));
+    }
+
+    #[test]
+    fn kern_bleibt_in_seiner_grenze() {
+        let p = std::env::temp_dir().join(format!("ng-kern-{}.ng", std::process::id()));
+        let _ = std::fs::remove_file(&p);
+        let con = crate::db::oeffnen(&p).unwrap();
+        for i in 0..200 {
+            let (pfad, titel) = (format!("Bereich {}/{i}.md", i % 14), format!("Eine Notiz mit längerem Namen {i}"));
+            con.execute("INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert) VALUES (?1,'wissen',?2,'x',?3,'x')", params![pfad, titel, jetzt()]).unwrap();
+            eintragen(&con, &pfad, "vorliebe", 3, "woertlich", "", &format!("Wunsch {i}: bitte {}", "sehr ".repeat(i % 7)), &jetzt()).unwrap();
+        }
+        for (i, own) in ["Erste eigene Zeile. ".repeat(20), "Zweite eigene Zeile. ".repeat(20)].iter().enumerate() {
+            con.execute("INSERT INTO kern(nr, text) VALUES (?1, ?2)", params![i as i64, own.trim()]).unwrap();
+        }
+        for token in [100, 300, 500, 800, 1500, 3000] {
+            let e = Einstellungen { kern_token: token, ..Default::default() };
+            let n = zeichen(&kern_text(&kern(&con, &e).unwrap()));
+            assert!(n <= token as usize * 4, "{n} of {}", token * 4);
+        }
+        drop(con);
+        let _ = std::fs::remove_file(p);
     }
 
     #[test]

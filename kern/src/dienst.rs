@@ -80,7 +80,7 @@ pub struct Dienst {
     pub helfer_text: Mutex<String>,
     letzter_abgleich: Mutex<Option<String>>,
     letzter_fehler: Mutex<Option<String>>,
-    start: Instant,
+    pub start: Instant,
     beenden: AtomicBool,
 }
 
@@ -169,7 +169,7 @@ impl Dienst {
     }
 
     /// Seconds since an assistant last asked something; None while none has since the start.
-    fn ki_vor_s(&self) -> Option<u64> {
+    pub fn ki_vor_s(&self) -> Option<u64> {
         let z = *self.claude_zuletzt.lock().unwrap();
         (z > self.start).then(|| z.elapsed().as_secs())
     }
@@ -1152,10 +1152,12 @@ pub fn starten_mit(offen: Option<crate::server::Offen>) -> Result<()> {
     // Helper: learning from finished chats and overview cards, only while Claude is quiet.
     let w = d.clone();
     std::thread::spawn(move || {
+        let mut mehr = false;
         loop {
-            std::thread::sleep(Duration::from_secs(60));
+            // what waits is done in one go; between two goes it only looks once a minute
+            std::thread::sleep(Duration::from_secs(if mehr { 2 } else { 60 }));
             w.helfer_laeuft.store(true, Ordering::Relaxed);
-            helfer::ein_schritt(&w, false);
+            mehr = helfer::ein_schritt(&w, false);
             w.helfer_laeuft.store(false, Ordering::Relaxed);
         }
     });
