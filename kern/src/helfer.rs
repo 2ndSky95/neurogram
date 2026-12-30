@@ -4,8 +4,9 @@
 //!   (decisions, paths, versions, preferences) and keeps them with `merken`.
 //! - Overview cards: when an area changed, it rewrites that area's short card.
 //!
-//! No fixed night time: a step runs only when no assistant has asked anything for the chosen
-//! quiet time and no import runs. What is left when the PC is switched off is done next time.
+//! No fixed night time: once the user has worked with an assistant and it has been quiet for the
+//! chosen time, everything that waits is done in one go, and then nothing until the next work.
+//! Starting the PC alone starts nothing; what was left then is done after the next work.
 //! The writer is an assistant the user has (Claude Code or Codex, each called without a window and
 //! with its small model) or a local model behind an OpenAI-style API
 //! (Ollama, LM Studio) or the one Neurogram runs itself (`lernmodell`). Every change is logged in `gelernt` and can be taken back.
@@ -635,34 +636,58 @@ fn bereich(pfad: &str) -> Option<String> {
     Some(b.to_string())
 }
 
-/// Areas whose content changed since their card was written: (area, fingerprint, documents).
+/// A card is written anew at most this often (hours): an area in daily use changes all the time.
+const KARTE_RUHT_H: i64 = 24;
+
+/// Areas whose card is due: (area, fingerprint, documents). The fingerprint covers what the writer
+/// gets to read, so a change deep inside a note does not pay for the same card once more.
 pub fn wartende_bereiche(con: &Connection) -> Result<Vec<(String, String, usize)>> {
     let ab = Einstellungen::laden().schreiber.karte_ab.clamp(2, 50) as usize;
-    let mut st = con.prepare("SELECT pfad, hash FROM quellen WHERE art='wissen' ORDER BY pfad")?;
-    let mut je: std::collections::BTreeMap<String, sha1_smol::Sha1> = Default::default();
+    let mut st = con.prepare(
+        "SELECT q.pfad, q.hash, q.titel, group_concat(coalesce(a.ueberschrift,''), ' · '), substr(min(CASE WHEN a.nr=0 THEN a.text END), 1, 200)
+         FROM quellen q LEFT JOIN abschnitte a ON a.quelle_id=q.id WHERE q.art='wissen' GROUP BY q.id ORDER BY q.pfad",
+    )?;
+    // (what the writer reads, the whole content as versions up to 0.7.2 compared it)
+    let mut je: std::collections::BTreeMap<String, (sha1_smol::Sha1, sha1_smol::Sha1)> = Default::default();
     let mut zahl: std::collections::HashMap<String, usize> = Default::default();
-    for z in st.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))? {
-        let (p, h) = z?;
+    for z in st.query_map([], |r| {
+        Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, Option<String>>(3)?, r.get::<_, Option<String>>(4)?))
+    })? {
+        let (p, h, titel, u, a) = z?;
         let Some(b) = bereich(&p) else { continue };
         if b == KARTEN_BEREICH {
             continue;
         }
-        je.entry(b.clone()).or_insert_with(sha1_smol::Sha1::new).update(h.as_bytes());
+        let (neu, alt) = je.entry(b.clone()).or_default();
+        neu.update(format!("{p}\n{}\0", karten_zeile(&titel, u, a)).as_bytes());
+        alt.update(h.as_bytes());
         *zahl.entry(b).or_default() += 1;
     }
+    let frisch = (chrono::Local::now() - chrono::Duration::hours(KARTE_RUHT_H)).format("%Y-%m-%dT%H:%M:%S").to_string();
     let mut aus = Vec::new();
-    for (b, h) in je {
+    for (b, (neu, ganz)) in je {
         let n = zahl[&b];
         if n < ab {
             continue; // a card for one or two documents says nothing new
         }
-        let fp = h.digest().to_string();
-        let alt: Option<String> = con.query_row("SELECT fingerabdruck FROM karten WHERE bereich=?1", [&b], |r| r.get(0)).optional()?.flatten();
-        if alt.as_deref() != Some(&fp) {
-            aus.push((b, fp, n));
+        let fp = format!("2:{}", neu.digest());
+        let karte: Option<(Option<String>, Option<String>)> =
+            con.query_row("SELECT fingerabdruck, stand FROM karten WHERE bereich=?1", [&b], |r| Ok((r.get(0)?, r.get(1)?))).optional()?;
+        if let Some((alt, stand)) = karte {
+            let alt = alt.unwrap_or_default();
+            // a card from before keeps its old fingerprint until it is due: an update rewrites none
+            if alt == fp || alt == ganz.digest().to_string() || stand.is_some_and(|s| s > frisch) {
+                continue;
+            }
         }
+        aus.push((b, fp, n));
     }
     Ok(aus)
+}
+
+/// What the writer reads of one document for its area's card.
+fn karten_zeile(titel: &str, ueberschriften: Option<String>, anfang: Option<String>) -> String {
+    format!("## {titel}\n{}\n{}\n\n", ueberschriften.unwrap_or_default().chars().take(300).collect::<String>(), anfang.unwrap_or_default())
 }
 
 /// What the writer reads for an area's card: title, headings and first lines of its documents.
@@ -678,7 +703,7 @@ fn bereich_text(con: &Connection, b: &str) -> Result<String> {
         Ok((r.get::<_, String>(0)?, r.get::<_, Option<String>>(1)?, r.get::<_, Option<String>>(2)?))
     })? {
         let (t, u, a) = z?;
-        let zeile = format!("## {t}\n{}\n{}\n\n", u.unwrap_or_default().chars().take(300).collect::<String>(), a.unwrap_or_default());
+        let zeile = karten_zeile(&t, u, a);
         if text.len() + zeile.len() > 30_000 {
             break;
         }
@@ -788,10 +813,36 @@ fn gescheitert(d: &Dienst, sofort: bool, text: &str) {
     status(d, &format!("Fehler: {text} Nächster Versuch um {} Uhr.", um.format("%H:%M")));
 }
 
-/// One step of work if the moment is right (or `jetzt`: on request from the window).
-pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
+/// When the last go was through (or, before the first one, when the service started).
+static FERTIG: std::sync::Mutex<Option<chrono::DateTime<chrono::Local>>> = std::sync::Mutex::new(None);
+
+/// A conversation is taken in once it has been quiet for ten minutes, and the look for it comes
+/// every few minutes. The cards wait for that, or they would be written just before they change.
+const KARTEN_RUHE: Duration = Duration::from_secs(13 * 60);
+
+/// Is there work with an assistant that no go has followed yet? `ki`: when it last asked something.
+fn gearbeitet(con: &Connection, ki: Option<chrono::DateTime<chrono::Local>>, start: chrono::DateTime<chrono::Local>, fertig: Option<chrono::DateTime<chrono::Local>>) -> Result<bool> {
+    // conversations count too: not every tool asks Neurogram something on the way
+    let gespraech = |ab: chrono::DateTime<chrono::Local>| -> Result<bool> {
+        let sql = format!("SELECT EXISTS (SELECT 1 FROM quellen WHERE {} AND mtime > ?1)", einlesen::verlauf_sql("pfad"));
+        Ok(con.query_row(&sql, [ab.timestamp()], |r| r.get(0))?)
+    };
+    let seit = |ab| -> Result<bool> { Ok(ki.is_some_and(|k| k > ab) || gespraech(ab)?) };
+    let Some(fertig) = fertig else { return seit(start) };
+    if seit(fertig)? {
+        return Ok(true);
+    }
+    // the conversation of that work may only have been taken in after the go
+    let Some((wo, ab, ab_datei)) = wartet_noch(con)? else { return Ok(false) };
+    let sql = format!("SELECT EXISTS (SELECT 1 FROM quellen WHERE {wo} AND importiert > ?3)");
+    Ok(con.query_row(&sql, params![ab, ab_datei, fertig.format("%Y-%m-%dT%H:%M:%S").to_string()], |r| r.get(0))?)
+}
+
+/// One step of work if the moment is right (or `sofort`: on request from the window).
+/// true = there may be more to do right away.
+pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) -> bool {
     static LAEUFT: std::sync::Mutex<()> = std::sync::Mutex::new(());
-    let Ok(_g) = LAEUFT.try_lock() else { return };
+    let Ok(_g) = LAEUFT.try_lock() else { return false };
     // remembered sentences: no model, no tokens, so no need to wait for a quiet moment
     if d.e.merksaetze && !d.importiert_gerade() {
         match crate::merk::sichten(d, &d.e) {
@@ -805,7 +856,7 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
     }
     if d.e.lernen == "aus" && d.e.verdichten == "aus" {
         status(d, "");
-        return;
+        return false;
     }
     if !sofort {
         let mut p = PAUSE.lock().unwrap();
@@ -815,7 +866,7 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
         if let Some(bis) = p.bis.filter(|b| *b > std::time::Instant::now()) {
             let um = chrono::Local::now() + chrono::Duration::seconds(bis.duration_since(std::time::Instant::now()).as_secs() as i64);
             status(d, &format!("Fehler: {} Nächster Versuch um {} Uhr.", p.text, um.format("%H:%M")));
-            return;
+            return false;
         }
     }
     let eigen = d.e.lernen == lernmodell::EIGEN || d.e.verdichten == lernmodell::EIGEN;
@@ -830,18 +881,37 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
         let allein = [&d.e.lernen, &d.e.verdichten].iter().all(|w| *w == lernmodell::EIGEN || *w == "aus");
         ohne_eigen = match eigen_bereit(d) {
             Ok(grund) => grund,
-            Err(f) if allein => return gescheitert(d, sofort, &f.to_string()),
+            Err(f) if allein => {
+                gescheitert(d, sofort, &f.to_string());
+                return false;
+            }
             Err(f) => Some(f.to_string()),
         };
         if let Some(grund) = ohne_eigen.as_ref().filter(|_| allein) {
             status(d, grund);
-            return;
+            return false;
         }
     }
     let ruhe = Duration::from_secs(60 * d.e.ruhe_min.max(1) as u64);
     if !sofort && (d.claude_zuletzt.lock().unwrap().elapsed() < ruhe || d.importiert_gerade()) {
         status(d, "Wartet, bis die KI ruht");
-        return;
+        return false;
+    }
+    if !sofort {
+        let jetzt = chrono::Local::now();
+        let ki = d.ki_vor_s().map(|s| jetzt - chrono::Duration::seconds(s as i64));
+        let fertig = *FERTIG.lock().unwrap();
+        match crate::db::oeffnen(&d.db).and_then(|con| gearbeitet(&con, ki, jetzt - chrono::Duration::seconds(d.start.elapsed().as_secs() as i64), fertig)) {
+            Ok(true) => {}
+            Ok(false) => {
+                status(d, if fertig.is_some() { "Alles aktuell" } else { "Wartet, bis die KI ruht" });
+                return false;
+            }
+            Err(f) => {
+                gescheitert(d, sofort, &f.to_string());
+                return false;
+            }
+        }
     }
     // the fine values fresh from the file: the window changes them without a restart
     let mut e = d.e.clone();
@@ -859,14 +929,19 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
         let drin = if von < bis { h >= von && h < bis } else { h >= von || h < bis };
         if !drin {
             status(d, &format!("Wartet auf das Zeitfenster ({von} bis {bis} Uhr)"));
-            return;
+            return false;
         }
     }
     let mut erg = Ok(false);
     if e.lernen != "aus" {
         erg = lernen(d, &e);
     }
+    let karten_warten = !sofort && e.lernen != "aus" && d.claude_zuletzt.lock().unwrap().elapsed() < KARTEN_RUHE;
     if matches!(erg, Ok(false)) && e.verdichten != "aus" {
+        if karten_warten {
+            status(d, "Wartet, bis die KI ruht");
+            return false;
+        }
         erg = verdichten(d, &e);
     }
     match erg {
@@ -874,10 +949,21 @@ pub fn ein_schritt(d: &Arc<Dienst>, sofort: bool) {
             *PAUSE.lock().unwrap() = Pause { bis: None, fehler: 0, text: String::new(), seit: None };
             halten.0 = arbeit;
             status(d, if arbeit { "Arbeitet" } else { "Alles aktuell" });
+            // a writer that could not work now (a game needs the memory) still has its part to do
+            if !arbeit && !sofort && ohne_eigen.is_none() {
+                *FERTIG.lock().unwrap() = Some(chrono::Local::now());
+            }
+            arbeit
         }
         // stopped on purpose, nothing is lost: the same conversation comes again
-        Err(f) if f.to_string() == lernmodell::UNTERBROCHEN => status(d, lernmodell::UNTERBROCHEN),
-        Err(f) => gescheitert(d, sofort, &f.to_string()),
+        Err(f) if f.to_string() == lernmodell::UNTERBROCHEN => {
+            status(d, lernmodell::UNTERBROCHEN);
+            false
+        }
+        Err(f) => {
+            gescheitert(d, sofort, &f.to_string());
+            false
+        }
     }
 }
 
@@ -1053,6 +1139,63 @@ mod tests {
         let k = kosten(&con, &Feinlernen { min_zeichen: 5_000, ..f }).unwrap();
         assert_eq!(k["vorschau"]["claude"]["chats"], 1);
         drop(con);
+        let _ = std::fs::remove_file(p);
+    }
+
+    #[test]
+    fn ein_durchgang_nach_der_arbeit() {
+        let (p, con) = speicher();
+        lernen_ab_pflegen(&con, true).unwrap();
+        con.execute("UPDATE meta SET wert='2020-01-01T00:00:00' WHERE schluessel='lernen_ab'", []).unwrap();
+        let min = |m: i64| chrono::Local::now() - chrono::Duration::minutes(m);
+        let start = min(60);
+        // last night's conversation still waits: starting the PC is no reason to begin
+        chat(&con, "gestern", 100, 10 * 3600);
+        assert!(!gearbeitet(&con, None, start, None).unwrap());
+        // worked since the start, by a question or by a conversation of a tool that asks nothing
+        assert!(gearbeitet(&con, Some(min(20)), start, None).unwrap());
+        chat(&con, "codex-heute", 100, 30 * 60);
+        assert!(gearbeitet(&con, None, start, None).unwrap());
+        // the go is through: quiet until the next question
+        con.execute("UPDATE quellen SET importiert='2020-01-02T00:00:00'", []).unwrap();
+        assert!(!gearbeitet(&con, Some(min(20)), start, Some(min(5))).unwrap());
+        assert!(gearbeitet(&con, Some(min(2)), start, Some(min(5))).unwrap());
+        // taken in only after the go
+        con.execute("UPDATE quellen SET importiert=?1 WHERE titel='codex-heute'", [jetzt()]).unwrap();
+        assert!(gearbeitet(&con, Some(min(20)), start, Some(min(5))).unwrap());
+        drop(con);
+        let _ = std::fs::remove_file(p);
+    }
+
+    #[test]
+    fn karten_nur_wenn_sich_lesbares_geaendert_hat() {
+        let (p, con) = speicher();
+        for i in 0..5 {
+            con.execute("INSERT INTO quellen(pfad, art, titel, hash, geaendert, importiert) VALUES (?1,'wissen',?2,?2,'2026-01-01','x')", params![format!("Projekte/{i}.md"), format!("n{i}")]).unwrap();
+        }
+        let warten = || wartende_bereiche(&con).unwrap();
+        let karte = |fp: &str, vor_h: i64| {
+            let stand = (chrono::Local::now() - chrono::Duration::hours(vor_h)).format("%Y-%m-%dT%H:%M:%S").to_string();
+            con.execute("INSERT OR REPLACE INTO karten VALUES ('Projekte', ?1, ?2)", params![fp, stand]).unwrap();
+        };
+        let fp = warten()[0].1.clone(); // no card yet: due at once
+        karte(&fp, 48);
+        assert!(warten().is_empty());
+        // changed only where the writer does not look
+        con.execute("UPDATE quellen SET hash='anders' WHERE titel='n1'", []).unwrap();
+        assert!(warten().is_empty());
+        // changed visibly: due, but not twice within a day
+        con.execute("UPDATE quellen SET titel='neuer Titel' WHERE titel='n1'", []).unwrap();
+        assert_eq!(warten().len(), 1);
+        karte(&fp, 3);
+        assert!(warten().is_empty());
+        // a card from an older version with nothing changed since is left alone
+        let mut alt = sha1_smol::Sha1::new();
+        for h in ["n0", "anders", "n2", "n3", "n4"] {
+            alt.update(h.as_bytes());
+        }
+        karte(&alt.digest().to_string(), 48);
+        assert!(warten().is_empty());
         let _ = std::fs::remove_file(p);
     }
 
